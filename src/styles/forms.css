@@ -1,0 +1,164 @@
+.flow {
+  max-width: 64rem;
+  margin-top: clamp(2rem, 6svh, 5rem);
+}
+.flow.access {
+  max-width: 32rem;
+  padding: clamp(1.25rem, 3.3vw, 2.5rem);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  background: white;
+}
+.section-access .sheet {
+  background: linear-gradient(white 4rem, #eff6fa max(22rem, 45vh), white 54rem);
+}
+@media (max-width: 36rem) {
+  .flow.access {
+    padding: 0;
+    box-shadow: none;
+  }
+  .section-access .sheet {
+    background: white;
+  }
+}
+.reader.flow h1 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  letter-spacing: -0.04em;
+}
+.flow .purpose {
+  margin-block: 0.65rem 1rem;
+}
+.flow .sandbox {
+  padding: 0.8rem 1rem;
+  border-radius: 9px;
+  background: var(--canvas);
+  color: #344555;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  margin: 1rem 0 1.5rem;
+}
+.flow :is(a.text-link, summary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+}
+.flow summary {
+  display: list-item;
+  color: var(--accent);
+  padding-block: 0.7rem;
+}
+.flow .fields {
+  display: grid;
+  gap: 1rem;
+}
+.flow label {
+  display: block;
+  font-weight: 500;
+  min-width: 0;
+}
+.flow :is(input:not([type='checkbox'], [type='radio']), select) {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+  margin-top: 0.4rem;
+}
+.flow .fields label + .notice {
+  margin-top: -0.55rem;
+  line-height: 1.5;
+}
+.flow :is([type='radio'], [type='checkbox']) {
+  margin-block: 2px;
+}
+.flow .tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.94rem;
+  font-weight: 400;
+  line-height: 1.55;
+  cursor: pointer;
+  min-height: 44px;
+}
+.flow .legal-links {
+  font-size: 0.9rem;
+  gap: 0 1.2rem;
+  padding-left: 1.95rem;
+}
+.flow .rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+.rule::before,
+.rule::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.flow .flow-links {
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  display: grid;
+  justify-items: start;
+  border-top: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+.flow :is(.action, .plain) {
+  padding-block: 0.7rem;
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+}
+.flow .legacy {
+  margin-top: 1.2rem;
+  font-size: 0.94rem;
+}
+.flow .inbox {
+  margin: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+.access #receipt,
+.access #otp {
+  font-size: 1.4rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+.access #receipt {
+  display: block;
+}
+.flow dialog {
+  max-width: min(92vw, 30rem);
+}
+.flow dialog > p {
+  margin: 0.8rem 0 1.25rem;
+}
+.flow :is(#progress, #message):not(:empty) {
+  margin: 1rem 0;
+}
+.flow [aria-busy='true'] {
+  cursor: progress;
+}
+.flow .fields:has(button[disabled]) {
+  cursor: default;
+}
+.flow #expires {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 580px) {
+  .flow {
+    margin-block: 1.5rem 3rem;
+  }
+  .flow .fields {
+    gap: 0.85rem;
+  }
+  .flow dialog {
+    padding: 1.15rem;
+  }
+}

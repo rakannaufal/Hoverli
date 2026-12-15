@@ -1,0 +1,24 @@
+---
+import Gallery from '../components/Gallery.astro'
+import {gallery,locales,readings} from '../lib/data'
+import {routes,PAGE_SIZE,type Locale} from '../lib/shared'
+interface Props{lang:Locale;example?:string;category?:string;page?:number}
+export async function getStaticPaths(){
+ const paths:{params:{pattern:string},props:Props}[]=[]
+ for (const lang of locales){
+  const {entries,categories}=await gallery(lang)
+  const urls=routes(lang)
+  const add=(path:string,props:Props)=>paths.push({params:{pattern:path.slice(1)},props})
+  for(const {exampleId} of entries)add(urls.detail(exampleId),{lang,example:exampleId})
+  const terms=readings(lang)
+  for(const cat of categories){
+   const count=Math.ceil(cat.count/PAGE_SIZE)+Math.ceil(terms.filter(term=>term.letter===cat.letter).length/PAGE_SIZE)
+   for(let i=1;i<=count;i++)add(urls.category(cat.letter,i),{lang,category:cat.letter,page:i})
+  }
+  const count=Math.ceil(entries.length/PAGE_SIZE)+Math.ceil(terms.length/PAGE_SIZE)
+  for(let i=1;i<=count;i++)add(urls.list(i),{lang,page:i})
+ }
+ return paths
+}
+---
+<Gallery {...Astro.props}/>

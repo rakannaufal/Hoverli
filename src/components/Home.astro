@@ -1,0 +1,138 @@
+---
+import Site from '../layouts/Site.astro'
+import Hero from './Hero.astro'
+import Icon from './Icon.astro'
+import CategoryMotion from './CategoryMotion.astro'
+import CodeSample from './CodeSample.astro'
+import {gallery} from '../lib/data'
+import {getPinnedSnippet} from '../lib/pinned'
+import {choose,routes,other,imageFor,type Locale} from '../lib/shared'
+import TechnologyStrip from './TechnologyStrip.astro'
+import '../styles/home.css'
+
+interface Props{lang:Locale}
+const {lang}=Astro.props
+const t=choose(lang),u=routes(lang)
+const {entries,categories}=await gallery(lang)
+const title='UI/UX Guide · '+t('Temukan nama efek dan animasi dari cirinya','Find UI effects and animations by description')
+const examples=entries.map(e=>e.detail)
+const featured=['a01a','b09a','b01a'].flatMap(id=>examples.filter(d=>d.id===id))
+const pin=featured.find(d=>d.id==='a01a')
+const suggestions=['o04a','b118a','p02a','b196a','h06a','a05a'].flatMap(id=>examples.filter(d=>d.id===id))
+const topics=[
+ ['A','a05a','a01a'],
+ ['B','b04a','b09a'],
+ ['P','p02a','p08a'],
+ ['T','t24a','t29a']
+] as const
+const primary=topics.flatMap(([letter,...ids])=>{
+ const category=categories.find(c=>c.letter===letter)
+ if(!category)return []
+ const samples=ids.map(id=>{
+  const sample=examples.find(d=>d.id===id&&d.letter===letter)
+  if(!sample)throw Error('Missing category example '+id)
+  return sample.name
+ })
+ return [{...category,letter,samples}]
+})
+const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
+const resources=[
+ [u.gallery+'#search',t('Cari istilah di Galeri','Find a term in the gallery'),t('Cari dari cirinya, lalu lihat arti, teknik dan contoh penerapannya.','Describe an effect to find its name, technique and use case.')],
+ [u.docs,t('Dokumentasi','Documentation'),t('Pilih teknik yang tepat dan jalankan contoh di perangkat Anda.','Choose a technique and run the example locally.')],
+ [u.api,t('Referensi API','API reference'),t('Coba permintaan untuk mengambil contoh dan kategori dalam format JSON.','Try a request for examples and categories in JSON.')]
+]
+---
+<Site {lang} {title} section="landing" home canonical={u.root} alternate={routes(other(lang)).root} image={pin&&imageFor(pin,pin.implementations[0]!)}>
+ <main id="content">
+ {entries.length?<Fragment>
+  <Hero {lang} {examples}>
+   <TechnologyStrip {lang}/>
+  </Hero>
+  <section class="featured" id={t('galeri','gallery')} aria-labelledby="featured">
+   <div class="landing-block">
+    <div class="split">
+     <h2 id="featured">{t('Contoh pilihan','Featured examples')}</h2>
+     <a href={u.gallery} class="see-all text-link">{t('Lihat semua','View all')}<Icon name="forward" size={16}/></a>
+    </div>
+    <ul class="picks">
+     {featured.map(d=><li>
+      <a class="pick" href={u.detail(d.id)}>
+       <picture>
+        <source media="(max-width:580px)" width="390" height="330" srcset={imageFor(d,d.implementations[0]!,true)}/>
+        <img alt="" src={imageFor(d,d.implementations[0]!)} width="900" height="480" decoding="async" fetchpriority="low"/>
+       </picture>
+       <div class="caption">
+        <div class="pick-title"><h3 lang="en">{d.name}</h3><Icon name="forward" size={20}/></div>
+        <p>{d.where}.</p>
+        <small>{d.implementations.map(i=>i.label).join('   ·   ')}</small>
+       </div>
+      </a>
+     </li>)}
+    </ul>
+   </div>
+  </section>
+  <section class="landing-block directory" aria-labelledby="categories">
+    <h2 id="categories" tabindex="-1">{t('Jelajahi ','Explore ')}<em>{t('kategori','categories')}</em></h2>
+    <ul class="topics">
+     {primary.map(c=><li>
+      <a href={c.url}>
+       <div class="topic-copy">
+        <h3>{c.name}</h3>
+        <p lang="en">{c.samples.join(' · ')}</p>
+       </div>
+       <CategoryMotion letter={c.letter}/>
+       <span class="topic-count">{t(`${c.count} contoh`,`${c.count} examples`)}</span>
+       <Icon name="forward" size={24}/>
+      </a>
+     </li>)}
+    </ul>
+    {rest.length>0&&<details class="more-topics">
+      <summary><span>{t(`${rest.length} kategori lainnya`,`${rest.length} more categories`)}</span><Icon name="down" size={16}/></summary>
+      <ul>{rest.map(c=><li><a href={c.url}>{c.name}<span>{c.count}</span></a></li>)}</ul>
+    </details>}
+  </section>
+  {pin&&<section class="code-band" aria-labelledby="walkthrough">
+    <div class="landing-block">
+     <div>
+      <h2 id="walkthrough">{t('Bagaimana diagram tetap di tempat saat digulir?','How does the diagram stay in view as you scroll?')}</h2>
+      <p>{t('Properti CSS ','The CSS property ')}<code>position: sticky</code>{t(' menahan diagram selama pembaca mengikuti langkah di sampingnya. Saat bagian ini berakhir, diagram ikut bergulir.',' holds the diagram beside the steps. When the reader reaches the end of the section, it scrolls away.')}</p>
+      <a class="action primary" href={u.detail(pin.id,'code','css')}><Icon name="code" size={18}/>{t('Lihat kode lengkap','View full code')}</a>
+     </div>
+     <CodeSample {lang} code={getPinnedSnippet(pin).rule} label={'styles.css · '+pin.name}/>
+    </div>
+  </section>}
+ <section class="landing-block try-more" aria-labelledby="more-examples">
+  <h2 id="more-examples">{t('Coba juga','More examples')}</h2>
+  <ul>{suggestions.map(d=><li><a href={u.detail(d.id)}><Icon name="play" size={16} solid/><span><strong lang="en">{d.name}</strong><small>{d.title}</small></span><Icon name="right" size={16}/></a></li>)}</ul>
+ </section>
+ </Fragment>:<section class="reader">
+   <h1>{t('Galeri pola','Pattern gallery')}</h1>
+   <p class="lead">{t('Pelajari istilah dan teknik desain di dokumentasi.','Learn about design terms and techniques in the documentation.')}</p>
+   <a class="action primary" href={u.docs}>{t('Buka dokumentasi','Open documentation')}</a>
+ </section>}
+ <section class="landing-block references" aria-labelledby="learn">
+    <h2 id="learn">{t('Panduan dan referensi','Guides and references')}</h2>
+    <ul>
+      {resources.map(([href,label,description])=><li>
+       <a href={href}><div><h3>{label}</h3><p>{description}</p></div><Icon name="forward" size={20}/></a>
+      </li>)}
+    </ul>
+ </section>
+ </main>
+</Site>
+<script>
+ import {routes} from '../lib/shared'
+ const u=routes(document.documentElement.lang==='en'?'en':'id')
+ // Keep previously saved gallery anchors working after the split.
+ function legacyGallery(){
+  if(['#galeri','#gallery','#search'].includes(location.hash))location.replace(u.gallery+(location.hash==='#search'?'#search':''))
+ }
+ legacyGallery()
+ window.addEventListener('hashchange',legacyGallery)
+ document.addEventListener('keydown',event=>{
+  if(event.key==='/'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.repeat&&!(event.target as Element)?.closest('input,textarea,select,[contenteditable],dialog')){
+   event.preventDefault()
+   location.assign(u.gallery+'#search')
+  }
+ })
+</script>

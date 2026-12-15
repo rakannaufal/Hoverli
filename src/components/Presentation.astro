@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro'
+import {card} from '../server/boards'
+import {choose,routes,type Locale} from '../lib/shared'
+import type {Presentation} from '../lib/pro'
+interface Props{board:Presentation;lang:Locale}
+const {board,lang}=Astro.props,t=choose(lang)
+---
+<ol class="presentation">
+ {board.items.map((item,i)=>{
+  const data=card(item)
+  return <li>
+   <div class="position" aria-hidden="true">{String(i+1).padStart(2,'0')}</div>
+   {data?.revision===item.revision?<img alt={data.title} src={data.poster} width="900" height="480"/>:<p>{t('Revisi tersimpan tidak tersedia.','This saved version is unavailable.')}</p>}
+   <section>
+    <h3>{data?.name||item.id}</h3>
+    <p>{item.reason}</p>
+    {data&&data.revision===item.revision&&<a href={routes(item.locale).detail(item.id,'preview',item.engine)} class="plain" rel="noreferrer"><Icon name="play" solid size={16}/>{t('Buka contoh','Open example')} · {data.engine} ({item.locale.toUpperCase()})</a>}
+   </section>
+  </li>
+ })}
+</ol>
+<style>
+.presentation{padding:0;list-style:none;counter-reset:row}
+.presentation li{display:grid;grid-template-columns:2.4rem minmax(12rem,34%) minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:1.7rem 0;border-top:1px solid var(--line);break-inside:avoid}
+.position{align-self:start;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.97rem}
+.presentation img{display:block;width:100%;height:auto;border-radius:14px}
+.presentation h3{font-size:clamp(1.35rem,2.2vw,1.9rem);letter-spacing:-.03em}
+.presentation p{margin:.5rem 0;white-space:pre-wrap}
+.presentation a{display:inline-flex;align-items:center;min-height:44px;font-size:.93rem}
+@media(max-width:700px){.presentation li{grid-template-columns:minmax(0,1fr);gap:.85rem}.position{display:none}}
+</style>

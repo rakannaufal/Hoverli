@@ -1,0 +1,50 @@
+---
+import {topics} from '../../examples/topics.mjs'
+import {filterIcon} from '../lib/filter-icons'
+import Icon from './Icon.astro'
+import SearchField from './SearchField.astro'
+import {config} from '../lib/data'
+import {choose,facets,engines,type Locale} from '../lib/shared'
+import '../styles/pattern-search.css'
+interface Props {lang:Locale; categories:{letter:string;name:string}[]; controls:string}
+const {lang,categories,controls}=Astro.props
+const t=choose(lang)
+const filters=facets(t)
+const menus=[
+ ['categories','letter',t('Kategori','Category')],
+ ['technologies','engines',t('Teknologi','Technology')],
+ ['components','component',t('Komponen','Component')]
+] as const
+const choices=[
+ ['topic',t('Topik','Topics'),Object.fromEntries(topics.map(([value,id,en])=>[value,t(id,en)]))],
+ ['engines',t('Teknologi','Technology'),Object.fromEntries(Object.entries(engines).sort((a,b)=>a[1].localeCompare(b[1],lang)))],
+ ['trigger',t('Pemicu','Trigger'),filters.trigger],
+ ['component',t('Komponen','Component'),Object.fromEntries(config.components.map(c=>[c.key,c[lang]]))],
+ ['letter',t('Kategori','Categories'),Object.fromEntries(categories.map(c=>[c.letter,c.name]))],
+ ['goal',t('Tujuan','Goal'),filters.goal]
+] as const
+const close=t('Tutup filter','Close filters')
+---
+<div class="pattern-search js-only" role="search">
+ <SearchField {lang} id="search" name="pattern" label={t('Cari istilah atau jelaskan efeknya','Search by name or describe the effect')} {controls} placeholder={t('Cari pola, istilah, atau efek…','Search patterns, terms or effects…')}/>
+ <div class="list-filters">
+  {menus.map(([id,key,label])=><button type="button" class="plain" {id} data-facet={key} aria-haspopup="dialog" aria-controls="filter-dialog">{label}<Icon name="down" size={16}/></button>)}
+ </div>
+ <div id="chips" class="group" hidden></div>
+</div>
+<dialog id="filter-dialog" aria-labelledby="filter-title">
+ <form id="filter-form">
+  <div class="line"><h2 id="filter-title">{t('Saring pola','Filter patterns')}</h2><button type="button" class="icon-btn" data-cancel aria-label={close} title={close}><Icon name="close"/></button></div>
+  <div class="filter-options">
+   <label class="filter-choice" data-saved><input value="yes" type="checkbox" name="saved"/><svg aria-hidden="true" class="topic-icon" width="20" height="20"><use href={filterIcon('saved','yes')}/></svg><span>{t('Tersimpan di perangkat','Saved on this device')}</span><small></small></label>
+   {choices.map(([key,group,options])=><fieldset data-group={key}><legend>{group}</legend>
+    {Object.entries(options).map(([value,label])=><label class="filter-choice">
+     <input type="checkbox" name={key} value={value}/>
+     <svg aria-hidden="true" class="topic-icon" width="20" height="20"><use href={filterIcon(key,value)}/></svg>
+     <span>{label}</span><small></small>
+    </label>)}
+   </fieldset>)}
+  </div>
+  <div class="line"><button id="reset" type="button" class="plain">{t('Hapus filter','Clear filters')}</button><button class="action primary" id="apply" aria-live="polite">{t('Terapkan','Apply')}</button></div>
+ </form>
+</dialog>

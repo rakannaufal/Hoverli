@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro'
+import Site from '../layouts/Site.astro'
+import {choose,other,routes,type Locale} from '../lib/shared'
+import '../styles/forms.css'
+interface Props {lang:Locale;topic:'login'|'register'|'verify'}
+const {lang,topic}=Astro.props,t=choose(lang),u=routes(lang)
+const register=topic==='register',verify=topic==='verify'
+const title=register?t('Daftar','Register'):verify?t('Verifikasi email','Verify your email'):t('Masuk','Sign in')
+const address=t('Alamat email uji','Test email address')
+const hint=t('Pakai nama rekaan di @example.test. Kotak masuk ini hanya tersedia di profil browser ini.','Use a fictional name at @example.test. This inbox is available only in this browser profile.')
+---
+<Site {lang} title={title+' | UI/UX Guide'} alternate={routes(other(lang))[topic]} section="access" noindex>
+ <main class="reader access flow" id="content" data-step={topic}>
+  <h1>{title}</h1>
+  <p class="purpose" id="purpose">{register?t('Buat akun gratis untuk mengelola pilihan dan langganan.','Create a free account to manage selections and subscriptions.'):verify?t('Masukkan kode enam angka dari kotak masuk uji.','Enter the six digits from the test inbox.'):t('Buka papan proyek dan kelola langganan Anda.','Access your boards and manage your subscription.')}</p>
+  <p class="sandbox">{t('Simulasi lokal. Google dan email tidak terhubung ke layanan eksternal.','Local simulation. Google and email are not connected to external services.')}</p>
+  <noscript><p>{t('Aktifkan JavaScript untuk mengakses akun.','Enable JavaScript to access accounts.')}</p></noscript>
+  <p class="notice js-only" role="status" id="progress">{t('Memeriksa sesi…','Checking session…')}</p>
+  <div id="access-error" hidden>
+    <p class="error" role="alert" id="message" tabindex="-1"></p>
+    <button class="text-link" id="retry" hidden>{t('Periksa lagi','Check again')}</button>
+    <a class="text-link" href={u.account} id="account-link" hidden>{t('Buka akun','Open account')}</a>
+  </div>
+  {verify?<div id="challenge" hidden>
+    <p id="recipient"></p>
+    <details class="inbox">
+      <summary>{t('Buka kotak masuk uji','Open test inbox')}</summary>
+      <p>{t('Kode simulasi','Simulated code')} <strong id="receipt"></strong></p>
+      <button class="text-link" type="button" id="fill-code">{t('Gunakan kode','Use code')}</button>
+    </details>
+    <form class="fields" id="verify">
+      <label>{t('Kode verifikasi','Verification code')}
+       <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6" minlength="6" aria-describedby="expires"/>
+      </label>
+      <p id="expires" class="notice"></p>
+      <button class="action primary" id="confirm-code"><Icon name="check" size={18}/>{t('Verifikasi dan lanjutkan','Verify and continue')}</button>
+      <button class="plain" type="button" id="resend">{t('Kirim ulang kode','Resend code')}</button>
+    </form>
+   </div>:
+   <div id="access" hidden>
+    <form class="fields" id="identify">
+     {register&&<div>
+      <label class="tick"><input type="checkbox" required id="accept"/>{t('Saya menyetujui syarat penggunaan dan telah membaca kebijakan privasi.','I accept the terms of use and have read the privacy policy.')}</label>
+      <div class="group legal-links"><a class="text-link" href={u.terms} target="_blank" rel="noopener">{t('Syarat penggunaan','Terms of use')}</a><a class="text-link" href={u.privacy} target="_blank" rel="noopener">{t('Privasi','Privacy')}</a></div>
+     </div>}
+     <button class="action" id="google" type="button" aria-haspopup="dialog">{t('Lanjutkan dengan Google','Continue with Google')} · {t('uji','test')}</button>
+     <p class="rule">{t('atau lewat email','or use email')}</p>
+     <label>{address}
+       <input required type="email" id="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="54" placeholder="kincir@example.test" aria-describedby="address-note"/>
+     </label>
+     <p id="address-note" class="notice">{hint}</p>
+     <button id="request-code" class="action primary"><Icon name="mail" size={18}/>{t('Kirim kode uji','Send test code')}</button>
+    </form>
+    {!register&&<details class="legacy">
+     <summary>{t('Masuk dengan kunci uji lama','Use a legacy test key')}</summary>
+     <form id="existing" class="fields">
+      <label>{t('Kunci akses lama','Legacy access key')}<input type="password" id="saved-key" minlength="43" maxlength="43" required autocomplete="off"/></label>
+      <button class="action">{t('Minta kode uji','Request test code')}</button>
+     </form>
+    </details>}
+    <dialog id="google-choice" aria-labelledby="google-title">
+     <h2 id="google-title">{t('Google simulasi','Simulated Google')}</h2>
+     <p>{t('Pilih identitas rekaan untuk browser ini. Tidak ada koneksi ke akun Google Anda.','Choose a fictional identity for this browser. No connection is made to your Google account.')}</p>
+     <form id="google-form" class="fields">
+       <label>{address}<input type="email" required id="google-email" maxlength="54" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kincir@example.test"/></label>
+       <p class="notice">{hint}</p>
+       <button class="action primary">{register?t('Daftar dengan identitas uji','Register with test identity'):t('Masuk dengan identitas uji','Sign in with test identity')}</button>
+       <button type="button" id="close-google" class="plain">{t('Batal','Cancel')}</button>
+     </form>
+    </dialog>
+   </div>}
+  <div class="flow-links">
+   <a class="text-link" id="switch-mode" href={register||verify?u.login:u.register}>{register?t('Sudah punya akun? Masuk','Already registered? Sign in'):verify?t('Ubah email atau metode masuk','Change email or sign-in method'):t('Belum punya akun? Daftar','New here? Register')}</a>
+   {verify&&<a id="new-user" class="text-link" href={u.register}>{t('Daftar','Register')}</a>}
+   <a class="text-link" href={u.gallery}>{t('Kembali ke galeri gratis','Return to the free gallery')}</a>
+  </div>
+ </main>
+ <script>import '../scripts/access'</script>
+</Site>

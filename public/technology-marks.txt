@@ -1,0 +1,53 @@
+UI/UX Guide | Technology marks
+
+Monochrome SVG paths identify software used in the gallery. Trademarks belong
+to their respective owners. Inclusion does not imply endorsement. All other
+line icons illustrate the tools' functions and are not official brand marks.
+
+Simple Icons 16.41.0, CC0 collection (individual brand rights still apply)
+https://github.com/simple-icons/simple-icons/tree/16.41.0/icons
+HTML5, JavaScript, GSAP, Anime.js, SVG.js, Matter.js, LottieFiles, Three.js,
+WebGL, WebGPU, Babylon.js
+https://www.w3.org/html/logo/
+https://gsap.com/brand/
+https://www.khronos.org/legal/trademarks
+WebGPU logo by the W3C GPU for the Web Community Group, used in monochrome.
+https://www.w3.org/2023/02/webgpu-logos.html
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Motion via SVGL https://svgl.app/library/motion.svg
+PixiJS via Devicon https://github.com/devicons/devicon/tree/master/icons/pixijs
+AutoAnimate https://auto-animate.formkit.com/assets/favicon-C1f1LLf8.svg
+Mo.js https://mojs.github.io/assets/img/logo.svg
+Theatre.js https://www.theatrejs.com/logo-black.svg
+Lenis https://lenis.dev/
+Barba.js https://barba.js.org/
+React Spring https://react-spring.dev/
+Locomotive Scroll https://scroll.locomotive.ca/assets/images/favicons/safari-pinned-tab.svg
+Sal.js https://mciastek.github.io/sal/website/images/logo.svg
+
+MIT License
+
+JavaScript logo, Copyright (c) 2011 Christopher Williams
+https://github.com/voodootikigod/logo.js
+Devicon, Copyright (c) 2015 konpa
+SVGL, Copyright (c) 2022 Pablo Hdez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

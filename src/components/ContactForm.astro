@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro'
+import {gallery} from '../lib/data'
+import {choose,type Locale} from '../lib/shared'
+interface Props{lang:Locale;correction?:boolean}
+const {lang,correction=false}=Astro.props,t=choose(lang)
+const {entries}=await gallery(lang)
+const topics=[['question',t('Pertanyaan umum','General question')],['correction',t('Koreksi contoh','Example correction')],['account',t('Akun','Account')],['billing',t('Tagihan','Billing')],['privacy',t('Privasi','Privacy')],['license',t('Lisensi','License')]] as const
+---
+<form id="report" data-correction={correction?'yes':'no'} hidden>
+ <label hidden={correction}>{t('Topik','Topic')}
+  <select id="topic">{topics.map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
+ </label>
+ <label id="subject-label">{t('Contoh terkait','Related example')}
+  <select id="subject">
+   <option value="guide">{t('Situs atau galeri','Website or gallery')}</option>
+   {entries.map(({detail:d,version})=><option value={d.id} data-version={version} data-engines={d.implementations.map(impl=>impl.engine+':'+impl.revision).join(',')}>{d.name} · {d.title}</option>)}
+  </select>
+ </label>
+ <label id="tech-label" hidden>{t('Teknologi','Technology')}<select id="tech"></select></label>
+ <label>{t('Catatan tanpa data pribadi','Note without personal details')}
+  <textarea id="note" rows="5" required maxlength="1400" aria-describedby="warning"></textarea>
+ </label>
+ <p class="notice" id="warning">{t('Jangan sertakan kode masuk, nomor kartu, tautan presentasi, atau data klien.','Leave out sign-in codes, card numbers, presentation links, and client data.')}</p>
+ <div class="group"><button class="action primary" type="submit"><Icon name="download" size={18}/>{t('Unduh catatan (.txt)','Download note (.txt)')}</button><button class="icon-btn" id="copy-note" type="submit" aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button></div>
+ <p role="status" id="report-status"></p>
+ <textarea id="note-copy" readonly hidden aria-label={t('Salin catatan secara manual','Copy the note manually')}></textarea>
+</form>
+<noscript><p>{t('Sertakan URL contoh, kendala dan perangkat yang digunakan. Aktifkan JavaScript untuk mengunduh catatan.','Include the example URL, issue, and device. Enable JavaScript to download a note.')}</p></noscript>
+<script>
+ import {el,t,lang,resetCopy,copyText} from '../scripts/dom'
+ import {routes,engines} from '../lib/shared'
+ const form=el<HTMLFormElement>('#report'),topic=el<HTMLSelectElement>('#topic'),choice=el<HTMLSelectElement>('#subject'),tech=el<HTMLSelectElement>('#tech')
+ const note=el<HTMLTextAreaElement>('#note'), status=el('#report-status'), fallback=el<HTMLTextAreaElement>('#note-copy')
+ const alternate=el<HTMLAnchorElement>('[data-lang]')
+ const query=new URLSearchParams(location.search)
+ const valid=(select:HTMLSelectElement,value:string|null)=>{if(value&&[...select.options].some(o=>o.value===value)) select.value=value}
+ if(form.dataset.correction==='no')valid(topic,query.get('topic'))
+ valid(choice,query.get('example'))
+ function reflect(){
+   const selected=choice.selectedOptions[0]!
+   const show=['question','correction','license'].includes(topic.value)
+   el('#subject-label').hidden=!show
+   el('#tech-label').hidden=!show||!selected.dataset.engines
+   const params=new URLSearchParams()
+   if(form.dataset.correction!=='yes')params.set('topic',topic.value)
+   else alternate.hash='correction'
+   if(show&&selected.dataset.engines){
+     params.set('example',choice.value)
+     params.set('impl',tech.value)
+   }
+   alternate.search=params.toString()
+ }
+ function variants(){
+   const values=choice.selectedOptions[0]?.dataset.engines?.split(',')||[]
+   tech.replaceChildren(...values.map(item=>{
+     const [key='',hash]=item.split(':')
+     const option=new Option(engines[key]||key,key)
+     option.dataset.hash=hash
+     return option
+   }))
+   valid(tech,query.get('impl'))
+   reflect()
+ }
+ variants()
+ form.hidden=false
+ choice.onchange=variants
+ tech.onchange=topic.onchange=reflect
+ form.oninput=()=>{resetCopy(el('#copy-note'));note.setCustomValidity('');status.textContent='';fallback.hidden=true}
+ form.onsubmit=async event=>{
+   event.preventDefault()
+   if(!note.value.trim()){
+     note.setCustomValidity(t('Tuliskan catatan terlebih dahulu.','Enter a note first.'))
+     note.reportValidity()
+     return
+   }
+   const selected=choice.selectedOptions[0]!
+   const show=!el('#subject-label').hidden
+   const id=show?choice.value:'guide'
+   const url=show&&selected.dataset.version?routes(lang).detail(id,'preview',tech.value):routes(lang).root
+   const label=t('Belum terkirim','Not sent')
+   const text=['UI/UX Guide · '+label,topic.selectedOptions[0]?.textContent,show?selected.textContent:'',url,
+      show?selected.dataset.version:'',show?tech.selectedOptions[0]?.dataset.hash:'','',note.value.trim()].join('\n')
+   if(event.submitter?.id==='copy-note'){
+     fallback.hidden=true
+     status.textContent=''
+     const result=await copyText(event.submitter,text)
+     if(result==='copied')status.textContent=t('Catatan disalin. Belum terkirim.','Note copied. Not sent.')
+     else if(result==='manual'){
+       fallback.hidden=false
+       fallback.value=text
+       fallback.focus()
+       fallback.select()
+       status.textContent=t('Salin catatan secara manual. Belum terkirim.','Copy the note manually. Not sent.')
+     }
+     return
+   }
+   resetCopy(el('#copy-note'))
+   fallback.hidden=true
+   const file=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+   const download=document.createElement('a')
+   download.href=file
+   download.download='guide-'+id+'-'+lang+'.txt'
+   download.click()
+   window.setTimeout(()=>URL.revokeObjectURL(file),15000)
+   status.textContent=t('Unduhan dimulai. Catatan belum terkirim.','Download started. Note not sent.')
+ }
+</script>
+<style>
+ form{display:grid;gap:1rem;max-width:30rem}
+ textarea,select{display:block;margin-top:.4rem;width:100%;font-size:1rem;font-weight:400}
+ textarea{resize:vertical}
+ label{min-width:0;font-weight:500}
+ button{max-width:100%}
+</style>

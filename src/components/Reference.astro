@@ -1,0 +1,77 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import {choose,routes,other,type Locale} from '../lib/shared'
+import '../styles/reference.css'
+interface Props{lang:Locale;section:'docs'|'api';title:string;intro:string;headings:Record<string,string>}
+const {lang,section,title,intro,headings}=Astro.props
+const t=choose(lang),u=routes(lang)
+const label=t('Di halaman ini','On this page')
+const sibling=section==='api'?[u.docs,t('Dokumentasi','Documentation')]:[u.api,t('Referensi API','API reference')]
+const links=Object.entries(headings)
+---
+<Site {lang} {section} title={title+' | UI/UX Guide'} description={intro} canonical={u[section]} alternate={routes(other(lang))[section]}>
+ <main id="content" class="reference">
+  <aside>
+   <nav class="toc" aria-label={label}>
+    <p>{label}</p>
+    <ul>{links.map(([id,name])=><li><a href={'#'+id}>{name}</a></li>)}</ul>
+    <a class="related" href={sibling[0]}><Icon name={section==='api'?'pages':'code'} size={18}/>{sibling[1]}</a>
+   </nav>
+   <details class="compact-toc">
+    <summary><span>{label}</span><Icon name="down" size={16}/></summary>
+    <nav aria-label={label}>{links.map(([id,name])=><a href={'#'+id}>{name}</a>)}</nav>
+   </details>
+  </aside>
+  <article>
+    <h1>{title}</h1>
+    <p class="intro">{intro}</p>
+    <slot/>
+    <nav class="cross-links" aria-label={t('Baca juga','See also')}>
+     <a class="action primary" href={u.gallery}><Icon name="grid" size={18}/>{t('Buka galeri','Open gallery')}</a>
+     <a class="action" href={sibling[0]}>{sibling[1]}</a>
+    </nav>
+  </article>
+ </main>
+</Site>
+<script>
+ import {el,all} from '../scripts/dom'
+ const compact=el<HTMLDetailsElement>('.compact-toc')
+ const mast=el('.mast')
+ const headings=all('article h2[id]')
+ const navigation=all<HTMLAnchorElement>('.reference aside a[href^="#"]')
+ const language=el<HTMLAnchorElement>('[data-lang]')
+ function translation(){
+   language.hash=headings.some(h=>'#'+h.id===location.hash)?location.hash:''
+ }
+ translation()
+ window.addEventListener('hashchange',translation)
+ let selected=''
+ function highlight(){
+   const next=headings.findLast(h=>h.getBoundingClientRect().top<=Math.max(mast.offsetHeight+30,Math.min(innerHeight*.26,176)))||headings[0]
+   if(!next||next.id===selected)return
+   selected=next.id
+   for(const a of navigation){
+     if(a.hash==='#'+selected)a.setAttribute('aria-current','location')
+     else a.removeAttribute('aria-current')
+   }
+ }
+ let scheduled=false
+ function refresh(){
+   if(scheduled)return
+   scheduled=true
+   requestAnimationFrame(()=>{scheduled=false;highlight()})
+ }
+ highlight()
+ window.addEventListener('scroll',refresh,{passive:true})
+ window.addEventListener('resize',refresh)
+ compact.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&compact.open){
+    compact.open=false
+    el('summary',compact).focus()
+   }
+ })
+ compact.addEventListener('click',event=>{
+   if((event.target as Element).closest('a'))compact.open=false
+ })
+</script>

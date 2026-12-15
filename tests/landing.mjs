@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { context, launch, site } from './browser.mjs'
+import { engines } from '../examples/engines.mjs'
+
+const browser = await launch()
+const actions = []
+async function inspect(lang, width) {
+  const touch = width < 900
+  const { ctx, page, errors } = await context(browser, width, touch ? 844 : 900, { hasTouch: touch })
+  const root = `/${lang}`
+  const open = async () => {
+    const response = await page.goto(root)
+    assert.equal(response.status(), 200)
+    await page.waitForSelector('.hero-buttons a[data-gallery]')
+  }
+  const activate = (target) => (touch ? target.tap() : target.click())
+  const record = (control, result) => actions.push({ lang, width, control, result })
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push([r.status(), new URL(r.url()).pathname])
+  })
+  try {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text) => {
+            window.copied = text
+          },
+        },
+      }),
+    )
+    await open()
+    const buttons = page.locator('button:visible')
+    assert.equal(await buttons.count(), 1)
+    assert.equal(
+      await page.locator('.hero button, .hero [href="#categories"], .hero details').count(),
+      0,
+    )
+    assert.equal(await page.locator('.hero-buttons a').count(), 2)
+    const [heading, intro] =
+      lang === 'id'
+        ? [
+            'Setiap interaksi punya cerita di balik kode.',
+            'Jelaskan efek yang kamu lihat. Temukan namanya dan cara membuatnya.',
+          ]
+        : [
+            'Every interaction tells a story in code.',
+            'Describe the effect you saw. Learn what it’s called and how to build it.',
+          ]
+    const title = page.getByRole('heading', { level: 1, name: heading, exact: true })
+    assert.equal(await title.count(), 1)
+    assert.equal(
+      (await title.innerText()).replace(/\s+/g, ' '),
+      heading.replace(/(kode|code)\.$/, '</>.'),
+    )
+    assert.equal(await title.locator('em').innerText(), lang === 'id' ? 'interaksi' : 'interaction')
+    assert.equal((await page.locator('.message p').innerText()).replace(/\s+/g, ' '), intro)
+    assert.equal(await page.locator('.artwork .float:visible').count(), touch ? 4 : 6)
+    assert.equal(await title.locator('.trace[aria-hidden=true]').count(), 1)
+    assert.equal(await title.locator('code').innerText(), '</>')
+    const examples = await page
+      .locator('.pick,.try-more a')
+      .evaluateAll((nodes) => nodes.map((n) => n.pathname))
+    assert.equal(new Set(examples).size, 9)
+    assert.deepEqual(
+      await page
+        .locator('.hero-buttons [data-icon]')
+        .evaluateAll((nodes) => nodes.map((n) => n.dataset.icon)),
+      ['forward', 'pages'],
+    )
+    assert.equal(await page.locator('.hero .search-bar, .hero iframe').count(), 0)
+    await page.evaluate(() => document.fonts.ready)
+    const layout = await page.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+      return {
+        viewport: innerHeight,
+        tech: rect('.technologies').bottom,
+        hero: rect('.hero').bottom,
+        examples: rect('.featured').top,
+      }
+    })
+    assert.equal(Math.round(layout.hero), layout.viewport)
+    assert.equal(Math.round(layout.examples), layout.viewport)
+    assert.ok(layout.tech <= layout.examples + 1)
+    const strip = page.locator('.hero .technologies')
+    assert.equal(await strip.locator('a,button,[role=button]').count(), 0)
+    const labels = strip.locator('ul:not([aria-hidden]) li')
+    assert.deepEqual(
+      await labels.locator('span:first-of-type').allTextContents(),
+      Object.values(engines),
+    )
+    assert.equal(await strip.getByRole('listitem').count(), Object.keys(engines).length)
+    assert.ok(
+      await labels.evaluateAll((items) =>
+        items.every((item) => {
+          const svg = item.querySelector('svg[aria-hidden=true]')
+          return svg && svg.getBBox().width > 4 && svg.getBoundingClientRect().height > 16
+        }),
+      ),
+    )
+    await page.waitForSelector('.technologies[data-running]')
+    const track = strip.locator('.technology-track')
+    const x = () => track.evaluate((el) => el.getBoundingClientRect().left)
+    const initialX = await x()
+    await page.waitForFunction(
+      (left) => document.querySelector('.technology-track').getBoundingClientRect().left < left - 3,
+      initialX,
+    )
+    assert.ok(
+      await track.evaluate((el) => {
+        const [first, second] = el.children
+        return (
+          first.innerHTML === second.innerHTML &&
+          first.getBoundingClientRect().width === el.getBoundingClientRect().width / 2 &&
+          second.getAttribute('aria-hidden') === 'true'
+        )
+      }),
+    )
+    if (touch) await strip.tap()
+    else {
+      await strip.hover()
+      await page.waitForFunction(
+        () => document.querySelector('.technology-track').getAnimations()[0]?.playState === 'paused',
+      )
+      await page.mouse.move(5, 5)
+      await strip.focus()
+    }
+    await page.waitForSelector('.technologies:focus:not([data-auto])')
+    const start = await strip.evaluate((el) => el.scrollLeft)
+    await strip.press('ArrowRight')
+    await page.waitForFunction((x) => document.querySelector('.technologies').scrollLeft > x, start)
+    await strip.press('Space')
+    await page.keyboard.press('Tab')
+    assert.equal(await strip.locator('ul').count(), 1)
+    await strip.press('Space')
+    await page.keyboard.press('Tab')
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.waitForSelector('.technologies[data-running]')
+    record('technology strip', 'scroll, pause, resume, single accessible list')
+    // Astro may insert the bundled hero script between the two sections.
+    assert.equal(await page.locator('main > .hero ~ section.featured .pick').count(), 3)
+    assert.equal(await page.locator('.topics a svg.specimen[aria-hidden=true]').count(), 4)
+    assert.equal(await page.locator('.topics a p[lang=en]').count(), 4)
+    await page.evaluate(() => {
+      const path = document.querySelector('.pen path')
+      window.strokes = 0
+      new MutationObserver(() => {
+        if (path.hasAttribute('d')) window.strokes++
+      }).observe(path, { attributes: true, attributeFilter: ['d'] })
+    })
+    const pointer = () => page.mouse.move(width * 0.51, 150, { steps: 8 })
+    if (!touch) {
+      const target = page.locator('.float').first()
+      const before = await target.boundingBox()
+      await page.mouse.move(125, 240)
+      await pointer()
+      await page.waitForFunction(() => window.strokes > 0)
+      assert.deepEqual(await target.boundingBox(), before)
+      const pen = page.locator('.pen')
+      assert.equal(await pen.evaluate((el) => getComputedStyle(el).pointerEvents), 'none')
+      await page.waitForFunction(() => !document.querySelector('.pen path').hasAttribute('d'))
+      await page.mouse.move(155, 320)
+      await page.mouse.move(8, 8)
+      assert.equal(await page.locator('.pen path').getAttribute('d'), null)
+      assert.equal(
+        await page.locator('.artwork').evaluate((el) => el.style.getPropertyValue('--dx')),
+        '',
+      )
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const strokes = await page.evaluate(() => window.strokes)
+      await pointer()
+      assert.equal(await page.evaluate(() => window.strokes), strokes)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+    } else {
+      await page.locator('#intro-title').tap()
+      assert.equal(new URL(page.url()).pathname, root)
+      assert.equal(await page.evaluate(() => window.strokes), 0)
+    }
+    const rows = page.locator('.topics a')
+    if (touch) await page.locator('.topics').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const names = ['traverse', 'turn', 'reach', 'scrub']
+    for (const [index, name] of names.entries()) {
+      const row = rows.nth(index)
+      if (touch) {
+        await row.scrollIntoViewIfNeeded()
+        await page.waitForFunction(
+          (i) => document.querySelectorAll('.topics a')[i].hasAttribute('data-peek'),
+          index,
+        )
+      } else {
+        await row.hover()
+        assert.ok(
+          await row.evaluate(
+            (el, animationName) =>
+              el.getAnimations({ subtree: true }).some((a) => a.animationName === animationName),
+            name,
+          ),
+        )
+      }
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForFunction(() => document.querySelector('.topics').hasAttribute('data-still'))
+    await page.waitForSelector('.technologies:not([data-auto])')
+    assert.equal(await strip.locator('ul').count(), 1)
+    assert.equal(await track.evaluate((el) => el.getAnimations().length), 0)
+    assert.equal(
+      await rows
+        .first()
+        .evaluate(
+          (el) => el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation).length,
+        ),
+      0,
+    )
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    console.log(
+      lang,
+      width,
+      'full viewport, fixed links, cursor behavior, four category previews and motion preferences',
+    )
+    const copy = page.locator('.code-band button')
+    await activate(copy)
+    await page.waitForFunction(() => !!window.copied)
+    assert.equal(await page.evaluate(() => window.copied), await page.textContent('.code-band pre code'))
+    record(await copy.getAttribute('aria-label'), 'styles.css')
+    // Enumerate the controls of this layout, including folded menus, before following each link.
+    const list = await page.locator('a[href]').evaluateAll((links) =>
+      links.flatMap((link, index) => {
+        if (link.hidden) return []
+        const group = link.closest('details')
+        if (!(group || link).getClientRects().length) return []
+        return [
+          {
+            index,
+            group: group?.className,
+            label:
+              link.getAttribute('aria-label') ||
+              link.textContent.trim().replace(/\s+/g, ' ').slice(0, 64),
+            href: link.href,
+            skip: link.matches('.skip'),
+          },
+        ]
+      }),
+    )
+    assert.equal(list.filter((a) => a.group === 'more-topics').length, 16)
+    assert.equal(list.filter((a) => a.group?.includes('language')).length, 1)
+    assert.ok(list.length > 65)
+    for (const { index, group, label, href, skip } of list) {
+      await open()
+      const link = page.locator('a[href]').nth(index)
+      const expected = new URL(href)
+      assert.equal(expected.origin, site)
+      if (group) {
+        const summary = link.locator('xpath=ancestor::details/summary')
+        await activate(summary)
+        assert.equal(await summary.evaluate((s) => s.parentElement.open), true)
+      }
+      if (skip) await link.focus()
+      assert.ok(await link.isVisible(), label)
+      assert.equal(await link.evaluate((a) => getComputedStyle(a).textDecorationLine), 'none')
+      if (skip) await link.press('Enter')
+      else await activate(link)
+      await page.waitForURL((url) => url.pathname === expected.pathname)
+      if (expected.hash === '#search')
+        await page.waitForFunction(() => document.activeElement.id === 'search')
+      else if (expected.hash) await page.waitForURL(href)
+      if (expected.searchParams.get('tab') === 'code') {
+        await page.waitForSelector('#zip:visible')
+        assert.equal(await page.inputValue('#implementation'), expected.searchParams.get('impl'))
+        assert.equal(await page.locator('iframe').count(), 0)
+      }
+      assert.equal(await page.getAttribute('html', 'lang'), expected.pathname.split('/')[1])
+      assert.equal(await page.locator('main h1').count(), 1, href)
+      if (group) assert.equal(await page.locator('details.dropdown[open]').count(), 0)
+      record(group ? `${group} / ${label}` : label, expected.pathname + expected.search + expected.hash)
+    }
+    assert.deepEqual(errors, [])
+    console.log(lang, width, list.length, 'links, 1 copy button, menus and no text underlines')
+  } finally {
+    await ctx.close()
+  }
+}
+try {
+  for (const lang of ['id', 'en']) for (const width of [1440, 390]) await inspect(lang, width)
+} finally {
+  await browser.close()
+  mkdirSync('test-results', { recursive: true })
+  writeFileSync('test-results/landing-actions.json', JSON.stringify(actions, null, 2) + '\n')
+}

@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro'
+import Site from '../layouts/Site.astro'
+import {choose,other,routes,type Locale} from '../lib/shared'
+interface Props {lang:Locale;status:404|500}
+const {lang,status}=Astro.props
+const t=choose(lang),u=routes(lang)
+const title=status===404?t('Halaman tidak ditemukan','Page not found'):t('Halaman belum bisa dimuat','Page unavailable')
+const description=status===404?t('Periksa alamat atau cari pola yang Anda butuhkan di galeri.','Check the address or search the gallery for a pattern.'):t('Coba muat ulang. Untuk pembayaran, periksa pesanan yang sama sebelum mencoba lagi.','Try reloading. For payments, check the existing order before trying again.')
+---
+<Site {lang} title={status+' · '+title+' | UI/UX Guide'} section="error" {description} noindex alternate={routes(other(lang)).root+'/'+status} canonical={u.root+'/'+status}>
+ <main class="reader" id="content">
+  <p class="number">{status===500&&<Icon name="alert" size={24}/>}{status}</p>
+  <h1>{title}</h1>
+  <p class="lead">{description}</p>
+  <div class="group">
+   {status===500&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
+   <a class:list={['action',{primary:status===404}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
+   <a class="plain" href={u.root}>{t('Beranda','Home')}</a>
+  </div>
+ </main>
+</Site>
+<style>
+.reader{max-width:60rem}
+.number{display:flex;align-items:center;gap:.65rem;font-size:clamp(4rem,12vw,6rem);color:var(--accent);letter-spacing:-.04em;font-weight:600;line-height:1.05;margin-bottom:1.5rem}
+</style>

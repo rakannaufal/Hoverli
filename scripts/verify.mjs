@@ -1,0 +1,396 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
+import { unzipSync } from 'fflate'
+import sharp from 'sharp'
+import { routes, PAGE_SIZE, zipFor, imageFor } from '../src/lib/shared.ts'
+
+import { expected } from '../tests/catalog-release.mjs'
+import { unpackIndex } from '../src/lib/search-index.mjs'
+
+const out = 'dist/client'
+const bytes = (path) => readFileSync(path)
+const read = (path) => bytes(path).toString('utf8')
+const json = (path) => JSON.parse(read(path))
+const sha = (data) => createHash('sha256').update(data).digest('hex')
+const revision = (data) => sha(data).slice(0, 12)
+const site = new URL(process.env.PUBLIC_SITE_URL || 'http://localhost:4321')
+const demos = new URL(process.env.PUBLIC_PREVIEW_URL || 'http://127.0.0.1:4322')
+const indexable =
+  process.env.PUBLIC_INDEXABLE === '1' &&
+  site.protocol === 'https:' &&
+  !['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)
+const { termFiles, indexFiles, total, readings } = json('.generated/config.json')
+const entries = json('.generated/examples.json')
+const locales = ['id', 'en']
+const indexes = Object.fromEntries(
+  locales.map((lang) => [lang, unpackIndex(json(out + indexFiles[lang]), lang)]),
+)
+const data = indexes.id
+const byCategory = data.toSorted((a, b) => a.letter.localeCompare(b.letter))
+const positions = new Map(byCategory.map((row, index) => [row.id, index]))
+const record = {
+  examples: data.length,
+  patterns: new Set(data.map((row) => row.id.slice(0, -1))).size,
+  categories: new Set(data.map((row) => row.letter)).size,
+  terms: total,
+  implementations: {},
+  packages: 0,
+  html: 0,
+  links: 0,
+  scanned: 0,
+}
+const html = (path) =>
+  path === '/404' ? '/404.html' : path === '/' ? '/index.html' : path + '/index.html'
+const map = [...read(out + '/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => {
+  const target = new URL(match[1])
+  assert.equal(target.origin, site.origin)
+  assert.ok(!target.search && !target.hash)
+  return target.pathname
+})
+const approved = ['/']
+const privateRoutes = new Set()
+const required = []
+const assets = new Set([
+  '/favicon.svg',
+  '/favicon.ico',
+  '/chevron-down.svg',
+  '/no-script.css',
+  '/technology-marks.txt',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/art/controls.webp',
+  '/art/controls.webp.json',
+  '/fonts/plus-jakarta-sans-latin.woff2',
+  '/fonts/OFL.txt',
+])
+const asset = out + '/art/controls.webp'
+const sprite = await sharp(asset).metadata()
+assert.equal(sprite.width, 6 * sprite.height)
+assert.ok(sprite.hasAlpha && sprite.width === 1248)
+assert.ok(bytes(asset).length <= 36 * 1024)
+assert.match(json(asset + '.json').prompt, /scripts\/art\/controls\.py/)
+assert.equal(
+  sha(bytes(out + '/fonts/plus-jakarta-sans-latin.woff2')),
+  '153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79',
+)
+assert.equal(
+  sha(bytes(out + '/fonts/OFL.txt')),
+  'e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af',
+)
+const headers = new Map(
+  json('dist/_headers.json').map((group) => [
+    group.pathname,
+    group.headers.find((h) => h.key.toLowerCase() === 'content-security-policy')?.value,
+  ]),
+)
+const titles = new Set()
+const allFiles = new Set()
+const secretPattern =
+  /-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|rk_live_|xox[baprs]-|AKIA[A-Z0-9]{8})[a-zA-Z0-9_-]{12,}|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/
+const listFiles = (dir) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => {
+      assert.ok(entry.isFile(), 'Unexpected symlink or special file in ' + dir)
+      return join(entry.parentPath, entry.name)
+    })
+function scan(path, content) {
+  record.scanned++
+  assert.ok(!secretPattern.test(content), 'Review possible secret in ' + path)
+}
+for (const path of json('.generated/release.json')) {
+  if (path.startsWith('public/')) {
+    assets.add(path.slice(6))
+    assert.equal(sha(bytes(path)), sha(bytes(out + path.slice(6))), path)
+  }
+}
+for (const lang of locales) {
+  const u = routes(lang)
+  const indexFile = indexFiles[lang]
+  assert.ok(indexFile.includes(revision(bytes(out + indexFile))))
+  const localized = indexes[lang]
+  assert.deepEqual(
+    localized.map((s) => s.id),
+    data.map((s) => s.id),
+  )
+  const localEntries = entries.filter((e) => e.detail.locale === lang)
+  for (const [i, row] of localized.entries()) {
+    assert.equal(row.copy[lang].version, localEntries[i].version)
+    assert.deepEqual(
+      row.copy[lang].revisions,
+      localEntries[i].detail.implementations.map((impl) => impl.revision),
+    )
+  }
+  const terms = json(out + termFiles[lang])
+  const patterns = new Set(entries.filter((e) => e.detail.locale === lang).map((e) => e.detail.pattern))
+  const textOnly = terms.filter(([id]) => !patterns.has(id))
+  assert.equal(textOnly.length, readings)
+  assert.equal(patterns.size + readings, total)
+  assert.equal(terms.length, total)
+  assert.equal(new Set(terms.map((term) => term[0])).size, total)
+  assert.ok(
+    terms.every(
+      (term) =>
+        term.length === (patterns.has(term[0]) ? 3 : 6) &&
+        term.every((value) => typeof value === 'string' && value.trim()),
+    ),
+  )
+  assert.ok(termFiles[lang].includes(revision(bytes(out + termFiles[lang]))))
+  assert.deepEqual(
+    json(out + indexFile).facts,
+    terms.filter(([id]) => patterns.has(id)),
+  )
+  for (const path of [indexFile, termFiles[lang]]) {
+    assert.ok(gzipSync(bytes(out + path), { level: 9 }).length <= 160 * 1024, path)
+  }
+  for (const letter of new Set(data.map((row) => row.letter))) {
+    const count =
+      Math.ceil(data.filter((row) => row.letter === letter).length / PAGE_SIZE) +
+      Math.ceil(textOnly.filter(([id]) => id[0] === letter).length / PAGE_SIZE)
+    for (let page = 2; page <= count; page++) approved.push(u.category(letter, page))
+  }
+  required.push(
+    u.root,
+    u.docs,
+    u.api,
+    ...(data.length ? [u.gallery] : []),
+    u.about,
+    u.faq,
+    u.contact,
+    u.privacy,
+    u.terms,
+    u.license,
+    u.help,
+    u.pro,
+    ...[...new Set(data.map((row) => row.letter))].map((letter) => u.category(letter)),
+    ...data.map((row) => u.detail(row.id)),
+  )
+  for (const path of [u.account, u.login, u.register, u.verify, u.checkout, u.status]) {
+    approved.push(path)
+    privateRoutes.add(path)
+  }
+  for (
+    let page = 2;
+    page <= Math.ceil(data.length / PAGE_SIZE) + Math.ceil(readings / PAGE_SIZE);
+    page++
+  )
+    approved.push(u.list(page))
+}
+assert.equal(entries.length, data.length * 2)
+for (const lang of locales) {
+  const localized = entries.filter((e) => e.detail.locale === lang)
+  const modes = Object.fromEntries(
+    ['interactive', 'auto', 'static'].map((mode) => [
+      mode,
+      localized.filter((e) => e.detail.previewMode === mode).length,
+    ]),
+  )
+  for (const [mode, ids] of Object.entries(expected)) {
+    const actual = localized
+      .filter((e) => e.detail.previewMode === mode)
+      .map((e) => e.detail.id)
+      .sort()
+    assert.deepEqual(actual, ids, lang + ' ' + mode + ' playback inventory')
+  }
+  assert.equal(
+    Object.values(modes).reduce((sum, count) => sum + count, 0),
+    localized.length,
+  )
+  record.playback = modes
+}
+assert.equal(privateRoutes.size, 12)
+assert.equal(new Set(entries.map((e) => e.id)).size, entries.length)
+assert.equal(new Set(required).size, required.length)
+assert.deepEqual([...map].sort(), [...required].sort(), 'Sitemap must match the bilingual catalog')
+approved.push(...required)
+const routesByPath = new Set(approved)
+const htmlFiles = new Set(approved.map((path) => html(path)))
+const robots = read(out + '/robots.txt')
+assert.equal(/^Disallow: \/$/m.test(robots), !indexable)
+if (indexable) assert.ok(robots.includes('Sitemap: ' + new URL('/sitemap.xml', site)))
+for (const file of listFiles(out)) {
+  const name = '/' + relative(out, file)
+  assert.ok(
+    assets.has(name) || /^\/_astro\/[\w.-]+\.(?:js|css)$/.test(name) || htmlFiles.has(name),
+    'Not in the release list: ' + name,
+  )
+  allFiles.add(name)
+  if (/\.(?:js|css|xml|svg|html|json|txt)$/.test(file)) {
+    const body = read(file)
+    scan(file, body)
+    assert.ok(
+      !/\/Users\/|\.local\/sandbox\.json|cluster-key|\/outputs\/|\/references\/|\.env\.local|guide_init|guide_test|GUIDE_SANDBOX|XENDIT_SECRET_KEY|BETTER_AUTH_SECRET/.test(
+        body,
+      ),
+      'Review private content in ' + file,
+    )
+  }
+}
+for (const dir of ['scripts', 'src', 'examples', 'tests', 'dist/server', '.preview']) {
+  for (const file of listFiles(dir))
+    if (/\.(?:ts|mjs|js|astro|html|sql|py|css)$/.test(file)) scan(file, read(file))
+}
+for (const asset of assets) assert.ok(allFiles.has(asset), asset)
+for (const path of approved) {
+  const body = read(out + html(path))
+  record.html++
+  assert.equal((body.match(/<header class="mast">/g) || []).length, 1, path)
+  for (const name of ['globe', 'menu', 'search'])
+    assert.ok(body.includes('data-icon="' + name + '"'), path + ' missing ' + name)
+  for (const [, tag, content] of body.matchAll(
+    /<(button|a|summary)\b([^>]*class="[^"]*\bicon-btn\b[^"]*"[^>]*)>/g,
+  )) {
+    assert.match(content, /aria-label="[^"]+"/, path + ' ' + tag)
+    assert.match(content, /title="[^"]+"/, path + ' ' + tag)
+  }
+  assert.doesNotMatch(body, /\/art\/sea-/)
+  assert.doesNotMatch(body, /href="\/(?:id\/kamus|en\/glossary)/)
+  const home = path === '/' || path === '/id' || path === '/en'
+  assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, home ? 6 : 0, path)
+  assert.doesNotMatch(body, /\b2[.,]?000\s+(?:istilah|(?:design and animation )?terms)\b/i, path)
+  assert.equal((body.match(/href="\/fonts\/plus-jakarta-sans-latin\.woff2"/g) || []).length, 1, path)
+  if (home) {
+    assert.match(body, /class="weave"/)
+    assert.equal((body.match(/class="float"/g) || []).length, 6)
+    assert.ok(
+      body.includes('href="/fonts/plus-jakarta-sans-latin.woff2"') && body.includes('position: sticky'),
+    )
+  }
+  const primary = path === '/' ? '/id' : path
+  const noindex = privateRoutes.has(path)
+  const csp = headers.get(path)
+  assert.ok(
+    csp?.includes("default-src 'none'") &&
+      csp.includes('frame-src ' + demos.origin) &&
+      csp.includes("font-src 'self'") &&
+      csp.includes("media-src 'self'") &&
+      csp.includes("frame-ancestors 'none'") &&
+      !/unsafe-inline|unsafe-eval/.test(csp),
+    'CSP: ' + path,
+  )
+  assert.equal(body.match(/<h1\b/g)?.length, 1, path)
+  assert.ok(!body.includes('—') && !/<iframe\b/.test(body), path)
+  assert.equal(/<meta name="robots" content="noindex/.test(body), !indexable || noindex, path)
+  const canonical = new URL(primary, site).href
+  assert.ok(body.includes('<link rel="canonical" href="' + canonical + '">'), path)
+  if (!noindex) {
+    const title = body.match(/<title>([^<]+)<\/title>/)?.[1]
+    assert.ok(title, path)
+    if (path !== '/') {
+      assert.ok(!titles.has(title), 'Duplicate title for ' + path)
+      titles.add(title)
+    }
+    const ld = JSON.parse(
+      body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || 'null',
+    )
+    assert.equal(ld?.url, canonical, path)
+    for (const lang of locales) {
+      const target = new URL(
+        body.match(new RegExp('<link rel="alternate" hreflang="' + lang + '" href="([^"]+)"'))[1],
+      )
+      assert.equal(target.origin, site.origin)
+      const partner = read(out + html(target.pathname))
+      assert.ok(
+        partner.includes('<html lang="' + lang + '"') &&
+          partner.includes('hreflang="' + primary.slice(1, 3) + '" href="' + canonical + '"'),
+        path,
+      )
+    }
+  }
+  for (const link of body.matchAll(/\b(?:src|href|srcset)="(\/[^"]*)"/g)) {
+    const resource = new URL(link[1], site)
+    assert.ok(
+      resource.origin === site.origin &&
+        (routesByPath.has(resource.pathname) ||
+          allFiles.has(resource.pathname) ||
+          (['/id/api', '/en/api'].includes(path) &&
+            ['/api/v1/examples', '/api/v1/examples/a01a', '/api/v1/categories'].includes(
+              resource.pathname,
+            ))),
+      'Broken link from ' + path + ' to ' + resource.pathname,
+    )
+    record.links++
+  }
+}
+for (const { version, detail, exampleId } of entries) {
+  const { id, locale, implementations } = detail
+  const row = indexes[locale][detail.rank]
+  assert.ok(row.id === id && exampleId === id && row.copy[locale].version === version)
+  assert.deepEqual(
+    row.copy[locale].revisions,
+    implementations.map((impl) => impl.revision),
+  )
+  const dir = '/library/' + locale + '/' + id
+  const payload = bytes(out + dir + '/' + version + '.json')
+  assert.equal(revision(payload), version)
+  assert.deepEqual(JSON.parse(payload), detail)
+  assert.ok(gzipSync(payload).length <= 20 * 1024)
+  const body = read(out + html(routes(locale).detail(id)))
+  assert.ok(
+    body.includes(
+      'property="og:image" content="' + new URL(imageFor(detail, implementations[0]), site).href + '"',
+    ),
+  )
+  const position = positions.get(id)
+  assert.ok(position >= 0)
+  const start = Math.floor(position / PAGE_SIZE) * PAGE_SIZE
+  assert.deepEqual(
+    [...body.matchAll(/<a class="result" [^>]*data-id="([^"]+)"/g)].map((match) => match[1]),
+    byCategory.slice(start, start + PAGE_SIZE).map((example) => example.id),
+    'Grouped page for ' + id,
+  )
+  for (const impl of implementations) {
+    record.packages++
+    if (locale === 'id')
+      record.implementations[impl.engine] = (record.implementations[impl.engine] || 0) + 1
+    const folder = dir + '/' + impl.revision
+    const clip = bytes(out + folder + '/preview.mp4')
+    assert.equal(sha(clip), sha(bytes('examples/clips/' + impl.revision + '.mp4')))
+    assert.equal(clip.toString('ascii', 4, 8), 'ftyp')
+    assert.ok(clip.length <= 160 * 1024, folder)
+    const card = await sharp(out + folder + '/card.webp').metadata()
+    assert.equal(card.width * 8, card.height * 15)
+    const source = json(out + folder + '/source.json')
+    assert.equal(source.id, id)
+    assert.equal(source.locale, locale)
+    assert.equal(source.engine, impl.engine)
+    assert.equal(revision(JSON.stringify(source.hashes, null, 2) + '\n'), impl.revision)
+    for (const mobile of [false, true]) {
+      const poster = imageFor(detail, impl, mobile)
+      const name = impl.revision + (mobile ? '-mobile' : '') + '.webp'
+      assert.ok(json(out + poster + '.json').prompt.includes(impl.revision))
+      assert.equal(sha(bytes(out + poster)), sha(bytes('examples/posters/' + name)))
+      assert.ok(statSync(out + poster).size <= 32 * 1024)
+      const { width, height } = await sharp(out + poster).metadata()
+      assert.deepEqual([width, height], mobile ? [390, 330] : [900, 480])
+    }
+    const archive = bytes(out + zipFor(detail, impl))
+    assert.equal(sha(archive), impl.archiveHash)
+    const files = unzipSync(archive)
+    assert.deepEqual(Object.keys(files).sort(), Object.keys(source.hashes).sort())
+    if (detail.pattern === 'D03') {
+      for (const file of ['plus-jakarta-sans-latin.woff2', 'OFL.txt'])
+        assert.equal(sha(files[file]), sha(bytes(out + '/fonts/' + file)))
+    }
+    for (const [file, contents] of Object.entries(files)) {
+      if (file === 'plus-jakarta-sans-latin.woff2') assert.equal(detail.pattern, 'D03')
+      else assert.match(file, /^[a-z0-9_-]+\.[a-z]+$/i)
+      assert.equal(sha(contents), source.hashes[file])
+      if (!impl.assets.includes(file)) {
+        assert.equal(Buffer.from(contents).toString(), source.files[file])
+        scan(folder + '/' + file, source.files[file])
+      }
+    }
+  }
+}
+mkdirSync('test-results', { recursive: true })
+record.publicFiles = allFiles.size
+record.sitemap = map.length
+writeFileSync('test-results/release.json', JSON.stringify(record, null, 2) + '\n')
+console.log(
+  'Verified public files, canonical URLs, language pairs, security policies, code and archives',
+  record,
+)

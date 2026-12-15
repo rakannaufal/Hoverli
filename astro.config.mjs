@@ -1,0 +1,69 @@
+import { defineConfig } from 'astro/config'
+import node from '@astrojs/node'
+import { existsSync } from 'node:fs'
+
+if (existsSync('.env')) process.loadEnvFile('.env')
+const origin = new URL(process.env.PUBLIC_SITE_URL || 'http://localhost:4321')
+const demo = new URL(process.env.PUBLIC_PREVIEW_URL || 'http://127.0.0.1:4322')
+const local = (host) => ['127.0.0.1', 'localhost', '[::1]'].includes(host.hostname)
+for (const url of [origin, demo]) {
+  if (
+    (url.protocol !== 'https:' && !(local(url) && url.protocol === 'http:')) ||
+    url.username ||
+    url.password ||
+    url.href !== url.origin + '/'
+  )
+    throw Error('Set a valid site and preview origin')
+}
+if (origin.origin === demo.origin || origin.hostname === demo.hostname || local(origin) !== local(demo))
+  throw Error('Use separate gallery and preview hosts')
+
+export default defineConfig({
+  site: origin.origin,
+  trailingSlash: 'never',
+  adapter: node({ mode: 'standalone', staticHeaders: true, bodySizeLimit: 128 * 1024 }),
+  security: {
+    csp: {
+      directives: [
+        "default-src 'none'",
+        "base-uri 'none'",
+        "object-src 'none'",
+        "form-action 'self'",
+        "img-src 'self'",
+        "media-src 'self'",
+        "font-src 'self'",
+        "connect-src 'self'",
+        'frame-src ' + demo.origin,
+        "frame-ancestors 'none'",
+      ],
+    },
+  },
+  devToolbar: { enabled: false },
+  markdown: { syntaxHighlight: false },
+  build: { format: 'directory', inlineStylesheets: 'never' },
+  server: { host: 'localhost', port: 4321 },
+  vite: {
+    server: {
+      strictPort: true,
+      fs: {
+        deny: [
+          '**/.env*',
+          '**/.git/**',
+          '**/.local/**',
+          '**/.impeccable/**',
+          '**/.preview/**',
+          '**/test-results/**',
+          '**/*.MD',
+          '**/*.md',
+          '**/*.pem',
+          '**/*.key',
+          '**/*.sql',
+          '**/tests/**',
+          '**/scripts/migrations/**',
+          '**/outputs/**',
+          '**/references/**',
+        ],
+      },
+    },
+  },
+})

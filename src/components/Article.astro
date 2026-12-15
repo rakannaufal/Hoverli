@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro'
+import Site from '../layouts/Site.astro'
+import {articles,type Topic} from '../lib/articles'
+import {choose,other,routes,type Locale} from '../lib/shared'
+interface Props {lang:Locale;topic:Topic}
+const {lang,topic}=Astro.props
+const {title,description,answers}=articles(lang,topic)
+const t=choose(lang), u=routes(lang)
+const faq=topic==='faq'
+const links=[['faq','FAQ'],['help',t('Langganan','Subscription')],['contact',t('Kontak','Contact')],['privacy',t('Privasi','Privacy')],['terms',t('Ketentuan','Terms')],['license',t('Lisensi','License')]] as const
+---
+<Site {lang} title={title+' | UI/UX Guide'} {description} section={topic} alternate={routes(other(lang))[topic]}>
+ <main class="reader article" id="content">
+  <h1>{title}</h1>
+  <p class="lead">{description}</p>
+  <div class="reading">
+   <nav aria-label={t('Bantuan dan kebijakan','Help and policies')}>{links.map(([name,text])=><a href={u[name]} aria-current={topic===name?'page':undefined}>{text}</a>)}</nav>
+   <div class="copy">
+    {answers.map(([slug,heading,body,href,label])=>faq?
+     <details id={slug} class="question">
+      <summary>{heading}<Icon name="down" size={18}/></summary>
+      <p>{body}</p>
+      <div class="group">{href&&<a href={href} class="text-link">{label}</a>}
+       <a class="permalink icon-btn" href={'#'+slug} aria-label={t('Tautan pertanyaan','Link to question')+' · '+heading} title={t('Tautan pertanyaan','Link to question')}><Icon name="link"/></a></div>
+     </details>:
+     <section id={slug}><h2>{heading}</h2><p>{body}</p>{href&&<a href={href} class="text-link">{label}</a>}</section>)}
+   </div>
+  </div>
+ </main>
+ <script>
+  import {el} from '../scripts/dom'
+  const link=el<HTMLAnchorElement>('[data-lang]')
+  function reveal(){
+    const item=document.getElementById(location.hash.slice(1))
+    const valid=item?.matches('.copy > section,.copy > details')
+    link.hash=valid?location.hash:''
+    if(valid&&item instanceof HTMLDetailsElement){
+      item.open=true
+      item.scrollIntoView({block:'start'})
+    }
+  }
+  reveal()
+  addEventListener('hashchange',reveal)
+ </script>
+</Site>
+<style>
+.article{max-width:61rem}
+.reading{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(0,3fr);gap:clamp(1.5rem,6vw,5.5rem);padding-top:1.4rem;border-top:1px solid var(--line);align-items:start}
+nav{display:grid;color:var(--muted);align-content:start}
+a{display:inline-flex;align-items:center;min-height:44px}
+nav a{justify-self:start;min-width:44px}
+nav a:hover,.permalink:hover{color:var(--accent)}
+[aria-current]{color:var(--accent);font-weight:650;background:var(--selected);padding-inline:.72rem;border-radius:9px}
+.copy{max-width:70ch}
+section,details{border-bottom:1px solid var(--line);padding-block:1.5rem}
+section:first-child{padding-top:.5rem}
+p{line-height:1.75}
+h2{margin-bottom:.8rem;letter-spacing:-.025em}
+summary{display:flex;align-items:center;gap:1rem;list-style:none;justify-content:space-between;font-weight:550;line-height:1.42;letter-spacing:-.012em;cursor:pointer;min-height:62px;padding-block:.8rem;font-size:1.08rem}
+summary::-webkit-details-marker{display:none}
+/* A 20px square needs just over 4px on either side when rotated 45 degrees. */
+summary :global([data-icon]){color:var(--muted);margin-inline-end:5px}
+details[open] summary :global([data-icon]){transform:rotate(180deg)}
+details{padding:0}
+details .group{justify-content:space-between;margin-block:.6rem 1rem;gap:.25rem 1rem;font-size:.93rem}
+.permalink{color:var(--muted);gap:.45rem;font-weight:500}
+section:target h2,details:target summary,summary:hover{color:var(--accent)}
+@media(min-width:761px) and (min-height:540px){nav{position:sticky;top:calc(var(--mast-height) + 1rem);max-height:calc(100svh - var(--mast-height) - 2rem);overflow:auto;padding:4px}}
+@media(max-width:760px){.reading{display:flex;flex-direction:column;gap:1rem;padding-top:.6rem}nav{display:flex;flex-wrap:wrap;gap:0 1.1rem;font-size:.95rem}.copy{width:100%}details:first-child{border-top:1px solid var(--line)}}
+</style>

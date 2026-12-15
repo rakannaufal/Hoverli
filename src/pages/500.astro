@@ -1,0 +1,9 @@
+---
+import ErrorPage from '../components/ErrorPage.astro'
+export const prerender = false
+Astro.response.status=500
+Astro.response.statusText='Internal Server Error'
+Astro.response.headers.set('Cache-Control','private, no-store')
+const lang=/^\/en(?:\/|$)/.test(Astro.originPathname)?'en':'id'
+---
+<ErrorPage {lang} status={500}/>

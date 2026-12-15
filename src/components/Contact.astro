@@ -1,0 +1,27 @@
+---
+import ContactForm from './ContactForm.astro'
+import Site from '../layouts/Site.astro'
+import {choose,other,routes,type Locale} from '../lib/shared'
+interface Props{lang:Locale}
+const {lang}=Astro.props,t=choose(lang),u=routes(lang)
+const title=t('Kontak','Contact')
+const description=t('Siapkan catatan untuk pengelola lokal. Salin atau unduh catatan, lalu berikan langsung kepada pengelola.','Prepare a note for the local operator. Copy or download it and share it with the operator directly.')
+---
+<Site {lang} title={title+' | UI/UX Guide'} {description} alternate={routes(other(lang)).contact} section="contact">
+ <main class="reader" id="content">
+  <div>
+   <h1 class="heading">{title}</h1>
+   <p class="lead">{description}</p>
+   <p><strong>{t('Belum terkirim','Not sent')}</strong><br/>{t('Formulir ini hanya membuat catatan di perangkat. Pengiriman email belum terhubung.','This form creates a note on your device. Email delivery is not connected.')}</p>
+   <div class="group"><a class="text-link" href={u.faq}>FAQ</a><a class="text-link" href={u.help}>{t('Bantuan langganan','Subscription help')}</a></div>
+  </div>
+  <ContactForm {lang}/>
+ </main>
+</Site>
+<style>
+.reader{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(2rem,8vw,8rem);align-items:start;max-width:61rem}
+.group{gap:1.5rem;margin-top:1rem}
+strong{color:var(--ink)}
+.text-link{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:740px){.reader{grid-template-columns:1fr;gap:1.3rem;max-width:30rem}.reader .lead{margin-bottom:1rem}}
+</style>

@@ -1,0 +1,148 @@
+---
+import Icon from '../../components/Icon.astro'
+import Site from '../../layouts/Site.astro'
+import Presentation from '../../components/Presentation.astro'
+import {gallery,locales} from '../../lib/data'
+import {plans,duration,money} from '../../lib/pro'
+import {choose,other,routes,type Locale} from '../../lib/shared'
+export function getStaticPaths(){return locales.map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang as Locale,t=choose(lang),urls=routes(lang)
+const {entries}=await gallery(lang)
+const benefits=[
+ [t('Semua contoh, kode, ZIP dan panduan','All examples, code, ZIPs and guides'),t('Termasuk','Included'),t('Termasuk','Included')],
+ [t('Simpan pilihan','Save selections'),t('Di perangkat ini','On this device'),t('Di papan akun uji','On test account boards')],
+ [t('Papan proyek dan catatan privat','Project boards and private notes'),t('Tidak tersedia','Unavailable'),t('Susun, salin dan ekspor','Organize, duplicate and export')],
+ [t('Presentasi untuk klien','Client presentations'),t('Hanya melihat','View only'),t('Tautan baca yang bisa dicabut','Revocable read-only links')],
+
+]
+const notes=[
+ t('Pembuka cerita. Peta tetap terlihat saat pembaca menelusuri tiga lokasi.','Story opener. Keep the map visible as readers explore three locations.'),
+ t('Perbandingan. Pembaca menggeser pemisah untuk melihat perubahan warna lanskap.','Comparison. Readers slide a divider to see the landscape change color.'),
+ t('Penutup. Tampilkan waktu tempuh setiap rute dengan angka yang mudah dibandingkan.','Closing section. Compare route durations using clearly labeled values.')
+]
+const board={title:t('Jurnal perjalanan','Travel journal'),items:['a01b','e01a','l02a'].flatMap((id,i)=>{
+ const impl=entries.find(row=>row.exampleId===id)?.detail.implementations[0]
+ const reason=notes[i]
+ if(!impl||!reason)return []
+ return [{id,engine:impl.engine,revision:impl.revision,locale:lang,reason}]
+})}
+const sample='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(board,null,2))
+---
+<Site {lang} title={t('Papan proyek Pro','Pro project boards')+' | UI/UX Guide'} section="pro" description={t('Bandingkan langganan Pro 1 bulan, 6 bulan dan 1 tahun. Coba papan proyek dengan catatan privat dan tautan baca.','Compare 1-month, 6-month and annual Pro terms. Try project boards with private notes and read-only links.')} alternate={routes(other(lang)).pro}>
+ <main class="reader pro" id="content">
+  <h1>{t('Pilih masa langganan Pro','Choose a Pro subscription')}</h1>
+  <p class="lead">{t('Susun referensi per proyek, tulis catatan privat, dan bagikan pilihan ke klien. Semua durasi mendapat fitur yang sama.','Organize references by project, write private notes, and share your selection with clients. All periods include the same features.')}</p>
+  <p class="simulation">{t('Harga simulasi dalam rupiah. Tidak ada tagihan nyata.','Simulated prices in rupiah. No real charges.')}</p>
+  <div class="offers" id="plans">
+   {plans.map(plan=>{
+      const label=duration(plan.months,lang),saving=plans[0].amount*plan.months-plan.amount
+      return <section class="offer">
+        <h2><Icon name="calendar" size={20}/>{label}</h2>
+        <p class="amount">{money(plan.amount,lang)}</p>
+        <p>{t('Total untuk ','Total for ')}{label}</p>
+        <p class="equivalent">{money(plan.amount/plan.months,lang)} {t('per bulan','per month')}</p>
+        {saving>0?<p class="saving">{t('Hemat ','Save ')}{money(saving,lang)}</p>:<p>{t('Harga bulanan dasar','Standard monthly price')}</p>}
+        <a class="action primary" data-months={plan.months} href={urls.checkout+'?months='+plan.months}>{t('Pilih ','Choose ')}{label}</a>
+      </section>
+   })}
+  </div>
+  <p id="pro-status" role="status"></p>
+  <p class="notice">{t('Penghematan dihitung terhadap harga bulanan selama periode yang sama. Pilih perpanjangan manual atau otomatis sesuai metode pembayaran.','Savings are compared with paying monthly for the same period. Choose manual or automatic renewal according to your payment method.')}</p>
+  <div class="group resources">
+    <a class="text-link" href="#sample">{t('Lihat contoh papan','See a sample board')}</a>
+    <a class="text-link" href="#compare">{t('Bandingkan fitur','Compare features')}</a>
+    <a class="text-link" data-return href={urls.gallery}>{t('Kembali ke galeri gratis','Return to the free gallery')}</a>
+  </div>
+  <table id="compare">
+    <caption>{t('Pilih sesuai kebutuhan','Choose a plan')}</caption>
+    <thead><tr><th scope="col">{t('Fitur','Feature')}</th><th scope="col">{t('Gratis','Free')}</th><th scope="col">Pro</th></tr></thead>
+    <tbody>{benefits.map(([name,free,pro])=><tr><th scope="row">{name}</th><td>{free}</td><td>{pro}</td></tr>)}</tbody>
+  </table>
+  <p>{t('Tautan presentasi berlaku maksimal 14 hari. Catatan privat hanya ada pada ekspor pemilik. Galeri tetap gratis tanpa akun, termasuk untuk penerima tautan.','Presentation links last up to 14 days. Only the owner’s export includes private notes. The gallery stays free without an account, including for link recipients.')}</p>
+  <a href={urls.account+'#subscription'} class="text-link">{t('Kelola atau hentikan perpanjangan','Manage or cancel renewal')}</a>
+  <section id="sample">
+   {board.items.length?<><div class="line"><h2>{t('Contoh papan','Sample board')} “{board.title}”</h2><a class="action" href={sample} download="guide-sample.json">{t('Unduh contoh ekspor','Download sample export')}</a></div>
+   <Presentation {board} {lang}/></>:<p>{t('Contoh papan belum tersedia.','The sample board is not yet available.')}</p>}
+  </section>
+ </main>
+ <script>
+ import {el,all,t,lang} from '../../scripts/dom'
+ import {routes,other} from '../../lib/shared'
+ import {api,destination,withIntent} from '../../scripts/service'
+ import {plans,duration,type Membership,type AuthStatus} from '../../lib/pro'
+ const intent=destination(),u=routes(lang)
+ const pick={add:intent.add,impl:intent.impl}
+ const translate=el<HTMLAnchorElement>('[data-lang]')
+ translate.href=withIntent(routes(other(lang)).pro,pick)
+ function keepSection(){
+   translate.hash=['#plans','#compare','#sample'].includes(location.hash)?location.hash:''
+ }
+ keepSection()
+ window.addEventListener('hashchange',keepSection)
+ async function refresh(){
+   const options=all<HTMLAnchorElement>('[data-months]')
+   el('#pro-status').textContent=''
+   for(const [i,option] of options.entries()){
+     option.textContent=t('Pilih ','Choose ')+duration(plans[i]!.months,lang)
+     option.href=withIntent(u.checkout,{...pick,months:plans[i]!.months})
+   }
+   try{
+     const info=await api<AuthStatus>('auth/status')
+     const sub=info.signedIn?await api<Membership>('me/subscription'):null
+     const locked=sub&&(sub.active||sub.pendingOrder||sub.review)
+     if(locked){
+       el('#pro-status').textContent=sub?.pendingOrder?t('Periksa pesanan yang sedang menunggu.','Check your pending order.'):sub?.review?t('Pembayaran sedang diperiksa.','Your payment is under review.'):t('Pro sudah aktif di akun ini.','Pro is active on this account.')
+     }
+     for(const [i,option] of options.entries()){
+       const months=plans[i]!.months
+       if(locked){
+        option.textContent=t('Kelola langganan','Manage subscription')
+        option.href=withIntent(u.account,pick)+'#subscription'
+       }else if(info.mode==='disabled'){
+        option.textContent=t('Lihat contoh papan','View sample board')
+        option.href='#sample'
+        el('#pro-status').textContent=t('Layanan uji belum tersedia. Jelajahi contoh papan di bawah.','Test service unavailable. Explore the sample board below.')
+       }else option.href=withIntent(info.signedIn?u.checkout:u.login,{...pick,months})
+     }
+   }catch{el('#pro-status').textContent=t('Status akun belum diketahui. Periksa di halaman pembayaran.','Account status unavailable. Check it at checkout.')}
+ }
+ window.addEventListener('pageshow',refresh)
+ const back=document.querySelector<HTMLAnchorElement>('[data-return]')
+ if(back&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){
+   const before=new URL(document.referrer)
+   if(/^\/(?:id|en)(?:$|\/(?:contoh|examples|kategori|categories|halaman|page)\/)/.test(before.pathname)||before.pathname==='/')back.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();history.back()}
+ }
+ </script>
+</Site>
+<style>
+.pro{max-width:72rem;container:plans / inline-size}
+.pro>h1{font-size:clamp(2.1rem,4.5vw,3.7rem);max-width:26ch}
+.pro>.lead{margin-bottom:1.25rem}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin:1.25rem 0}
+.offer{padding:clamp(1.15rem,2.2vw,2rem);border:1px solid var(--line);border-radius:var(--panel-radius);background:linear-gradient(#f1f7fb,white 45%);display:flex;flex-direction:column;align-items:flex-start;transition:border-color .15s}
+.offer:focus-within,.offer:hover{border-color:var(--accent)}
+.offer h2{font-size:1.18rem;display:flex;gap:.6rem;align-items:center;font-weight:600}
+.offer h2 :global(svg){color:var(--muted)}
+.offer .amount{font-size:clamp(1.82rem,2.85vw,2.75rem);color:var(--ink);letter-spacing:-.04em;font-weight:600;margin-top:1.3rem;line-height:1.28}
+.offer p{font-size:.94rem}
+.offer .equivalent{margin-top:1.4rem;color:var(--ink)}
+.offer .saving{color:var(--success);font-weight:550}
+.offer .action{margin-top:auto;width:100%;text-align:center;padding:.8rem}
+.offer p:last-of-type{margin-bottom:1.5rem}
+.simulation,#pro-status{color:var(--accent);font-size:.96rem;font-weight:550}
+#pro-status:not(:empty){margin-bottom:.75rem}
+.resources{gap:0 1.65rem;margin-top:1rem}
+.resources a{min-height:44px;display:inline-flex;align-items:center}
+@container plans (max-width:44rem){.offers{grid-template-columns:1fr}.offer .amount{margin-top:.75rem}.offer .equivalent{margin-top:.8rem}.offer .action{max-width:22rem}.offer h2{font-size:1.25rem}}
+
+.pro>p+.text-link{display:inline-flex;align-items:center;min-height:44px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:3.7rem 0 1rem}
+caption{text-align:left;font-weight:600;font-size:1.45rem;letter-spacing:-.035em;margin-bottom:1rem}
+td,th{text-align:left;padding:1.05rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child{padding-left:0;width:43%}th:nth-child(2){width:23%}
+th{font-weight:500}td{color:var(--muted)}
+thead th{font-size:1.12rem;font-weight:600;border-top:1px solid var(--line)}
+tr>*:last-child{background:var(--canvas);color:var(--accent-hover)}
+#sample{margin-top:5rem}#sample .line{margin-bottom:1.35rem}#sample h2{font-size:clamp(1.65rem,3.2vw,2.1rem)}
+@media(max-width:560px){td,th{font-size:.88rem;padding:.8rem .4rem}th:first-child{width:34%}th:nth-child(2){width:25%}thead th{font-size:.95rem}.pro .group{align-items:start;flex-direction:column}}
+</style>
