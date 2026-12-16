@@ -47,6 +47,7 @@ import {
 } from './dom'
 import { dispose, renderPreview, syncPreview } from './preview'
 import { cardPreview } from './card-preview'
+import { revealResults } from './interaction'
 import { source, cancelCode, hash } from './source'
 import { describedPatterns } from '../lib/cues'
 import { patternId, shortBrief } from '../lib/recognition'
@@ -584,12 +585,15 @@ function inspect(item: Row | Reading) {
     engine: 'copy' in item && finder.hidden ? preferredEngine(item.engines) : '',
   })
 }
+function setFinderOpen(open: boolean) {
+  finder.hidden = !open
+  identify.setAttribute('aria-expanded', String(open))
+}
 function closeFinder(leaving = false) {
-  identify.setAttribute('aria-expanded', 'false')
+  setFinderOpen(false)
   discover?.close()
   discover = undefined
   finder.replaceChildren()
-  finder.hidden = true
   if (leaving) return
   identify.focus()
   if (location.hash === '#identify')
@@ -597,14 +601,14 @@ function closeFinder(leaving = false) {
   void suggestPatterns()
 }
 async function openFinder() {
-  if (!finder.hidden) return closeFinder()
   stopClip()
   suggested.hidden = true
-  identify.setAttribute('aria-expanded', 'true')
-  finder.hidden = false
-  finder.textContent = t('Menyiapkan pembanding…', 'Preparing comparisons…')
-  const request = node('div')
-  finder.append(request)
+  setFinderOpen(true)
+  const request = node('p', t('Menyiapkan pembanding…', 'Preparing comparisons…'))
+  request.tabIndex = -1
+  request.role = 'status'
+  finder.setAttribute('aria-labelledby', 'identify')
+  finder.replaceChildren(request)
   try {
     const [module] = await Promise.all([import('./finder'), index('demo')])
     if (!request.isConnected) return
@@ -612,17 +616,19 @@ async function openFinder() {
       await index('text')
       return guides
     })
-    el('#finder-title').focus()
+    finder.setAttribute('aria-labelledby', 'finder-title')
+    el('#finder-title', finder).focus({ preventScroll: true })
     finder.scrollIntoView({ block: 'start' })
   } catch {
     if (!request.isConnected) return
-    finder.textContent = t(
-      'Pembanding gagal dimuat. Tutup lalu coba lagi.',
-      'Comparison unavailable. Close and retry.',
-    )
+    request.textContent = t('Pembanding gagal dimuat.', 'Comparison unavailable.')
+    const retry = node('button', t('Coba lagi', 'Try again'), 'text-link')
+    retry.onclick = openFinder
+    finder.append(retry)
+    retry.focus()
   }
 }
-identify.onclick = openFinder
+identify.onclick = () => (finder.hidden ? openFinder() : closeFinder())
 let suggestionTicket = 0
 async function suggestPatterns() {
   const ticket = ++suggestionTicket
@@ -928,6 +934,7 @@ async function find(action: 'change' | 'typing' | 'restore' = 'change') {
   collectResults()
   paintPicks()
   const comparisons = results()
+  if (action === 'change') revealResults(list)
   listLinks(action !== 'restore')
   if (action === 'restore') await comparisons
 }
@@ -1073,8 +1080,10 @@ async function showPage(target: number) {
   const visible = collectResults()
   const first = visible[(target - 1) * PAGE_SIZE]
   if (!first) return
+  const direction = Math.sign(target - page)
   page = target
   results()
+  revealResults(list, direction)
   listLinks()
   box.scrollIntoView()
   el('a.result', list).focus({ preventScroll: true })
@@ -1262,10 +1271,11 @@ for (const btn of all('[data-focus-search]'))
       openList(true)
     }
   }
-for (const btn of all<HTMLAnchorElement>('[data-gallery]'))
+for (const btn of all<HTMLAnchorElement>('.mast [data-gallery]'))
   btn.onclick = (e) => {
     if (!plainClick(e) || preset || format === 'text' || (firstPage > 1 && !isDetail())) return
     e.preventDefault()
+    if (!finder.hidden) closeFinder()
     openList(true)
   }
 document.addEventListener('keydown', (e) => {

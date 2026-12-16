@@ -9,7 +9,6 @@ export const GET: APIRoute = async ({ site }) => {
     links.push(
       u.root,
       u.docs,
-      u.api,
       ...(entries.length ? [u.gallery] : []),
       u.pro,
       u.about,

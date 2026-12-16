@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { context, launch, site } from './browser.mjs'
 import { engines } from '../examples/engines.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
+import { routes } from '../src/lib/shared.ts'
 
 const browser = await launch()
 const actions = []
@@ -17,6 +18,10 @@ async function inspect(lang, width) {
   }
   const activate = (target) => (touch ? target.tap() : target.click())
   const record = (control, result) => actions.push({ lang, width, control, result })
+  const clips = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/preview.mp4')) clips.push(request.url())
+  })
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push([r.status(), new URL(r.url()).pathname])
   })
@@ -140,6 +145,35 @@ async function inspect(lang, width) {
     record('technology strip', 'scroll, pause, resume, single accessible list')
     // Astro may insert the bundled hero script between the two sections.
     assert.equal(await page.locator('main > .hero ~ section.featured .pick').count(), 3)
+    assert.deepEqual(clips, [], 'No preview clip before a visitor selects an example')
+    const picks = page.locator('.picks .pick')
+    if (!touch) {
+      await picks.first().hover()
+      await page.waitForSelector('.pick video.playing')
+      const clip = page.locator('.pick video')
+      assert.equal(await clip.count(), 1)
+      assert.ok(await clip.evaluate((v) => v.muted && v.playsInline && !v.loop))
+      await page.mouse.move(1, 1)
+      assert.equal(await clip.count(), 0)
+      await page.locator('.see-all').focus()
+      await page.keyboard.press('Tab')
+      await picks.first().locator('video.playing').waitFor()
+      await page.keyboard.press('Tab')
+      await picks.nth(1).locator('video.playing').waitFor()
+      assert.equal(await clip.count(), 1)
+      assert.ok((await clip.getAttribute('src')).includes('/' + lang + '/b09a/'))
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await clip.waitFor({ state: 'detached' })
+      const prior = clips.length
+      await picks.last().hover()
+      await page.waitForTimeout(200)
+      assert.equal(clips.length, prior)
+      assert.equal(await page.locator('.code-band[data-scroll]').count(), 0)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.waitForSelector('.code-band[data-scroll]')
+      await page.evaluate(() => scrollTo(0, 0))
+      record('featured previews', 'single muted clip, keyboard, reduced motion')
+    }
     assert.equal(await page.locator('.topics a svg.specimen[aria-hidden=true]').count(), 4)
     assert.equal(await page.locator('.topics a p[lang=en]').count(), 4)
     await page.evaluate(() => {
@@ -219,6 +253,21 @@ async function inspect(lang, width) {
       'full viewport, fixed links, cursor behavior, four category previews and motion preferences',
     )
     const copy = page.locator('.code-band button')
+    assert.equal(await page.textContent('.code-band pre mark'), 'position: sticky')
+    if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+      const track = page.locator('.pin-track')
+      await track.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await page.waitForFunction(() => {
+        const style = getComputedStyle(document.querySelector('.pin-track'))
+        return style.animationTimeline === '--pin' && style.transform !== 'none'
+      })
+      const initial = await track.evaluate((el) => getComputedStyle(el).transform)
+      await page.evaluate(() => scrollBy(0, 140))
+      await page.waitForFunction(
+        (before) => getComputedStyle(document.querySelector('.pin-track')).transform !== before,
+        initial,
+      )
+    }
     await activate(copy)
     await page.waitForFunction(() => !!window.copied)
     assert.equal(await page.evaluate(() => window.copied), await page.textContent('.code-band pre code'))
@@ -245,7 +294,17 @@ async function inspect(lang, width) {
     )
     assert.equal(list.filter((a) => a.group === 'more-topics').length, 16)
     assert.equal(list.filter((a) => a.group?.includes('language')).length, 1)
-    assert.ok(list.length > 65)
+    const urls = routes(lang)
+    const targets = (selector) =>
+      page.locator(selector).evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+    const destinations = [urls.root, urls.about, urls.gallery, urls.docs, urls.pro]
+    assert.deepEqual(await targets('.main-nav a'), destinations)
+    assert.deepEqual((await targets('.mobile-nav a')).slice(0, destinations.length), destinations)
+    assert.equal(await page.locator('.mast a[href$="#identify"]').count(), 0)
+    assert.deepEqual(await targets('.mast nav [aria-current="page"]'), [urls.root, urls.root])
+    assert.deepEqual(await targets('.references a'), [urls.gallery + '#identify', urls.docs])
+    assert.equal(await page.locator('a[href$="/api"]').count(), 0)
+    assert.equal(list.filter((link) => !link.social).length, touch ? 68 : 66)
     for (const { index, group, label, href, skip, social } of list) {
       await open()
       const link = page.locator('a[href]').nth(index)

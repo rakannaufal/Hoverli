@@ -124,13 +124,6 @@ async function scan(page, tag, axe = false) {
         if (!button.querySelector('svg[aria-hidden=true]')) collisions.push('Missing action icon')
       }
     }
-    const method = document.querySelector('.request-line strong')
-    if (
-      method &&
-      visible(method) &&
-      method.getBoundingClientRect().height > parseFloat(getComputedStyle(method).lineHeight) + 1
-    )
-      collisions.push('Wrapped HTTP method')
     const actions = document.querySelector('.viewer .actions')
     const steps = document.querySelector('.mobile-return .group')
     if (actions && steps && visible(actions) && visible(steps)) {
@@ -237,7 +230,13 @@ try {
       p
         .locator('.gallery, .reference')
         .first()
-        .evaluate((root) => {
+        .evaluate(async (root) => {
+          // Compare the final layout, not two different frames of the page entrance.
+          const entrance = root
+            .closest('main')
+            .getAnimations()
+            .find((a) => a.animationName === 'enter-page')
+          if (entrance) await entrance.finished
           const heading = getComputedStyle(root.querySelector('h1'))
           const { x, y, width } = root.getBoundingClientRect()
           return {
@@ -301,6 +300,7 @@ try {
     }
     await p.goto('/en/gallery')
     await scan(p, prefix + 'gallery-en', width === 320)
+    assert.deepEqual(await pageLayout(), sharedLayout, p.url())
     await p.click('#filters')
     await scan(p, prefix + 'filters', audit)
     await p.click('[data-cancel]')
@@ -359,6 +359,8 @@ try {
     await p.goto('/en/examples/q08a')
     await scan(p, prefix + 'long-name')
     await p.goto('/id/galeri')
+    // A click retried during an entrance can make Playwright scroll the button into view.
+    assert.deepEqual(await pageLayout(), sharedLayout, p.url())
     await p.click('[data-format=text]')
     await p.waitForSelector('a.reading-card')
     await scan(p, prefix + 'text-guides', audit)
@@ -384,8 +386,6 @@ try {
       '/en/contact',
       '/id/docs',
       '/en/docs',
-      '/id/api',
-      '/en/api',
       '/id/privasi',
       '/en/terms',
       '/id/lisensi',
@@ -398,31 +398,26 @@ try {
         await p.waitForSelector('#access:visible,#access-error:visible')
       if (path === '/id/faq') await p.locator('summary').filter({ hasText: 'mencari efek' }).click()
       await scan(p, prefix + path, audit)
-      if (path.endsWith('/docs') || path.endsWith('/api')) {
+      if (path.endsWith('/docs')) {
         await checkNavigation()
         await checkWidth('.reference')
         assert.deepEqual(await pageLayout(), sharedLayout, p.url())
       }
     }
     if (width === 899 || width === 900) {
-      for (const path of ['/id/docs', '/en/api']) {
+      for (const path of ['/id/docs', '/en/docs']) {
         await p.goto(path)
         await p.evaluate(() => (document.documentElement.style.fontSize = '200%'))
         await scan(p, prefix + '2x' + path)
         assert.ok(await p.isVisible('.compact-toc summary'))
         assert.ok(await p.locator('.reference').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+        const descriptions = p.locator('.guide-rows dd')
+        assert.ok((await descriptions.count()) > 0)
         assert.ok(
-          await p
-            .locator('.definitions dd')
-            .first()
-            .evaluate((el) => el.clientWidth >= el.parentElement.clientWidth - 1),
+          await descriptions.evaluateAll((items) =>
+            items.every((el) => el.clientWidth >= el.parentElement.clientWidth - 1),
+          ),
         )
-        if (path.endsWith('/api'))
-          assert.ok(
-            await p
-              .locator('#resource')
-              .evaluate((el) => el.clientWidth >= 0.9 * el.closest('.inputs').clientWidth),
-          )
       }
     }
     if (width === 320 || width === 768 || width === 1024 || width === 1440) {
@@ -432,7 +427,7 @@ try {
         '/en/gallery',
         '/en/categories/gestures',
         '/id/docs',
-        '/en/api',
+        '/en/docs',
         '/en/examples/q08a?tab=usage',
         '/id/contoh/a01a?tab=code',
         '/en/gallery#T70',

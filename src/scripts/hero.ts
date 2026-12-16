@@ -190,10 +190,12 @@ if (scene && stroke && artwork) {
 }
 
 const topics = document.querySelector('.topics')
+const study = document.querySelector('.code-band')
 if (topics) {
   const updatePlayback = () => {
     const still = document.hidden || reduce.matches || !!connection?.saveData
     topics.toggleAttribute('data-still', still)
+    study?.toggleAttribute('data-scroll', !still)
     if (still) for (const row of topics.querySelectorAll('[data-peek]')) row.removeAttribute('data-peek')
   }
   updatePlayback()

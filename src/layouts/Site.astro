@@ -18,9 +18,15 @@ const text=description||t('Jelajahi pola desain UI/UX dan animasi web. Coba cont
 const search=section==='gallery'?'#search':u.gallery+'#search'
 const searchLabel=t('Cari pola','Search patterns')
 const accountLabel=t('Masuk','Sign in')
-const aboutLabel=t('Tentang ','About ')+siteName
+const mainLinks=[
+  ['landing',u.root,t('Beranda','Home'),'home'],
+  ['about',u.about,t('Tentang','About'),'info'],
+  ['gallery',u.gallery,t('Galeri','Gallery'),'grid'],
+  ['docs',u.docs,t('Dokumentasi','Docs'),'pages'],
+  ['pro',u.pro,'Pro','layers'],
+] as const
 const footerPages=[
- [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],[u.api,'API'],[u.pro,'Pro'],
+ [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],[u.pro,'Pro'],
  [u.about,t('Tentang','About')],[u.faq,'FAQ'],[u.contact,t('Kontak','Contact')]
 ] as const
 const profiles=Object.entries(socialLinks).map(([name,url])=>{
@@ -28,7 +34,7 @@ const profiles=Object.entries(socialLinks).map(([name,url])=>{
  if(href&&new URL(href).protocol!=='https:')throw Error(`Expected an HTTPS profile for ${name}`)
  return {name,href,icon:'/brand/social.svg#'+name.toLowerCase()}
 })
-const structured=home?'WebSite':section==='gallery'?(/\/(contoh|examples)\//.test(url.pathname)?'TechArticle':'CollectionPage'):section==='docs'||section==='api'?'TechArticle':'WebPage'
+const structured=home?'WebSite':section==='gallery'?(/\/(contoh|examples)\//.test(url.pathname)?'TechArticle':'CollectionPage'):section==='docs'?'TechArticle':'WebPage'
 const metadata={'@context':'https://schema.org','@type':structured,name:home?siteName:title,url:url.href,description:text,inLanguage:lang,...(image?{image:new URL(image,Astro.site).href}:{})}
 ---
 <!doctype html>
@@ -61,10 +67,11 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
  <header class="mast">
   <Brand href={u.root}/>
   <nav class="main-nav" aria-label={t('Utama','Main')}>
-    <a href={u.gallery} data-gallery aria-current={section==='gallery'?'page':undefined}>{t('Galeri','Gallery')}</a>
-    <a href={u.docs} aria-current={section==='docs'?'page':undefined}>{t('Dokumentasi','Docs')}</a>
-    <a href={u.api} aria-current={section==='api'?'page':undefined}>API</a>
-    <a href={u.pro} aria-current={section==='pro'?'page':undefined}>Pro</a>
+    {mainLinks.map(([key,href,label])=>
+      <a {href} data-gallery={key==='gallery'||undefined} aria-current={section===key?'page':undefined}>
+        <span class="nav-marker" aria-hidden="true"></span>{label}
+      </a>
+    )}
   </nav>
   <div class="mast-actions">
    <details class="dropdown language"><summary aria-label={t('ID · Bahasa Indonesia','EN · English')}><Icon name="globe" size={18}/>{lang.toUpperCase()}<Icon name="down" size={16}/></summary>
@@ -76,17 +83,17 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
    <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>
    <details class="dropdown mobile-nav"><summary class="icon-btn" aria-label="Menu" title="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
     <nav class="flyout" aria-label={t('Navigasi','Navigation')}>
-     <a href={u.gallery} data-gallery aria-current={section==='gallery'?'page':undefined}><Icon name="grid"/>{t('Galeri','Gallery')}</a>
+     {mainLinks.map(([key,href,label,icon])=>
+       <a {href} data-gallery={key==='gallery'||undefined} aria-current={section===key?'page':undefined}>
+         <Icon name={icon}/>{label}
+       </a>
+     )}
      <a href={search} data-focus-search><Icon name="search"/>{searchLabel}</a>
-     <a href={u.docs} aria-current={section==='docs'?'page':undefined}><Icon name="pages"/>{t('Dokumentasi','Docs')}</a>
-     <a href={u.api} aria-current={section==='api'?'page':undefined}><Icon name="code"/>API</a>
-     <a href={u.pro} aria-current={section==='pro'?'page':undefined}><Icon name="layers"/>Pro</a>
      <a href={u.login} data-identity><Icon name="user"/><span>{accountLabel}</span></a>
      <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
      <a href={u.account}><Icon name="board"/>{t('Papan saya','My boards')}</a>
-     <a href={u.about}><Icon name="info"/>{aboutLabel}</a>
-     <a href={u.faq}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
-     <a href={u.contact}><Icon name="mail"/>{t('Kontak','Contact')}</a>
+     <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
+     <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
     </nav>
    </details>
   </div>
@@ -127,6 +134,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
  </footer>
  </div>
  <script>
+   import '../scripts/interaction'
    import {routes} from '../lib/shared'
    const lang=document.documentElement.lang==='en'?'en':'id'
    // This hint affects navigation only. Every account request verifies the session on the server.

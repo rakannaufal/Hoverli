@@ -221,10 +221,6 @@ summary {
 .reference :is(h1, h2) {
   font-weight: 700;
 }
-.main-nav a[aria-current] {
-  color: var(--accent);
-  font-weight: 700;
-}
 .brand {
   width: clamp(116px, 34vw, 144px);
   min-width: 44px;
@@ -235,10 +231,35 @@ summary {
   height: auto;
 }
 .main-nav {
-  margin-left: auto;
-  margin-right: auto;
-  gap: clamp(16px, 1.8vw, 30px);
+  margin-inline: auto;
+  gap: clamp(2px, 0.42vw, 8px);
   font-size: 0.895rem;
+  font-weight: 600;
+}
+.main-nav > a {
+  position: relative;
+  isolation: isolate;
+  padding-inline: clamp(0.7rem, 1.05vw, 1rem);
+  border-radius: var(--button-radius);
+  white-space: nowrap;
+}
+.nav-marker {
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.main-nav [aria-current] .nav-marker {
+  background: rgb(0 116 191 / 10%);
+}
+.main-nav [aria-current] {
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .main-nav a:not([aria-current]):hover .nav-marker {
+    background: var(--hover);
+  }
 }
 .main-nav > a,
 .footer nav a {
@@ -377,10 +398,8 @@ button:disabled {
   background: transparent;
   border-color: transparent;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :is(button, .action, .plain):not(:disabled):active {
-    transform: translateY(1px);
-  }
+:where(a[href], button:enabled, summary, select:enabled, label:has(input:enabled)):active {
+  filter: brightness(0.87);
 }
 .mast-login.action {
   min-height: 44px;
@@ -436,6 +455,13 @@ label.inline {
 .mobile-nav .flyout > a {
   justify-content: flex-start;
   gap: 0.85rem;
+}
+.mobile-nav .flyout > [data-focus-search],
+.mobile-nav .flyout > [href$='/faq'] {
+  margin-top: 0.5rem;
+}
+.mobile-nav .flyout > [aria-current] {
+  font-weight: 700;
 }
 .flyout [data-identity] span {
   font-size: inherit;
@@ -782,6 +808,9 @@ html:has(dialog:modal) {
   .mobile-nav {
     margin-right: -4px;
   }
+  .mobile-nav .flyout {
+    right: 4px;
+  }
   .reader,
   .reference,
   .gallery {
@@ -794,6 +823,76 @@ html:has(dialog:modal) {
 @media (max-height: 420px) {
   :root {
     --mast-height: calc(52px + env(safe-area-inset-top));
+  }
+}
+/* Leave room for the diagonal of a rotating 20px chevron at the edge of a row. */
+:where(.reference, .answers) summary [data-icon='down'] {
+  margin-inline-end: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[data-folding] {
+    overflow: clip;
+  }
+  /* Native state changes immediately. Paint the departing panel until the final frame. */
+  details[data-folding]:not([open])::details-content {
+    content-visibility: visible;
+    pointer-events: none;
+  }
+  summary [data-icon='down'] {
+    transition: transform 225ms cubic-bezier(0.18, 0.8, 0.22, 1);
+  }
+  .dropdown::details-content {
+    transition:
+      opacity 150ms ease,
+      content-visibility 150ms allow-discrete;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dropdown[open]::details-content {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  html.follow-anchor {
+    scroll-behavior: smooth;
+  }
+  .main-nav a:not([aria-current]) .nav-marker {
+    transition: background-color 145ms;
+  }
+  /* Keep the header live during navigation. The home artwork has its own entrance. */
+  body:not(.home) .sheet > main {
+    animation: enter-page 270ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dropdown[open] .flyout,
+  #finder:not([hidden]),
+  #wide:popover-open,
+  .viewer [role='tabpanel']:not([hidden]) {
+    animation: reveal-panel 185ms ease-out;
+  }
+  dialog:modal {
+    animation: open-dialog 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  dialog:modal::backdrop {
+    animation: dim-page 170ms ease-out;
+  }
+}
+@keyframes enter-page {
+  from {
+    transform: translateY(14px);
+  }
+}
+@keyframes reveal-panel {
+  from {
+    transform: translateY(-7px);
+  }
+}
+@keyframes open-dialog {
+  from {
+    transform: translateY(12px);
+  }
+}
+@keyframes dim-page {
+  from {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -833,6 +932,11 @@ html:has(dialog:modal) {
   min-width: 44px;
   justify-content: center;
 }
+@container header (width > 60rem) {
+  .mast > .brand {
+    margin-right: clamp(0px, 100cqi - 64rem, 6rem);
+  }
+}
 @container header (max-width:60rem) {
   .main-nav,
   .mast-login,
@@ -846,7 +950,9 @@ html:has(dialog:modal) {
     right: -2rem;
   }
   .mobile-nav .flyout {
-    max-width: calc(100vw - 1.5rem);
+    width: 22rem;
+    max-width: 100cqi;
+    max-height: calc(100dvh - var(--mast-height) - 1rem - env(safe-area-inset-bottom));
   }
 }
 @container header (max-width:17rem) {

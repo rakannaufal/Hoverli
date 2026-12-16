@@ -151,6 +151,7 @@ const headers = new Map(
   ]),
 )
 const titles = new Set()
+const supportRoutes = new Set()
 const allFiles = new Set()
 const secretPattern =
   /-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|rk_live_|xox[baprs]-|AKIA[A-Z0-9]{8})[a-zA-Z0-9_-]{12,}|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/
@@ -174,6 +175,7 @@ for (const path of json('.generated/release.json')) {
 for (const lang of locales) {
   const u = routes(lang)
   assert.ok(read(out + html(u.license)).includes('href="' + noticeURL + '"'))
+  for (const path of [u.faq, u.contact, u.privacy, u.terms, u.license, u.help]) supportRoutes.add(path)
   const indexFile = indexFiles[lang]
   assert.ok(indexFile.includes(revision(bytes(out + indexFile))))
   const localized = indexes[lang]
@@ -220,7 +222,6 @@ for (const lang of locales) {
   required.push(
     u.root,
     u.docs,
-    u.api,
     ...(data.length ? [u.gallery] : []),
     u.about,
     u.faq,
@@ -315,9 +316,16 @@ for (const path of approved) {
     assert.match(content, /title="[^"]+"/, path + ' ' + tag)
   }
   assert.doesNotMatch(body, /\/art\/sea-/)
-  assert.doesNotMatch(body, /href="\/(?:id\/kamus|en\/glossary)/)
+  assert.doesNotMatch(body, /href="\/(?:id\/kamus|en\/glossary|(?:id|en)\/api\b)/)
   const home = path === '/' || path === '/id' || path === '/en'
-  assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, home ? 6 : 0, path)
+  const support = supportRoutes.has(path)
+  assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, home ? 6 : support ? 4 : 0, path)
+  if (support) {
+    const art = body.match(/<div class="support-art" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1]
+    assert.ok(art, path)
+    assert.equal((art.match(/<img src="\/art\/controls\.webp"[^>]* alt=""/g) || []).length, 4, path)
+    assert.doesNotMatch(art, /<(a|button)\b/)
+  }
   assert.doesNotMatch(body, /\b2[.,]?000\s+(?:istilah|(?:design and animation )?terms)\b/i, path)
   assert.equal((body.match(/href="\/fonts\/plus-jakarta-sans-latin\.woff2"/g) || []).length, 1, path)
   if (home) {
@@ -375,12 +383,7 @@ for (const path of approved) {
     const resource = new URL(link[1], site)
     assert.ok(
       resource.origin === site.origin &&
-        (routesByPath.has(resource.pathname) ||
-          allFiles.has(resource.pathname) ||
-          (['/id/api', '/en/api'].includes(path) &&
-            ['/api/v1/examples', '/api/v1/examples/a01a', '/api/v1/categories'].includes(
-              resource.pathname,
-            ))),
+        (routesByPath.has(resource.pathname) || allFiles.has(resource.pathname)),
       'Broken link from ' + path + ' to ' + resource.pathname,
     )
     record.links++

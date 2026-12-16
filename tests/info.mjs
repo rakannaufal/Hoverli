@@ -4,6 +4,24 @@ import { launch, context } from './browser.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
 import { routes } from '../src/lib/shared.ts'
 const { indexFiles } = JSON.parse(readFileSync('.generated/config.json'))
+// Check a real frame of the closing animation, then reverse before the panel disappears.
+async function checkReversal(panel) {
+  const result = await panel.evaluate(async (details) => {
+    const trigger = details.querySelector('summary')
+    const start = details.offsetHeight
+    trigger.click()
+    const closing = details.getAnimations().find((a) => a.effect.getKeyframes()[0].height)
+    if (!closing) return 'missing closing animation'
+    closing.pause()
+    closing.currentTime = 65
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const partial = details.offsetHeight < start && details.offsetHeight > trigger.offsetHeight + 2
+    const protectedContent = details.querySelector('summary + *').inert
+    trigger.click()
+    return { partial, protectedContent, open: details.open, inert: !!details.querySelector('[inert]') }
+  })
+  assert.deepEqual(result, { partial: true, protectedContent: true, open: true, inert: false })
+}
 const browser = await launch()
 try {
   for (const lang of ['id', 'en']) {
@@ -66,7 +84,6 @@ try {
             urls.detail('a01a'),
             urls.detail('a02a'),
             urls.docs,
-            urls.api,
             urls.pro + '#sample',
             urls.license,
             urls.gallery + '#search',
@@ -93,6 +110,7 @@ try {
         await p.selectOption('#tech', 'gsap')
         await p.fill('#note', 'Check diagram')
         assert.equal(await languageLink(), other.about + '?example=a01a&impl=gsap#correction')
+        await checkReversal(p.locator('#correction[open]:not([data-folding])'))
         await summary.press('Space')
         await p.waitForFunction(() => !document.querySelector('[data-lang]').hash)
         assert.equal(await languageLink(), other.about)
@@ -110,7 +128,7 @@ try {
         const footer = p.locator('.footer')
         assert.deepEqual(
           await footer.locator('.footer-pages a').evaluateAll((links) => links.map((a) => a.pathname)),
-          [urls.gallery, urls.docs, urls.api, urls.pro, urls.about, urls.faq, urls.contact],
+          [urls.gallery, urls.docs, urls.pro, urls.about, urls.faq, urls.contact],
         )
         assert.match(await footer.locator('.footer-legal span').innerText(), /^© \d{4} Hoverli$/)
         const icons = footer.locator('.footer-social > *')
@@ -132,20 +150,72 @@ try {
         }
       }
       assert.equal(await p.locator('iframe').count(), 0)
+      if (key !== 'about') {
+        const compact = p.locator('.support-menu summary')
+        if (await compact.isVisible()) await compact.press('Enter')
+        const menu = p.locator('.support-body aside nav:visible')
+        assert.equal(await menu.locator('a').count(), 6)
+        assert.equal(await menu.locator('[aria-current=page]').getAttribute('href'), urls[key])
+        if (await compact.isVisible()) await compact.press('Space')
+      }
+      if (['help', 'privacy', 'terms', 'license'].includes(key)) {
+        const index = p.locator('.policy-index')
+        await index.locator('summary').press('Enter')
+        const ids = await p.locator('.policy section').evaluateAll((nodes) => nodes.map((e) => e.id))
+        assert.ok(ids.length >= 5)
+        assert.deepEqual(
+          await index.locator('a').evaluateAll((links) => links.map((a) => a.hash.slice(1))),
+          ids,
+        )
+        await index.locator('a').last().press('Enter')
+        await p.waitForURL('**' + urls[key] + '#' + ids.at(-1))
+        assert.equal(await p.evaluate(() => document.activeElement.id), ids.at(-1))
+        assert.equal(await p.locator('[data-lang]').evaluate((a) => a.hash), '#' + ids.at(-1))
+      }
       if (key === 'faq') {
         const items = await p.locator('.question').all()
-        assert.equal(items.length, 13)
+        const slugs = [
+          'search',
+          'identify',
+          'patterns',
+          'filters',
+          'compare',
+          'motion',
+          'touch',
+          'usage',
+          'zip',
+          'gsap',
+          'client',
+          'saved',
+          'brief',
+          'sharing',
+          'free',
+          'access',
+          'renewal',
+          'pending',
+          'cancel',
+        ]
+        assert.deepEqual(
+          await p.locator('.question').evaluateAll((rows) => rows.map((e) => e.id)),
+          slugs,
+        )
+        assert.equal(await p.locator('.faq-group').count(), 4)
         assert.equal(
           await p
             .locator('.question#identify a[href$="#identify"]:not(.permalink)')
             .getAttribute('href'),
           urls.gallery + '#identify',
         )
+        const rotation = (indicator) =>
+          indicator.evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((animation) => animation.finished))
+            return getComputedStyle(el).transform
+          })
         for (const row of items) {
           await row.locator('summary').press('Enter')
           assert.ok(await row.evaluate((e) => e.open))
           const indicator = row.locator('summary [data-icon=down]')
-          assert.notEqual(await indicator.evaluate((el) => getComputedStyle(el).transform), 'none')
+          assert.notEqual(await rotation(indicator), 'none')
           assert.ok(
             await row.locator('summary').evaluate((el) => el.scrollWidth <= el.clientWidth),
             'The expanded indicator must stay inside the FAQ row',
@@ -155,8 +225,26 @@ try {
           assert.equal(await row.locator('.permalink').getAttribute('href'), '#' + id)
           await row.locator('summary').press('Space')
           assert.ok(!(await row.evaluate((e) => e.open)))
-          assert.equal(await indicator.evaluate((el) => getComputedStyle(el).transform), 'none')
+          assert.equal(await rotation(indicator), 'none')
         }
+        await p.keyboard.press('/')
+        const query = p.locator('#faq-query')
+        assert.ok(await query.evaluate((el) => document.activeElement === el))
+        await query.fill('Magnetic Button')
+        assert.equal(await p.locator('.question:visible').count(), 1)
+        assert.equal(await p.locator('.question:visible').getAttribute('id'), 'brief')
+        await query.press('Enter')
+        await p.waitForSelector('#brief[open] summary:focus')
+        await p.waitForFunction(() => document.querySelector('[data-lang]').hash === '#brief')
+        await checkReversal(p.locator('#brief[open]:not([data-folding])'))
+        await query.press('Escape')
+        assert.equal(await query.inputValue(), '')
+        assert.equal(await p.locator('.question:visible').count(), slugs.length)
+        await query.fill('test-zzz-404')
+        assert.equal(await p.locator('.faq-group:visible').count(), 0)
+        await p.click('.faq-empty button')
+        assert.ok(await query.evaluate((el) => document.activeElement === el && !el.value))
+        assert.equal(await p.locator('.question:visible').count(), slugs.length)
         await p.goto(urls.faq + '#motion')
         await p.waitForSelector('.question[open]#motion')
         await p.click('.language summary')
@@ -172,6 +260,7 @@ try {
     await p.click('#report a')
     await p.waitForSelector('form#report:visible')
     assert.equal(await p.inputValue('#topic'), 'license')
+    assert.match(await p.innerText('#note-hint'), /izin|permission/)
     await p.selectOption('#subject', 'a01a')
     await p.selectOption('#tech', 'gsap')
     await p.fill('#note', 'Rights question about the example')
@@ -194,6 +283,7 @@ try {
       window.allowCopy = true
     })
     await p.selectOption('#topic', 'billing')
+    assert.match(await p.innerText('#note-hint'), /pesanan uji|test order/)
     assert.equal(await p.isVisible('#tech'), false)
     await p.click('#copy-note')
     await p.waitForFunction(() => window.copyValue)
@@ -217,7 +307,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(
       lang,
-      '7 info routes, 13 keyboard FAQ items, translated target, license report with revision, copy fallback, no transmission and localized 404 recovery',
+      '7 info routes, 19 keyboard FAQ items, search and recovery, policy links, translated target, license report with revision, copy fallback, no transmission and localized 404 recovery',
     )
     await ctx.close()
   }

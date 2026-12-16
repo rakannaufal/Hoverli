@@ -1,77 +1,61 @@
 ---
 import Site from '../layouts/Site.astro'
 import Icon from './Icon.astro'
+import SearchField from './SearchField.astro'
 import {choose,routes,other,type Locale} from '../lib/shared'
 import '../styles/reference.css'
-interface Props{lang:Locale;section:'docs'|'api';title:string;intro:string;headings:Record<string,string>}
-const {lang,section,title,intro,headings}=Astro.props
+
+const icons={
+ start:'book',find:'filter',identify:'image',preview:'play',use:'layers',code:'code',
+ engines:'stack',run:'download',share:'bookmark'
+} as const
+interface Props{lang:Locale;title:string;intro:string;headings:Record<keyof typeof icons,string>}
+const {lang,title,intro,headings}=Astro.props
 const t=choose(lang),u=routes(lang)
 const label=t('Di halaman ini','On this page')
-const sibling=section==='api'?[u.docs,t('Dokumentasi','Documentation')]:[u.api,t('Referensi API','API reference')]
-const links=Object.entries(headings)
+const search=t('Cari di panduan','Search this guide')
+const parts=[
+ [t('Mulai di sini','Get started'),['start','find','identify']],
+ [t('Anatomi contoh','Inside an example'),['preview','use','code']],
+ [t('Untuk proyekmu','For your project'),['engines','run','share']]
+] as const
 ---
-<Site {lang} {section} {title} description={intro} canonical={u[section]} alternate={routes(other(lang))[section]}>
+<Site {lang} section="docs" {title} description={intro} canonical={u.docs} alternate={routes(other(lang)).docs}>
  <main id="content" class="reference">
   <aside>
-   <nav class="toc" aria-label={label}>
-    <p>{label}</p>
-    <ul>{links.map(([id,name])=><li><a href={'#'+id}>{name}</a></li>)}</ul>
-    <a class="related" href={sibling[0]}><Icon name={section==='api'?'pages':'code'} size={18}/>{sibling[1]}</a>
-   </nav>
-   <details class="compact-toc">
-    <summary><span>{label}</span><Icon name="down" size={16}/></summary>
-    <nav aria-label={label}>{links.map(([id,name])=><a href={'#'+id}>{name}</a>)}</nav>
-   </details>
+   {[false,true].map(mobile=>{
+    const Wrapper=mobile?'details':'div'
+    const id=mobile?'mobile-docs':'desktop-docs'
+    return <Wrapper class={mobile?'compact-toc':'toc'}>
+     {mobile&&<summary><Icon name="list" size={18}/><span>{label}</span><Icon name="down" size={17}/></summary>}
+     <nav aria-label={label}>
+      <div role="search" class="js-only">
+       <SearchField {lang} id={id+'-search'} label={search} placeholder={search} controls={id}/>
+       <span class="sr" role="status"></span>
+      </div>
+      <div id={id} class="contents">
+       <div class="tech-results" hidden><p>{t('Teknologi','Technology')}</p><ul role="list"></ul></div>
+       {parts.map(([part,ids])=><div class="chapters">
+        <p>{part}</p>
+        <ul role="list">{ids.map(key=><li><a href={'#'+key}><Icon name={icons[key]} size={18}/>{headings[key]}</a></li>)}</ul>
+       </div>)}
+       <p class="no-sections" hidden>{t('Bagian tidak ditemukan. Coba “kode”, “gambar”, atau “ZIP”.','No section found. Try “code”, “image” or “ZIP”.')}</p>
+      </div>
+     </nav>
+    </Wrapper>
+   })}
   </aside>
   <article>
-    <h1>{title}</h1>
+    <h1>{lang==='en'?<><em>Hoverli</em> {title}</>:<>{title} <em>Hoverli</em></>}</h1>
     <p class="intro">{intro}</p>
     <slot/>
-    <nav class="cross-links" aria-label={t('Baca juga','See also')}>
+    <div class="cross-links line">
+     <strong>{t('Sudah tahu efek yang kamu cari?','Know which effect to try next?')}</strong>
      <a class="action primary" href={u.gallery}><Icon name="grid" size={18}/>{t('Buka galeri','Open gallery')}</a>
-     <a class="action" href={sibling[0]}>{sibling[1]}</a>
-    </nav>
+    </div>
   </article>
  </main>
 </Site>
 <script>
- import {el,all} from '../scripts/dom'
- const compact=el<HTMLDetailsElement>('.compact-toc')
- const mast=el('.mast')
- const headings=all('article h2[id]')
- const navigation=all<HTMLAnchorElement>('.reference aside a[href^="#"]')
- const language=el<HTMLAnchorElement>('[data-lang]')
- function translation(){
-   language.hash=headings.some(h=>'#'+h.id===location.hash)?location.hash:''
- }
- translation()
- window.addEventListener('hashchange',translation)
- let selected=''
- function highlight(){
-   const next=headings.findLast(h=>h.getBoundingClientRect().top<=Math.max(mast.offsetHeight+30,Math.min(innerHeight*.26,176)))||headings[0]
-   if(!next||next.id===selected)return
-   selected=next.id
-   for(const a of navigation){
-     if(a.hash==='#'+selected)a.setAttribute('aria-current','location')
-     else a.removeAttribute('aria-current')
-   }
- }
- let scheduled=false
- function refresh(){
-   if(scheduled)return
-   scheduled=true
-   requestAnimationFrame(()=>{scheduled=false;highlight()})
- }
- highlight()
- window.addEventListener('scroll',refresh,{passive:true})
- window.addEventListener('resize',refresh)
- compact.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&compact.open){
-    compact.open=false
-    el('summary',compact).focus()
-   }
- })
- compact.addEventListener('click',event=>{
-   if((event.target as Element).closest('a'))compact.open=false
- })
+ import '../scripts/docs'
 </script>

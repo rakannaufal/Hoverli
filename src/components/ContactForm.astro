@@ -22,9 +22,11 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
   </select>
  </label>
  <label id="tech-label" hidden>{t('Teknologi','Technology')}<select id="tech"></select></label>
- <label>{t('Catatan tanpa data pribadi','Note without personal details')}
-  <textarea id="note" rows="5" required maxlength="1400" aria-describedby="warning"></textarea>
- </label>
+ <div>
+  <label for="note">{t('Catatan tanpa data pribadi','Note without personal details')}</label>
+  {!correction&&<span id="note-hint"></span>}
+  <textarea id="note" rows="5" required maxlength="1400" aria-describedby={correction?'warning':'note-hint warning'}></textarea>
+ </div>
  <p class="notice" id="warning">{t('Jangan sertakan kode masuk, nomor kartu, tautan presentasi, atau data klien.','Leave out sign-in codes, card numbers, presentation links, and client data.')}</p>
  <div class="group"><button class="action primary" type="submit"><Icon name="download" size={18}/>{t('Unduh catatan (.txt)','Download note (.txt)')}</button><button class="icon-btn" id="copy-note" type="submit" aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button></div>
  <p role="status" id="report-status"></p>
@@ -42,7 +44,17 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
  const query=new URLSearchParams(location.search)
  const valid=(select:HTMLSelectElement,value:string|null)=>{if(value&&[...select.options].some(o=>o.value===value)) select.value=value}
  const correction=form.closest<HTMLDetailsElement>('#correction')
+ const hint=document.getElementById('note-hint')
+ const prompts:Record<string,string>={
+   question:t('Sebutkan efek yang kamu cari dan bagian antarmuka tempat kamu ingin memakainya.','Describe the effect you want and where it should appear in the interface.'),
+   correction:t('Pilih contoh dan teknologinya. Jelaskan langkah, hasil yang muncul, dan hasil yang kamu harapkan.','Select the example and technology. Describe your steps, what happened, and what you expected.'),
+   account:t('Sebutkan metode masuk dan langkah terakhir yang berhasil. Hilangkan alamat email dan kode.','Include the sign-in method and the last step that worked. Omit email addresses and codes.'),
+   billing:t('Catat nomor pesanan uji, waktu kejadian, dan status yang terlihat di Langganan.','Include the test order reference, time, and status shown in Subscription.'),
+   privacy:t('Jelaskan data yang ingin kamu akses, perbaiki, atau hapus tanpa menempelkan datanya.','Describe the data you want to access, correct, or delete without including the data itself.'),
+   license:t('Untuk izin, jelaskan rencana penggunaan. Untuk laporan, cantumkan karya asal dan koreksi yang diminta.','For permission, describe your intended use. For a report, identify the original work and requested correction.'),
+ }
  function reflect(){
+   if(hint)hint.textContent=prompts[topic.value]||''
    const selected=choice.selectedOptions[0]!
    const show=['question','correction','license'].includes(topic.value)
    el('#subject-label').hidden=!show

@@ -37,7 +37,6 @@ const principles=[
 ] as const
 const resources=[
   ['book',u.docs,t('Dokumentasi','Documentation'),t('Jalankan contoh pertama dari berkas ZIP.','Run your first example from a ZIP file.')],
-  ['code',u.api,t('API katalog','Catalog API'),t('Ambil data contoh dalam format JSON tanpa kunci API.','Fetch example data as JSON without an API key.')],
   ['board',u.pro+'#sample',t('Papan Pro','Pro boards'),t('Lihat contoh presentasi berisi pilihan pola dan alasannya.','See a sample presentation with patterns and the reasoning behind each choice.')],
   ['pages',u.license,t('Lisensi','License'),t('Periksa hak pakai kode, ilustrasi, dan pustaka.','Check the terms for code, illustrations, and libraries.')]
 ] as const
@@ -200,7 +199,7 @@ h3 {
   margin: 1.55rem 0 .55rem;
   font: 700 1.125rem/1.35 var(--display);
 }
-.resources .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem }
+.resources .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem }
 .resources a { padding: 1.4rem }
 .resources h3 { font-size: 1rem }
 .resources p { font-size: .95rem }
@@ -224,9 +223,6 @@ summary {
 summary::-webkit-details-marker { display: none }
 details[open] summary :global([data-icon=down]) { transform: rotate(180deg) }
 #correction p { margin: 1rem 0 }
-@media (max-width: 62rem) {
-  .resources .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-}
 @media (max-width: 50rem) {
   .story { grid-template-columns: minmax(0, 1fr); max-width: 38rem; margin-inline: auto }
   .story img { height: auto; aspect-ratio: 16/10; min-height: 0 }
@@ -238,13 +234,11 @@ details[open] summary :global([data-icon=down]) { transform: rotate(180deg) }
   .stats li { padding: 1.1rem .2rem }
   .stats strong { font-size: clamp(1.35rem, 6.6vw, 2rem); margin-bottom: .25em }
   .grid { grid-template-columns: minmax(0, 1fr) }
-  .resources .grid { gap: .75rem }
-  .resources a { padding: 1rem }
   h3 { margin-top: 1rem }
 }
-@media (max-width: 23rem) {
-  .resources .grid { grid-template-columns: minmax(0, 1fr) }
-  .resources a { display: grid; grid-template-columns: auto 1fr; gap: .3rem .85rem }
+@media (max-width: 44rem) {
+  .resources .grid { grid-template-columns: minmax(0, 1fr); gap: .75rem }
+  .resources a { display: grid; grid-template-columns: auto 1fr; gap: .3rem .85rem; padding: 1rem }
   .resources h3 { margin: 0; align-self: center }
   .resources p { grid-column: 2 }
 }

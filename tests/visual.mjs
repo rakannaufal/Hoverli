@@ -63,7 +63,7 @@ const sitePages = tide
           ['scrolled', '/id/galeri', 'scrolled'],
           ['category', '/en/categories/gsap'],
           ['docs', '/id/docs'],
-          ['api', '/en/api'],
+          ['docs-en', '/en/docs'],
           ['reading', '/id/galeri', 'match'],
           ['plans', '/id/pro'],
           ['login', '/id/masuk', 'auth'],
@@ -87,7 +87,7 @@ const sitePages = tide
             ['category', '/id/kategori/animasi'],
             ['filters', '/en/gallery', 'filters'],
             ['code', '/id/contoh/b01a?tab=code&impl=gsap', 'code'],
-            ['api', '/id/api'],
+            ['docs', '/id/docs'],
             ['contact', '/id/kontak'],
             ['register', '/id/daftar', 'auth'],
           ],
@@ -137,7 +137,7 @@ const sitePages = tide
             ['mobile-gallery', '/id/galeri'],
             ['mobile-category', '/id/kategori/animasi'],
             ['mobile-detail', '/id/contoh/a01a'],
-            ['mobile-api', '/id/api'],
+            ['mobile-docs', '/id/docs'],
             ['mobile-contact', '/en/contact'],
           ],
         ],
@@ -172,9 +172,6 @@ const sitePages = tide
             ['wide', '/en/examples/a01a', 'wide'],
             ['docs', '/id/docs'],
             ['docs-all', '/en/docs', 'full'],
-            ['api', '/id/api'],
-            ['api-data', '/en/api', 'data'],
-            ['api-all', '/en/api', 'full'],
             ['workspace', '/id/contoh/a01a'],
             ['demo', '/id/contoh/b01a?impl=gsap', 'live'],
             ['code', '/id/contoh/b01a?tab=code&impl=gsap', 'code'],
@@ -201,7 +198,7 @@ const sitePages = tide
           778,
           [
             ['laptop', '/id'],
-            ['laptop-api', '/id/api'],
+            ['laptop-docs', '/id/docs'],
           ],
         ],
         [1024, 768, [['user-1024', '/id']]],
@@ -224,8 +221,6 @@ const sitePages = tide
             ['mobile-menu', '/id', 'menu'],
             ['mobile-docs', '/id/docs'],
             ['mobile-docs-toc', '/en/docs', 'toc'],
-            ['mobile-api', '/id/api'],
-            ['mobile-api-data', '/en/api', 'data'],
             ['mobile-wide', '/id/contoh/a01a', 'wide'],
             ['mobile-detail', '/id/contoh/a01a'],
             ['mobile-code', '/id/contoh/b01a?tab=code&impl=gsap', 'code'],
@@ -242,7 +237,7 @@ const sitePages = tide
           700,
           [
             ['user-320', '/en'],
-            ['mobile-320-api', '/en/api'],
+            ['mobile-320-docs-en', '/en/docs'],
             ['mobile-320-docs', '/id/docs'],
             ['mobile-320-detail', '/en/examples/q08a'],
           ],
@@ -330,10 +325,6 @@ try {
       }
       if (mode === 'menu') await page.click('.mobile-nav summary')
       if (mode === 'toc') await page.click('.compact-toc summary')
-      if (mode === 'data') {
-        await page.click('#request-send')
-        await page.waitForSelector('#response-json:visible')
-      }
       if (mode === 'live') {
         await page.waitForSelector('#frame iframe:visible')
         const frame = page.frameLocator('#frame iframe')
@@ -379,8 +370,6 @@ try {
         await page.locator('#' + mode).evaluate((el) => el.scrollIntoView({ block: 'start' }))
       else if (mode === 'zoom')
         await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
-      else if (mode === 'data')
-        await page.locator('.request-line').evaluate((el) => el.scrollIntoView({ block: 'start' }))
       else if (mode === 'scrolled')
         await page.locator('.workspace').evaluate((el) => el.scrollIntoView({ block: 'start' }))
       else assert.equal(await page.evaluate(() => window.scrollY), 0)

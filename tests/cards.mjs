@@ -137,6 +137,10 @@ try {
       await open('#pages [data-page="4"]')
       await p.waitForSelector('#pages [aria-current][data-page="4"]')
       assert.equal(await p.locator('iframe').count(), 0)
+      // A Playwright click retry on a moving card can scroll it before pointerdown.
+      await p.locator('#results').evaluate(async (list) => {
+        await Promise.all(list.getAnimations().map((animation) => animation.finished))
+      })
       const card = p.locator('a.result').nth(12)
       await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
       const before = await p.evaluate(() => scrollY)

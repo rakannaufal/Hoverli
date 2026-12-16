@@ -44,6 +44,12 @@ try {
   await p.click('.hero [data-gallery]')
   await p.waitForURL('**/id/galeri')
   assert.equal(await p.locator('.hero').count(), 0)
+  await p.locator('#identify').press('Enter')
+  await p.waitForSelector('#finder-title:focus')
+  assert.equal(await p.locator('.mast [data-gallery][aria-current=page]').count(), 2)
+  await p.click('.main-nav [data-gallery]')
+  assert.equal(await p.isVisible('#finder'), false)
+  assert.equal(await p.locator('.mast [data-gallery][aria-current=page]').count(), 2)
   await p.click('[data-focus-search]')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'search')
   const first = p.locator('[data-id=a01a]')
@@ -347,7 +353,35 @@ try {
     ctx: mobile,
     errors: mobileErrors,
   } = await context(browser, 320, 700, { hasTouch: true })
+  await m.emulateMedia({ reducedMotion: 'no-preference' })
+  await m.addInitScript(() => {
+    window.entrance = false
+    document.addEventListener('animationstart', (event) => {
+      if (event.target.matches('main')) window.entrance = true
+    })
+    window.addEventListener('click', (event) => {
+      const toggle = event.target.closest('.mobile-nav summary')
+      if (!toggle) return
+      window.menuPress = {
+        animated: toggle.getAnimations({ subtree: true }).length > 0,
+        width: toggle.getBoundingClientRect().width,
+      }
+    })
+  })
   await m.goto('/en')
+  await m.tap('.mobile-nav summary')
+  assert.deepEqual(await m.evaluate(() => window.menuPress), { animated: true, width: 44 })
+  await m.route('**/library/index-*.json', (r) => r.fulfill({ status: 503 }), { times: 1 })
+  await m.tap('.mobile-nav [data-gallery]')
+  await m.waitForURL('**/en/gallery')
+  await m.waitForFunction(() => window.entrance)
+  await m.tap('#identify')
+  await m.waitForSelector('#finder button:focus')
+  await m.getByRole('button', { name: 'Try again', exact: true }).tap()
+  await m.waitForSelector('#finder-title:focus')
+  await m.tap('.mobile-nav summary')
+  await m.tap('.mobile-nav [data-gallery]')
+  await m.waitForSelector('#finder', { state: 'hidden' })
   await m.tap('.mobile-nav summary')
   await m.tap('.mobile-nav a[data-focus-search]')
   await m.waitForFunction(() => document.activeElement.id === 'search')
@@ -370,6 +404,12 @@ try {
   await m.tap('.mobile-nav summary')
   await m.tap('.mobile-nav a[href="/en/about"]')
   await m.waitForURL('**/en/about')
+  await m.emulateMedia({ reducedMotion: 'reduce' })
+  await m.tap('.mobile-nav summary')
+  assert.deepEqual(await m.evaluate(() => window.menuPress), { animated: false, width: 44 })
+  await m.tap('.mobile-nav a[href="/en/docs"]')
+  await m.waitForURL('**/en/docs')
+  assert.equal(await m.evaluate(() => window.entrance), false)
   assert.deepEqual(mobileErrors, [])
   await mobile.close()
   console.log('Mobile menu, direct category return and previous/next controls OK')
@@ -396,7 +436,7 @@ try {
         '/id',
         firstGlossary,
         '/en/docs#share',
-        '/id/api#try',
+        '/id/docs#code',
         '/en/faq',
       ],
     ],

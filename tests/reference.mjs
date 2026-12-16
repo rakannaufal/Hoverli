@@ -66,23 +66,28 @@ try {
       await p.click((phone ? '.mobile-nav' : '.main-nav') + ' a[href="' + href + '"]')
       await p.waitForURL('**' + href)
     }
-    const links = async (section) => {
+    const checkContents = async () => {
       const control = phone ? '.compact-toc' : '.toc'
       const ids = await p.locator('article h2').evaluateAll((elements) => elements.map((e) => e.id))
       assert.ok(ids.length >= 5)
       for (const id of ids) {
         if (phone) await p.locator('.compact-toc summary').press('Enter')
         await p.locator(control + ' a[href="#' + id + '"]').press('Enter')
-        await p.waitForURL('**' + section + '#' + id)
-        await p.waitForFunction(
-          (id) => document.getElementById(id).getBoundingClientRect().top < innerHeight,
-          id,
-        )
+        await p.waitForURL('**' + u.docs + '#' + id)
+        await p.waitForFunction((id) => {
+          const heading = document.getElementById(id).getBoundingClientRect()
+          const mast = document.querySelector('.mast').getBoundingClientRect()
+          return (
+            heading.top >= mast.bottom &&
+            heading.bottom <= innerHeight &&
+            document.querySelector('.toc a[aria-current="location"]')?.hash === '#' + id
+          )
+        }, id)
         assert.equal(await p.evaluate(() => document.activeElement.id), id)
         if (phone) assert.equal(await p.locator('.compact-toc').evaluate((e) => e.open), false)
         await p.waitForFunction(
           (expected) => document.querySelector('[data-lang]').href === expected,
-          site + (section === u.api ? alt.api : alt.docs) + '#' + id,
+          site + alt.docs + '#' + id,
         )
       }
     }
@@ -282,7 +287,63 @@ try {
     assert.match(await p.textContent('pre code'), /position: sticky/)
     assert.equal(await p.textContent('pre code'), homeCode)
     await snippets()
-    await links(u.docs)
+    assert.deepEqual(
+      await p.locator('.doc-picks .pick').evaluateAll((links) => links.map((a) => a.pathname)),
+      ['a01a', 'c52a', 'd14a'].map((id) => u.detail(id)),
+    )
+    const techniques = await p.locator('.techniques a').evaluateAll((links) =>
+      links.map((a) => ({
+        href: a.getAttribute('href'),
+        id: a.pathname.split('/').at(-1),
+        engine: new URL(a.href).searchParams.get('impl'),
+      })),
+    )
+    assert.deepEqual(new Set(techniques.map((row) => row.engine)), new Set(Object.keys(engines)))
+    for (const { id, engine, href } of techniques) {
+      const item = catalog.find((row) => row.detail.locale === lang && row.exampleId === id)
+      assert.ok(
+        item?.detail.implementations.some((impl) => impl.engine === engine),
+        href,
+      )
+      assert.equal(href, u.detail(id, 'code', engine))
+    }
+    await p.keyboard.press('/')
+    const search = p.locator('aside input:focus')
+    await search.fill('zzznomatch')
+    assert.ok(await p.locator('.no-sections:visible').count())
+    await search.press('Escape')
+    assert.equal(await search.inputValue(), '')
+    await search.fill('WebGPU')
+    assert.equal(await p.locator('aside a:visible').first().getAttribute('href'), '#tech-webgpu-o87a')
+    await search.press('Enter')
+    await p.waitForURL('**' + u.docs + '#tech-webgpu-o87a')
+    await p.waitForSelector('.techniques details[open] li:target')
+    await p.waitForFunction(() => {
+      const row = document.querySelector('.techniques li:target').getBoundingClientRect()
+      return (
+        row.top >= document.querySelector('.mast').getBoundingClientRect().bottom &&
+        row.bottom <= innerHeight &&
+        document.querySelector('[data-lang]').hash === location.hash &&
+        document.querySelector('.toc a[aria-current="location"]')?.hash === '#engines'
+      )
+    })
+    assert.equal(await p.locator('.compact-toc[open]').count(), 0)
+    assert.equal(await p.locator('iframe').count(), 0)
+    if (!phone) {
+      for (const id of ['start', 'find', 'identify']) {
+        await p.locator('.toc a[href="#' + id + '"]').press('Enter')
+        const visible = await p.locator('#' + id).evaluate((h) => {
+          const { top, bottom } = h.getBoundingClientRect()
+          return (
+            top >= document.querySelector('.mast').getBoundingClientRect().bottom &&
+            bottom <= innerHeight
+          )
+        })
+        assert.ok(visible, 'Keyboard jumps should reveal ' + id + ' immediately')
+      }
+    }
+    pass(lang + ' guide search, empty state, keyboard shortcuts, deep links and technology coverage')
+    await checkContents()
     await p.click('.language summary')
     await p.click('[data-lang]')
     await p.waitForURL('**' + alt.docs + '#share')
@@ -301,25 +362,27 @@ try {
       lang +
         ' landing, three featured demos, legacy anchors, navigation, translated documentation and live source',
     )
-    await menu(u.api)
-    await snippets()
-    await links(u.api)
-    await p.goto(u.api)
-    const get = async (status = 200) => {
-      const waiting = p.waitForResponse((r) => r.url().includes('/api/v1/'))
-      await p.click('#request-send')
-      const r = await waiting
-      assert.equal(r.status(), status)
-      assert.equal(r.request().method(), 'GET')
-      assert.equal(new URL(r.url()).origin, site)
-      await p.waitForSelector('#response-json:visible')
-      await p.waitForFunction(() => !document.querySelector('#request-send').disabled)
-      const body = await r.json()
-      assert.deepEqual(JSON.parse(await p.textContent('#response-json')), body)
-      assert.ok((await p.textContent('#request-status')).includes('HTTP ' + status))
-      return body
+    const legacy = u.root + '/api'
+    const redirect = await p.request.get(legacy, { maxRedirects: 0 })
+    assert.equal(redirect.status(), 301)
+    assert.equal(new URL(redirect.headers().location, site).href, site + u.docs)
+    const docs = await p.goto(legacy + '?lang=' + other + '#try')
+    assert.equal(docs.status(), 200)
+    assert.equal(new URL(p.url()).pathname, u.docs)
+    assert.equal(await p.getAttribute('html', 'lang'), lang)
+    assert.equal(await p.getAttribute('link[rel=canonical]', 'href'), site + u.docs)
+    assert.equal(await p.locator('a[href$="/api"],#playground').count(), 0)
+    assert.equal(await p.getAttribute('.cross-links a', 'href'), u.gallery)
+    assert.equal(await p.getAttribute('.main-nav [aria-current=page]', 'href'), u.docs)
+    assert.equal(await p.getAttribute('.mobile-nav [aria-current=page]', 'href'), u.docs)
+    assert.ok(!hits.some((url) => new URL(url).pathname.startsWith('/api/v1/')))
+    const get = async (endpoint) => {
+      const response = await p.request.get('/api/v1/' + endpoint, { maxRedirects: 0 })
+      assert.equal(response.status(), 200)
+      assert.match(response.headers()['content-type'], /application\/json/)
+      return response.json()
     }
-    const first = await get()
+    const first = await get('examples?lang=' + lang + '&engine=gsap&limit=2')
     assert.equal(first.lang, lang)
     assert.equal(first.items.length, 2)
     const gsap = catalog.filter(
@@ -332,88 +395,13 @@ try {
       gsap.slice(0, 2).map((item) => item.exampleId),
     )
     assert.ok(first.items.every((item) => item.engines.includes('gsap')))
-    await p.click('#copy-url')
-    await p.waitForSelector('#url-fallback:visible')
-    assert.equal(await p.locator('#copy-url [data-icon=check]').count(), 0)
-    assert.equal(await p.inputValue('#url-fallback'), site + (await p.textContent('#request-url')))
-    await p.evaluate(() => {
-      window.approved = true
-    })
-    await p.click('#copy-url')
-    assert.equal(await p.isVisible('#url-fallback'), false)
-    assert.ok(await p.isVisible('#copy-url [data-icon=check]'))
-    assert.ok((await p.textContent('#request-code')).includes(await p.evaluate(() => window.copyText)))
-
-    await p.selectOption('select[name=lang]', other)
-    assert.equal(await p.locator('#copy-url [data-icon=check]').count(), 0)
-    await p.selectOption('select[name=category]', 'A')
-    await p.fill('[name=q]', 'pinned')
-    await p.fill('[name=limit]', '1')
-    const filtered = await get()
+    const filtered = await get('examples?lang=' + other + '&category=A&engine=gsap&q=pinned&limit=1')
     assert.equal(filtered.lang, other)
     assert.equal(filtered.items[0].id, 'a01a')
-    await p.fill('[name=page]', '01')
-    await p.fill('[name=limit]', '02')
-    assert.equal((await get()).limit, 2)
-    assert.ok((await p.textContent('#request-code')).includes('limit=2'))
-    await p.fill('[name=page]', '777')
-    assert.deepEqual((await get()).items, [])
-    await p.fill('[name=limit]', '51')
-    assert.ok(await p.isDisabled('figure.sample:has(#request-code) button'))
-    assert.ok(await p.isDisabled('#copy-url'))
-    await p.click('#request-send')
-    assert.equal(await p.locator('[name=limit]').evaluate((input) => input.validity.rangeOverflow), true)
-    assert.equal(await p.isVisible('#response-json'), false)
-    await p.selectOption('#resource', 'categories')
-    assert.equal(await p.textContent('#request-url'), '/api/v1/categories?lang=' + other)
-    assert.equal((await get()).items.length, 20)
-    const copyRequest = 'figure.sample:has(#request-code) button'
-    assert.ok(await p.isEnabled(copyRequest))
-    await p.click(copyRequest)
-    const source = await p.textContent('#request-code')
-    assert.equal(await p.evaluate(() => window.copyText), source)
-    assert.ok(source.includes('/api/v1/categories?lang=' + other))
-    await p.selectOption('#resource', 'detail')
-    assert.equal(await p.textContent('#request-url'), '/api/v1/examples/a01a?lang=' + other)
-    assert.equal((await get()).id, 'a01a')
-    await p.fill('[name=id]', 'a90z')
-    assert.deepEqual(await get(404), { error: 'not_found' })
-    await p.fill('[name=id]', 'b01a')
-    await p.route('**/api/v1/examples/b01a?*', (route) => route.abort('failed'), { times: 1 })
-    await p.click('#request-send')
-    await p.waitForSelector('#request-status[data-failed]')
-    assert.equal(await p.isVisible('#response-json'), false)
-    assert.equal(await p.inputValue('[name=id]'), 'b01a')
-    assert.equal((await get()).id, 'b01a')
-    await p.route(
-      '**/api/v1/examples/b01a?*',
-      (route) => route.fulfill({ status: 429, json: { error: 'rate_limit' } }),
-      { times: 1 },
-    )
-    await get(429)
-    let release, seen
-    const wait = new Promise((resolve) => {
-      release = resolve
-    })
-    const start = new Promise((resolve) => {
-      seen = resolve
-    })
-    await p.route(
-      '**/api/v1/examples/b01a?*',
-      async (route) => {
-        seen()
-        await wait
-        await route.fulfill({ json: { name: 'Stale' } }).catch(() => {})
-      },
-      { times: 1 },
-    )
-    await p.click('#request-send')
-    await start
-    assert.equal(await p.isDisabled('#request-send'), true)
-    await p.selectOption('#resource', 'categories')
-    release()
-    assert.equal((await get()).total, 20)
-    assert.ok(!(await p.textContent('#response-json')).includes('Stale'))
+    assert.equal(filtered.limit, 1)
+    assert.deepEqual((await get('examples?lang=' + lang + '&page=777')).items, [])
+    assert.equal((await get('categories?lang=' + lang)).items.length, 20)
+    assert.equal((await get('examples/a01a?lang=' + lang)).id, 'a01a')
     const result = await new AxeBuilder({ page: p })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
@@ -422,10 +410,7 @@ try {
       [],
     )
     assert.deepEqual(errors, [])
-    pass(
-      lang +
-        ' example, category, detail, pagination, empty, validation, 404, 429, clipboard fallback, retry, stale response and axe',
-    )
+    pass(lang + ' legacy API page redirect, localized docs, axe and public catalog queries')
     await ctx.close()
   }
   const saver = await context(browser, 390, 844)
@@ -444,6 +429,9 @@ try {
       await saver.page.mouse.move(246, 312, { steps: 3 })
       assert.equal(await saver.page.locator('.pen path').getAttribute('d'), null)
       await saver.page.waitForSelector('.topics[data-still]')
+      await saver.page.hover('.pick')
+      await saver.page.waitForTimeout(200)
+      assert.equal(await saver.page.locator('.pick video, .code-band[data-scroll]').count(), 0)
       await saver.page.hover('.topics a')
       assert.equal(
         await saver.page
@@ -495,17 +483,15 @@ try {
   assert.equal(await nojs.page.locator('.canopy[data-running]').count(), 0)
   assert.equal(await nojs.page.locator('.code-band button:visible').count(), 0)
   await nojs.page.click('main a[href="/id/docs"]')
-  await nojs.page.click('.cross-links a[href="/id/api"]')
-  assert.equal(await nojs.page.isVisible('#request-send'), false)
+  assert.equal(await nojs.page.locator('a[href$="/api"]').count(), 0)
   assert.equal(await nojs.page.locator('figure.sample button:visible').count(), 0)
-  assert.ok((await nojs.page.textContent('#request-code')).includes('/api/v1/examples'))
-  assert.equal(await nojs.page.locator('.endpoints a').count(), 3)
-  const resources = await nojs.page
-    .locator('.endpoints a')
-    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
-  for (const path of resources) assert.equal((await nojs.page.request.get(path)).status(), 200)
+  await nojs.page.goto('/id/api')
+  assert.equal(new URL(nojs.page.url()).pathname, '/id/docs')
+  assert.match(await nojs.page.textContent('pre code'), /position: sticky/)
+  await nojs.page.click('.cross-links a[href="/id/galeri"]')
+  await nojs.page.waitForURL('**/id/galeri')
   await nojs.ctx.close()
-  pass('No-JS landing, documentation and three direct JSON links')
+  pass('No-JS landing, permanent redirect, documentation and gallery link')
   for (const [endpoint, expected, method = 'GET'] of [
     ['examples?lang=en&limit=2', 200],
     ['categories', 200],

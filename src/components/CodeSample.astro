@@ -1,9 +1,11 @@
 ---
 import {choose, type Locale} from '../lib/shared'
 import Icon from './Icon.astro'
-interface Props {lang: Locale; label: string; code: string; id?: string}
-const {lang,label,code,id}=Astro.props
+interface Props {lang: Locale; label: string; code: string; highlight?: boolean}
+const {lang,label,code,highlight}=Astro.props
 const t=choose(lang)
+// Mark up CSS declarations without changing the source whitespace or clipboard text.
+const parts=highlight?code.split(/(position: sticky|[a-z-]+(?=:)|#[\da-f]{6}|\d+(?:svh|vw)?)/g):[code]
 ---
 <figure class="sample">
  <figcaption>
@@ -11,7 +13,7 @@ const t=choose(lang)
   <button type="button" class="icon-btn js-only" aria-label={t('Salin '+label,'Copy '+label)} title={t('Salin '+label,'Copy '+label)}><Icon name="copy"/></button>
  </figcaption>
  <span class="copy-status" role="status"></span>
- <pre tabindex="0"><code {id}>{code}</code></pre>
+ <pre tabindex="0"><code>{parts.map((part,i)=>i%2===0?part:part==='position: sticky'?<mark>{part}</mark>:<span class:list={{value:/^[#\d]/.test(part)}}>{part}</span>)}</code></pre>
 </figure>
 <script>
  import {all,el,t,copyText} from '../scripts/dom'

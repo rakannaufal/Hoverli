@@ -1,0 +1,476 @@
+.support {
+  container: support / inline-size;
+  font-family: var(--display);
+  overflow-wrap: anywhere;
+  --support-blue: #0865a9;
+}
+.support-intro {
+  isolation: isolate;
+  position: relative;
+  text-align: center;
+  padding: clamp(2.5rem, 4.3vw, 4.25rem) var(--gutter);
+  background: radial-gradient(ellipse at 50% 105%, #deefff, #edf6ff 64%, #f6faff);
+  border-bottom: 1px solid var(--line);
+}
+.support-art {
+  position: absolute;
+  inset: 0;
+  max-width: 85rem;
+  margin: auto;
+  pointer-events: none;
+  z-index: -1;
+}
+.support-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#bbd9f0 1px, transparent 1px), linear-gradient(90deg, #bbd9f0 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #0006 10%,
+    transparent 34% 66%,
+    #0006 90%,
+    transparent
+  );
+}
+.support-art img {
+  position: absolute;
+  width: clamp(4rem, 6.5cqi, 6.25rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: drop-shadow(1px 8px 7px #17476f22);
+}
+.support-art img:first-child {
+  left: 8%;
+  top: 17%;
+  object-position: 40% 50%;
+}
+.support-art img:nth-child(2) {
+  left: 18%;
+  bottom: 14%;
+  width: clamp(3.6rem, 5.4cqi, 5rem);
+  object-position: 60% 50%;
+}
+.support-art img:nth-child(3) {
+  right: 7%;
+  bottom: 14%;
+  object-position: 0 50%;
+}
+.support-art img:nth-child(4) {
+  right: 16%;
+  top: 15%;
+  width: clamp(3.25rem, 4.6cqi, 4.7rem);
+  object-position: 100% 50%;
+}
+.support h1 {
+  margin: auto;
+  font-size: clamp(2rem, 4.25cqi, 3.8rem);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+  font-weight: 720;
+}
+.support h1 em {
+  display: inline-block;
+  max-width: 100%;
+  transform: skew(-9deg);
+  color: var(--support-blue);
+  margin-inline: 0.04em 0.12em;
+  font-style: normal;
+}
+.support-intro > :is(h1, p) {
+  max-width: min(56%, 42rem);
+}
+.support-intro > p {
+  color: #39516a;
+  margin: 1rem auto 0;
+  text-wrap: balance;
+  font-size: clamp(1rem, 1.35cqi, 1.125rem);
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+}
+.faq-search {
+  width: min(34rem, 53%);
+  margin: 1.65rem auto 0;
+}
+.support .faq-search .search-bar {
+  border-radius: var(--button-radius);
+  border: 1px solid #6a8297;
+  box-shadow: 0 5px 13px #214b6810;
+  background: white;
+  padding-inline: 1.25rem 1rem;
+  gap: 0.8rem;
+  min-height: 3.45rem;
+  color: var(--accent);
+}
+.support .faq-search .search-bar:is(:hover, :focus-within) {
+  border-color: var(--accent);
+}
+.faq-search input {
+  min-width: 0;
+}
+.support-body {
+  width: min(
+    100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)),
+    68rem
+  );
+  margin: clamp(2.25rem, 4.15vw, 4.25rem) auto 6rem;
+  display: grid;
+  grid-template-columns: clamp(13rem, 19cqi, 15rem) minmax(0, 1fr);
+  gap: clamp(2.75rem, 6.2cqi, 5.8rem);
+  align-items: start;
+}
+.support-body aside {
+  position: sticky;
+  top: calc(var(--mast-height) + 1.3rem);
+  padding: 5px;
+  margin: -5px;
+  max-height: calc(100svh - var(--mast-height) - 2.6rem);
+  overflow: auto;
+}
+.support-menu {
+  display: none;
+}
+.support-body aside p {
+  font-size: 0.89rem;
+  color: var(--ink);
+  font-weight: 700;
+  padding-inline: 0.85rem;
+  margin: 0.1rem 0 0.55rem;
+}
+.support-body aside a + p {
+  margin-top: 1.4rem;
+  padding-top: 1.45rem;
+  border-top: 1px solid var(--line);
+}
+.support-body aside a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-radius: 11px;
+  padding: 0.6rem 0.85rem;
+  gap: 0.8rem;
+  color: var(--muted);
+  font-size: 0.96rem;
+  font-weight: 500;
+}
+.support-body aside a:hover {
+  color: var(--accent);
+  background: var(--canvas);
+}
+.support-body aside [aria-current] {
+  font-weight: 650;
+  color: var(--accent-hover);
+  background: var(--selected);
+}
+.support summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  gap: 0.85rem;
+  line-height: 1.5;
+  min-width: 0;
+  min-height: 48px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  padding-block: 1rem;
+}
+.support summary::-webkit-details-marker {
+  display: none;
+}
+.support summary [data-icon='down'] {
+  margin-left: auto;
+  color: var(--muted);
+}
+.support details[open] > summary [data-icon='down'] {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.support summary:hover,
+.support details[open] > summary {
+  color: var(--accent);
+}
+.support-content {
+  min-width: 0;
+}
+.support h2 {
+  font-size: clamp(1.25rem, 2.1cqi, 1.62rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.032em;
+}
+.support .text-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: min(44px, 100%);
+  min-height: 44px;
+  font-size: 0.96rem;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+.faq-group + .faq-group {
+  margin-top: clamp(2.25rem, 3.5cqi, 3.3rem);
+}
+.faq-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+.faq-group h2 svg {
+  color: var(--support-blue);
+}
+.question {
+  border-bottom: 1px solid var(--line);
+}
+.question summary {
+  min-height: 4.2rem;
+  padding: 0.95rem 0.25rem 0.95rem 0;
+  font-size: clamp(1rem, 1.32cqi, 1.1rem);
+  gap: 1.25rem;
+  justify-content: space-between;
+}
+.support :is(.question, .policy section) {
+  scroll-margin-top: 1.1rem;
+}
+.answer {
+  padding-bottom: 1rem;
+}
+.answer p,
+.policy p,
+.contact-note > p {
+  line-height: 1.77;
+  color: #364c5f;
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+.answer .group {
+  margin-top: 0.55rem;
+  justify-content: space-between;
+}
+.answer .permalink {
+  color: var(--muted);
+}
+.support-next {
+  border-top: 1px solid var(--line);
+  margin-top: 2.75rem;
+  padding-top: 2.25rem;
+}
+.support-next .group,
+.contact-note > .group {
+  gap: 0.7rem 1.45rem;
+  margin-top: 1.25rem;
+}
+.faq-empty p {
+  margin: 0.7rem 0 1.3rem;
+}
+.policy-index,
+.support-menu {
+  background: var(--hover);
+  border-radius: var(--field-radius);
+  padding-inline: 1.1rem;
+}
+.policy-index summary,
+.support-menu summary {
+  color: var(--accent-hover);
+  font-size: 0.98rem;
+}
+.policy-index ol {
+  padding: 0 0 0.8rem 1.65rem;
+  margin: 0;
+  columns: 2;
+  column-gap: 2rem;
+}
+.policy-index li {
+  break-inside: avoid;
+  font-size: 0.94rem;
+}
+.policy-index li::marker {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.policy-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem;
+  color: var(--accent-hover);
+  font-weight: 550;
+}
+.policy-index a:hover {
+  color: var(--ink);
+}
+.policy section {
+  padding-block: clamp(1.65rem, 3cqi, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.policy section:target h2 {
+  color: var(--support-blue);
+}
+.policy p,
+.contact-note > p {
+  margin-top: 0.8rem;
+}
+.policy section .text-link {
+  margin-top: 0.6rem;
+}
+.contact-note form#report {
+  max-width: 100%;
+  margin-top: 1.6rem;
+  padding-block: 1.6rem 1.25rem;
+  gap: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+.contact-note label {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.contact-note :is(textarea, select) {
+  border-radius: var(--field-radius);
+  border-color: #7a90a3;
+  margin-top: 0.5rem;
+}
+.contact-note .notice {
+  margin-top: -0.6rem;
+  font-size: 0.91rem;
+}
+.contact-note :is(#report-status:empty, .notice:empty) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support-art img {
+    animation: settle-art 950ms cubic-bezier(0.2, 0.75, 0.28, 1) both;
+  }
+  .support-art img:nth-child(even) {
+    animation-duration: 1.25s;
+    --entry: -12px;
+  }
+  .support .text-link svg:last-child {
+    transition: translate 0.2s ease-out;
+  }
+  .support .text-link:hover svg:last-child {
+    translate: 3px 0;
+  }
+}
+@keyframes settle-art {
+  from {
+    translate: 0 var(--entry, 14px);
+    rotate: -6deg;
+  }
+}
+@container support (max-width:54rem) {
+  .support-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+    margin-block: 1.6rem 4rem;
+  }
+  .support-body aside {
+    position: static;
+    overflow: visible;
+    max-height: none;
+  }
+  .support-rail {
+    display: none;
+  }
+  .support-menu {
+    display: block;
+    background: var(--canvas);
+  }
+  .support-menu nav {
+    padding-bottom: 1rem;
+  }
+  .support-menu summary {
+    padding-block: 0.8rem;
+  }
+  .support-menu nav p {
+    margin-top: 0.75rem;
+  }
+  .support-art img:nth-child(even) {
+    display: none;
+  }
+  .support-art img:first-child {
+    left: 4%;
+  }
+  .support-art img:nth-child(3) {
+    right: 4%;
+  }
+  .support-intro > :is(h1, p),
+  .faq-search {
+    width: min(72%, 34rem);
+    max-width: none;
+  }
+}
+@container support (max-width:38rem) {
+  .support-intro {
+    padding-block: 2rem 1.75rem;
+  }
+  .support h1 {
+    font-size: clamp(1.7rem, 7.6cqi, 2.35rem);
+  }
+  .support-intro > :is(h1, p),
+  .faq-search {
+    width: 100%;
+  }
+  .support-intro > p {
+    margin-top: 0.8rem;
+    font-size: 0.96rem;
+  }
+  .support-art {
+    display: none;
+  }
+  .faq-search {
+    margin-top: 1.25rem;
+  }
+  .support .faq-search .search-bar {
+    min-height: 3.2rem;
+    gap: 0.5rem;
+    padding-inline: 0.85rem;
+  }
+  .faq-search input::placeholder {
+    font-size: 0.87rem;
+  }
+  .support-body {
+    margin-top: 1.25rem;
+    gap: 1.65rem;
+  }
+  .policy-index ol {
+    columns: 1;
+  }
+  .question summary {
+    min-height: 3.6rem;
+    gap: 0.7rem;
+  }
+}
+@container support (max-width:20rem) {
+  .support h1 {
+    font-size: 1.4rem;
+  }
+  .support h1 em {
+    display: inline;
+    font-style: italic;
+    margin: 0;
+  }
+  .faq-search .search-bar > svg {
+    display: none;
+  }
+  .support-menu summary {
+    gap: 0.5rem;
+  }
+  .support-menu summary svg:first-child {
+    display: none;
+  }
+}
+#note-hint {
+  display: block;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 0.5rem;
+  font-size: 0.93rem;
+  font-weight: 450;
+}

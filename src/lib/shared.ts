@@ -98,7 +98,6 @@ export function routes(lang: Locale) {
     root,
     gallery,
     docs: root + '/docs',
-    api: root + '/api',
     term,
     detail,
     pattern: (id: string, engine = '') => (isTerm(id) ? term(id) : detail(id, 'preview', engine)),

@@ -16,7 +16,7 @@ export function cardPreview(list: HTMLElement) {
     observer.disconnect()
     current = undefined
     if (!video) return
-    video.onplaying = video.onerror = null
+    video.onplaying = video.onerror = video.onended = null
     video.pause()
     video.removeAttribute('src')
     video.load()
@@ -34,14 +34,15 @@ export function cardPreview(list: HTMLElement) {
       document.querySelector('dialog[open]')
     )
       return
-    const image = card.querySelector<HTMLImageElement>('.card-media img')
-    if (!image?.src.endsWith('/card.webp')) return
+    const media = card.querySelector<HTMLElement>('.card-media')
+    const image = media?.querySelector('img')
+    if (!media || !image || !/\/(?:card|poster)\.webp$/.test(image.src)) return
     current = card
     observer.observe(card)
     timer = window.setTimeout(() => {
       if (!card.isConnected || current !== card) return stop()
       const clip = document.createElement('video')
-      const crop = cardViewport(image.parentElement?.dataset.engine)
+      const crop = cardViewport(media.dataset.engine)
       if (crop) {
         clip.style.transformOrigin = '50% ' + (100 * crop.top) / (480 - crop.height) + '%'
         clip.style.transform = 'scale(' + 900 / crop.width + ')'
@@ -49,7 +50,9 @@ export function cardPreview(list: HTMLElement) {
       video = clip
       clip.muted = true
       clip.playsInline = true
-      clip.loop = true
+      clip.loop = card.matches('.result')
+      clip.onended = stop
+      clip.setAttribute('aria-hidden', 'true')
       clip.disablePictureInPicture = true
       clip.onplaying = () => {
         if (clip === video && current === card) clip.classList.add('playing')
@@ -58,7 +61,7 @@ export function cardPreview(list: HTMLElement) {
         if (clip === video) stop()
       }
       clip.src = new URL('preview.mp4', image.src).href
-      image.after(clip)
+      media.append(clip)
       void clip.play().catch(() => {
         if (video === clip) stop()
       })
@@ -66,12 +69,12 @@ export function cardPreview(list: HTMLElement) {
   }
   list.addEventListener('pointerover', (event) => {
     if (event.pointerType === 'touch') return
-    const card = (event.target as Element).closest<HTMLElement>('a.result')
+    const card = (event.target as Element).closest<HTMLElement>('a.result, a.pick')
     if (card) start(card)
   })
   list.addEventListener('focusin', (event) => {
-    const card = (event.target as Element).closest<HTMLElement>('a.result:focus-visible')
-    if (card) start(card)
+    const card = (event.target as Element).closest<HTMLElement>('a.result, a.pick')
+    if (card?.matches(':focus-visible')) start(card)
   })
   for (const type of ['pointerout', 'focusout'] as const) {
     list.addEventListener(type, (event) => {
