@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { boundary } from '../src/server/period.ts'
 import { randomUUID, createHash } from 'node:crypto'
 import { services, enabled, origin } from '../src/server/local.mjs'
+import { reading } from '../src/lib/shared.ts'
 assert.ok(enabled && /^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(origin), 'Local sandbox required')
 const { pool, callback } = services()
 const data = JSON.parse(readFileSync('.generated/examples.json', 'utf8'))
@@ -144,6 +145,8 @@ try {
   const initial = await call('', 'auth/status')
   assert.equal(initial.body.mode, 'local')
   await call('', 'boards', 'GET', null, 401)
+  const motion = { duration: 1000, samples: ['horizontal', 'horizontal', 'still', 'split'] }
+  await call('', 'me/motion', 'POST', motion, 401)
   await call('', 'billing/checkout', 'POST', {}, 401)
   await call('', 'auth/code', 'POST', {}, 403, { origin: 'http://other.invalid' })
   await call('', 'auth/code', 'POST', {}, 403, { 'x-guide': '0' })
@@ -152,6 +155,7 @@ try {
     b = await login()
   const info = () => a('me/subscription')
   assert.equal((await info()).state, 'free')
+  await a('me/motion', 'POST', motion, 403)
   await a('boards', 'GET', null, 403)
   await a('billing/checkout', 'POST', { ...(await buy(a)), amount: 1 }, 400)
   await a('billing/checkout', 'POST', { ...(await buy(a)), renewalConsent: false }, 400)
@@ -188,6 +192,21 @@ try {
   await Promise.all([1, 2].map(() => callbackRequest(event)))
   const active = await info()
   assert.equal(active.state, 'paid')
+  assert.deepEqual(await a('me/motion', 'POST', motion), [
+    { from: 0, to: 500, signal: 'horizontal', patterns: ['E11', 'D23', 'B06'] },
+    { from: 750, to: 1000, signal: 'split', patterns: ['A01', 'G72', 'A24'] },
+  ])
+  for (const bad of [
+    { duration: 20000 },
+    { duration: 1500 },
+    { samples: ['bad'] },
+    { filename: 'private.png' },
+    { owner: 'wrong' },
+    { pixels: [1, 2] },
+  ])
+    await a('me/motion', 'POST', { ...motion, ...bad }, 400)
+  await a('me/motion', 'POST', { ...motion, samples: ['horizontal'.repeat(200)] }, 413)
+  await a('me/motion', 'POST', motion, 403, { origin: 'http://other.invalid' })
   assert.equal(active.cycle, 2)
   await callbackRequest({
     ...event,
@@ -203,6 +222,79 @@ try {
   const request = { title: 'Test project', items: [item('a01a'), item('b01a', 'en')] }
   const board = await a('boards', 'POST', request),
     path = 'boards/' + board.id
+  await call('', path + '/brief', 'POST', { version: 1, locale: 'id' }, 401)
+  await a(path + '/brief', 'POST', { version: 1, locale: 'de' }, 400)
+  await a(path + '/brief', 'POST', { version: 1, locale: 'id', includePrivate: true }, 400)
+  await a('boards', 'POST', { title: 'Invalid', items: [{ ...item('a01a'), engine: 'guide' }] }, 409)
+  await a(
+    'boards',
+    'POST',
+    { title: 'Invalid', items: [{ ...item('a01a'), id: 'G36', engine: 'guide' }] },
+    409,
+  )
+  const config = JSON.parse(readFileSync('.generated/config.json'))
+  const guideItem = (id, locale) => {
+    const row = JSON.parse(readFileSync('public' + config.termFiles[locale])).find(([key]) => key === id)
+    const guide = reading(row)
+    assert.ok(guide)
+    return {
+      ...item('a01a', locale),
+      id,
+      engine: 'guide',
+      revision: digest(JSON.stringify(guide)).slice(0, 12),
+    }
+  }
+  // Exercise all comparison groups, recording suggestions and the pricing sample at the board limit.
+  const patterns =
+    'A01 A02 A05 B01 B02 B03 B06 B86 C02 C11 C26 C51 C52 D13 D15 D23 E01 E11 G03 G72 L02 N01 N03 N06 N08 O02 P02'
+  const items = [
+    ...['G36', 'A24', 'N51'].map((id) => guideItem(id, 'id')),
+    ...patterns.split(' ').map((id) => item(id.toLowerCase() + 'a')),
+  ]
+  assert.equal(items.length, 30)
+  await a('boards', 'POST', { title: 'Too many', items: [...items, item('a01b')] }, 400)
+  const mixed = await a('boards', 'POST', { title: 'Mixed', items })
+  const exportPath = 'boards/' + mixed.id + '/brief'
+  for (const locale of ['id', 'en']) {
+    const { text } = await a(exportPath, 'POST', { version: 1, locale })
+    assert.ok(
+      text.includes('Bento Grid') && text.includes('Pinned Section') && text.includes('A test reason'),
+    )
+    assert.ok(text.includes(locale === 'id' ? '/id/galeri#G36' : '/en/gallery#G36'))
+    assert.ok(text.includes(locale === 'id' ? '/id/contoh/a01a' : '/en/examples/a01a'))
+    assert.ok(text.includes(locale === 'id' ? 'Pada layar pendek' : 'On short screens'))
+    assert.ok(text.includes(locale === 'id' ? 'tombol panah' : 'arrow keys'))
+    assert.ok(text.includes(locale === 'id' ? 'tim dan klien' : 'team and clients'))
+    assert.equal(text.match(/^(Penyesuaian|Adaptation) · /gm)?.length, 30)
+    for (const selected of items) {
+      const ref =
+        selected.engine === 'guide' ? guideItem(selected.id, locale) : item(selected.id, locale)
+      assert.ok(text.includes(ref.id + ' / ' + ref.revision), ref.id + ' ' + locale)
+    }
+    assert.ok(!text.includes('LOCAL-NOTE'))
+  }
+  console.log(
+    'Both briefs include 30 localized revisions, device guidance and sharing terms. Entry 31 rejected.',
+  )
+  const mixedLink = await a('boards/' + mixed.id + '/shares', 'POST', { version: 1, positions: [0] })
+  const guideHtml = await share(mixedLink.token)
+  assert.ok(
+    guideHtml.includes('Bento Grid') &&
+      guideHtml.includes('/id/galeri#G36') &&
+      !guideHtml.includes('Pinned Section'),
+  )
+  await a('boards/' + mixed.id, 'DELETE', { version: 1 })
+  const longEngines = ['scrollmagic', 'autoanimate'].map((engine) => {
+    const entry = data.find(
+      ({ detail }) =>
+        detail.locale === 'id' && detail.implementations.some((impl) => impl.engine === engine),
+    ).detail
+    const revision = entry.implementations.find((impl) => impl.engine === engine).revision
+    return { ...item(entry.id), engine, revision }
+  })
+  const longBoard = await a('boards', 'POST', { title: 'Library choices', items: longEngines })
+  assert.deepEqual(longBoard.items, longEngines)
+  await a('boards/' + longBoard.id, 'DELETE', { version: 1 })
   await a('boards', 'POST', { ...request, items: [request.items[0], request.items[0]] }, 409)
   await a('boards', 'POST', { ...request, items: [{ ...item('a01a'), revision: 'deadbeefbeef' }] }, 409)
   await a('boards', 'POST', { ...request, owner: 'fake' }, 400)
@@ -213,6 +305,7 @@ try {
     items: [...request.items].reverse(),
   })
   assert.equal(edited.items[0].id, 'b01a')
+  await a(path + '/brief', 'POST', { version: 1, locale: 'id' }, 409)
   await a(path, 'PUT', { ...request, version: board.version }, 409)
   const copy = await a(path + '/duplicate', 'POST', { version: edited.version, title: 'A duplicate' })
   assert.deepEqual(copy.items, edited.items)
@@ -231,6 +324,7 @@ try {
     [path, 'PUT', { ...request, version: 2 }],
     [path, 'DELETE', { version: 2 }],
     [path + '/duplicate', 'POST', { version: 2, title: 'Wrong' }],
+    [path + '/brief', 'POST', { version: 2, locale: 'id' }],
     [path + '/shares', 'POST', { version: 2, positions: [1] }],
     [path + '/shares/' + link.id, 'DELETE', {}],
     ['downloads/' + board.id, 'GET'],
@@ -258,6 +352,8 @@ try {
   const ended = await sim(a, cancel, 'expire')
   assert.equal(Date.parse(ended.readUntil) - Date.parse(ended.paidThrough), 30 * 86400000)
   assert.ok(ended.readable && !ended.active)
+  await a('me/motion', 'POST', motion, 403)
+  await a(path + '/brief', 'POST', { version: edited.version, locale: 'id' }, 403)
   await a('downloads/' + board.id)
   await a(path, 'PUT', { ...request, version: 2 }, 403)
   await share(pending.token, 404)

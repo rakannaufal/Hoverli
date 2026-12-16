@@ -1,7 +1,9 @@
 ---
 import '../../styles/base.css'
 import Icon from '../../components/Icon.astro'
-import {choose,other,type Locale} from '../../lib/shared'
+import {choose,other,pageTitle,type Locale} from '../../lib/shared'
+import Brand from '../../components/Brand.astro'
+import SiteIcons from '../../components/SiteIcons.astro'
 import {enabled,origin} from '../../server/local.mjs'
 import {presentation} from '../../server/boards'
 import {limit,privateHeaders,Problem} from '../../server/core'
@@ -31,10 +33,11 @@ const heading=board?.title||t('Presentasi tidak tersedia','Presentation unavaila
 <head>
  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
  <meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
- <title>{heading} | UI/UX Guide</title>
+ <title>{pageTitle(heading)}</title>
+ <SiteIcons/>
 </head>
 <body><div class="sheet">
- <header class="mast"><a class="brand" href={'/'+lang} rel="noreferrer"><strong>UI/UX</strong> Guide</a>
+ <header class="mast"><Brand href={'/'+lang} rel="noreferrer"/>
   <a class="action" href={'?lang='+other(lang)}><Icon name="globe" size={18}/>{t('English','Indonesia')}</a></header>
  <main class="reader">
  <h1>{heading}</h1>

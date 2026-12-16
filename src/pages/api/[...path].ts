@@ -11,6 +11,7 @@ import { z } from 'astro/zod'
 import { enabled, origin, services } from '../../server/local.mjs'
 import { billing, membership, webhook, quote, orders } from '../../server/billing'
 import { boards } from '../../server/boards'
+import { signals, maxDuration, motionStep, segments } from '../../lib/motion-review'
 import {
   boundedJSON,
   privateHeaders,
@@ -85,6 +86,24 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     await limit('user', owner, 180)
     if (path === 'me/subscription' && read)
       return send(await transaction(owner, (db) => membership(db, owner)))
+    if (path === 'me/motion' && method === 'POST') {
+      const input = z
+        .strictObject({
+          duration: z.int().min(500).max(maxDuration),
+          samples: z
+            .array(z.enum(signals))
+            .min(2)
+            .max(maxDuration / motionStep),
+        })
+        .parse(await boundedJSON(request, 1536))
+      ensure(input.samples.length === Math.ceil(input.duration / motionStep))
+      return send(
+        await transaction(owner, async (db) => {
+          ensure((await membership(db, owner)).active, 403, 'pro')
+          return segments(input.duration, input.samples)
+        }),
+      )
+    }
     if (path === 'billing/quote' && read)
       return send(
         await transaction(owner, (db) =>

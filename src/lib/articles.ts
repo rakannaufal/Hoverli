@@ -1,4 +1,5 @@
 import { choose, routes, type Locale } from './shared'
+import { siteName } from './brand.mjs'
 
 export type Topic = 'faq' | 'privacy' | 'terms' | 'license' | 'help'
 type Answer = [string, string, string, string?, string?]
@@ -64,11 +65,21 @@ export function articles(lang: Locale, topic: Topic) {
         'free',
         t('Apa yang gratis?', 'What is free?'),
         t(
-          'Semua contoh publik, kode, paket ZIP, panduan penggunaan, arti istilah, dan favorit lokal tersedia tanpa akun dan kartu. Pro menambahkan papan, catatan privat, ekspor, dan presentasi.',
-          'All public examples, source files, ZIPs, usage notes, pattern definitions, and local bookmarks are free without an account or card. Pro adds boards, private notes, exports, and presentations.',
+          'Pencarian, pembanding, pemeriksaan satu area gambar, brief satu pola, demo, kode, ZIP latihan, panduan dan favorit lokal gratis tanpa akun. Pro menambahkan beberapa area, rekaman pendek, brief gabungan, papan dan presentasi.',
+          'Search, comparisons, one image area, single-pattern briefs, demos, source, practice ZIPs, guides and local bookmarks are free without an account. Pro adds multiple areas, recording review, combined briefs, boards and presentations.',
         ),
         u.pro + '#compare',
         t('Bandingkan fitur', 'Compare features'),
+      ],
+      [
+        'identify',
+        t('Bisakah Hoverli mengenali referensi saya?', 'Can Hoverli identify a reference?'),
+        t(
+          'Di Galeri, buka Kenali pola. Pilih ciri atau periksa satu area gambar. Rekaman Pro memperkirakan interval gerak. Hasilnya berupa saran berdasarkan warna, susunan dan perubahan posisi. Bandingkan dengan demo atau ketik ciri lain untuk mengoreksi. Gambar dan video tidak membuktikan pustaka yang digunakan situs asal.',
+          'Open Identify patterns in the gallery. Choose a clue or inspect an image area. Pro estimates movement intervals in recordings. Suggestions use color, layout and motion. Compare demos or type another clue to correct them. Images and videos cannot prove which library the original site used.',
+        ),
+        u.gallery + '#identify',
+        t('Kenali pola', 'Identify patterns'),
       ],
       [
         'motion',
@@ -215,8 +226,8 @@ export function articles(lang: Locale, topic: Topic) {
         'export',
         t('Menyelamatkan catatan', 'Keeping your notes'),
         t(
-          'Ekspor setiap papan ke JSON. Selama 30 hari setelah akses berakhir, pemilik masih bisa membaca dan mengekspor. Tautan lama tertutup dan tidak aktif kembali saat Anda berlangganan lagi.',
-          'Export each board as JSON. Owners can read and export for 30 days after access ends. Old links close and stay closed if you subscribe again.',
+          'Unduh brief teks tanpa catatan privat selama Pro aktif. Bahasa halaman menentukan bahasa panduan. Teks yang Anda tulis tetap seperti aslinya. Ekspor JSON pemilik memuat catatan privat dan tetap tersedia untuk dibaca serta diunduh selama 30 hari setelah Pro berakhir. Tautan lama tidak aktif kembali.',
+          'Download a text brief without private notes while Pro is active. Guidance follows the page language. Your own text stays as written. The owner’s JSON export includes private notes and remains readable and downloadable for 30 days after Pro ends. Old links stay closed.',
         ),
         u.account,
         t('Buka papan', 'Open boards'),
@@ -237,8 +248,8 @@ export function articles(lang: Locale, topic: Topic) {
         'scope',
         t('Pengelola dan cakupan', 'Operator and scope'),
         t(
-          'UI/UX Guide dijalankan oleh pengelola instalasi lokal ini. Gunakan data rekaan saja. Dokumen ini menjelaskan perilaku versi uji per 14 Desember 2026. Identitas pengelola layanan publik dan kanal resminya belum ditetapkan.',
-          'This installation of UI/UX Guide is run by its local operator. Use fictional data only. This notice describes the test version as of 14 December 2026. The public operator and official contact channel have not been designated.',
+          `${siteName} dijalankan oleh pengelola instalasi lokal ini. Gunakan data rekaan saja. Dokumen ini menjelaskan perilaku versi uji per 16 Desember 2026. Identitas pengelola layanan publik dan kanal resminya belum ditetapkan.`,
+          `This installation of ${siteName} is run by its local operator. Use fictional data only. This notice describes the test version as of 16 December 2026. The public operator and official contact channel have not been designated.`,
         ),
       ],
       [
@@ -248,6 +259,16 @@ export function articles(lang: Locale, topic: Topic) {
           'Pencarian diproses di browser. Riwayat tab menyimpan pencarian, filter, dan posisi agar Anda dapat kembali. Favorit ada di penyimpanan lokal sampai Anda menghapus pilihan atau data situs. Browser meminta berkas contoh dari alamat lokal terpisah.',
           'Search runs in the browser. Tab history stores the query, filters, and position for return navigation. Bookmarks stay in local storage until you remove them or clear site data. Example files load from a separate local origin.',
         ),
+      ],
+      [
+        'references',
+        t('Gambar dan rekaman acuan', 'Reference images and recordings'),
+        t(
+          'Gunakan materi yang berhak Anda proses. Samarkan data pribadi sebelum memilih berkas. Browser membaca gambar dan video secara lokal. Berkas, nama berkas, audio dan piksel tidak dikirim atau disimpan di akun. Rekaman Pro mengirim durasi dan jenis gerak tiap seperempat detik ke layanan uji lokal untuk menyusun interval. Layanan tidak menyimpan sampel tersebut. Hapus berkas atau tutup pembanding untuk melepas pratinjau. Pilihan yang dikonfirmasi, termasuk keterangan waktu, dapat masuk ke papan saat Anda memilih Simpan proyek.',
+          'Use only material you are authorized to process. Redact personal details first. Your browser reads the image or video locally. Files, filenames, audio and pixels are never sent or saved to your account. Pro sends duration and motion categories every quarter second to the local test service to group intervals. The service does not retain these samples. Clear the file or close the finder to release the preview. Confirmed choices, including timestamps, may enter a board when you select Save project.',
+        ),
+        u.license,
+        t('Periksa hak pakai', 'Review rights'),
       ],
       [
         'identity',
@@ -289,8 +310,8 @@ export function articles(lang: Locale, topic: Topic) {
         'scope',
         t('Ruang lingkup', 'Scope'),
         t(
-          'Versi uji UI/UX Guide ini dikelola oleh operator instalasi lokal. Ketentuan uji berlaku sejak 14 Desember 2026. Galeri, unduhan, dan favorit lokal gratis. Gunakan akun dan papan hanya untuk latihan dengan data rekaan.',
-          'This test version of UI/UX Guide is managed by the local installation operator. Test terms apply from 14 December 2026. The gallery, downloads, and local bookmarks are free. Use only fictional data for account and board exercises.',
+          `Versi uji ${siteName} ini dikelola oleh operator instalasi lokal. Ketentuan uji berlaku sejak 14 Desember 2026. Galeri, unduhan, dan favorit lokal gratis. Gunakan akun dan papan hanya untuk latihan dengan data rekaan.`,
+          `This test version of ${siteName} is managed by the local installation operator. Test terms apply from 14 December 2026. The gallery, downloads, and local bookmarks are free. Use only fictional data for account and board exercises.`,
         ),
       ],
       [
@@ -317,8 +338,8 @@ export function articles(lang: Locale, topic: Topic) {
         'examples',
         t('Penggunaan contoh', 'Using examples'),
         t(
-          'Uji kode pada perangkat dan lingkungan Anda sebelum mengandalkannya. Periksa lisensi setiap paket. Pembelian Pro tidak memperluas izin penggunaan kode dan ilustrasi.',
-          'Test code in your own environment before relying on it. Check each package license. A Pro subscription does not expand rights to code or illustrations.',
+          'Pro memberi alat untuk mengenali pola dan menyusun brief. Gunakan referensi yang berhak Anda proses. Periksa hasil dan izin setiap aset sebelum menerapkan desain sendiri. Pembelian Pro tidak memperluas izin atas contoh, logo, kode, atau ilustrasi.',
+          'Pro provides tools to identify patterns and prepare briefs. Use references you have permission to process. Review the results and asset rights before implementing your design. A Pro subscription does not expand rights to examples, logos, code or artwork.',
         ),
         u.license,
         t('Lisensi', 'License'),
@@ -336,29 +357,47 @@ export function articles(lang: Locale, topic: Topic) {
     ],
     license: [
       [
+        'brief',
+        t('Nama pola dan brief proyek', 'Pattern names and project briefs'),
+        t(
+          'Gunakan nama pola, tautan dan teks brief dari fitur salin atau ekspor untuk menjelaskan keputusan desain kepada tim dan klien. Buat penerapan sendiri untuk proyek Anda. Izin berbagi brief tidak mencakup kode contoh, poster, logo, berkas acuan atau aset pihak lain.',
+          'Use pattern names, links and brief text from the copy or export tools to explain design decisions to teammates and clients. Create your own implementation for your project. Permission to share briefs excludes sample code, posters, logos, references and third-party assets.',
+        ),
+      ],
+      [
         'original',
         t('Kode dan ilustrasi asli', 'Original code and artwork'),
         t(
-          'Contoh UI/UX Guide boleh diunduh, dijalankan, dan dipelajari secara lokal. Izin distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial belum diberikan. Hal yang sama berlaku untuk akun Gratis dan Pro.',
-          'Download, run, and study UI/UX Guide examples locally. Redistribution, publishing packages, resale, and commercial use have not been granted. The same terms apply to Free and Pro accounts.',
+          `Contoh ${siteName} boleh diunduh, dijalankan, dan dipelajari secara lokal. Izin distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial belum diberikan. Hal yang sama berlaku untuk akun Gratis dan Pro.`,
+          `Download, run, and study ${siteName} examples locally. Redistribution, publishing packages, resale, and commercial use have not been granted. The same terms apply to Free and Pro accounts.`,
         ),
       ],
       [
         'files',
         t('Versi yang diunduh', 'Your downloaded version'),
         t(
-          'Pilih teknologi lalu buka tab Kode. Simpan README.md, LICENSE.txt, dan berkas versi dependensi bersama sumbernya. Saat mengganti teknologi atau revisi, baca ulang ketentuan untuk paket tersebut.',
-          'Choose a technology and open Code. Keep README.md, LICENSE.txt, and dependency version files with the source. Review the terms again when changing a technology or revision.',
+          'Pilih teknologi lalu buka tab Kode. Simpan README.md, LICENSE.txt, dan berkas versi dependensi bersama sumbernya. Sebagian arsip masih memakai nama lama Hoverli, UI/UX Guide. Periksa lagi izin setiap kali berganti revisi atau pustaka.',
+          'Choose a technology and open Code. Keep README.md, LICENSE.txt and dependency version files with the source. Some archives use Hoverli’s former name, UI/UX Guide. Check the terms again when changing a revision or library.',
         ),
         u.detail('a01a', 'code'),
         t('Periksa satu contoh', 'Inspect an example'),
       ],
       [
         'libraries',
-        t('Pustaka pihak ketiga', 'Third-party libraries'),
+        t('Pustaka, font, dan hak pihak ketiga', 'Libraries, fonts and third-party rights'),
         t(
-          'GSAP dan pluginnya mengikuti lisensi standar GSAP. Versi Motion, Anime.js, Animate.css, SVG.js, Matter.js, Tween.js dan Typed.js yang dipakai mengikuti MIT. Periksa versi dan lisensi di LICENSE.txt tiap contoh. Ilustrasi dan kode asli panduan memiliki ketentuan tersendiri.',
-          'GSAP and its plugins follow the GSAP standard license. The included versions of Motion, Anime.js, Animate.css, SVG.js, Matter.js, Tween.js and Typed.js use MIT. Check each example’s LICENSE.txt for versions and terms. Original guide code and artwork have separate terms.',
+          'Setiap pustaka dan font tetap mengikuti lisensinya sendiri. Misalnya, Motion dan Anime.js memakai MIT, Babylon.js memakai Apache 2.0, dan Plus Jakarta Sans memakai SIL OFL 1.1. Batas latihan Hoverli hanya berlaku pada materi asli Hoverli. Pertahankan pemberitahuan hak cipta sesuai ketentuan masing-masing.',
+          'Each library and font retains its own terms. For example, Motion and Anime.js use MIT, Babylon.js uses Apache 2.0, and Plus Jakarta Sans uses SIL OFL 1.1. Hoverli’s practice restriction applies only to Hoverli’s original material. Preserve copyright notices as each license requires.',
+        ),
+        '/guide/third-party-notices.txt',
+        t('Baca atribusi dan ketentuan pustaka', 'Read notices and license terms'),
+      ],
+      [
+        'gsap',
+        'GSAP',
+        t(
+          'GSAP dan pluginnya mengikuti lisensi standar GSAP. Periksa ketentuan terbaru sebelum menyertakannya dalam produk, terutama alat visual untuk membuat animasi tanpa kode.',
+          'GSAP and its plugins follow the GSAP standard license. Review its current terms before including them in a product, especially a visual no-code animation tool.',
         ),
         'https://gsap.com/community/standard-license/',
         t('Lisensi standar GSAP', 'GSAP standard license'),
@@ -367,8 +406,8 @@ export function articles(lang: Locale, topic: Topic) {
         'logos',
         t('Logo teknologi', 'Technology logos'),
         t(
-          'Logo di beranda menunjukkan teknologi yang digunakan dalam contoh. Merek tetap milik pemegang hak masing-masing. Sebagian teknologi digambarkan dengan ikon yang menjelaskan fungsinya.',
-          'The home page shows technologies used in the examples. Trademarks belong to their respective owners. Some technologies are represented by icons illustrating their function.',
+          'Nama dan logo membantu mengenali teknologi dan layanan. Merek tetap milik pemegang hak masing-masing. Penyebutan di Hoverli tidak menandakan kemitraan, dukungan resmi, atau izin untuk memakai ulang logo. Sebagian teknologi memakai ikon fungsi.',
+          'Names and logos identify technologies and services. Trademarks belong to their respective owners. Inclusion on Hoverli implies no partnership, endorsement or permission to reuse a logo. Some technologies use functional icons.',
         ),
         '/technology-marks.txt',
         t('Sumber dan lisensi logo', 'Logo sources and licenses'),
@@ -380,8 +419,18 @@ export function articles(lang: Locale, topic: Topic) {
           'Catat ID contoh, teknologi, revisi, dan rencana pemakaian. Tunggu izin tertulis pemilik hak sebelum menerbitkan atau memasukkan materi ke proyek klien.',
           'Include the example ID, technology, revision, and intended use. Wait for written permission from the rights holder before publishing or using material in a client project.',
         ),
-        u.contact,
+        u.contact + '?topic=license',
         t('Siapkan catatan izin', 'Prepare a permission request'),
+      ],
+      [
+        'report',
+        t('Melaporkan masalah hak cipta atau merek', 'Report a copyright or trademark concern'),
+        t(
+          'Sertakan tautan materi di Hoverli, karya atau merek asal, dasar hak Anda, serta perubahan yang diminta. Hindari data pribadi. Formulir lokal hanya menyiapkan catatan. Pengelola belum menerima laporan sampai Anda mengirimnya melalui kanal resmi.',
+          'Identify the Hoverli URL, original work or mark, your rights and the requested correction. Leave out personal data. The local form only prepares a note. The operator does not receive it until you send it through an official channel.',
+        ),
+        u.contact + '?topic=license',
+        t('Siapkan laporan', 'Prepare a report'),
       ],
     ],
   }

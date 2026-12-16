@@ -30,7 +30,7 @@ export default defineConfig({
         "object-src 'none'",
         "form-action 'self'",
         "img-src 'self'",
-        "media-src 'self'",
+        "media-src 'self' blob:",
         "font-src 'self'",
         "connect-src 'self'",
         'frame-src ' + demo.origin,

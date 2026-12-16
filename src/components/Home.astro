@@ -14,7 +14,7 @@ interface Props{lang:Locale}
 const {lang}=Astro.props
 const t=choose(lang),u=routes(lang)
 const {entries,categories}=await gallery(lang)
-const title='UI/UX Guide · '+t('Temukan nama efek dan animasi dari cirinya','Find UI effects and animations by description')
+const title=t('Temukan nama efek dan animasi dari cirinya','Find UI effects and animations by description')
 const examples=entries.map(e=>e.detail)
 const featured=['a01a','b09a','b01a'].flatMap(id=>examples.filter(d=>d.id===id))
 const pin=featured.find(d=>d.id==='a01a')
@@ -37,12 +37,12 @@ const primary=topics.flatMap(([letter,...ids])=>{
 })
 const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
 const resources=[
- [u.gallery+'#search',t('Cari istilah di Galeri','Find a term in the gallery'),t('Cari dari cirinya, lalu lihat arti, teknik dan contoh penerapannya.','Describe an effect to find its name, technique and use case.')],
+ [u.gallery+'#identify',t('Kenali pola dari ciri atau gambar','Identify patterns from clues or images'),t('Pilih ciri atau tandai bagian gambar. Bandingkan hasilnya dengan contoh Hoverli.','Pick a clue or mark an area of an image. Compare the results with Hoverli examples.')],
  [u.docs,t('Dokumentasi','Documentation'),t('Pilih teknik yang tepat dan jalankan contoh di perangkat Anda.','Choose a technique and run the example locally.')],
  [u.api,t('Referensi API','API reference'),t('Coba permintaan untuk mengambil contoh dan kategori dalam format JSON.','Try a request for examples and categories in JSON.')]
 ]
 ---
-<Site {lang} {title} section="landing" home canonical={u.root} alternate={routes(other(lang)).root} image={pin&&imageFor(pin,pin.implementations[0]!)}>
+<Site {lang} {title} section="landing" home canonical={u.root} alternate={routes(other(lang)).root}>
  <main id="content">
  {entries.length?<Fragment>
   <Hero {lang} {examples}>

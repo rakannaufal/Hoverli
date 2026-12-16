@@ -26,7 +26,7 @@ const choices=[
 const close=t('Tutup filter','Close filters')
 ---
 <div class="pattern-search js-only" role="search">
- <SearchField {lang} id="search" name="pattern" label={t('Cari istilah atau jelaskan efeknya','Search by name or describe the effect')} {controls} placeholder={t('Cari pola, istilah, atau efek…','Search patterns, terms or effects…')}/>
+ <SearchField {lang} id="search" name="pattern" label={t('Cari istilah atau jelaskan efeknya','Search by name or describe the effect')} {controls} placeholder={t('“Foto diam, teks bergulir”','“Photo stays, text scrolls”')}/>
  <div class="list-filters">
   {menus.map(([id,key,label])=><button type="button" class="plain" {id} data-facet={key} aria-haspopup="dialog" aria-controls="filter-dialog">{label}<Icon name="down" size={16}/></button>)}
  </div>

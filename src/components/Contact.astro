@@ -7,7 +7,7 @@ const {lang}=Astro.props,t=choose(lang),u=routes(lang)
 const title=t('Kontak','Contact')
 const description=t('Siapkan catatan untuk pengelola lokal. Salin atau unduh catatan, lalu berikan langsung kepada pengelola.','Prepare a note for the local operator. Copy or download it and share it with the operator directly.')
 ---
-<Site {lang} title={title+' | UI/UX Guide'} {description} alternate={routes(other(lang)).contact} section="contact">
+<Site {lang} {title} {description} alternate={routes(other(lang)).contact} section="contact">
  <main class="reader" id="content">
   <div>
    <h1 class="heading">{title}</h1>

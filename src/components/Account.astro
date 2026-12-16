@@ -2,6 +2,7 @@
 import Icon from './Icon.astro'
 import Site from '../layouts/Site.astro'
 import {gallery} from '../lib/data'
+import {guides} from '../server/boards'
 import {choose,other,routes,type Locale} from '../lib/shared'
 import '../styles/account.css'
 interface Props{lang:Locale}
@@ -11,7 +12,7 @@ const alternateEntries=await gallery(other(lang))
 const otherVersion=new Map(alternateEntries.entries.flatMap(({detail})=>detail.implementations.map(i=>[detail.id+'-'+i.engine,i.revision] as const)))
 const title=t('Papan saya','My boards')
 ---
-<Site {lang} title={title+' | UI/UX Guide'} section="account" alternate={routes(other(lang)).account} noindex>
+<Site {lang} {title} section="account" alternate={routes(other(lang)).account} noindex>
 <main id="content" class="reader account">
  <div class="line"><h1 class="heading">{title}</h1><button id="logout" class="action" hidden><Icon name="exit" size={18}/>{t('Keluar','Sign out')}</button></div>
  <p class="test-notice">{t('Ruang uji lokal. Gunakan data rekaan. Tidak ada email, kartu, atau tagihan nyata.','Local test space. Use fictional data only. No emails, cards, or real charges.')}</p>
@@ -65,7 +66,7 @@ const title=t('Papan saya','My boards')
    <div class="column board-main" id="boards">
     <div class="column" id="checkout-area" hidden>
      <h2>{t('Papan proyek Pro','Pro project boards')}</h2>
-     <p>{t('Simpan urutan contoh, tulis catatan privat, dan bagikan presentasi hanya baca.','Save an ordered selection, write private notes, and share a read-only presentation.')}</p>
+     <p>{t('Gabungkan hasil identifikasi menjadi brief untuk klien. Simpan catatan privat dan bagikan hanya pilihan yang sudah ditinjau.','Turn confirmed patterns into a client brief. Keep notes private and share only reviewed selections.')}</p>
      <div class="group"><a class="action primary" id="plans" href={u.pro}>{t('Pilih durasi Pro','Choose a Pro period')}</a><a class="plain" href={u.pro+'#sample'}>{t('Lihat contoh papan','See a sample board')}</a></div>
     </div>
     <p id="no-boards" hidden>{t('Belum ada papan. Buat papan pertama untuk menyusun pilihan.','No boards yet. Create one to arrange your selection.')}</p>
@@ -74,6 +75,7 @@ const title=t('Papan saya','My boards')
      <div class="group" id="project-actions">
       <button type="button" class="icon-btn" id="duplicate" aria-label={t('Duplikat papan','Duplicate board')} title={t('Duplikat papan','Duplicate board')}><Icon name="duplicate"/></button>
       <a class="plain" id="export" download="guide-board.json"><Icon name="download" size={18}/>{t('Ekspor pribadi (.json)','Private export (.json)')}</a>
+      <button type="button" id="export-brief" class="plain"><Icon name="pages" size={18}/>{t('Unduh brief (.txt)','Download brief (.txt)')}</button>
       <button type="button" class="plain" id="present"><Icon name="link" size={18}/>{t('Bagikan pilihan','Share selection')}</button>
       <button type="button" class="plain error" id="delete-board"><Icon name="trash" size={18}/>{t('Hapus papan','Delete board')}</button>
      </div>
@@ -81,6 +83,9 @@ const title=t('Papan saya','My boards')
        <label>{t('Contoh dari galeri','Gallery example')}
         <select id="item-select">
          {entries.flatMap(({detail:d})=>d.implementations.map(impl=><option value={d.id+'-'+impl.engine} data-id={d.id} data-engine={impl.engine} data-revision={impl.revision} data-alternate={otherVersion.get(d.id+'-'+impl.engine)}>{d.name} · {d.title} · {impl.label}</option>))}
+         <optgroup label={t('Panduan teks','Text guides')}>
+          {[...guides[lang].values()].map(term=><option value={term.id+'-guide'} data-id={term.id} data-engine="guide" data-revision={term.revision} data-alternate={guides[other(lang)].get(term.id)?.revision}>{term.name} · {t('Panduan teks','Text guide')}</option>)}
+         </optgroup>
         </select>
        </label>
        <button type="button" id="add-item" class="action"><Icon name="plus" size={18}/>{t('Tambahkan','Add')}</button>

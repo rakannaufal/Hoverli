@@ -3,12 +3,53 @@
   margin-bottom: clamp(2rem, 5vw, 5rem);
   position: relative;
 }
+.list-area {
+  overflow-anchor: none;
+}
+#search {
+  /* The title, actions and view switch stack above the search field on phones. */
+  scroll-margin-top: clamp(0px, 100svh - var(--mast-height) - 5rem, 14rem);
+}
 .gallery-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 1rem;
   margin-bottom: clamp(1.35rem, 2vw, 2rem);
+}
+.gallery-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+#identify {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#identify[aria-expanded='true'] {
+  background: var(--selected);
+}
+#finder,
+#suggested {
+  scroll-margin-top: calc(var(--mast-height) + 0.6rem);
+}
+.brief-actions {
+  margin-bottom: 0.85rem;
+}
+#brief-message:not(:empty),
+#brief-copy {
+  margin-bottom: 1rem;
+}
+@container (max-width: 36rem) {
+  .gallery-actions {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .gallery-actions button {
+    font-size: 0.84rem;
+    padding-inline: 0.75rem;
+  }
 }
 #gallery-title {
   color: var(--ink);
@@ -283,8 +324,17 @@
 .reading-card:target {
   outline: 2px solid var(--accent);
 }
+/* Only skip offscreen artwork. Captions must keep their measured height
+   so the scroll position and pagination stay stable as cards come into view. */
+#results :is(.card-media, .thumb) {
+  content-visibility: auto;
+}
+/* Leave the first row available to the browser's native lazy loader.
+   On phones this also prepares the next cards just below the fold. */
+#results > .result-group:first-child li:nth-child(-n + 3) .card-media {
+  content-visibility: visible;
+}
 .card-media {
-  /* Native lazy loading can fetch nearby thumbnails before they enter the viewport. */
   contain: layout paint;
   position: relative;
   display: block;
@@ -942,7 +992,9 @@
 }
 @container (min-width:62rem) {
   @media (min-height: 640px) {
-    .tools:not(:has(#chips:not([hidden]), #query-status:not([hidden]))) {
+    .tools:not(:has(#chips:not([hidden]), #query-status:not([hidden]))):not(
+        :has(+ #finder:not([hidden]))
+      ) {
       position: sticky;
       top: var(--mast-height);
       z-index: 2;

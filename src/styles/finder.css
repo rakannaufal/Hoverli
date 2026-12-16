@@ -1,0 +1,213 @@
+#finder {
+  container-name: identify;
+  padding-block: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+#finder p:not(:empty) {
+  line-height: 1.55;
+  max-width: 74ch;
+  color: var(--muted);
+}
+#finder .error:not(:empty) {
+  color: var(--red);
+}
+#finder .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.finder-modes {
+  margin: 1rem 0;
+}
+.finder-input {
+  padding: 1rem clamp(0.875rem, 2vw, 1.5rem);
+  background: var(--canvas);
+  border-radius: 14px;
+}
+.finder-cues {
+  gap: 0.45rem;
+}
+.finder-cues button {
+  background: white;
+  border-color: transparent;
+}
+.finder-cues button[aria-pressed='true'] {
+  color: white;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+#finder :is(.finder-answer, .confirmed):not(:empty) {
+  margin-top: 1.8rem;
+}
+#finder :is(h2, h3):focus:not(:focus-visible) {
+  outline: none;
+}
+#finder :is(h2, h3) {
+  scroll-margin-top: calc(var(--mast-height) + 1.5rem);
+}
+#finder label:not(.inline) {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: min(100%, 38rem);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+#finder :is(textarea, input, select) {
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.45;
+  font-size: 1rem;
+  font-weight: 400;
+}
+#finder :is(input:not([type='checkbox']), select) {
+  min-height: 44px;
+}
+#finder :is(.refine, .finder-project:not(:empty)) {
+  margin-top: 1.5rem;
+}
+.finder-status:not(:empty) {
+  margin-block: 1rem;
+}
+.finder-status a {
+  margin-right: 1.25rem;
+}
+.finder-input .consent {
+  margin: 0.9rem 0;
+  min-height: 44px;
+  font-size: 0.94rem;
+}
+.finder-input .group {
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+.finder-input input[type='file'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.finder-input input::file-selector-button {
+  min-height: 44px;
+  margin-right: 0.8rem;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--button-line);
+  border-radius: 100px;
+  padding-inline: 1rem;
+  font: 600 0.89rem var(--display);
+  cursor: pointer;
+}
+.finder-input input:disabled::file-selector-button {
+  opacity: 0.6;
+  cursor: default;
+}
+.media-content:not(:empty) {
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.crop-frame {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  position: relative;
+  overflow: hidden;
+}
+.media-content :is(canvas, video) {
+  display: block;
+  max-width: 100%;
+  max-height: min(23rem, 54svh);
+  margin-inline: auto;
+}
+.crop-frame canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+.crop-outline {
+  position: absolute;
+  border: 2px solid white;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 1200px #05182d82;
+  pointer-events: none;
+}
+.crop-controls,
+.chosen,
+.finder-project:not(:empty) {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+#finder :is(.crop-controls, .chosen, .finder-project) > :is(label, details, .line) {
+  width: 100%;
+}
+.crop-controls summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+.bounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+}
+.bounds input[type='range'] {
+  width: 100%;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.segments {
+  max-height: min(23rem, 54svh);
+  overflow: auto;
+  padding: 0.4rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.segments button {
+  text-align: left;
+  justify-content: start;
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px;
+}
+.confirmed:not(:empty) {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+.chosen {
+  max-width: 42rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.chosen > p:empty {
+  display: none;
+}
+.chosen textarea {
+  width: 100%;
+}
+#finder > .notice {
+  margin-top: 1rem;
+}
+@container identify (max-width: 40rem) {
+  .media-content:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finder-modes {
+    gap: 0.3rem;
+  }
+  .finder-modes button {
+    font-size: 0.8rem;
+    padding-inline: 0.7rem;
+  }
+  .finder-input label {
+    min-width: 0;
+  }
+  .crop-controls,
+  .chosen,
+  .finder-project:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

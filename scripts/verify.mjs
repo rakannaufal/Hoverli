@@ -9,6 +9,11 @@ import { routes, PAGE_SIZE, zipFor, imageFor } from '../src/lib/shared.ts'
 
 import { expected } from '../tests/catalog-release.mjs'
 import { unpackIndex } from '../src/lib/search-index.mjs'
+import { noticeDocument, termsFor } from './credits.mjs'
+import { runtimeFiles } from './manifest.mjs'
+import { marks as technologyMarks } from '../src/lib/technology-marks.ts'
+import { engines } from '../examples/engines.mjs'
+import { siteName, socialLinks } from '../src/lib/brand.mjs'
 
 const out = 'dist/client'
 const bytes = (path) => readFileSync(path)
@@ -24,6 +29,57 @@ const indexable =
   !['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)
 const { termFiles, indexFiles, total, readings } = json('.generated/config.json')
 const entries = json('.generated/examples.json')
+const noticeURL = '/guide/third-party-notices.txt'
+const notices = read(out + noticeURL)
+assert.equal(notices, noticeDocument(), 'Stale third-party notices')
+for (const name of ['Motion', 'animejs', 'GSAP', 'Babylon', 'OFL', 'MIT', 'Apache License'])
+  assert.ok(notices.includes(name), name)
+const marks = read(out + '/technology-marks.txt')
+assert.equal(marks, read('public/technology-marks.txt'), 'Stale mark notices')
+const markNames = { css: 'HTML5', lottie: 'LottieFiles', webgl: 'WebGL' }
+const socialIds = [...read(out + '/brand/social.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1])
+assert.deepEqual(
+  socialIds.sort(),
+  Object.keys(socialLinks)
+    .map((name) => name.toLowerCase())
+    .sort(),
+)
+for (const credit of [
+  ...Object.keys(technologyMarks).map((key) => markNames[key] || engines[key]),
+  'Sal.js',
+  Object.keys(socialLinks).join(', '),
+  'HTML5 Logo by W3C',
+  'WebGPU logo by W3C',
+  'Babylon.js monochrome logo',
+  '/by-nd/4.0/',
+  'WebGL and the WebGL logo are trademarks of the Khronos Group Inc.',
+  '/by/3.0/',
+  '/by/4.0/',
+  'Copyright (c) 2011 Christopher Williams',
+  'Copyright (c) 2016 SVG.js',
+  'Copyright (c) 2015 konpa',
+  'Copyright (c) 2022 Pablo Hdez',
+  'Copyright 2022 FormKit Inc.',
+  'Copyright (c) 2023 Jonas Sandstedt, Xavier Foucrier',
+  'Copyright (c) 2017 Mirosław Ciastek',
+  'Copyright © 2010-2020 three.js authors',
+  'Copyright (c) Locomotive, Inc.',
+  'Copyright (c) 2018-present Paul Henschel, react-spring, all contributors',
+  'Permission is hereby granted',
+  'monochrome',
+])
+  assert.ok(marks.includes(credit), credit)
+function checkDelivery(path, engine, original) {
+  const preview = bytes('.preview/' + path)
+  const terms = termsFor(engine)
+  assert.ok(terms && notices.includes(terms), engine)
+  const header = engine === 'gsap' ? '' : '/*!\n' + terms.replaceAll('*/', '* /') + '\n*/\n'
+  assert.equal(preview.subarray(0, Buffer.byteLength(header)).toString(), header, path)
+  assert.equal(sha(preview.subarray(Buffer.byteLength(header))), sha(original), path)
+}
+for (const [engine, path] of Object.entries(runtimeFiles)) {
+  if (engine !== 'autoanimate') checkDelivery('runtime/' + path, engine, bytes('node_modules/' + path))
+}
 const locales = ['id', 'en']
 const indexes = Object.fromEntries(
   locales.map((lang) => [lang, unpackIndex(json(out + indexFiles[lang]), lang)]),
@@ -56,6 +112,10 @@ const required = []
 const assets = new Set([
   '/favicon.svg',
   '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/brand/hoverli.svg',
+  '/brand/social.svg',
+  '/brand/hoverli-social.png',
   '/chevron-down.svg',
   '/no-script.css',
   '/technology-marks.txt',
@@ -66,6 +126,10 @@ const assets = new Set([
   '/fonts/plus-jakarta-sans-latin.woff2',
   '/fonts/OFL.txt',
 ])
+const valley = read(out + html(routes('id').about)).match(/src="(\/_astro\/valley\.[\w-]+\.webp)"/)?.[1]
+assert.ok(valley, 'Expected the Pinned Section illustration on About')
+assert.deepEqual(bytes(out + valley), bytes('examples/art/valley.webp'))
+assets.add(valley)
 const asset = out + '/art/controls.webp'
 const sprite = await sharp(asset).metadata()
 assert.equal(sprite.width, 6 * sprite.height)
@@ -109,6 +173,7 @@ for (const path of json('.generated/release.json')) {
 }
 for (const lang of locales) {
   const u = routes(lang)
+  assert.ok(read(out + html(u.license)).includes('href="' + noticeURL + '"'))
   const indexFile = indexFiles[lang]
   assert.ok(indexFile.includes(revision(bytes(out + indexFile))))
   const localized = indexes[lang]
@@ -141,7 +206,7 @@ for (const lang of locales) {
   assert.ok(termFiles[lang].includes(revision(bytes(out + termFiles[lang]))))
   assert.deepEqual(
     json(out + indexFile).facts,
-    terms.filter(([id]) => patterns.has(id)),
+    terms.filter(([id]) => patterns.has(id) || ['G36', 'N51', 'A24'].includes(id)),
   )
   for (const path of [indexFile, termFiles[lang]]) {
     assert.ok(gzipSync(bytes(out + path), { level: 9 }).length <= 160 * 1024, path)
@@ -238,6 +303,9 @@ for (const path of approved) {
   const body = read(out + html(path))
   record.html++
   assert.equal((body.match(/<header class="mast">/g) || []).length, 1, path)
+  assert.equal((body.match(/src="\/brand\/hoverli\.svg" alt="Hoverli"/g) || []).length, 2, path)
+  assert.ok(body.includes('href="/apple-touch-icon.png"'), path)
+  assert.ok(body.includes('href="/favicon.svg"'), path)
   for (const name of ['globe', 'menu', 'search'])
     assert.ok(body.includes('data-icon="' + name + '"'), path + ' missing ' + name)
   for (const [, tag, content] of body.matchAll(
@@ -272,6 +340,8 @@ for (const path of approved) {
     'CSP: ' + path,
   )
   assert.equal(body.match(/<h1\b/g)?.length, 1, path)
+  assert.match(body, /<title>(?:Hoverli · [^<]+|[^<]+ \| Hoverli)<\/title>/, path)
+  assert.ok(body.includes('<meta property="og:site_name" content="Hoverli">'), path)
   assert.ok(!body.includes('—') && !/<iframe\b/.test(body), path)
   assert.equal(/<meta name="robots" content="noindex/.test(body), !indexable || noindex, path)
   const canonical = new URL(primary, site).href
@@ -287,6 +357,7 @@ for (const path of approved) {
       body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || 'null',
     )
     assert.equal(ld?.url, canonical, path)
+    if (ld?.['@type'] === 'WebSite') assert.equal(ld.name, 'Hoverli', path)
     for (const lang of locales) {
       const target = new URL(
         body.match(new RegExp('<link rel="alternate" hreflang="' + lang + '" href="([^"]+)"'))[1],
@@ -329,6 +400,15 @@ for (const { version, detail, exampleId } of entries) {
   assert.deepEqual(JSON.parse(payload), detail)
   assert.ok(gzipSync(payload).length <= 20 * 1024)
   const body = read(out + html(routes(locale).detail(id)))
+  const code = body.match(/<section id="code"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+  assert.ok(code?.includes('href="' + routes(locale).license + '"'), dir)
+  assert.ok(code.includes('href="' + noticeURL + '"'), dir)
+  const visible = code.match(/<p id="license"[^>]*>([^<]+)<\/p>/)?.[1]
+  assert.equal(
+    visible?.replace(/\s+/g, ' ').trim(),
+    implementations[0].license.replace(/\s+/g, ' ').trim(),
+    dir,
+  )
   assert.ok(
     body.includes(
       'property="og:image" content="' + new URL(imageFor(detail, implementations[0]), site).href + '"',
@@ -370,6 +450,27 @@ for (const { version, detail, exampleId } of entries) {
     const archive = bytes(out + zipFor(detail, impl))
     assert.equal(sha(archive), impl.archiveHash)
     const files = unzipSync(archive)
+    const license = source.files['LICENSE.txt']
+    assert.match(license, /latihan lokal|local practice/)
+    // Older immutable archives use the original name. The grant must still match the Code tab.
+    assert.ok(
+      license.startsWith(impl.license + '\n') ||
+        license.startsWith(impl.license.replace(siteName, 'UI/UX Guide') + '\n'),
+      'License summary does not match archive ' + folder,
+    )
+    if (files['vendor.js'] || files['auto-animate.js']) {
+      const name = files['vendor.js'] ? 'vendor.js' : 'auto-animate.js'
+      const terms = termsFor(impl.engine)
+      assert.ok(license.includes(terms.slice(terms.indexOf('\n') + 1)), folder)
+      checkDelivery([locale, id, impl.revision, name].join('/'), impl.engine, files[name])
+    }
+    if (files['package.json']) {
+      const [[pkg, version]] = Object.entries(JSON.parse(source.files['package.json']).dependencies)
+      assert.ok(
+        license.includes(version) && license.includes(pkg === 'gsap' ? 'standard-license' : pkg),
+        folder,
+      )
+    }
     assert.deepEqual(Object.keys(files).sort(), Object.keys(source.hashes).sort())
     if (detail.pattern === 'D03') {
       for (const file of ['plus-jakarta-sans-latin.woff2', 'OFL.txt'])

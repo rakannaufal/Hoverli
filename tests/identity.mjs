@@ -88,6 +88,10 @@ try {
   for (const destination of [
     { returnTo: 'https://example.org/' },
     { add: 'a01a', impl: 'swift' },
+    { add: 'a01a', impl: 'guide' },
+    { add: 'A01', impl: 'guide' },
+    { add: 'G36', impl: 'gsap' },
+    { add: '', impl: '' },
     { order: randomUUID(), months: 1 },
     { months: 25 },
   ]) {
@@ -107,6 +111,7 @@ try {
     email = b.target(second)
   const selection = { months: 12, add: 'a01a', impl: 'gsap' }
   await b.send('auth/code', { ...codePayload(second), destination: selection })
+  assert.deepEqual((await b.send('auth/challenge')).destination, selection)
   const initial = await b.otp()
   const stale = client(b)
   const stranger = await init()
@@ -153,23 +158,30 @@ try {
   const c = await init(),
     third = alias()
   const linked = c.target(third)
-  const google = { ...codePayload(third), destination: selection }
+  const guide = { add: 'G36', impl: 'guide', months: 6 }
+  const google = { ...codePayload(third), destination: guide }
   const opened = await c.send('auth/google', google)
-  assert.deepEqual(opened.destination, selection)
+  assert.deepEqual(opened.destination, guide)
   const original = await c.send('auth/status')
   assert.ok(original.google && original.signedIn)
   assert.equal((await c.send('me/subscription')).state, 'free')
   await c.send('auth/google', google, 409)
   await c.send('auth/logout', {})
-  await c.send('auth/google', codePayload(third, 'login'))
+  const layout = { add: 'k06b', impl: 'autoanimate' }
+  assert.deepEqual(
+    (await c.send('auth/google', { ...codePayload(third, 'login'), destination: layout })).destination,
+    layout,
+  )
   assert.equal((await c.send('auth/status')).owner, original.owner)
   await c.send('auth/code', codePayload(third, 'unlink'))
   const lost = client(c),
     lostOtp = await c.otp()
   await c.send('auth/logout', {})
   await lost.send('auth/verify', { otp: lostOtp }, 410)
-  await c.send('auth/code', codePayload(third, 'login'))
-  await c.verify()
+  const scroll = { add: 'a56b', impl: 'scrollmagic' }
+  await c.send('auth/code', { ...codePayload(third, 'login'), destination: scroll })
+  assert.deepEqual((await c.verify()).destination, scroll)
+  pass('Text guides and long technology names survive verified sign-in. Invalid pairs are rejected.')
   assert.equal((await c.send('auth/status')).owner, original.owner)
   assert.equal(await count(linked), 1)
   pass(

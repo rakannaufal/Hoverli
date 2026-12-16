@@ -10,7 +10,7 @@ const title=register?t('Daftar','Register'):verify?t('Verifikasi email','Verify 
 const address=t('Alamat email uji','Test email address')
 const hint=t('Pakai nama rekaan di @example.test. Kotak masuk ini hanya tersedia di profil browser ini.','Use a fictional name at @example.test. This inbox is available only in this browser profile.')
 ---
-<Site {lang} title={title+' | UI/UX Guide'} alternate={routes(other(lang))[topic]} section="access" noindex>
+<Site {lang} {title} alternate={routes(other(lang))[topic]} section="access" noindex>
  <main class="reader access flow" id="content" data-step={topic}>
   <h1>{title}</h1>
   <p class="purpose" id="purpose">{register?t('Buat akun gratis untuk mengelola pilihan dan langganan.','Create a free account to manage selections and subscriptions.'):verify?t('Masukkan kode enam angka dari kotak masuk uji.','Enter the six digits from the test inbox.'):t('Buka papan proyek dan kelola langganan Anda.','Access your boards and manage your subscription.')}</p>

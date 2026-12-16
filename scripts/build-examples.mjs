@@ -14,6 +14,7 @@ import { packIndex, unpackIndex } from '../src/lib/search-index.mjs'
 import { glyphFor, rowIcons } from '../examples/row-icons.mjs'
 import { components } from '../examples/components.mjs'
 import { record, provenance, finish } from './provenance.mjs'
+import { creditedFile, noticeDocument } from './credits.mjs'
 
 const checking = process.argv.includes('--check')
 const refreshPosters = new Set(process.env.REFRESH_POSTERS?.split(','))
@@ -32,6 +33,7 @@ const save = (p, data) => {
   record(p)
 }
 validate(examples)
+const credits = noticeDocument()
 const subjects = new Map()
 const componentLabels = components.map(([key, id, en, ids]) => {
   assert.ok(key && id && en && ids.length, 'Incomplete component group')
@@ -89,26 +91,37 @@ for (const [rank, item] of sorted.entries()) {
         .replaceAll('src="node_modules/', 'src="../../../runtime/')
         .replaceAll('href="node_modules/', 'href="../../../runtime/')
         .replace('<head>', '<head><script src="../../../bridge.js"></script>')
-      const js = runtime + bridgeSize
+      let js = runtime + bridgeSize
+      let css = styles
+      for (const path of vendors) {
+        const { bytes, extra } = creditedFile(meta.engine, path)
+        if (path.endsWith('.css')) css += extra
+        else js += extra
+        if (checking || engineFiles.has(path)) continue
+        engineFiles.add(path)
+        save('.preview/runtime/' + path, bytes)
+      }
+      const bundled = contents['vendor.js']
+        ? 'vendor.js'
+        : contents['auto-animate.js']
+          ? 'auto-animate.js'
+          : null
+      const vendor = bundled && creditedFile(meta.engine, bundled, contents[bundled])
+      if (vendor) js += vendor.extra
       const assetBytes = meta.assets.reduce(
         (sum, path) => sum + (path === 'vendor.js' ? 0 : contents[path].byteLength),
         0,
       )
-      const total = js + styles + compressed(entry) + compressed(contents['styles.css']) + assetBytes
+      const total = js + css + compressed(entry) + compressed(contents['styles.css']) + assetBytes
       assert.ok(js <= 90 * 1024, key + ' preview JS: ' + js)
       assert.ok(total <= 250 * 1024, key + ' preview size: ' + total)
       sizeReport.push({ key, js, total, zip: archive.length, engine: meta.engine })
       implementations.push(meta)
       if (checking) continue
-      for (const path of vendors) {
-        if (engineFiles.has(path)) continue
-        engineFiles.add(path)
-        save('.preview/runtime/' + path, readFileSync('node_modules/' + path))
-      }
       for (const [file, buf] of Object.entries(contents)) {
         if (file === 'index.html') save(join(target, file), entry)
         else if (/\.(js|css|webp|avif|svg|woff2)$/.test(file)) {
-          save(join(target, file), buf)
+          save(join(target, file), file === bundled ? vendor.bytes : buf)
           if (meta.assets.includes(file) && !file.endsWith('.woff2') && file !== 'vendor.js')
             save(join(target, file + '.json'), readFileSync('examples/art/' + file + '.json'))
         }
@@ -187,13 +200,16 @@ const glossaries = {}
 const demonstrated = new Set(examples.map((item) => item.pattern))
 for (const locale of locales) {
   const other = locale === 'id' ? 'en' : 'id'
-  const facts = items
-    .filter((r) => demonstrated.has(r.id))
-    .map((r) => [
-      r.id,
-      locale === 'id' ? r.use_case : r.use_case_en,
-      locale === 'id' ? r.technique : r.technique_en,
-    ])
+  const terms = items.map((r) => [
+    r.id,
+    ...(demonstrated.has(r.id)
+      ? []
+      : [r.name, r.alias_id, locale === 'id' ? r.description : r.description_en]),
+    locale === 'id' ? r.use_case : r.use_case_en,
+    locale === 'id' ? r.technique : r.technique_en,
+  ])
+  // Include the text-only comparisons and split-screen recording hint without a second index.
+  const facts = terms.filter(([id]) => demonstrated.has(id) || ['G36', 'N51', 'A24'].includes(id))
   indexes[locale] = JSON.stringify({ ...packIndex(list, locale), facts })
   assert.deepEqual(
     unpackIndex(JSON.parse(indexes[locale]), locale),
@@ -205,16 +221,7 @@ for (const locale of locales) {
       },
     })),
   )
-  glossaries[locale] = JSON.stringify(
-    items.map((r) => [
-      r.id,
-      ...(demonstrated.has(r.id)
-        ? []
-        : [r.name, r.alias_id, locale === 'id' ? r.description : r.description_en]),
-      locale === 'id' ? r.use_case : r.use_case_en,
-      locale === 'id' ? r.technique : r.technique_en,
-    ]),
-  )
+  glossaries[locale] = JSON.stringify(terms)
   const bytes = [compressed(indexes[locale]), compressed(glossaries[locale])]
   console.log(locale, 'independent search indexes (gallery, glossary):', bytes, 'B gzip')
   assert.ok(Math.max(...bytes) <= 160 * 1024, 'Search index exceeds budget')
@@ -318,6 +325,7 @@ async function buildPosters() {
   }
 }
 if (!checking) {
+  save('public/guide/third-party-notices.txt', credits)
   save('.preview/bridge.js', bridge)
   if (jobs.length) {
     console.log('Rendering missing posters:', jobs.length)

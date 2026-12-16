@@ -27,6 +27,9 @@ try {
   )
   for (const path of [
     '/AGENT.MD',
+    '/HAK-DAN-MEREK.md',
+    '/outputs/hoverli/arah-bisnis/brief-id.txt',
+    '/.impeccable/review/discovery/verdict.md',
     '/outputs/katalog-uiux.json',
     '/examples/catalog.json',
     '/references/hero-ocean.png',

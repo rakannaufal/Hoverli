@@ -5,10 +5,15 @@ import Presentation from '../../components/Presentation.astro'
 import {gallery,locales} from '../../lib/data'
 import {plans,duration,money} from '../../lib/pro'
 import {choose,other,routes,type Locale} from '../../lib/shared'
+import {projectBrief,card} from '../../server/boards'
 export function getStaticPaths(){return locales.map(lang=>({params:{lang}}))}
 const lang=Astro.params.lang as Locale,t=choose(lang),urls=routes(lang)
 const {entries}=await gallery(lang)
 const benefits=[
+ [t('Cari dari ciri, bandingkan dan salin brief satu pola','Search by description, compare and copy a single brief'),t('Termasuk','Included'),t('Termasuk','Included')],
+ [t('Kenali gaya dari gambar','Image style matching'),t('Satu area','One area'),t('Beberapa area dan gambar','Multiple areas and images')],
+ [t('Tinjau gerakan dalam rekaman','Recording review'),t('Pilih ciri secara manual','Choose clues manually'),t('Interval waktu hingga 15 detik','Timed suggestions for up to 15 seconds')],
+ [t('Brief proyek','Project brief'),t('Satu pola','One pattern'),t('Gabungkan hingga 30 pilihan, ekspor ID atau EN','Combine up to 30 choices, export in ID or EN')],
  [t('Semua contoh, kode, ZIP dan panduan','All examples, code, ZIPs and guides'),t('Termasuk','Included'),t('Termasuk','Included')],
  [t('Simpan pilihan','Save selections'),t('Di perangkat ini','On this device'),t('Di papan akun uji','On test account boards')],
  [t('Papan proyek dan catatan privat','Project boards and private notes'),t('Tidak tersedia','Unavailable'),t('Susun, salin dan ekspor','Organize, duplicate and export')],
@@ -27,11 +32,26 @@ const board={title:t('Jurnal perjalanan','Travel journal'),items:['a01b','e01a',
  return [{id,engine:impl.engine,revision:impl.revision,locale:lang,reason}]
 })}
 const sample='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(board,null,2))
+const first=board.items[0] && card(board.items[0])
+const exampleBrief='data:text/plain;charset=utf-8,'+encodeURIComponent(projectBrief(board,lang).text)
 ---
-<Site {lang} title={t('Papan proyek Pro','Pro project boards')+' | UI/UX Guide'} section="pro" description={t('Bandingkan langganan Pro 1 bulan, 6 bulan dan 1 tahun. Coba papan proyek dengan catatan privat dan tautan baca.','Compare 1-month, 6-month and annual Pro terms. Try project boards with private notes and read-only links.')} alternate={routes(other(lang)).pro}>
+<Site {lang} title={t('Brief proyek dengan Hoverli Pro','Project briefs with Hoverli Pro')} section="pro" description={t('Bandingkan pola dari gambar dan rekaman pendek. Susun pilihan menjadi satu brief proyek dengan Hoverli Pro.','Compare patterns from images and short recordings. Combine confirmed choices in a project brief with Hoverli Pro.')} alternate={routes(other(lang)).pro}>
  <main class="reader pro" id="content">
-  <h1>{t('Pilih masa langganan Pro','Choose a Pro subscription')}</h1>
-  <p class="lead">{t('Susun referensi per proyek, tulis catatan privat, dan bagikan pilihan ke klien. Semua durasi mendapat fitur yang sama.','Organize references by project, write private notes, and share your selection with clients. All periods include the same features.')}</p>
+  <div class="brief-intro">
+   <div>
+    <h1>{t('Dari referensi klien ke brief proyek','From client references to a project brief')}</h1>
+    <p class="lead">{t('Menemukan nama pola tetap gratis. Dengan Hoverli Pro, periksa beberapa area gambar atau rekaman pendek. Pilih pola yang cocok dan satukan arahan untuk tim.','Finding pattern names stays free. Use Hoverli Pro to review several image areas or a short recording. Confirm the patterns and combine your decisions for the team.')}</p>
+    <div class="group">
+     <a class="action primary" href={urls.gallery+'#identify'}>{t('Coba kenali pola','Try pattern matching')}</a>
+     <a class="plain" href={exampleBrief} download={'hoverli-brief-'+lang+'.txt'}>{t('Unduh contoh brief','Download sample brief')}</a>
+    </div>
+   </div>
+   {first&&<figure>
+    <img src={first.poster} width="900" height="480" alt={first.title}/>
+    <figcaption><strong>{first.name}</strong>{notes[0]}</figcaption>
+   </figure>}
+  </div>
+  <h2 class="choose">{t('Pilih durasi Pro','Choose a Pro term')}</h2>
   <p class="simulation">{t('Harga simulasi dalam rupiah. Tidak ada tagihan nyata.','Simulated prices in rupiah. No real charges.')}</p>
   <div class="offers" id="plans">
    {plans.map(plan=>{
@@ -58,7 +78,9 @@ const sample='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stri
     <thead><tr><th scope="col">{t('Fitur','Feature')}</th><th scope="col">{t('Gratis','Free')}</th><th scope="col">Pro</th></tr></thead>
     <tbody>{benefits.map(([name,free,pro])=><tr><th scope="row">{name}</th><td>{free}</td><td>{pro}</td></tr>)}</tbody>
   </table>
-  <p>{t('Tautan presentasi berlaku maksimal 14 hari. Catatan privat hanya ada pada ekspor pemilik. Galeri tetap gratis tanpa akun, termasuk untuk penerima tautan.','Presentation links last up to 14 days. Only the owner’s export includes private notes. The gallery stays free without an account, including for link recipients.')}</p>
+  <p>{t('Periksa kandidat dengan contoh sebelum menyimpan. Gambar dan video tetap di perangkat. Rekaman Pro hanya mengirim durasi dan kategori gerak ke layanan lokal. Bahasa ekspor berlaku untuk panduan Hoverli. Catatan buatanmu tetap dalam bahasa aslinya.','Check suggestions against examples before saving. Images and recordings stay on your device. Pro sends only duration and motion categories to the local service. The export language applies to Hoverli guidance. Your own notes stay in their original language.')}</p>
+  <p>{t('Tautan presentasi berlaku maksimal 14 hari. Catatan privat hanya ada pada ekspor JSON pemilik. Pro tidak memperluas izin kode atau aset.','Presentation links last up to 14 days. Only the owner’s JSON export includes private notes. Pro does not expand rights to code or assets.')}</p>
+  <a href={urls.license} class="text-link">{t('Hak pakai contoh','Example rights')}</a>
   <a href={urls.account+'#subscription'} class="text-link">{t('Kelola atau hentikan perpanjangan','Manage or cancel renewal')}</a>
   <section id="sample">
    {board.items.length?<><div class="line"><h2>{t('Contoh papan','Sample board')} “{board.title}”</h2><a class="action" href={sample} download="guide-sample.json">{t('Unduh contoh ekspor','Download sample export')}</a></div>
@@ -108,7 +130,10 @@ const sample='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stri
  }
  window.addEventListener('pageshow',refresh)
  const back=document.querySelector<HTMLAnchorElement>('[data-return]')
- if(back&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){
+ if(back&&intent.add&&intent.impl){
+   back.href=u.pattern(intent.add,intent.impl)
+   back.textContent=t('Kembali ke pola pilihan','Return to your chosen pattern')
+ }else if(back&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){
    const before=new URL(document.referrer)
    if(/^\/(?:id|en)(?:$|\/(?:contoh|examples|kategori|categories|halaman|page)\/)/.test(before.pathname)||before.pathname==='/')back.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();history.back()}
  }
@@ -116,8 +141,17 @@ const sample='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stri
 </Site>
 <style>
 .pro{max-width:72rem;container:plans / inline-size}
-.pro>h1{font-size:clamp(2.1rem,4.5vw,3.7rem);max-width:26ch}
-.pro>.lead{margin-bottom:1.25rem}
+.brief-intro{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,5rem);margin-bottom:clamp(3rem,7vw,5rem)}
+.brief-intro h1{font-size:clamp(2.1rem,4.5vw,3.7rem);max-width:21ch;line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+.brief-intro .lead{margin:1.25rem 0 1.6rem;line-height:1.55;font-size:clamp(1rem,1.5vw,1.16rem)}
+.brief-intro figure{margin:0}
+.brief-intro img{width:100%;height:auto;border-radius:14px;display:block}
+figcaption{padding:.9rem 0;display:grid;gap:.3rem;color:var(--muted);font-size:.96rem;max-width:59ch}
+figcaption strong{color:var(--ink);font:700 1.08rem var(--display)}
+.choose{margin-bottom:.65rem;font-size:clamp(1.55rem,3vw,2rem);letter-spacing:-.035em}
+.pro>p+p{margin-top:.8rem}
+.pro>.text-link{display:flex;align-items:center;width:fit-content;min-height:44px}
+@container plans (max-width:49rem){.brief-intro{grid-template-columns:minmax(0,1fr);gap:2rem}.brief-intro figure{max-width:32rem}}
 .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin:1.25rem 0}
 .offer{padding:clamp(1.15rem,2.2vw,2rem);border:1px solid var(--line);border-radius:var(--panel-radius);background:linear-gradient(#f1f7fb,white 45%);display:flex;flex-direction:column;align-items:flex-start;transition:border-color .15s}
 .offer:focus-within,.offer:hover{border-color:var(--accent)}

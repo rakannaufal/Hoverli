@@ -1,6 +1,7 @@
 import { el, node, all, t, lang, dataAttr, resetCopy } from './dom'
 import { date, type Board, type BoardItem, type Membership, type Share } from '../lib/pro'
 import { routes } from '../lib/shared'
+import { downloadBrief } from './brief'
 import type { api } from './service'
 import type { task, announce, ask, copy } from './account'
 type Actions = {
@@ -46,6 +47,13 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
   let items: BoardItem[] = [],
     editing = false,
     dirty = false
+  const brief = el<HTMLButtonElement>('#export-brief')
+  brief.onclick = () =>
+    task(async () => {
+      if (!current || dirty || !editing || !items.length) return
+      await downloadBrief(current, lang)
+      announce(t('Brief disiapkan tanpa catatan privat.', 'Brief prepared without private notes.'))
+    })
   const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
   const change = (state = true) => {
     dirty = state
@@ -53,6 +61,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     for (const selector of ['#duplicate', '#present'])
       el<HTMLButtonElement>(selector).disabled = dirty || (selector === '#present' && !items.length)
     el<HTMLAnchorElement>('#export').hidden = dirty
+    brief.hidden = dirty || !editing || !items.length
     if (dirty) addEventListener('beforeunload', beforeUnload)
     else removeEventListener('beforeunload', beforeUnload)
   }
@@ -95,7 +104,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
           name = labelFor(item)
         const top = node('div', '', 'line'),
           title = node('a', index + 1 + '. ' + name, 'text-link')
-        title.href = routes(item.locale).detail(item.id, 'preview', item.engine)
+        title.href = routes(item.locale).pattern(item.id, item.engine)
         title.target = '_blank'
         title.rel = 'noreferrer'
         top.append(title)

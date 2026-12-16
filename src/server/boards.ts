@@ -9,13 +9,45 @@ import {
   type PublicItem,
 } from '../lib/pro'
 import { digest, ensure, type DB, transaction } from './core'
-import { services } from './local.mjs'
+import { origin, services } from './local.mjs'
 import { membership } from './billing'
 import entries from '../../.generated/examples.json'
-import { engines } from '../lib/shared'
+import { choose, engines, reading, routes, type Locale, type Reading } from '../lib/shared'
+import inventory from '../../examples/catalog.json'
 
 const catalog = new Map(entries.map((entry) => [entry.id, entry.detail]))
+const playable = new Set(entries.map(({ detail }) => detail.pattern))
+function makeGuides(lang: Locale) {
+  const t = choose(lang)
+  const byId = new Map<string, Reading & { revision: string }>()
+  for (const row of inventory.items) {
+    if (playable.has(row.id)) continue
+    const item = reading([
+      row.id,
+      row.name,
+      row.alias_id,
+      t(row.description, row.description_en),
+      t(row.use_case, row.use_case_en),
+      t(row.technique, row.technique_en),
+    ])
+    if (item) byId.set(row.id, { ...item, revision: digest(JSON.stringify(item)).slice(0, 12) })
+  }
+  return byId
+}
+export const guides = { id: makeGuides('id'), en: makeGuides('en') }
 export function card(item: PublicItem) {
+  if (item.engine === 'guide') {
+    const guide = guides[item.locale].get(item.id)
+    return guide
+      ? {
+          name: guide.name,
+          title: guide.description,
+          revision: guide.revision,
+          engine: item.locale === 'id' ? 'Panduan teks' : 'Text guide',
+          poster: '',
+        }
+      : null
+  }
   const detail = catalog.get(item.locale + '-' + item.id)
   const impl = detail?.implementations.find((impl) => impl.engine === item.engine)
   return detail && impl
@@ -30,8 +62,8 @@ export function card(item: PublicItem) {
 }
 const title = z.string().trim().min(1).max(90)
 const boardItem = z.strictObject({
-  id: z.string().regex(/^[a-t]\d{2,3}[a-z]$/),
-  engine: z.enum(Object.keys(engines)),
+  id: z.string().regex(/^(?:[a-t]\d{2,3}[a-z]|[A-T]\d{2,3})$/),
+  engine: z.enum([...Object.keys(engines), 'guide']),
   revision: z.string().regex(/^[0-9a-f]{12}$/),
   locale: z.enum(['id', 'en']),
   reason: z.string().trim().max(500),
@@ -42,6 +74,187 @@ const version = z.number().int().positive()
 const existing = z.strictObject({ version })
 const shareInput = existing.extend({ positions: z.array(z.int().min(0).max(29)).min(1).max(30) })
 const unique = (item: BoardItem) => item.id + '/' + item.engine
+const singleLine = (value: string) =>
+  value.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, ' ')
+
+// Keep project guidance out of the initial gallery bundle. Each recommendation
+// describes a design decision, independent of the technology in the demo.
+const deviceNotes: Record<string, [string, string]> = {
+  A01: [
+    'Di layar lebar, tahan visual di samping cerita. Pada layar pendek, urutkan visual dan teks tanpa menahannya.',
+    'On wide screens, pin the visual alongside the story. On short screens, stack the visual and text without pinning.',
+  ],
+  A02: [
+    'Pertahankan judul kolom saat menggulir. Di ponsel, sisakan ruang baca di bawah judul.',
+    'Keep column headings visible during scrolling. Leave reading space below them on phones.',
+  ],
+  A05: [
+    'Bedakan laju lapisan pada layar lebar. Gunakan latar diam di ponsel atau saat pengguna memilih minim gerak.',
+    'Vary layer speeds on wide screens. Keep the background still on phones or when reduced motion is enabled.',
+  ],
+  A24: [
+    'Sejajarkan dua panel di layar lebar. Di ponsel, letakkan acuan tepat sebelum langkah yang membutuhkannya.',
+    'Place the panels side by side on wide screens. On phones, put the reference immediately before the step that needs it.',
+  ],
+  B01: [
+    'Jaga ukuran dan titik pusat ikon selama perubahan bentuk. Saat gerak dikurangi, tampilkan bentuk akhir beserta label aksi.',
+    'Keep the icon size and center stable while its outline changes. With reduced motion, show the final shape and action label.',
+  ],
+  B02: [
+    'Pertahankan kaitan objek dengan judulnya ketika susunan berubah. Pindahkan fokus ke tujuan meski transisi dilewati.',
+    'Keep the object paired with its heading when the layout changes. Move focus to the destination even when the transition is skipped.',
+  ],
+  B03: [
+    'Samakan area kedua gambar agar halaman tidak bergeser. Tampilkan gambar tujuan langsung saat gerak dikurangi.',
+    'Reserve the same space for both images to prevent layout shifts. With reduced motion, show the next image immediately.',
+  ],
+  B06: [
+    'Biarkan halaman tetap bisa digulir ketika orang menggeser panel. Sediakan tombol agar pengguna keyboard bisa berpindah.',
+    'Keep page scrolling available during a swipe. Provide controls so keyboard users can switch panels.',
+  ],
+  B86: [
+    'Pasangkan perubahan ikon dengan perubahan nama aksi. Pertahankan area sentuh saat bentuk ikon berubah.',
+    'Update the action name with the icon. Keep the touch target stable as its shape changes.',
+  ],
+  C02: [
+    'Ikuti ukuran akhir tiap blok di setiap lebar layar agar konten tidak meloncat saat selesai dimuat.',
+    'Reserve the final block sizes at each viewport width to prevent shifts when loading finishes.',
+  ],
+  C11: [
+    'Sertakan keterangan proses di dekat indikator. Sampaikan hasilnya lewat teks meski putaran dinonaktifkan.',
+    'Explain what is loading beside the spinner. Announce the outcome in text even when the animation is disabled.',
+  ],
+  C26: [
+    'Batasi kilau pada bagian yang sedang dimuat. Pertahankan kerangka diam saat pengguna mengurangi gerak.',
+    'Keep shimmer inside the loading region. Leave the placeholder static when reduced motion is enabled.',
+  ],
+  C51: [
+    'Pusatkan riak pada titik sentuh. Saat tombol diaktifkan lewat keyboard, gunakan titik tengah dan pertahankan tanda fokus.',
+    'Start the ripple at the touch point. On keyboard activation, start at the center and keep the focus ring visible.',
+  ],
+  C52: [
+    'Gerakkan label di dalam sasaran klik yang tetap. Gunakan respons tekan untuk layar sentuh dan fokus yang jelas untuk keyboard.',
+    'Move the label inside a fixed hit area. Provide pressed feedback on touch and visible focus for keyboard users.',
+  ],
+  D13: [
+    'Hitung ulang pemisah baris jika lebar teks berubah. Pastikan pembaca layar mendapat satu kalimat utuh.',
+    'Recalculate line breaks when the text width changes. Give screen readers one complete sentence.',
+  ],
+  D15: [
+    'Sisakan ruang untuk kalimat lengkap di layar sempit. Pembaca layar perlu menerima kalimat utuh sekali saja.',
+    'Reserve room for the full sentence on narrow screens. Expose the complete sentence to screen readers just once.',
+  ],
+  D23: [
+    'Sediakan cara menghentikan gerak. Di ponsel, izinkan penggeseran manual untuk membaca setiap item.',
+    'Provide a way to stop movement. Let phone users swipe manually to read each item.',
+  ],
+  E01: [
+    'Gunakan Tab untuk memilih penggeser dan tombol panah untuk mengatur posisi. Di ponsel, perbesar area sentuh tanpa menghalangi gulir vertikal.',
+    'Use Tab to focus the slider and arrow keys to move it. On phones, enlarge the touch target without blocking vertical scrolling.',
+  ],
+  E11: [
+    'Lengkapi gestur geser dengan tombol sebelumnya dan berikutnya. Umumkan posisi foto, misalnya foto kedua dari lima.',
+    'Pair swiping with previous and next buttons. Announce the current position, such as photo two of five.',
+  ],
+  G03: [
+    'Pertahankan urutan baca ketika jumlah kolom berubah. Gunakan satu kolom jika foto terlalu kecil.',
+    'Preserve reading order as the column count changes. Switch to one column when photos get too small.',
+  ],
+  G36: [
+    'Pada layar lebar, beri ruang lebih untuk informasi utama. Di ponsel, letakkan prioritas utama di awal satu kolom.',
+    'Give key information more grid space on wide screens. Put the highest priority first in a single column on phones.',
+  ],
+  G72: [
+    'Urutkan tahap cerita di dalam dokumen. Di layar pendek, biarkan panel mengalir agar judul dan teks tetap terlihat.',
+    'Keep story steps in reading order. On short screens, let panels scroll normally so the headings and text stay visible.',
+  ],
+  L02: [
+    'Tampilkan nilai tanpa perlu mengarahkan kursor. Saat ruang menyempit, gunakan batang mendatar agar label tetap terbaca.',
+    'Show values without requiring hover. Use horizontal bars in narrow layouts so labels remain legible.',
+  ],
+  N01: [
+    'Uji teks pada latar terang dan gelap. Siapkan permukaan solid jika transparansi mengurangi kontras.',
+    'Check the text on light and dark backgrounds. Use a solid surface when transparency hurts contrast.',
+  ],
+  N03: [
+    'Tambahkan garis tepi pada kontrol penting agar tetap dikenali saat bayangan sulit terlihat di layar kecil.',
+    'Outline important controls so they remain recognizable when shadows are hard to see on small screens.',
+  ],
+  N06: [
+    'Sisakan ruang untuk bayangan tegas di tepi layar sempit. Pastikan indikator fokus tetap berbeda dari bingkai.',
+    'Leave room for hard shadows near narrow screen edges. Keep focus indicators distinct from borders.',
+  ],
+  N08: [
+    'Periksa kontras judul di setiap lebar layar. Geser pusat warna menjauhi teks saat kolom menyempit.',
+    'Check heading contrast at every width. Move the color centers away from text as the column narrows.',
+  ],
+  N51: [
+    'Batasi area buram dan uji kontras pada latar yang berubah. Sediakan warna solid jika perangkat tidak mendukung efeknya.',
+    'Limit the blurred area and test contrast on changing backgrounds. Provide a solid color when the effect is unavailable.',
+  ],
+  O02: [
+    'Batasi sudut agar teks mudah dibaca. Gunakan posisi datar untuk sentuhan, keyboard dan preferensi minim gerak.',
+    'Limit the tilt angle so text stays legible. Keep the surface flat for touch, keyboard and reduced motion.',
+  ],
+  P02: [
+    'Pertahankan kursor sistem. Sembunyikan penanda tambahan pada layar sentuh dan saat pengguna mengurangi gerak.',
+    'Keep the system cursor visible. Hide the extra marker on touchscreens and when reduced motion is enabled.',
+  ],
+}
+
+// Export only the saved client-facing selection. A stale revision must be reviewed first.
+export function projectBrief(board: Presentation, lang: Locale) {
+  const t = choose(lang)
+  const u = routes(lang)
+  const title = singleLine(board.title)
+  const lines = [title, t('Brief desain · Hoverli', 'Design brief · Hoverli')]
+  for (const [i, item] of board.items.entries()) {
+    ensure(card(item)?.revision === item.revision, 409, 'revision')
+    const data = item.engine === 'guide' ? guides[lang].get(item.id) : catalog.get(lang + '-' + item.id)
+    ensure(data, 409, 'revision')
+    const demo = 'pattern' in data
+    const id = demo ? data.pattern : data.id
+    lines.push('', i + 1 + '. ' + data.name, data.description)
+    if (item.reason) lines.push(t('Keputusan · ', 'Decision · ') + singleLine(item.reason))
+    lines.push(t('Penerapan · ', 'Use · ') + (demo ? data.where : data.application))
+    const note = deviceNotes[id]
+    if (note) lines.push(t('Penyesuaian · ', 'Adaptation · ') + t(...note))
+    else if (demo) lines.push(t('Aksesibilitas · ', 'Accessibility · ') + data.access)
+    if (demo) {
+      const impl = data.implementations.find((impl) => impl.engine === item.engine)
+      ensure(impl, 409, 'revision')
+      lines.push(
+        t('Perhatian · ', 'Caution · ') + data.caution,
+        t('Alternatif · ', 'Alternative · ') + data.alt,
+        t('Contoh Hoverli · ', 'Hoverli example · ') +
+          impl.label +
+          ' · ' +
+          data.id +
+          ' / ' +
+          impl.revision,
+      )
+    } else {
+      lines.push(
+        t('Teknik terkait · ', 'Possible technique · ') + data.technique,
+        t('Panduan Hoverli · ', 'Hoverli guide · ') + data.id + ' / ' + data.revision,
+      )
+    }
+    lines.push(new URL(u.pattern(data.id, item.engine), origin).href)
+  }
+  lines.push(
+    '',
+    t(
+      'Periksa di desktop dan ponsel. Pastikan urutan baca dan fokus tetap jelas saat gerak dikurangi.',
+      'Check desktop and mobile. Preserve reading order and visible focus with reduced motion.',
+    ),
+    t(
+      'Teks brief dan tautan boleh dibagikan kepada tim dan klien. Kode dan ilustrasi asli Hoverli untuk latihan lokal. Periksa izin tiap aset sebelum publikasi.',
+      'Share the brief text and links with your team and clients. Original Hoverli code and artwork are for local practice. Check each asset’s terms before publishing.',
+    ),
+    new URL(u.license, origin).href,
+  )
+  return { text: lines.join('\n') + '\n' }
+}
 
 async function getBoard(db: DB, owner: string, id: string): Promise<Board> {
   const board = (
@@ -141,6 +354,12 @@ export async function boards(db: DB, owner: string, path: string, method: string
     return { ok: true }
   }
   ensure(sub.active, 403, 'pro')
+  if (method === 'POST' && action === 'brief') {
+    const value = existing.extend({ locale: z.enum(['id', 'en']) }).parse(data)
+    ensure(board.version === value.version, 409, 'version')
+    ensure(board.items.length)
+    return projectBrief(board, value.locale)
+  }
   if (method === 'POST' && action === 'duplicate') {
     const value = existing.extend({ title }).parse(data)
     ensure(value.version === board.version, 409, 'version')

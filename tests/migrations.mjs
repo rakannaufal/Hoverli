@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { services, enabled } from '../src/server/local.mjs'
+import { engines } from '../examples/engines.mjs'
 
 assert.ok(enabled, 'Local test database required')
 const { pool } = services()
@@ -13,6 +14,7 @@ const old = read('001-sandbox.sql')
 const update = async () => {
   await db.query(read('002-plans.sql'))
   await db.query(read('003-payment-times.sql'))
+  await db.query(read('004-board-engines.sql'))
 }
 async function snapshot() {
   const result = {}
@@ -70,7 +72,16 @@ try {
       const before = await snapshot()
       await update()
       assert.deepEqual(await snapshot(), before)
+      const {
+        rows: [engine],
+      } = await db.query(`
+        SELECT character_maximum_length AS max
+        FROM information_schema.columns
+        WHERE table_schema=current_schema() AND table_name='board_items' AND column_name='engine'`)
+      for (const key of [...Object.keys(engines), 'guide']) assert.ok(key.length <= engine.max, key)
       if (kind !== 'empty') {
+        await db.query(`INSERT INTO board_items
+          SELECT id,1,'a01b','autoanimate','aabbcc001122','en','','' FROM boards`)
         const row = (
           await db.query(
             `SELECT s.*,c.scheduled_at,c.due_at,c.order_id FROM subscriptions s JOIN cycles c ON c.subscription_id=s.id`,

@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content'
 import { engines as engineLabels } from '../../examples/engines.mjs'
+import { siteName } from './brand.mjs'
 export type Locale = 'id' | 'en'
 export type Detail = CollectionEntry<'examples'>['data']['detail']
 export type Implementation = Detail['implementations'][number]
@@ -51,13 +52,14 @@ export const choose =
   (id, en) =>
     lang === 'id' ? id : en
 export const other = (lang: Locale): Locale => (lang === 'id' ? 'en' : 'id')
+export const pageTitle = (subject: string) => subject + ' | ' + siteName
 // Names such as Dolly Zoom and Torus are shared by both languages.
 export function exampleTitle(lang: Locale, name: string, scenario: string) {
   const prefix = name + ' · '
   const subject = scenario.toLowerCase().startsWith(prefix.toLowerCase())
     ? scenario.slice(prefix.length)
     : scenario
-  return prefix + subject + ' | UI/UX Guide (' + lang.toUpperCase() + ')'
+  return prefix + subject + ' (' + lang.toUpperCase() + ')'
 }
 export const slugs: Record<string, [string, string]> = {
   A: ['gulir', 'scroll'],
@@ -85,12 +87,21 @@ export function routes(lang: Locale) {
   const t = choose(lang),
     root = '/' + lang,
     gallery = root + t('/galeri', '/gallery')
+  const term = (id: string) => gallery + '#' + id
+  const detail = (id: string, tab: Tab = 'preview', impl = '') => {
+    const params = new URLSearchParams()
+    if (tab !== 'preview') params.set('tab', tab)
+    if (impl) params.set('impl', impl)
+    return root + t('/contoh/', '/examples/') + id + (params.size ? '?' + params.toString() : '')
+  }
   return {
     root,
     gallery,
     docs: root + '/docs',
     api: root + '/api',
-    term: (id: string) => gallery + '#' + id,
+    term,
+    detail,
+    pattern: (id: string, engine = '') => (isTerm(id) ? term(id) : detail(id, 'preview', engine)),
     about: root + t('/tentang', '/about'),
     faq: root + '/faq',
     contact: root + t('/kontak', '/contact'),
@@ -111,12 +122,6 @@ export function routes(lang: Locale) {
       slugs[letter]?.[lang === 'id' ? 0 : 1] +
       (page > 1 ? '/' + page : ''),
     list: (page: number) => (page === 1 ? gallery : root + t('/halaman/', '/page/') + page),
-    detail: (id: string, tab: Tab = 'preview', impl = '') => {
-      const params = new URLSearchParams()
-      if (tab !== 'preview') params.set('tab', tab)
-      if (impl) params.set('impl', impl)
-      return root + t('/contoh/', '/examples/') + id + (params.size ? '?' + params.toString() : '')
-    },
   }
 }
 export const engines: Record<string, string> = engineLabels

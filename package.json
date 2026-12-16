@@ -1,5 +1,5 @@
 {
-  "name": "uiux-guide",
+  "name": "hoverli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -34,6 +34,7 @@
     "test:groups": "node tests/groups.mjs",
     "test:facets": "node tests/facets.mjs",
     "test:terms": "node tests/terms.mjs",
+    "test:discovery": "node tests/discovery.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "test:contrast": "node tests/contrast.mjs",
     "test:visual": "node tests/visual.mjs",

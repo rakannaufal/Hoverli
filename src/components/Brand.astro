@@ -1,0 +1,9 @@
+---
+import {siteName} from '../lib/brand.mjs'
+
+interface Props {href:string; rel?:string}
+const {href,rel}=Astro.props
+---
+<a class="brand" {href} {rel}>
+  <img src="/brand/hoverli.svg" alt={siteName} width="432" height="100"/>
+</a>

@@ -1,4 +1,4 @@
-# Hoverli · UI/UX Guide
+# Hoverli
 
 Galeri referensi desain interaksi dalam bahasa Indonesia dan Inggris. Cari efek dengan menjelaskan perilakunya, sorot kartu untuk menonton cuplikan, buka demo, lihat kode, lalu cek kapan pola itu cocok dan kapan sebaiknya dihindari. Galeri dan unduhan bisa dibuka tanpa akun. **Akun dan langganan hanya untuk simulasi di komputer lokal.**
 
@@ -26,6 +26,10 @@ npm run preview
 
 `build` membuat data turunan, dua poster per implementasi dan bahasa, ZIP, HTML dan program server lalu memeriksa hasil. Poster tersimpan per revisi. Chrome dibutuhkan saat menambah atau mengganti contoh, atau ketika poster belum tersedia. Tetapkan `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` ke browser kompatibel jika Chrome tidak ditemukan. Setelah mengubah sumber demo, mulai ulang `dev` atau ulangi `build` dan `preview`. Hentikan proses pratinjau lama sebelum membangun ulang agar hash CSP dan data mengikuti build yang sama.
 
+### Mengisi tautan media sosial
+
+Isi URL profil lengkap berawalan `https://` pada `socialLinks` di [src/lib/brand.mjs](src/lib/brand.mjs) untuk X, Facebook, Instagram, dan Pinterest. Biarkan nilai kosong agar ikon tetap terlihat tanpa tautan. Jalankan ulang `npm run build` untuk memperbarui footer di kedua bahasa.
+
 ## Coba dalam satu menit
 
 Di [beranda](http://localhost:4321/id), gerakkan mouse di atas kisi biru. Garis mengikuti kursor sebentar dan gambar bergeser sedikit. Area klik tetap di tempat. Pilih gambar untuk membuka contoh dan baca kodenya di tab **Kode**. Gerak pembuka berlangsung sekali, paling lama 4,8 detik.
@@ -34,11 +38,22 @@ Deretan teknologi bergerak otomatis di bawah kisi. Sorot untuk menjeda atau sent
 
 Gulir satu layar untuk melihat **Contoh pilihan**. Di **Jelajahi kategori**, sorot salah satu dari empat baris atau gunakan Tab untuk melihat ilustrasinya bergerak. Di ponsel, ilustrasi bergerak sekali saat baris masuk layar. Buka **16 kategori lainnya** untuk melihat sisa daftar. Mode minim gerak dan hemat data yang terdeteksi menonaktifkan gerak pembuka, jejak dan animasi diagram. Tanpa JavaScript, tautan dan contoh CSS tetap tersedia.
 
-1. Pilih **Buka galeri**. Ketik `gambar diam teks jalan` atau buka [Pinned Section](http://localhost:4321/id/contoh/a01a). Gulir di dalam contoh untuk mempertahankan diagram di samping langkah. Di beranda, tiga poster berfungsi sebagai tautan langsung tanpa memuat mesin animasi.
+1. Pilih **Cari dari cirinya**. Ketik `gambar diam teks jalan` atau buka [Pinned Section](http://localhost:4321/id/contoh/a01a). Gulir di dalam contoh untuk mempertahankan diagram di samping langkah. Di beranda, tiga poster berfungsi sebagai tautan langsung tanpa memuat mesin animasi.
 2. Beralih dari HTML / CSS ke GSAP untuk membandingkan implementasi. Buka [SVG Path Morph](http://localhost:4321/id/contoh/b01a?impl=gsap), lalu tekan Putar dan Jeda. **Lihat tanpa gerak** menampilkan urutan perubahan.
 3. Pada [tab Kode](http://localhost:4321/id/contoh/b01a?tab=code&impl=gsap), pilih berkas untuk disalin atau unduh ZIP. Setelah ekstraksi, ikuti `README.md` dan `LICENSE.txt` di dalamnya. Versi native bisa dibuka langsung. Versi dengan pustaka menyertakan lockfile dan memerlukan `npm ci --ignore-scripts` sebelum membuka `index.html`.
 4. Buka **Penggunaan** untuk melihat alasan, batasan, alternatif, aksesibilitas dan istilah terkait. Salin tautan untuk membagikan contoh, tab dan teknologinya. Teks pencarian dan catatan pribadi tidak disertakan.
 5. Gunakan `/` untuk pencarian, panah kiri atau kanan untuk memilih tab, Enter untuk membuka, dan Escape untuk menutup menu atau dialog. Di ponsel, tombol kembali mengembalikan hasil ke posisi terakhir. Favorit disimpan di browser perangkat ini.
+
+### Menemukan nama dari ciri atau gambar
+
+- Di [Galeri](http://localhost:4321/id/galeri#search), coba `fotonya diam saat teks bergulir`, `kotak beda ukuran` atau `a transparent card with a blurry background`. Cocokkan hingga tiga pola dengan ciri pembeda. Buka tab Penggunaan untuk menyalin nama, brief singkat dan tautan. Panduan tanpa demo tetap bisa menjadi jawaban.
+- Buka [Kenali pola](http://localhost:4321/id/galeri#identify) atau [Identify patterns](http://localhost:4321/en/gallery#identify). Pilih ciri, atau pilih Gambar lalu tandai satu area. Gunakan PNG, JPEG atau WebP statis berizin yang sudah disamarkan, maksimal 8 MiB dan 16 megapiksel. Alternatif seret tersedia lewat pemilih area dan penggeser persen. Periksa hasil atau cari istilah lain sebelum memilih.
+- Pencocokan lokal menggunakan kata kunci, warna, tepi dan susunan bidang. Tidak ada unggahan gambar, pembacaan teks pada gambar, pengenalan identitas atau layanan AI eksternal. Kandidat perlu ditinjau sendiri. Teknologi contoh menunjukkan salah satu cara penerapan.
+- Dari [Pro](http://localhost:4321/id/pro), unduh contoh brief tanpa akun. Pada simulasi aktif, gunakan beberapa pilihan, beri arahan dan simpan proyek. Rekaman MP4 atau WebM yang didukung browser dibatasi 0,5–15 detik, 20 MiB dan 2.073.600 piksel. Browser mengirim durasi dan kategori gerak setiap 250 ms ke server lokal. Berkas, nama, audio dan piksel tetap di perangkat. Tutup pembanding atau hapus berkas untuk melepaskan pratinjau.
+
+### Hak pakai
+
+Baca [lisensi contoh](http://localhost:4321/id/lisensi), [ketentuan pustaka](http://localhost:4321/guide/third-party-notices.txt) dan [atribusi grafis](public/technology-marks.txt). Nama, tautan dan teks brief dapat dibagikan kepada tim atau klien. Kode dan ilustrasi asli Hoverli tersedia untuk latihan lokal. Semua pustaka, font, logo dan merek tetap mengikuti hak masing-masing. Pro menyediakan analisis dan penyusunan brief. Sebelum rilis publik, verifikasi hak setiap materi dan sediakan kanal pengaduan yang dipantau.
 
 ### Menelusuri Galeri
 
@@ -98,6 +113,8 @@ Di [Galeri](http://localhost:4321/id/galeri) atau [Gallery](http://localhost:432
 
 Satu skenario dapat memiliki beberapa implementasi. Bahasa dan pilihan teknologi tidak menambah hitungan contoh. Halaman menampilkan maksimal 40 hasil sekaligus. Lihat [sumber contoh](examples/index.mjs), [konteks penggunaan](examples/contexts.mjs), dan [proses pengemasan](scripts/manifest.mjs).
 
+Nama situs mengikuti [nama merek](src/lib/brand.mjs). ZIP demo mempertahankan atribusi asli UI/UX Guide di `LICENSE.txt` agar revisi, poster dan rekaman yang sudah ada tetap cocok. Ketentuan penggunaan tetap sama.
+
 ## Papan dan langganan uji
 
 **Gunakan data rekaan.** Di loopback, login Google, kode email dan pembayaran disimulasikan. Tidak ada OAuth Google sungguhan, email keluar, pengambilan nomor kartu atau uang berpindah. Harga uji adalah Rp69.000 untuk satu bulan, Rp372.000 untuk enam bulan dan Rp690.000 untuk satu tahun. Pilih perpanjangan manual atau otomatis sesuai metode. Total dibedakan dari nilai rata-rata per bulan.
@@ -112,7 +129,7 @@ npm run preview:sandbox
 ```
 
 3. Buka [Daftar](http://localhost:4321/id/daftar) atau pilih durasi di [Pro](http://localhost:4321/id/pro). Gunakan `nama@example.test` dan setujui ketentuan uji. Pilih Google simulasi atau buka kotak masuk uji untuk kode enam digit. Kode berlaku lima menit, maksimal tiga percobaan. Kirim ulang tersedia setelah 60 detik. Gunakan [Masuk](http://localhost:4321/id/masuk) pada profil browser yang sama untuk membuka akun kembali. Alihkan metode dengan verifikasi baru di akun. Di checkout periksa nominal dan tanggal, beri persetujuan yang relevan, lalu pilih hasil uji.
-4. Susun papan dari pilihan galeri atau tambahkan contoh melalui editor. Ubah urutan dan isi alasan yang boleh dilihat pembaca. Catatan privat hanya masuk ekspor pribadi. Simpan, pilih **Bagikan pilihan**, periksa isinya dan buat tautan baca. Buka lewat jendela privat pada komputer yang sama. Tautan lokal tidak dapat dipakai klien melalui internet.
+4. Di **Kenali pola**, pilih pola pertama lalu **Gabungkan pilihan · Pro**. Tambahkan pola lain, pilih teknologi, tinjau arahan, beri nama dan simpan. Unduh brief teks ID atau EN. Bahasa panduan dan revisi contoh mengikuti ekspor, tulisan pengguna tetap asli. Simpan ID dan revisi untuk meminta izin penggunaan tertentu. Buka papan untuk mengatur urutan atau membuat tautan baca. Periksa isinya lewat jendela privat pada komputer yang sama. Tautan lokal tidak dapat dipakai klien melalui internet.
 5. Coba cabut tautan, duplikat dan ekspor. **Simulasi periode** mengubah jam uji akun ini untuk memeriksa perpanjangan, kegagalan dan kedaluwarsa. Pembatalan mempertahankan periode lunas. Kegagalan perpanjangan memberi tenggang tujuh hari. Sesudah akses aktif berakhir, pemilik dapat membaca dan mengekspor selama 30 hari. Masa baca ini tidak menjadwalkan penghapusan data lokal.
 6. Hentikan aplikasi dengan Ctrl+C, lalu gunakan `npm run sandbox:stop`. Data uji tetap tersimpan. Untuk pengembangan Pro gunakan `npm run dev:sandbox` setelah `sandbox:start`.
 
@@ -135,6 +152,9 @@ Lihat [.env.example](.env.example). Nilai berawalan `PUBLIC_` dapat terlihat ole
 
 ### Batas layanan dan pemulihan
 
+- **Acuan dan brief.** Gunakan data rekaan. Layanan Pro hanya menerima sampel gerak terbatas. Berkas acuan tidak masuk ke papan. Judul, arahan, referensi bernomor dan rentang waktu pilihan dapat ikut terbagi. Tinjau semuanya sebelum ekspor. JSON pemilik juga berisi catatan privat. Ekspor teks khusus Pro memeriksa pemilik, masa aktif, versi papan dan revisi setiap pilihan.
+- **Pembaruan skema.** Migrasi [004](scripts/migrations/004-board-engines.sql) memperlebar kolom teknologi agar pilihan ScrollMagic dan AutoAnimate dapat disimpan. Jalankan `npm run sandbox:start` sebelum membuka build baru. Untuk pemulihan pertahankan kolom lebar. Papan berisi panduan teks memerlukan pembaca yang mengenali nilai `guide`. Cadangkan data lokal sebelum mengganti versi dan uji pemulihan di salinan terpisah.
+
 - **Galeri.** Astro membuat HTML statis. CSS native dan TypeScript mengelola pilihan dan pencarian lokal. Indeks dimuat saat dibutuhkan. Enam objek melayang dibuat lewat [generator 3D orisinal](scripts/art/controls.py). Browser memuat satu WebP transparan berukuran 35.298 byte. Latar berupa kisi SVG tanpa gambar laut. Panorama dalam contoh Pinned Section berasal dari [generator lembah](scripts/art/valley.py). NumPy dan Pillow hanya diperlukan untuk menggambar ulang ilustrasi. Plus Jakarta Sans variabel Latin berasal dari `@fontsource-variable/plus-jakarta-sans@5.3.1` dengan [lisensi SIL OFL 1.1](public/fonts/OFL.txt). Build memeriksa hash font dan lisensi. Navigasi, judul halaman dan kaki halaman memakai satu berkas font lokal yang sama. Keterangan kartu Galeri memakai font sistem. Referensi pemilik dan berkas kerja berada di luar rilis publik.
 - **Variasi ketebalan.** [Judul menebal](http://localhost:4321/id/contoh/d03a) dan [lensa huruf](http://localhost:4321/id/contoh/d03b) menyertakan Plus Jakarta Sans Latin dalam WOFF2 beserta `OFL.txt` di ZIP. Ekstrak seluruh berkas agar perubahan bobot bisa dicoba langsung di perangkat tanpa koneksi.
 - **Inventaris.** Jalankan `npm run content:inventory` setelah build untuk memperbarui CSV di `outputs/galeri-v6/`. Berkas ini tidak disertakan dalam keluaran web.
@@ -143,7 +163,7 @@ Lihat [.env.example](.env.example). Nilai berawalan `PUBLIC_` dapat terlihat ole
 - **Demo.** Origin terpisah memakai CSP dan iframe `sandbox="allow-scripts"` tanpa akses origin induk. Satu sesi memakai satu MessageChannel, pemeriksaan sumber dan kunci acak sekali pakai. Tab Kode dan Penggunaan melepas frame. Keluar layar menjeda gerak. Menutup dialog melepas pemutar. Audio memerlukan tindakan langsung. Animasi otomatis mulai sekali setelah terlihat minimal 60% selama 200 ms. Kegagalan demo tidak menutup ZIP atau panduan.
 - **Identitas.** Better Auth menyimpan hash OTP untuk alamat sintetis `@example.test`. Sesi lokal memakai cookie HttpOnly dan SameSite. Mutasi akun memeriksa host, origin, sesi dan header khusus. API membatasi ukuran, skema dan laju. PostgreSQL memeriksa pemilik dan versi papan dalam transaksi. Akses baca memakai token acak yang disimpan sebagai hash. Jangan merekam URL presentasi dalam log.
 - **Tagihan.** Harga berasal dari server. Kunci permintaan, kunci transaksi per pemilik, siklus unik dan bukti pembayaran mencegah duplikasi. Callback uji menggunakan token privat dan identitas simulasi. Belum ada integrasi API, webhook atau rekonsiliasi dengan penyedia sungguhan.
-- **Migrasi.** `sandbox:start` membuat klaster privat di `.local/postgres` dengan pengguna aplikasi terpisah dan menjalankan `npm run db:migrate`. [Migrator](scripts/migrate.mjs) memeriksa perubahan skema autentikasi sebelum migrasi dan membungkus [tiga migrasi aplikasi](scripts/migrations/) dalam transaksi. Sebelum mengubah skema, hentikan penulisan, matikan klaster, cadangkan direktori `.local` secara privat dan uji pemulihan pada salinan terisolasi dengan versi mayor PostgreSQL yang sama. Jangan mengunggah cadangan atau mengganti data aktif tanpa persetujuan.
+- **Migrasi.** `sandbox:start` membuat klaster privat di `.local/postgres` dengan pengguna aplikasi terpisah dan menjalankan `npm run db:migrate`. [Migrator](scripts/migrate.mjs) memeriksa perubahan skema autentikasi sebelum migrasi dan membungkus [migrasi aplikasi](scripts/migrations/) dalam transaksi. Sebelum mengubah skema, hentikan penulisan, matikan klaster, cadangkan direktori `.local` secara privat dan uji pemulihan pada salinan terisolasi dengan versi mayor PostgreSQL yang sama. Jangan mengunggah cadangan atau mengganti data aktif tanpa persetujuan.
 - **Rilis galeri.** Sesudah izin penerbitan dan lisensi tersedia, siapkan dua origin HTTPS terpisah. Bangun dalam direktori bersih dengan nilai publik tujuan dan `GUIDE_SANDBOX=0`. Jalankan `npm run preview` sebagai proses Node di belakang reverse proxy TLS yang menjaga Host, CSP dan header cache. Arahkan domain situs ke port utama dan domain demo ke `127.0.0.1:4322`. Sajikan keluaran aplikasi saja. Jangan bagikan root proyek, `.local`, `outputs`, `references` atau `test-results`. Periksa kedua origin, tautan langsung, paket dan halaman 404 sebelum membuka indeks. Simpan build beserta `.preview` dan dependensinya sebagai satu versi. Pulihkan keduanya bersamaan bila perlu.
 - **Rilis Pro.** Mode uji tidak layak dibuka ke publik. Siapkan identitas dan pengiriman kode produksi, sesi Secure, verifikasi merchant, metode pembayaran berulang, validasi notifikasi sesuai kontrak penyedia, rekonsiliasi, pembatalan, kebijakan harga, pajak, privasi, penghapusan dan pemulihan data. Uji dengan penyedia di lingkungan uji resmi sebelum menerima pembayaran. Ketentuan distribusi kode dan ilustrasi asli serta lisensi pustaka pihak ketiga perlu ditinjau terpisah.
 
@@ -171,6 +191,7 @@ npm test
 | `npm run test:packages` | Chrome, tanpa server. Ekstraksi terpisah, instalasi offline dari cache npm dan pemeriksaan DOM serta axe. `INSTALL_ONLINE=1` mengizinkan pengambilan dependensi ZIP bila cache kosong. |
 | `npm run test:landing` | Batas layar pertama, jejak kursor, gerak kategori, minim gerak serta semua tautan dan tombol beranda untuk tamu pada desktop dan ponsel dua bahasa. Rekaman per tindakan di `test-results/landing-actions.json`. |
 | `npm run test:reference` dan `npm run test:info` | Beranda, navigasi dokumentasi, API publik, respons HTTP, salin, FAQ, kontak, statis dan galat. |
+| `npm run test:discovery` | Mode publik, pencocokan dua bahasa, pembanding, pilihan ciri, gambar lokal, batas gratis, lisensi, contoh brief, keyboard, pembesaran dan axe. `TEST_BROWSER=webkit QUICK=1` atau `TEST_BROWSER=firefox QUICK=1` memeriksa dua ukuran utama. Tes akun menambahkan rekaman dan brief gabungan di sandbox. |
 | `npm run test:recovery` | Hentikan server web terlebih dahulu dan biarkan klaster uji aktif. Menguji pesanan tertunda, penutupan pesanan baru dan batas laju katalog pada port 4321. |
 | `npm run test:manual` | Bangun dengan `PUBLIC_AUTO_PLAY=0 npm run build`, nyalakan `npm run preview`, lalu jalankan tes dari terminal lain. Setelahnya hentikan server dan bangun ulang dengan konfigurasi normal. |
 | `npm run test:player` | Ambang visibilitas, satu pemutaran, audio, fokus, minim gerak, penghemat data dan gangguan. |

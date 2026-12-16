@@ -1,5 +1,6 @@
 import { el, all, node, t, lang } from './dom'
 import { routes, other } from '../lib/shared'
+import { siteName } from '../lib/brand.mjs'
 import {
   duration,
   cadence,
@@ -420,7 +421,7 @@ async function simulate(action: string) {
 function download() {
   if (payment.status !== 'paid') return
   const text = [
-    'UI/UX Guide · ' + t('Bukti simulasi lokal', 'Local simulation receipt'),
+    siteName + ' · ' + t('Bukti simulasi lokal', 'Local simulation receipt'),
     payment.id,
     'Pro · ' + duration(payment.months, lang),
     stamp(payment.paidAt),

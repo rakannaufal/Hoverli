@@ -11,11 +11,11 @@ const {board,lang}=Astro.props,t=choose(lang)
   const data=card(item)
   return <li>
    <div class="position" aria-hidden="true">{String(i+1).padStart(2,'0')}</div>
-   {data?.revision===item.revision?<img alt={data.title} src={data.poster} width="900" height="480"/>:<p>{t('Revisi tersimpan tidak tersedia.','This saved version is unavailable.')}</p>}
+   {data?.revision===item.revision?data.poster?<img alt={data.title} src={data.poster} width="900" height="480"/>:<p>{data.title}</p>:<p>{t('Revisi tersimpan tidak tersedia.','This saved version is unavailable.')}</p>}
    <section>
     <h3>{data?.name||item.id}</h3>
     <p>{item.reason}</p>
-    {data&&data.revision===item.revision&&<a href={routes(item.locale).detail(item.id,'preview',item.engine)} class="plain" rel="noreferrer"><Icon name="play" solid size={16}/>{t('Buka contoh','Open example')} · {data.engine} ({item.locale.toUpperCase()})</a>}
+    {data&&data.revision===item.revision&&<a href={routes(item.locale).pattern(item.id,item.engine)} class="plain" rel="noreferrer"><Icon name={data.poster?'play':'book'} solid={!!data.poster} size={16}/>{data.poster?t('Buka contoh','Open example'):t('Baca panduan','Read guide')} · {data.engine} ({item.locale.toUpperCase()})</a>}
    </section>
   </li>
  })}

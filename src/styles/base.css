@@ -175,8 +175,6 @@ summary {
 .main-nav,
 .mast-actions,
 .brand,
-.footer,
-.footer nav,
 .dropdown summary,
 .line,
 .inline,
@@ -228,20 +226,13 @@ summary {
   font-weight: 700;
 }
 .brand {
-  font-size: 1.43rem;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-  line-height: 1;
-  gap: 0.23em;
-  white-space: nowrap;
+  width: clamp(116px, 34vw, 144px);
+  min-width: 44px;
   min-height: 44px;
 }
-.brand strong {
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.brand span {
-  margin-inline: 0.025em;
+.brand img {
+  width: 100%;
+  height: auto;
 }
 .main-nav {
   margin-left: auto;
@@ -493,44 +484,103 @@ a.text-link:hover {
   color: var(--red);
 }
 .footer {
-  border-top: 1px solid var(--line);
+  container: footer / inline-size;
   margin-top: auto;
-  padding-inline: max(var(--gutter), (100% - 74rem)/2);
-  padding-block: clamp(2rem, 5vw, 4rem) max(clamp(2rem, 5vw, 4rem), env(safe-area-inset-bottom));
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(10rem, 1.4fr) 4fr;
-  gap: 2rem;
-}
-.footer .brand {
-  font-size: 1.3rem;
-  justify-self: start;
+  padding-inline: max(
+    var(--gutter),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right),
+    (100% - var(--page-width)) / 2
+  );
+  padding-block: clamp(2rem, 5vw, 4.75rem) max(2rem, env(safe-area-inset-bottom));
 }
 .footer nav {
   display: grid;
-  align-items: start;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
-  font-size: 0.9rem;
-  color: var(--muted);
+  grid-template-areas:
+    'brand pages pages social'
+    'legal legal account account';
+  grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  row-gap: clamp(2rem, 5cqi, 4rem);
+  font-size: 0.9375rem;
+  color: #10172a;
   overflow-wrap: anywhere;
 }
-.footer nav div {
-  display: grid;
-  justify-items: start;
+.footer .brand {
+  grid-area: brand;
+  width: 128px;
 }
-.footer h2 {
+.footer nav div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  color: var(--ink);
-  min-height: 44px;
-  font-size: 0.94rem;
-  letter-spacing: -0.015em;
 }
 .footer nav a {
   gap: 0.4rem;
-  justify-content: start;
-  text-align: left;
+  justify-content: center;
+  text-align: center;
+  border-radius: 5px;
+}
+.footer-pages {
+  grid-area: pages;
+  justify-content: center;
+  column-gap: clamp(1rem, 2.8cqi, 2.5rem);
+  font-weight: 650;
+}
+.footer-social {
+  grid-area: social;
+  justify-content: center;
+  margin-inline-end: -12px;
+}
+.footer-social > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.footer-legal,
+.footer-account {
+  column-gap: clamp(0.875rem, 1.6cqi, 1.25rem);
+  font-size: 0.875rem;
+  color: #586376;
+}
+.footer-legal {
+  grid-area: legal;
+}
+.footer-account {
+  grid-area: account;
+  justify-content: flex-end;
+}
+.footer-account svg {
+  pointer-events: none;
+}
+@container footer (width < 60rem) {
+  .footer nav {
+    grid-template-areas: 'brand' 'pages' 'social' 'legal' 'account';
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 0.75rem;
+  }
+  .footer nav div {
+    justify-content: center;
+  }
+  .footer-social {
+    margin: 0 0 1rem;
+  }
+}
+@container footer (width < 37rem) {
+  .footer-pages,
+  .footer-account {
+    max-width: 22rem;
+  }
+  .footer-legal span {
+    flex-basis: 100%;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  .footer nav {
+    row-gap: 0.5rem;
+  }
 }
 .reader,
 .reference,
@@ -716,14 +766,6 @@ html:has(dialog:modal) {
   :root {
     --mast-height: calc(68px + env(safe-area-inset-top));
   }
-  .brand {
-    font-size: 1.28rem;
-  }
-  .footer {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding-top: 1.5rem;
-  }
   .reader {
     margin-top: 2rem;
   }
@@ -733,19 +775,12 @@ html:has(dialog:modal) {
     gap: 0.3rem;
     padding-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
   }
-  .brand {
-    font-size: 1.17rem;
-  }
   .mast-actions {
     gap: 0.4rem;
     font-size: 0.85rem;
   }
   .mobile-nav {
     margin-right: -4px;
-  }
-  .footer nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
   }
   .reader,
   .reference,
@@ -815,12 +850,6 @@ html:has(dialog:modal) {
   }
 }
 @container header (max-width:17rem) {
-  .brand {
-    font-size: 1rem;
-    white-space: normal;
-    flex-wrap: wrap;
-    gap: 0.12rem;
-  }
   .mast-actions {
     flex: none;
     gap: 4px;

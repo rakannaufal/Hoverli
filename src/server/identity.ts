@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, randomInt } from 'node:crypto'
 import { z } from 'astro/zod'
 import entries from '../../.generated/examples.json'
+import { guides } from './boards'
 import { digest, ensure, limit, transaction, verifyToken, Problem } from './core'
 import { services } from './local.mjs'
 import type { Destination } from '../lib/pro'
@@ -18,12 +19,13 @@ const intent = z
     months: z.union([z.literal(1), z.literal(6), z.literal(12)]).optional(),
     order: z.uuid().optional(),
     add: z.string().max(8).optional(),
-    impl: z.string().max(10).optional(),
+    impl: z.string().max(32).optional(),
     section: z.enum(['subscription', 'methods']).optional(),
   })
   .refine(
     (v) =>
-      ((!v.add && !v.impl) ||
+      ((v.add === undefined && v.impl === undefined) ||
+        (v.add !== undefined && v.impl === 'guide' && guides.id.has(v.add)) ||
         entries.some(
           (entry) =>
             entry.exampleId === v.add && entry.detail.implementations.some((i) => i.engine === v.impl),

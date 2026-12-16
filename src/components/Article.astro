@@ -10,7 +10,7 @@ const t=choose(lang), u=routes(lang)
 const faq=topic==='faq'
 const links=[['faq','FAQ'],['help',t('Langganan','Subscription')],['contact',t('Kontak','Contact')],['privacy',t('Privasi','Privacy')],['terms',t('Ketentuan','Terms')],['license',t('Lisensi','License')]] as const
 ---
-<Site {lang} title={title+' | UI/UX Guide'} {description} section={topic} alternate={routes(other(lang))[topic]}>
+<Site {lang} {title} {description} section={topic} alternate={routes(other(lang))[topic]}>
  <main class="reader article" id="content">
   <h1>{title}</h1>
   <p class="lead">{description}</p>

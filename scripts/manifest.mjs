@@ -12,6 +12,7 @@ import { baseStyle } from '../examples/helpers.mjs'
 import { engines as labels } from '../examples/engines.mjs'
 import { steps, inclusive } from '../examples/reading.mjs'
 import { application } from '../examples/contexts.mjs'
+import { siteName } from '../src/lib/brand.mjs'
 
 const catalogPath = 'examples/catalog.json'
 export const { items, categories } = JSON.parse(readFileSync(catalogPath, 'utf8'))
@@ -82,7 +83,7 @@ function tidy(code, parser) {
     )
   return cache.get(code)
 }
-function packages(name, engine) {
+export function dependencyTree(engine) {
   const deps = {}
   function include(id, parent = '') {
     let key = 'node_modules/' + id
@@ -104,6 +105,10 @@ function packages(name, engine) {
     for (const dep of Object.keys(row.dependencies || {})) include(dep, key)
   }
   include(engine)
+  return deps
+}
+function packages(name, engine) {
+  const deps = dependencyTree(engine)
   const pkg = {
     name,
     version: '1.0.0',
@@ -273,10 +278,10 @@ export async function buildPackage(summary, data, t, locale) {
         'Buka index.html di browser. Tidak perlu instalasi.',
         'Open index.html in a browser. No install needed.',
       )
-  const license =
+  const license = (name) =>
     t(
-      'Kode dan ilustrasi asli UI/UX Guide untuk latihan lokal. Ketentuan distribusi publik dan penggunaan komersial belum ditetapkan.',
-      'Original UI/UX Guide code and artwork for local practice. Public redistribution and commercial terms are pending.',
+      `Kode dan ilustrasi asli ${name} untuk latihan lokal. Ketentuan distribusi publik dan penggunaan komersial belum ditetapkan.`,
+      `Original ${name} code and artwork for local practice. Public redistribution and commercial terms are pending.`,
     ) +
     (vendors.length
       ? '\n' +
@@ -304,7 +309,8 @@ export async function buildPackage(summary, data, t, locale) {
   if (dependency) Object.assign(files, packages('ui-guide-' + summary.id, dependency))
   files['README.md'] =
     `# ${summary.name} · ${summary.title}\n\n${spec}\n\n${steps}\n\n${summary.instruction}\n\n${summary.why}\n\n${summary.caution}\n\n${summary.alt}\n\n${summary.access}\n\n${summary.stages.map((s, i) => i + 1 + '. ' + s).join('\n')}\n`
-  files['LICENSE.txt'] = license + '\n'
+  // Keep original attribution in the source archives. The file hash identifies the recorded demo.
+  files['LICENSE.txt'] = license('UI/UX Guide') + '\n'
   if (module) files['LICENSE.txt'] += module.notices
   if (bundled) {
     files['auto-animate.js'] = autoAnimateScript()
@@ -344,7 +350,7 @@ export async function buildPackage(summary, data, t, locale) {
     steps: data.technique
       ? steps + ' ' + t('Teknik demo', 'Demo technique') + ' · ' + data.technique
       : steps,
-    license,
+    license: license(siteName),
     assets: Object.keys(assets),
     archiveHash: sha(archive),
   }

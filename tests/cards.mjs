@@ -74,6 +74,17 @@ try {
         requests.some((u) => u.includes('.mp4') || u.includes('/poster') || u.includes('/runtime/')),
         false,
       )
+      const pagerTop = () =>
+        p.locator('#pages').evaluate((el) => el.getBoundingClientRect().top + scrollY)
+      const initialTop = await pagerTop()
+      const lastCard = p.locator('a.result').last()
+      await lastCard.scrollIntoViewIfNeeded()
+      await lastCard.locator('.card-media img').evaluate((img) => img.decode())
+      assert.ok(
+        Math.abs((await pagerTop()) - initialTop) < 1,
+        'Revealing artwork must not move pagination',
+      )
+      await p.evaluate(() => scrollTo(0, 0))
       const a = 'a.result[data-id=a01a]',
         b = 'a.result[data-id=a05a]'
       if (!touch) {

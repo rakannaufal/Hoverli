@@ -116,11 +116,7 @@ langLink.href =
   withIntent(alt.account, pending) +
   (['#subscription', '#methods', '#boards'].includes(location.hash) ? location.hash : '')
 if (projects.pending)
-  el<HTMLAnchorElement>('#gallery-return').href = u.detail(
-    projects.pending.id,
-    'preview',
-    projects.pending.engine,
-  )
+  el<HTMLAnchorElement>('#gallery-return').href = u.pattern(projects.pending.id, projects.pending.engine)
 function reset() {
   sub = identity = undefined
   projects.clear()

@@ -1,10 +1,12 @@
 import { launch, context, site } from './browser.mjs'
 import { checkButtons } from './buttons.mjs'
 import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { services, origin, enabled } from '../src/server/local.mjs'
 import assert from 'node:assert/strict'
 import { AxeBuilder } from '@axe-core/playwright'
+import { routes } from '../src/lib/shared.ts'
+import { ref } from './reference-fixture.mjs'
 assert.ok(enabled && origin === site, 'Local sandbox required')
 const browser = await launch()
 const { pool } = services()
@@ -71,6 +73,168 @@ async function check(page, state) {
     })
   }
 }
+async function readDownload(page, control) {
+  const wait = page.waitForEvent('download')
+  await control.click()
+  const file = await wait
+  return readFileSync(await file.path(), 'utf8')
+}
+
+async function confirmReferences(ctx, lang, errors) {
+  const p = await ctx.newPage()
+  p.setDefaultTimeout(16000)
+  const requests = []
+  p.on('pageerror', (error) => errors.push(error.message))
+  p.on('request', (req) => {
+    if (req.method() === 'POST') requests.push([new URL(req.url()).pathname, req.postDataJSON()])
+  })
+  await p.addInitScript(() => {
+    const revoke = URL.revokeObjectURL.bind(URL)
+    window.released = []
+    URL.revokeObjectURL = (url) => {
+      window.released.push(url)
+      revoke(url)
+    }
+  })
+  const u = routes(lang)
+  await p.goto(u.gallery + '#identify')
+  await p.locator('.finder-answer button').first().click()
+  await p.click('.finder-project button')
+  const name = p.locator('.finder-project input')
+  await name.fill('Reference test')
+  await p.locator('.chosen select').selectOption('gsap')
+  await p.locator('.finder-cues button').nth(1).click()
+  await p.locator('.finder-answer button').first().click()
+  assert.deepEqual(await p.locator('.chosen strong').allTextContents(), ['Pinned Section', 'Bento Grid'])
+  await p.click('.finder-modes [value=image]')
+  await p.check('.consent input')
+  const file = p.locator('#finder input[type=file]')
+  const direction = p.locator('.chosen textarea').nth(1)
+  const inspectArea = async (index) => {
+    await p.selectOption('.crop-controls select', index)
+    await p.click('.crop-controls button')
+    await p.waitForSelector('.finder-answer h3')
+    await p.fill('.refine input', 'Bento Grid')
+    await p.locator('.finder-answer li:has([data-candidate=G36]) button').click()
+  }
+  await file.setInputFiles(ref)
+  await inspectArea('0')
+  const initialSource = await direction.inputValue()
+  assert.match(initialSource, /(Gambar|Image) 1 · Area 1/)
+  await direction.fill('a'.repeat(500))
+  await inspectArea('2')
+  assert.equal(await direction.inputValue(), 'a'.repeat(500))
+  assert.match(await p.innerText('.finder-status'), /500/)
+  await direction.fill(initialSource)
+  await p.locator('.finder-answer li:has([data-candidate=G36]) button').click()
+  assert.match(await direction.inputValue(), /Area 2.*Area 1/)
+  await p.click('.finder-input .group button')
+  assert.equal(await file.inputValue(), '')
+  await file.setInputFiles({ ...ref, name: 'private-second.png' })
+  await inspectArea('0')
+  const combined = await direction.inputValue()
+  assert.match(combined, /(Gambar|Image) 2 · Area 1.*Area 2.*Area 1/)
+  assert.equal(await p.locator('.chosen').count(), 2)
+  assert.deepEqual(requests, [])
+  await p.click('.finder-modes [value=video]')
+  await p.check('.consent input')
+  const video = p.locator('#finder video')
+  const source = JSON.parse(readFileSync('.generated/examples.json', 'utf8')).find(
+    ({ id }) => id === 'id-d23a',
+  )
+  const revision = source.detail.implementations[0].revision
+  const clip = {
+    name: 'sensitive-file-name.mp4',
+    mimeType: 'video/mp4',
+    buffer: readFileSync('examples/clips/' + revision + '.mp4'),
+  }
+  await file.setInputFiles({ ...clip, buffer: Buffer.from('not a video') })
+  await p.waitForSelector('#finder .error')
+  assert.deepEqual(requests, [])
+  await file.setInputFiles(clip)
+  await p.waitForSelector('#finder .segments button')
+  const url = await video.getAttribute('src')
+  assert.ok(url.startsWith('blob:'))
+  assert.equal(requests.length, 1)
+  const [[path, payload]] = requests
+  assert.equal(path, '/api/me/motion')
+  assert.deepEqual(Object.keys(payload).sort(), ['duration', 'samples'])
+  assert.ok(payload.duration > 500 && payload.duration <= 15000)
+  assert.equal(payload.samples.length, Math.ceil(payload.duration / 250))
+  assert.ok(
+    payload.samples.includes('horizontal'),
+    'Horizontal text on a static page should be recognized',
+  )
+  assert.ok(!payload.samples.includes('cut'), 'A missing video frame must not introduce a scene cut')
+  assert.ok(
+    payload.samples.every((s) =>
+      ['horizontal', 'vertical', 'split', 'local', 'still', 'cut'].includes(s),
+    ),
+  )
+  const scene = p.locator('#finder .segments button').last()
+  await scene.click()
+  assert.equal(await scene.getAttribute('aria-pressed'), 'true')
+  await p.fill('.refine input', 'Marquee')
+  await p.locator('.finder-answer button').first().click()
+  const reason = await p.locator('.chosen textarea').last().inputValue()
+  assert.match(reason, /00:\d\d\.\d\d–00:\d\d\.\d\d/)
+  await check(p, 'Recording review')
+  if (process.env.DISCOVERY_REVIEW) {
+    const dir = '.impeccable/review/discovery/' + process.env.DISCOVERY_REVIEW
+    mkdirSync(dir, { recursive: true })
+    await p
+      .locator('.media-content')
+      .screenshot({ path: dir + '/chromium-' + lang + '-' + p.viewportSize().width + '-timeline.png' })
+  }
+  await p.uncheck('.consent input')
+  assert.equal(await video.count(), 0)
+  assert.ok(await p.evaluate((src) => window.released.includes(src), url))
+  assert.equal(await file.inputValue(), '')
+  assert.equal(await name.inputValue(), 'Reference test')
+  const response = p.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/boards' && r.request().method() === 'POST',
+  )
+  await p.click('.finder-project .primary')
+  const result = await response
+  assert.equal(result.status(), 200)
+  const board = await result.json()
+  assert.deepEqual(
+    board.items.map((item) => item.id),
+    ['a01a', 'G36', 'd23a'],
+  )
+  assert.equal(board.items[0].engine, 'gsap')
+  assert.equal(board.items[1].reason, combined)
+  assert.ok(!JSON.stringify(requests).includes(ref.name))
+  assert.ok(!JSON.stringify(requests).includes('private-second.png'))
+  assert.ok(!JSON.stringify(requests).includes(clip.name))
+  assert.equal(requests.filter(([path]) => path === '/api/boards').length, 1)
+  for (const [i, language] of ['id', 'en'].entries()) {
+    const document = await readDownload(p, p.locator('.finder-status button').nth(i))
+    assert.ok(document.includes(routes(language).gallery + '#G36'))
+    assert.ok(
+      document.includes('Marquee') && document.includes('Pinned Section') && document.includes('00:'),
+    )
+    assert.ok(!document.includes(clip.name))
+  }
+  await p.click('.finder-status a[href*="#boards"]')
+  await p.waitForSelector('#board-list button')
+  await p
+    .getByRole('button', { name: /Reference test/ })
+    .first()
+    .click()
+  await p.waitForSelector('#export-brief:visible')
+  assert.equal(await p.inputValue('#board-name'), 'Reference test')
+  assert.equal(await p.locator('#items li').count(), 3)
+  await p.click('#delete-board')
+  await p.click('#accept')
+  await p.waitForSelector('#board-list button', { state: 'detached' })
+  await p.close()
+  console.log(
+    lang,
+    'Multiple images and areas, private recording, timestamp, two-language project brief and text guide OK',
+  )
+}
+
 try {
   for (const [lang, width] of [
     ['id', 1440],
@@ -168,6 +332,7 @@ try {
     const file = p.waitForEvent('download')
     await p.click('#receipt')
     assert.match((await file).suggestedFilename(), /^guide-.*\.txt$/)
+    await confirmReferences(ctx, lang, errors)
     await p.click('#boards')
     await p.waitForURL('**' + account + '?add=b01a&impl=gsap')
     await p.fill('#board-name', 'Blue hillside')
@@ -191,6 +356,9 @@ try {
     await p.waitForSelector('#project-actions:visible')
     await p.waitForFunction(() => !document.querySelector('#present').disabled)
     await check(p, 'Saved board')
+    const documentText = await readDownload(p, p.locator('#export-brief'))
+    assert.ok(documentText.includes('Client reason'))
+    assert.ok(!documentText.includes('Test confidential'))
     await p.click('#present')
     await check(p, 'Review selection')
     assert.ok(!(await p.innerText('#review')).includes('Test confidential'))
@@ -274,6 +442,7 @@ try {
     await p.waitForSelector('#checkout-area:visible')
     await p.waitForFunction(() => !document.querySelector('main').hasAttribute('aria-busy'))
     await p.waitForSelector('#export:visible')
+    assert.equal(await p.isVisible('#export-brief'), false)
     assert.equal(await p.isVisible('#save-board'), false)
     assert.equal(await p.isVisible('#present'), false)
     await check(p, 'Read-only period')

@@ -10,7 +10,7 @@ const label=t('Di halaman ini','On this page')
 const sibling=section==='api'?[u.docs,t('Dokumentasi','Documentation')]:[u.api,t('Referensi API','API reference')]
 const links=Object.entries(headings)
 ---
-<Site {lang} {section} title={title+' | UI/UX Guide'} description={intro} canonical={u[section]} alternate={routes(other(lang))[section]}>
+<Site {lang} {section} {title} description={intro} canonical={u[section]} alternate={routes(other(lang))[section]}>
  <main id="content" class="reference">
   <aside>
    <nav class="toc" aria-label={label}>

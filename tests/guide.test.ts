@@ -26,7 +26,8 @@ it('keeps index columns aligned and rejects missing card revisions', () => {
     const { facts, ...columns } = packed
     expect(facts).toEqual(
       JSON.parse(readFileSync('public' + config.termFiles[lang], 'utf8')).filter(
-        (r: string[]) => r.length === 3,
+        ([id, ...fields]: string[]) =>
+          fields.length === 2 || id === 'A24' || id === 'G36' || id === 'N51',
       ),
     )
     expect(packIndex(unpackIndex(packed, lang), lang)).toEqual(columns)

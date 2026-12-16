@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { launch } from './browser.mjs'
 import { sha, json, packageName } from '../scripts/manifest.mjs'
 import { lessonRuntime } from '../scripts/bundles.mjs'
+import { termsFor } from '../scripts/credits.mjs'
 const readJSON = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const access = []
@@ -86,7 +87,13 @@ async function testCase(page, { detail, impl }, errors) {
             .replaceAll('src="../../../runtime/', 'src="node_modules/'),
           source.files[name].replaceAll('href="node_modules/', 'href="../../../runtime/'),
         )
-      else assert.equal(sha(preview), source.hashes[name])
+      else if (name === 'vendor.js' || name === 'auto-animate.js') {
+        const notice = termsFor(impl.engine)
+        assert.ok(source.files['LICENSE.txt'].includes(notice.split('\n').slice(1).join('\n')))
+        const header = Buffer.from('/*!\n' + notice.replaceAll('*/', '* /') + '\n*/\n')
+        assert.deepEqual(preview.subarray(0, header.length), header)
+        assert.equal(sha(preview.subarray(header.length)), source.hashes[name])
+      } else assert.equal(sha(preview), source.hashes[name])
     }
   }
   assert.ok(readFileSync(join(folder, 'poster.webp')).byteLength < 32768)

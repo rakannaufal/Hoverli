@@ -1,5 +1,5 @@
 import { lang, t, safeID } from './dom'
-import { engines, routes, type Locale } from '../lib/shared'
+import { engines, isTerm, routes, type Locale } from '../lib/shared'
 import { plans, type Destination } from '../lib/pro'
 
 const messages = {
@@ -91,6 +91,7 @@ const changes =
   typeof BroadcastChannel === 'function' ? new BroadcastChannel('guide-session') : undefined
 export function onSessionChange(listener: () => void) {
   changes?.addEventListener('message', listener)
+  return () => changes?.removeEventListener('message', listener)
 }
 export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const headers = new Headers({ 'X-Guide': '1', 'Content-Type': 'application/json' })
@@ -124,7 +125,7 @@ export function destination() {
     order = params.get('order')
   if (order && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/.test(order)) dest.order = order
   else if (plan) dest.months = plan.months
-  if (add && impl && safeID(add) && Object.hasOwn(engines, impl)) {
+  if (add && impl && (impl === 'guide' ? isTerm(add) : safeID(add) && Object.hasOwn(engines, impl))) {
     dest.add = add
     dest.impl = impl
   }

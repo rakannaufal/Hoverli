@@ -32,7 +32,7 @@ async function withServer(orders, run) {
   const timeout = setTimeout(() => child.kill(), 12000)
   try {
     const [ready] = await Promise.race([once(child.stdout, 'data'), exit])
-    assert.match(String(ready), /Guide listening on localhost 4321/)
+    assert.match(String(ready), /Hoverli listening on localhost 4321/)
     clearTimeout(timeout)
     async function send(path, body, expected = 200) {
       const r = await fetch(origin + '/api/' + path, {

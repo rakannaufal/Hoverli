@@ -175,6 +175,24 @@ try {
     'New-tab login recovers an in-memory draft only for its owner. Cross-tab logout clears private state.',
   )
   await logout(p)
+  await p.goto('/id/galeri#identify')
+  await p.fill('.refine input', 'Bento Grid')
+  await p.locator('.finder-answer li:has([data-candidate=G36]) button').click()
+  await p.click('.finder-project button')
+  await p.click('.finder-status a[href*="/id/masuk"]')
+  await p.waitForURL('**/id/masuk?add=G36&impl=guide')
+  await google(p, first)
+  await account(p)
+  assert.equal((await status(p)).owner, owner)
+  assert.equal(await p.inputValue('#item-select'), 'G36-guide')
+  assert.equal(await p.getAttribute('#gallery-return', 'href'), '/id/galeri#G36')
+  assert.equal(await p.getAttribute('[data-lang]', 'href'), '/en/account?add=G36&impl=guide')
+  await p.click('#gallery-return')
+  await p.waitForSelector('#viewer.reading[open]')
+  assert.equal(await p.textContent('#pattern-name'), 'Bento Grid')
+  pass(
+    'A confirmed text guide survives sign-in, loads as a project choice and reopens its gallery definition.',
+  )
   assert.deepEqual(errors, [])
   await ctx.close()
 

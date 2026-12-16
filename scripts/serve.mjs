@@ -2,6 +2,7 @@ import compression from 'compression'
 import { createServer } from 'node:http'
 import { createServer as createSecureServer } from 'node:https'
 import { readFileSync } from 'node:fs'
+import { siteName } from '../src/lib/brand.mjs'
 
 // Let Astro own routing, static headers, sessions and errors. Compress static GETs only.
 process.env.ASTRO_NODE_AUTOSTART = 'disabled'
@@ -31,6 +32,6 @@ const server =
       )
     : createServer(serve)
 server.listen(Number(PORT || 4321), HOST || 'localhost', () =>
-  console.log('Guide listening on', HOST || 'localhost', server.address().port),
+  console.log(siteName, 'listening on', HOST || 'localhost', server.address().port),
 )
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)))

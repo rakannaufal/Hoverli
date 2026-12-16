@@ -1,13 +1,17 @@
 ---
 import Icon from './Icon.astro'
-import {gallery} from '../lib/data'
+import {config,gallery} from '../lib/data'
 import {choose,type Locale} from '../lib/shared'
 interface Props{lang:Locale;correction?:boolean}
 const {lang,correction=false}=Astro.props,t=choose(lang)
-const {entries}=await gallery(lang)
+const entries=correction?[]:(await gallery(lang)).entries
 const topics=[['question',t('Pertanyaan umum','General question')],['correction',t('Koreksi contoh','Example correction')],['account',t('Akun','Account')],['billing',t('Tagihan','Billing')],['privacy',t('Privasi','Privacy')],['license',t('Lisensi','License')]] as const
 ---
-<form id="report" data-correction={correction?'yes':'no'} hidden>
+{correction&&<div id="report-loader" hidden>
+ <p role="status"></p>
+ <button type="button" class="action" hidden>{t('Coba lagi','Try again')}</button>
+</div>}
+<form id="report" data-index={correction?config.indexFiles[lang]:undefined} hidden>
  <label hidden={correction}>{t('Topik','Topic')}
   <select id="topic">{topics.map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
  </label>
@@ -29,27 +33,27 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
 <noscript><p>{t('Sertakan URL contoh, kendala dan perangkat yang digunakan. Aktifkan JavaScript untuk mengunduh catatan.','Include the example URL, issue, and device. Enable JavaScript to download a note.')}</p></noscript>
 <script>
  import {el,t,lang,resetCopy,copyText} from '../scripts/dom'
- import {routes,engines} from '../lib/shared'
+ import {routes,engines,type Row} from '../lib/shared'
+ import {unpackIndex} from '../lib/search-index.mjs'
+ import {siteName} from '../lib/brand.mjs'
  const form=el<HTMLFormElement>('#report'),topic=el<HTMLSelectElement>('#topic'),choice=el<HTMLSelectElement>('#subject'),tech=el<HTMLSelectElement>('#tech')
  const note=el<HTMLTextAreaElement>('#note'), status=el('#report-status'), fallback=el<HTMLTextAreaElement>('#note-copy')
  const alternate=el<HTMLAnchorElement>('[data-lang]')
  const query=new URLSearchParams(location.search)
  const valid=(select:HTMLSelectElement,value:string|null)=>{if(value&&[...select.options].some(o=>o.value===value)) select.value=value}
- if(form.dataset.correction==='no')valid(topic,query.get('topic'))
- valid(choice,query.get('example'))
+ const correction=form.closest<HTMLDetailsElement>('#correction')
  function reflect(){
    const selected=choice.selectedOptions[0]!
    const show=['question','correction','license'].includes(topic.value)
    el('#subject-label').hidden=!show
    el('#tech-label').hidden=!show||!selected.dataset.engines
    const params=new URLSearchParams()
-   if(form.dataset.correction!=='yes')params.set('topic',topic.value)
-   else alternate.hash='correction'
+   if(!correction)params.set('topic',topic.value)
    if(show&&selected.dataset.engines){
      params.set('example',choice.value)
      params.set('impl',tech.value)
    }
-   alternate.search=params.toString()
+   alternate.search=correction&&!correction.open?'':params.toString()
  }
  function variants(){
    const values=choice.selectedOptions[0]?.dataset.engines?.split(',')||[]
@@ -62,8 +66,60 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
    valid(tech,query.get('impl'))
    reflect()
  }
- variants()
- form.hidden=false
+ function showForm(){
+   valid(choice,query.get('example'))
+   variants()
+   form.hidden=false
+ }
+ if(correction&&form.dataset.index){
+   // The About page only needs the gallery index when someone opens the report.
+   const index=form.dataset.index
+   const loader=el('#report-loader'),message=el('[role=status]',loader),retry=el<HTMLButtonElement>('button',loader)
+   async function loadExamples(){
+     if(!form.hidden||retry.disabled)return
+     loader.hidden=false
+     retry.disabled=true
+     message.textContent=t('Memuat daftar contoh…','Loading examples…')
+     try{
+       const response=await fetch(index,{signal:AbortSignal.timeout(15000)})
+       if(!response.ok)throw Error()
+       const rows:Row[]=unpackIndex(await response.json(),lang)
+       const options=rows.map(row=>{
+         const copy=row.copy[lang]
+         const option=new Option(row.name+' · '+copy.title,row.id)
+         option.dataset.version=copy.version
+         option.dataset.engines=row.engines.map((engine,i)=>engine+':'+copy.revisions[i]).join(',')
+         return option
+       })
+       choice.append(...options)
+       showForm()
+       if(document.activeElement===retry)choice.focus()
+       loader.hidden=true
+     }catch{
+       message.textContent=t('Daftar contoh belum bisa dimuat. Periksa koneksi lalu coba lagi.','Couldn’t load examples. Check your connection and try again.')
+       retry.hidden=false
+     }finally{
+       retry.disabled=false
+     }
+   }
+   retry.onclick=loadExamples
+   correction.ontoggle=()=>{
+     alternate.hash=correction.open?'correction':''
+     if(correction.open)void loadExamples()
+     reflect()
+   }
+   const reveal=()=>{
+     if(location.hash==='#correction'){
+       correction.open=true
+       correction.scrollIntoView({block:'start'})
+     }
+   }
+   reveal()
+   addEventListener('hashchange',reveal)
+ }else{
+   valid(topic,query.get('topic'))
+   showForm()
+ }
  choice.onchange=variants
  tech.onchange=topic.onchange=reflect
  form.oninput=()=>{resetCopy(el('#copy-note'));note.setCustomValidity('');status.textContent='';fallback.hidden=true}
@@ -79,7 +135,7 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
    const id=show?choice.value:'guide'
    const url=show&&selected.dataset.version?routes(lang).detail(id,'preview',tech.value):routes(lang).root
    const label=t('Belum terkirim','Not sent')
-   const text=['UI/UX Guide · '+label,topic.selectedOptions[0]?.textContent,show?selected.textContent:'',url,
+   const text=[siteName+' · '+label,topic.selectedOptions[0]?.textContent,show?selected.textContent:'',url,
       show?selected.dataset.version:'',show?tech.selectedOptions[0]?.dataset.hash:'','',note.value.trim()].join('\n')
    if(event.submitter?.id==='copy-note'){
      fallback.hidden=true

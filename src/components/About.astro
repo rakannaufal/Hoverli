@@ -1,77 +1,256 @@
 ---
 import ContactForm from './ContactForm.astro'
+import Icon from './Icon.astro'
 import Site from '../layouts/Site.astro'
+import {siteName} from '../lib/brand.mjs'
 import {gallery} from '../lib/data'
 import {choose,routes,other,type Locale} from '../lib/shared'
+import valley from '../../examples/art/valley.webp'
+
 interface Props{lang:Locale}
 const {lang}=Astro.props,t=choose(lang),u=routes(lang)
 const {entries,categories}=await gallery(lang)
-const title=t('Tentang panduan','About the guide')
-const patterns=new Set(entries.map(e=>e.detail.pattern)).size
+const title=t('Tentang','About')
+const description=t(
+  `${siteName} membantu desainer dan developer menemukan nama pola UI/UX, mencoba interaksinya, dan mempelajari kode di baliknya.`,
+  `${siteName} helps designers and developers put a name to UI patterns, try the interactions, and study the code behind them.`
+)
+const number=new Intl.NumberFormat(lang)
+const stats=[
+  [entries.length,t('Contoh','Examples')],
+  [new Set(entries.map(e=>e.detail.pattern)).size,t('Pola UI/UX','UI patterns')],
+  [categories.length,t('Kategori','Categories')]
+] as const
+const principles=[
+  ['search',t('Mulai dari yang terlihat','Start with what you see'),
+    t('Kamu bisa mencari “gambar diam teks jalan” di Galeri. Tab Kamus menjelaskan istilah yang belum punya demo.',
+      'Try searching for “fixed image scrolling text” in the Gallery. The Glossary tab explains terms that don’t have a demo yet.')],
+  ['pointer',t('Coba sendiri gerakannya','Feel the interaction'),
+    t('Gulir, seret, atau tekan sesuai petunjuk di contoh. Pilih “Lihat tanpa gerak” untuk membaca urutan perubahannya.',
+      'Scroll, drag, or press as the example suggests. Choose “View without motion” to read what changes at each step.')],
+  ['layers',t('Pilih sesuai kebutuhan','Consider the context'),
+    t('Tab Penggunaan menjelaskan masalah yang bisa diatasi oleh suatu pola, kapan sebaiknya dihindari, dan alternatifnya.',
+      'The Usage tab explains the problem a pattern solves, when to avoid it, and what to try instead.')],
+  ['code',t('Pelajari kode aslinya','Read the working code'),
+    t('Pratinjau, tab Kode, dan berkas ZIP memakai sumber yang sama. Kamu bisa mengunduh contoh gratis untuk latihan di perangkatmu.',
+      'The preview, Code tab, and ZIP all use the same source. You can download the example for free to practice on your device.')]
+] as const
+const resources=[
+  ['book',u.docs,t('Dokumentasi','Documentation'),t('Jalankan contoh pertama dari berkas ZIP.','Run your first example from a ZIP file.')],
+  ['code',u.api,t('API katalog','Catalog API'),t('Ambil data contoh dalam format JSON tanpa kunci API.','Fetch example data as JSON without an API key.')],
+  ['board',u.pro+'#sample',t('Papan Pro','Pro boards'),t('Lihat contoh presentasi berisi pilihan pola dan alasannya.','See a sample presentation with patterns and the reasoning behind each choice.')],
+  ['pages',u.license,t('Lisensi','License'),t('Periksa hak pakai kode, ilustrasi, dan pustaka.','Check the terms for code, illustrations, and libraries.')]
+] as const
 ---
-<Site {lang} title={title+' | UI/UX Guide'} section="about" description={t('Temukan nama pola dari ciri visualnya. Pelajari cara memakai contoh, kode dan papan proyek.','Identify patterns from their behavior. Learn how examples, source code and project boards work.')} alternate={routes(other(lang)).about}>
+<Site {lang} {title} {description} section="about" alternate={routes(other(lang)).about}>
  <main class="reader about" id="content">
-  <h1>{title}</h1>
-  <p class="lead">{t('UI/UX Guide membantu desainer dan developer mengenali pola dari perilakunya, lalu memeriksa kode yang menghasilkan contoh itu.','UI/UX Guide helps designers and developers identify patterns by their behavior and inspect the code behind them.')}</p>
-  <section>
-   <h2>{t('Mulai dari cirinya','Start with the behavior')}</h2>
+  <header class="intro">
+   <img class="mark" src="/favicon.svg" width="64" height="64" alt=""/>
+   <h1>{t('Pernah lihat efeknya, tapi belum tahu namanya?','Seen the effect, but don’t know what it’s called?')}</h1>
+   <p>{description}</p>
+   <ul class="stats" aria-label={t('Isi galeri','Gallery contents')} role="list">
+    {stats.map(([count,label])=><li><strong>{number.format(count)}</strong> {label}</li>)}
+   </ul>
+  </header>
+
+  <section class="story">
+   <img src={valley.src} width={valley.width} height={valley.height} alt={t('Danau di antara pegunungan biru, ilustrasi pembuka demo Pinned Section.','A lake between blue mountains, the opening illustration from the Pinned Section demo.')}/>
    <div>
-    <p>{t('Coba cari “gambar diam teks jalan”. Buka Pinned Section, lalu gulir di dalam contoh sampai diagram ikut keluar. Bandingkan dengan Sticky Header yang hanya menahan judul kolom.','Search for “fixed image scrolling text”. Open Pinned Section and scroll inside the example until the diagram moves offscreen. Compare it with Sticky Header, which holds only the column headings.')}</p>
-    <nav class="group" aria-label={t('Bandingkan pola','Compare patterns')}>
-      {entries.some(e=>e.exampleId==='a01a')&&<a class="text-link" lang="en" href={u.detail('a01a')}>Pinned Section</a>}
-      {entries.some(e=>e.exampleId==='a02a')&&<a class="text-link" lang="en" href={u.detail('a02a')}>Sticky Header</a>}
+    <h2>{title} {siteName}</h2>
+    <p>{t('Saat membahas desain, kamu mungkin pernah bilang, “Gambarnya tetap di situ, tapi teksnya jalan waktu digulir.” Bagaimana menjelaskan bagian mana yang harus diam dan kapan harus bergerak lagi?',
+      'In a design review, you might say, “The image stays put while the text scrolls past.” How do you explain exactly what stays put, and when it should move again?')}</p>
+    <p>{siteName} {t('memberi desainer dan developer contoh yang bisa dicoba bersama. Di','gives designers and developers a shared example to try. In')} <strong lang="en">Pinned Section</strong>{t(', diagram kincir air tetap terlihat sampai langkah terakhir selesai digulir.',', the water wheel diagram stays in view until you scroll past the last step.')}</p>
+    <p>{t('Bandingkan dengan','Compare that with')} <strong lang="en">Sticky Header</strong>{t('. Di sini, hanya judul kolom yang tetap terlihat saat kamu menelusuri daftar stok.','. Here, only the column headings stay in place as you scroll through the inventory.')}</p>
+    <nav aria-label={t('Bandingkan pola','Compare patterns')}>
+     <a href={u.detail('a01a')} lang="en">Pinned Section <Icon name="forward" size={17}/></a>
+     <a href={u.detail('a02a')} lang="en">Sticky Header <Icon name="forward" size={17}/></a>
     </nav>
-    <p>{t('Tekan / untuk mencari di galeri. Tombol panah kiri dan kanan berpindah tab. Tekan Enter untuk memilih. Escape menutup dialog. Gunakan Lihat tanpa gerak untuk membaca urutan perubahan.','Press / to search the gallery. Left and right arrow keys move between tabs. Press Enter to select. Escape closes a dialog. Use View without motion to read the sequence of changes.')}</p>
    </div>
   </section>
-  <section>
-   <h2>{t('Cara menghitung contoh','Counting examples')}</h2>
-   <div>
-    <p>{t('Galeri berisi ','The gallery has ')}<strong>{entries.length} {t('contoh','examples')}</strong>{t(' untuk ',' for ')}{patterns} {t('pola di','patterns across')} {categories.length} {t('kategori. Satu contoh menjawab satu kebutuhan desain. Pilihan teknologi dan bahasa tidak menambah hitungan.','categories. Each example addresses a design need. Switching languages or implementations does not increase the count.')}</p>
-    <p>{t('Di Galeri, kamu bisa mencoba pola dan mengunduh kodenya. Pilih Kamus untuk membaca arti, penerapan dan teknik pola yang belum punya demo.','Try patterns and download their code in Gallery. Choose Glossary for definitions, use cases and techniques for patterns without a demo.')}</p>
-    <a class="text-link" href={u.gallery}>{t('Buka galeri','Open gallery')}</a>
+
+  <section class="principles">
+   <h2>{t('Cara belajar di','Learning with')} {siteName}</h2>
+   <div class="grid">
+    {principles.map(([icon,heading,body])=><div class="principle">
+     <Icon name={icon} size={36}/>
+     <h3>{heading}</h3>
+     <p>{body}</p>
+    </div>)}
    </div>
   </section>
-  <section>
-   <h2>{t('Kode dan hak pakai','Code and usage rights')}</h2>
-   <div>
-    <p>{t('Poster, pratinjau, kode dan ZIP dibuat dari sumber contoh yang sama. Pilih teknologinya sebelum mengunduh. Buka README.md dan LICENSE.txt di dalam ZIP untuk memeriksa cara menjalankan, versi pustaka, serta ketentuan penggunaan.','Posters, previews, code, and ZIP files come from the same example source. Choose the implementation before downloading. Check README.md and LICENSE.txt in the ZIP for instructions, library versions, and terms.')}</p>
-    <p>{t('Contoh dan ilustrasi asli tersedia gratis untuk latihan lokal. Ketentuan distribusi ulang dan penggunaan komersial belum ditetapkan. Lisensi pustaka pihak ketiga berlaku terpisah. Pro tidak mengubah hak pakai ini.','Original examples and illustrations are free for local practice. Redistribution and commercial terms are pending. Third-party libraries have separate licenses. Pro does not change these rights.')}</p>
+
+  <section class="resources">
+   <h2>{t('Panduan dan alat','Guides and tools')}</h2>
+   <div class="grid">
+    {resources.map(([icon,href,heading,body])=><a {href}>
+     <Icon name={icon} size={29}/>
+     <h3>{heading}</h3>
+     <p>{body}</p>
+    </a>)}
    </div>
   </section>
-  <section>
-   <h2>{t('Privasi dan papan','Privacy and boards')}</h2>
-   <div>
-    <p>{t('Kueri galeri diproses di browser. Favorit tersimpan di perangkat ini. Tekan kembali ikon simpan untuk menghapus satu pilihan. Tautan contoh tidak menyertakan kata pencarian.','Gallery searches run in your browser. Bookmarks stay on this device. Press the bookmark icon again to remove a saved item. Example links omit search terms.')}</p>
-    <p>{t('Papan Pro memakai akun uji lokal. Gunakan data rekaan. Ekspor pribadi memuat catatan privat. Siapa pun yang memegang tautan presentasi dapat membaca judul, pilihan dan alasan yang dibagikan sampai tautan dicabut, kedaluwarsa, atau akses Pro berakhir.','Pro boards use local test accounts. Use fictional data. Private exports include private notes. Anyone with a presentation link can read the shared title, selections, and reasons until the link is revoked, expires, or Pro access ends.')}</p>
-    <a class="text-link" href={u.pro+'#sample'}>{t('Lihat contoh presentasi','See a sample presentation')}</a>
-   </div>
+
+  <section class="invitation">
+   <h2>{t('Efek apa yang kamu cari?','Which effect are you looking for?')}</h2>
+   <p>{t('Ceritakan cirinya di kolom pencarian Galeri. Kamu bisa mencoba demo dan membuka kodenya tanpa akun.',
+     'Describe it in the Gallery search box. You can try the demos and read the code without an account.')}</p>
+   <a class="action primary" href={u.gallery+'#search'}>{t('Cari di Galeri','Search the Gallery')}</a>
   </section>
-  <section>
-   <h2>{t('Cara mencoba','Trying an example')}</h2>
-   <div>
-    <p>{t('Contoh yang perlu tindakan langsung siap setelah dimuat. Gulir, seret, atau fokuskan kontrol sesuai petunjuk. Animasi untuk diamati diputar sekali saat terlihat. Tata letak statis bisa diperiksa dengan mengubah lebar jendela.','Interactive examples respond as soon as they load. Scroll, drag, or focus a control as directed. Motion studies play once in view. Resize the window to inspect static layouts.')}</p>
-    <p>{t('Contoh dibuat khusus untuk panduan ini. Setiap revisi menghubungkan satu pratinjau ke sumber dan unduhan yang sama. Versi di papan perlu diperiksa sebelum diperbarui.','Examples are original studies made for the guide. Each revision ties a preview to its source and download. Review a saved version before updating it.')}</p>
-    <nav class="group" aria-label={t('Bantuan panduan','Guide help')}><a class="text-link" href={u.faq}>FAQ</a><a class="text-link" href={u.license}>{t('Lisensi','License')}</a><a class="text-link" href={u.contact}>{t('Kontak','Contact')}</a></nav>
-   </div>
-  </section>
-  <section id="correction">
-   <h2>{t('Usulkan koreksi','Suggest a correction')}</h2>
-   <div>
-    <p>{t('Catat masalah, langkah untuk mengulanginya, dan hasil yang diharapkan. Unduh catatan untuk diberikan kepada pengelola. Tidak ada data yang dikirim otomatis.','Describe the issue, the steps to reproduce it, and the expected result. Download the note to share with the maintainer. Nothing is submitted automatically.')}</p>
-    <ContactForm {lang} correction/>
-   </div>
-  </section>
+
+  <details id="correction">
+   <summary><Icon name="edit" size={18}/>{t('Usulkan koreksi','Suggest a correction')}<Icon name="down" size={18}/></summary>
+   <p>{t('Catat masalah, langkah untuk mengulanginya, dan hasil yang diharapkan. Salin atau unduh catatan untuk dibagikan kepada pengelola. Tidak ada data yang dikirim otomatis.',
+     'Describe the issue, how to reproduce it, and what you expected. Copy or download the note to share with the maintainer. Nothing is sent automatically.')}</p>
+   <ContactForm {lang} correction/>
+  </details>
  </main>
 </Site>
 <style>
-.about{max-width:58rem}
-.about section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:2rem;padding-block:2.3rem;border-top:1px solid var(--line)}
-.about section>div{min-width:0}
-h2{font-size:clamp(1.25rem,2.3vw,1.5rem)}
-p+p{margin-top:1rem}
-strong{color:var(--ink)}
-.text-link{display:inline-flex;align-items:center;min-height:44px;text-align:left;margin:.4rem 1rem .4rem 0}
-#correction p{margin-bottom:1rem}
-@media(max-width:760px){.about section{grid-template-columns:minmax(0,1fr);gap:.8rem;padding-block:1.45rem}}
+.about {
+  --blue: #0865a9;
+  --space: clamp(3.75rem, 8vw, 7.5rem);
+  --card-shadow: 0 3px 22px #1635570d, 0 1px 4px #16355708;
+  max-width: 69rem;
+  margin-block: clamp(2rem, 3.5vw, 3.25rem) 5rem;
+}
+.intro, .invitation, h2 { text-align: center }
+.mark {
+  margin: auto;
+  background: var(--selected);
+  border-radius: 50%;
+  padding: 12px;
+}
+h1 {
+  max-width: 15em;
+  margin: .38em auto .34em;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+.intro p, .invitation p {
+  max-width: 65ch;
+  margin-inline: auto;
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  text-wrap: pretty;
+}
+.stats, .grid {
+  display: grid;
+  gap: clamp(.875rem, 1.45vw, 1.35rem);
+}
+.stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(2rem, 4vw, 3.5rem) auto 0;
+  padding: 0;
+  max-width: 56rem;
+  list-style: none;
+  font: 700 1rem/1.35 var(--display);
+}
+.stats li, .grid > * {
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  outline: 1px solid #132e460a;
+}
+.stats li { padding: 1.7rem .5rem }
+.stats strong {
+  display: block;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -.04em;
+  line-height: 1.05;
+  margin-bottom: .1em;
+  font-variant-numeric: tabular-nums;
+}
+section { margin-top: var(--space) }
+h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -.04em }
+.story {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: clamp(1.75rem, 3vw, 3rem);
+}
+.story img {
+  width: 100%;
+  height: 100%;
+  min-height: 20rem;
+  max-height: 29rem;
+  object-fit: cover;
+  border-radius: var(--panel-radius);
+}
+.story h2 { text-align: left; margin-bottom: 1.25rem }
+.story p + p { margin-top: .85rem }
+.story strong, .story a, summary { color: var(--blue); font-weight: 650 }
+.story nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .5rem }
+.story a, summary {
+  display: flex;
+  gap: .45rem;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 6px;
+}
+.story a:hover, summary:hover { color: var(--accent-hover) }
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+.grid > * { padding: clamp(1.3rem, 2vw, 2rem) }
+.grid :global(svg) { color: var(--blue); stroke-width: 1.65 }
+h3 {
+  margin: 1.55rem 0 .55rem;
+  font: 700 1.125rem/1.35 var(--display);
+}
+.resources .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem }
+.resources a { padding: 1.4rem }
+.resources h3 { font-size: 1rem }
+.resources p { font-size: .95rem }
+.resources a:is(:hover,:focus-visible) { color: var(--blue); background-color: var(--hover) }
+.resources a:focus-visible { outline: 3px solid var(--accent) }
+.invitation {
+  margin-top: clamp(3rem, 5vw, 5rem);
+  padding: clamp(2rem, 4.5vw, 4rem) clamp(1rem, 4vw, 3rem);
+  border-radius: var(--panel-radius);
+  background: var(--selected);
+}
+.invitation p { margin-block: 1rem 1.5rem; color: #274963 }
+.invitation a { max-width: 100%; padding-inline: 2rem }
+#correction { max-width: 32rem; margin: 1.75rem auto 0 }
+summary {
+  width: fit-content;
+  margin: auto;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none }
+details[open] summary :global([data-icon=down]) { transform: rotate(180deg) }
+#correction p { margin: 1rem 0 }
+@media (max-width: 62rem) {
+  .resources .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 50rem) {
+  .story { grid-template-columns: minmax(0, 1fr); max-width: 38rem; margin-inline: auto }
+  .story img { height: auto; aspect-ratio: 16/10; min-height: 0 }
+}
+@media (max-width: 38rem) {
+  .mark { width: 54px; height: 54px; padding: 10px }
+  h1 { margin-block: .55em }
+  .stats { gap: .5rem; font-size: .8rem }
+  .stats li { padding: 1.1rem .2rem }
+  .stats strong { font-size: clamp(1.35rem, 6.6vw, 2rem); margin-bottom: .25em }
+  .grid { grid-template-columns: minmax(0, 1fr) }
+  .resources .grid { gap: .75rem }
+  .resources a { padding: 1rem }
+  h3 { margin-top: 1rem }
+}
+@media (max-width: 23rem) {
+  .resources .grid { grid-template-columns: minmax(0, 1fr) }
+  .resources a { display: grid; grid-template-columns: auto 1fr; gap: .3rem .85rem }
+  .resources h3 { margin: 0; align-self: center }
+  .resources p { grid-column: 2 }
+}
+@media (max-width: 19rem) {
+  .stats { grid-template-columns: minmax(0, 1fr) }
+  .stats li { display: flex; align-items: center; justify-content: space-evenly; padding: .7rem }
+  .stats strong { margin: 0 }
+}
 </style>

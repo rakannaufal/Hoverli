@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { context, launch, site } from './browser.mjs'
 import { engines } from '../examples/engines.mjs'
+import { socialLinks } from '../src/lib/brand.mjs'
 
 const browser = await launch()
 const actions = []
@@ -41,11 +42,11 @@ async function inspect(lang, width) {
       lang === 'id'
         ? [
             'Setiap interaksi punya cerita di balik kode.',
-            'Jelaskan efek yang kamu lihat. Temukan namanya dan cara membuatnya.',
+            'Pernah lihat efeknya, tapi belum tahu namanya? Ceritakan cirinya, lalu cocokkan dengan contoh.',
           ]
         : [
             'Every interaction tells a story in code.',
-            'Describe the effect you saw. Learn what it’s called and how to build it.',
+            'Seen an effect but can’t name it? Describe it and compare real examples.',
           ]
     const title = page.getByRole('heading', { level: 1, name: heading, exact: true })
     assert.equal(await title.count(), 1)
@@ -66,7 +67,7 @@ async function inspect(lang, width) {
       await page
         .locator('.hero-buttons [data-icon]')
         .evaluateAll((nodes) => nodes.map((n) => n.dataset.icon)),
-      ['forward', 'pages'],
+      ['search', 'layers'],
     )
     assert.equal(await page.locator('.hero .search-bar, .hero iframe').count(), 0)
     await page.evaluate(() => document.fonts.ready)
@@ -231,6 +232,7 @@ async function inspect(lang, width) {
         return [
           {
             index,
+            social: !!link.closest('.footer-social'),
             group: group?.className,
             label:
               link.getAttribute('aria-label') ||
@@ -244,10 +246,17 @@ async function inspect(lang, width) {
     assert.equal(list.filter((a) => a.group === 'more-topics').length, 16)
     assert.equal(list.filter((a) => a.group?.includes('language')).length, 1)
     assert.ok(list.length > 65)
-    for (const { index, group, label, href, skip } of list) {
+    for (const { index, group, label, href, skip, social } of list) {
       await open()
       const link = page.locator('a[href]').nth(index)
       const expected = new URL(href)
+      if (social) {
+        // Check configured destinations without visiting external accounts in the local suite.
+        assert.equal(expected.protocol, 'https:')
+        assert.equal(href, new URL(socialLinks[label]).href)
+        assert.equal(await link.getAttribute('rel'), 'noreferrer')
+        continue
+      }
       assert.equal(expected.origin, site)
       if (group) {
         const summary = link.locator('xpath=ancestor::details/summary')

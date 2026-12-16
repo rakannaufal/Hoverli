@@ -147,9 +147,9 @@ try {
     assert.ok(durations.every((ms) => ms > 0 && ms <= 5000))
     assert.equal(await scene.locator('button, details, .count, [href="#categories"]').count(), 0)
     const actions = scene.locator('.hero-buttons a')
-    assert.deepEqual(await actions.evaluateAll((links) => links.map((a) => a.pathname)), [
+    assert.deepEqual(await actions.evaluateAll((links) => links.map((a) => a.pathname + a.hash)), [
+      u.gallery + '#search',
       u.gallery,
-      u.docs,
     ])
     for (const action of await actions.all()) {
       assert.equal(await action.locator('svg[aria-hidden=true][data-icon]').count(), 1)
@@ -277,7 +277,7 @@ try {
       await p.goBack()
       await p.waitForSelector('.hero')
     }
-    await p.click('.hero a[href="' + u.docs + '"]')
+    await p.click('main a[href="' + u.docs + '"]')
     await p.waitForURL('**' + u.docs)
     assert.match(await p.textContent('pre code'), /position: sticky/)
     assert.equal(await p.textContent('pre code'), homeCode)
@@ -494,7 +494,7 @@ try {
   assert.equal(await nojs.page.locator('.hero button, .hero .count').count(), 0)
   assert.equal(await nojs.page.locator('.canopy[data-running]').count(), 0)
   assert.equal(await nojs.page.locator('.code-band button:visible').count(), 0)
-  await nojs.page.click('.hero a[href="/id/docs"]')
+  await nojs.page.click('main a[href="/id/docs"]')
   await nojs.page.click('.cross-links a[href="/id/api"]')
   assert.equal(await nojs.page.isVisible('#request-send'), false)
   assert.equal(await nojs.page.locator('figure.sample button:visible').count(), 0)

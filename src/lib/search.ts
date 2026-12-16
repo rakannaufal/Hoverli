@@ -1,5 +1,6 @@
 import { components } from '../../.generated/config.json'
 import { topics } from '../../examples/topics.mjs'
+import { describedPatterns } from './cues'
 import {
   simpleText,
   isTerm,
@@ -100,8 +101,10 @@ export function searchReadings(
     return match && matchesReading(match.term, filters) ? [match.term] : []
   }
   const words = query.split(' ')
+  const described = queryEngine(input) ? [] : describedPatterns(query)
   const found = records.filter(({ text, term }) => {
     if (!matchesReading(term, filters)) return false
+    if (described.includes(term.id)) return true
     if (words.length === 1) return text.includes(query)
     // Avoid matching "section" inside "IntersectionObserver" for "pinned section".
     return words.every((word) => text.includes(' ' + word) || text.startsWith(word))
@@ -110,7 +113,10 @@ export function searchReadings(
   return found
     .map(({ term, name, alias, text }) => ({
       term,
-      weight: relevance(query, name, alias, simpleText(term.technique), text),
+      weight: Math.max(
+        relevance(query, name, alias, simpleText(term.technique), text),
+        described.includes(term.id) ? 89 - described.indexOf(term.id) : 0,
+      ),
     }))
     .sort((a, b) => b.weight - a.weight)
     .map((item) => item.term)
@@ -259,10 +265,15 @@ export function search(
   const scroll = topic !== 'scroll' && /\b(scroll|gulir)\b/.test(remaining)
   const broad = component || topic || /^(scroll|gulir)$/.test(focus) || (engine && !subject)
   const words = broad ? [] : remaining.replace(/\bmotion ?js\b/g, 'motion').split(' ')
+  const patterns = broad ? [] : describedPatterns(subject).map((id) => id.toLowerCase())
+  // A curated phrase can point to one specific example rather than every
+  // implementation of the same pattern. Keep its original result set.
+  if (patterns.length && records.some((item) => item.aliases.includes(query))) patterns.length = 0
   if (engine && filters.engines?.length && !filters.engines.includes(engine)) return []
   const filtered = Object.keys(filters).length > 0
   // Relevance has a small, fixed set of scores. Keep ties in editorial order.
   const ranked = sort === 'rank' && query !== ''
+  const phrase = query.includes(' ')
   const scores = new Map<number, Row[]>()
   const found: Row[] = []
   const first = words[0]
@@ -270,24 +281,27 @@ export function search(
     const { row, text } = item
     if (topic && row.topic !== topic) continue
     if (component && row.component !== component) continue
-    if (scroll && row.trigger !== 'scroll' && (words.length < 2 || !text.includes(query))) continue
     if (engine && !row.engines.includes(engine)) continue
-    if (first && !text.includes(first)) continue
-    if (words.length > 1 && !words.every((part, i) => i === 0 || text.includes(part))) continue
+    const cue = patterns.length ? patterns.indexOf(row.id.slice(0, -1)) : -1
+    if (cue < 0) {
+      if (scroll && row.trigger !== 'scroll' && (words.length < 2 || !text.includes(query))) continue
+      if (first && !text.includes(first)) continue
+      if (words.length > 1 && !words.every((part, i) => i === 0 || text.includes(part))) continue
+    }
     if (filtered && !matches(row, filters, bookmarks)) continue
     if (!ranked) {
       found.push(row)
       continue
     }
     const exactTitle =
+      phrase &&
       item.title.includes(query) &&
       (simpleText(row.copy.id.title) === query || simpleText(row.copy.en.title) === query)
-    const weight =
-      exactTitle && query.includes(' ')
-        ? item.name === query
-          ? 101
-          : 99
-        : relevance(query, item.name, item.aliases, item.title, text)
+    const weight = exactTitle
+      ? item.name === query
+        ? 101
+        : 99
+      : Math.max(relevance(query, item.name, item.aliases, item.title, text), cue < 0 ? 0 : 89 - cue)
     const bucket = scores.get(weight)
     if (bucket) bucket.push(row)
     else scores.set(weight, [row])

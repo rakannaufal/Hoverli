@@ -8,7 +8,7 @@ const t=choose(lang),u=routes(lang)
 const title=status===404?t('Halaman tidak ditemukan','Page not found'):t('Halaman belum bisa dimuat','Page unavailable')
 const description=status===404?t('Periksa alamat atau cari pola yang Anda butuhkan di galeri.','Check the address or search the gallery for a pattern.'):t('Coba muat ulang. Untuk pembayaran, periksa pesanan yang sama sebelum mencoba lagi.','Try reloading. For payments, check the existing order before trying again.')
 ---
-<Site {lang} title={status+' · '+title+' | UI/UX Guide'} section="error" {description} noindex alternate={routes(other(lang)).root+'/'+status} canonical={u.root+'/'+status}>
+<Site {lang} title={status+' · '+title} section="error" {description} noindex alternate={routes(other(lang)).root+'/'+status} canonical={u.root+'/'+status}>
  <main class="reader" id="content">
   <p class="number">{status===500&&<Icon name="alert" size={24}/>}{status}</p>
   <h1>{title}</h1>

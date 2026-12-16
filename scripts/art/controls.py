@@ -130,6 +130,6 @@ if __name__=='__main__':
     out = DEST / 'controls.webp'
     strip.save(out,quality=86,method=6)
     out.with_suffix('.webp.json').write_text(json.dumps({
-        'prompt':'Original UI/UX Guide render from scripts/art/controls.py. Six orthographic controls in ice blue, ocean and navy. No reference pixels.'
+        'prompt':'Original Hoverli render from scripts/art/controls.py. Six orthographic controls in ice blue, ocean and navy. No reference pixels.'
     })+'\n')
     print(out.name,strip.size,out.stat().st_size)

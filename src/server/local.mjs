@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import pg from 'pg'
 import { betterAuth } from 'better-auth'
 import { emailOTP } from 'better-auth/plugins/email-otp'
+import { siteName } from '../lib/brand.mjs'
 export const origin = new URL(process.env.PUBLIC_SITE_URL || 'http://localhost:4321').origin
 export const enabled =
   process.env.GUIDE_SANDBOX === '1' && /^(http:\/\/localhost|http:\/\/127\.0\.0\.1):\d+$/.test(origin)
@@ -27,7 +28,7 @@ function makeServices() {
   })
   pool.on('error', () => console.error('Local database connection interrupted'))
   const options = {
-    appName: 'UI/UX Guide Sandbox',
+    appName: siteName + ' Sandbox',
     baseURL: origin,
     database: pool,
     secret: String(settings.auth),

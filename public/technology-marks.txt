@@ -1,23 +1,46 @@
-UI/UX Guide | Technology marks
+Hoverli | Technology and social marks
 
 Monochrome SVG paths identify software used in the gallery. Trademarks belong
 to their respective owners. Inclusion does not imply endorsement. All other
 line icons illustrate the tools' functions and are not official brand marks.
 
+Footer marks from Simple Icons 16.0.0, CC0 (individual brand rights still apply)
+https://github.com/simple-icons/simple-icons/tree/16.0.0/icons
+X, Facebook, Instagram, Pinterest
+
 Simple Icons 16.41.0, CC0 collection (individual brand rights still apply)
 https://github.com/simple-icons/simple-icons/tree/16.41.0/icons
 HTML5, JavaScript, GSAP, Anime.js, SVG.js, Matter.js, LottieFiles, Three.js,
 WebGL, WebGPU, Babylon.js
+Anime.js icon contributed for Simple Icons
+https://github.com/simple-icons/simple-icons/pull/13197#issuecomment-2900606090
+HTML5 Logo by W3C, scaled and adapted to monochrome without lettering.
 https://www.w3.org/html/logo/
+https://www.w3.org/html/logo/faq.html
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
 https://gsap.com/brand/
+WebGL and the WebGL logo are trademarks of the Khronos Group Inc.
 https://www.khronos.org/legal/trademarks
-WebGPU logo by the W3C GPU for the Web Community Group, used in monochrome.
+WebGPU logo by W3C, created by Brandon Jones and refined with feedback from
+the GPU for the Web community. Scaled and adapted to monochrome.
 https://www.w3.org/2023/02/webgpu-logos.html
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
+Babylon.js monochrome logo by the Babylon.js project, via Simple Icons.
+https://github.com/BabylonJS/Brand-Toolkit
+https://github.com/BabylonJS/Brand-Toolkit/blob/8583d4d9bf252a233fa480fa02ac6f367d5207a1/babylon_logo/monochrome/babylon_logo_monochrome_dark.svg
+Creative Commons Attribution-NoDerivatives 4.0 International
+https://creativecommons.org/licenses/by-nd/4.0/
+The displayed path inherits the site color. The toolkit prohibits alterations.
+Use the official unmodified files and follow the toolkit guidelines.
 
 Motion via SVGL https://svgl.app/library/motion.svg
-PixiJS via Devicon https://github.com/devicons/devicon/tree/master/icons/pixijs
+PixiJS via Devicon
+https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/pixijs/pixijs-plain.svg
+https://pixijs.com/branding
+LottieFiles https://lottiefiles.com/brand-assets
+LottieFiles and the lottie-web library are separate. The gallery uses lottie-web.
 AutoAnimate https://auto-animate.formkit.com/assets/favicon-C1f1LLf8.svg
 Mo.js https://mojs.github.io/assets/img/logo.svg
 Theatre.js https://www.theatrejs.com/logo-black.svg
@@ -27,12 +50,42 @@ React Spring https://react-spring.dev/
 Locomotive Scroll https://scroll.locomotive.ca/assets/images/favicons/safari-pinned-tab.svg
 Sal.js https://mciastek.github.io/sal/website/images/logo.svg
 
+The SVG.js logo repository licenses its work under MIT. Other repository
+notices are retained for source materials where applicable. A repository
+license does not by itself grant trademark rights or approval of site colors.
+
 MIT License
 
-JavaScript logo, Copyright (c) 2011 Christopher Williams
+JavaScript logo
+Copyright (c) 2011 Christopher Williams <chris@iterativedesigns.com>
 https://github.com/voodootikigod/logo.js
-Devicon, Copyright (c) 2015 konpa
-SVGL, Copyright (c) 2022 Pablo Hdez
+SVG.js logo
+Copyright (c) 2016 SVG.js
+https://github.com/svgdotjs/svg.logo/blob/0de9ff2cca6c058968f838baaaf507e475ee4583/LICENSE
+Devicon
+Copyright (c) 2015 konpa
+https://github.com/devicons/devicon/blob/master/LICENSE
+SVGL
+Copyright (c) 2022 Pablo Hdez
+https://github.com/pheralb/svgl/blob/main/LICENSE
+AutoAnimate documentation
+Copyright 2022 FormKit Inc.
+https://github.com/formkit/auto-animate/blob/cdaef5660220f562770f84fec6733a13b97438e8/LICENSE
+Mo.js documentation
+Copyright (c) 2023 Jonas Sandstedt, Xavier Foucrier
+https://github.com/mojs/mojs.github.io/blob/3e983d7ba6725a8943c98b1b714fb5632ac22d64/LICENSE.md
+Sal.js
+Copyright (c) 2017 Mirosław Ciastek
+https://github.com/mciastek/sal/blob/789ac41161cffee81365c94142c1a955c5118cc4/LICENSE
+Three.js
+Copyright © 2010-2020 three.js authors
+https://github.com/mrdoob/three.js/blob/a567b810cfcb7f6a03e4faea99f03c53081da477/LICENSE
+Locomotive Scroll website
+Copyright (c) Locomotive, Inc.
+https://github.com/locomotivemtl/locomotive-scroll/blob/a06335d487a620747e0d48a693ebf801f9d6d33b/packages/landing/LICENSE
+React Spring documentation
+Copyright (c) 2018-present Paul Henschel, react-spring, all contributors
+https://github.com/pmndrs/react-spring/blob/40c3ce882117b05f8f597e00026ba385d218bc04/LICENSE
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

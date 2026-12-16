@@ -8,7 +8,7 @@ const {lang,topic}=Astro.props,t=choose(lang),u=routes(lang)
 const checkout=topic==='checkout'
 const title=checkout?t('Pembayaran Pro','Pro checkout'):t('Status pembayaran','Payment status')
 ---
-<Site {lang} title={title+' | UI/UX Guide'} alternate={routes(other(lang))[topic]} section="payment" noindex>
+<Site {lang} {title} alternate={routes(other(lang))[topic]} section="payment" noindex>
  <main class="reader flow payment" id="content" data-step={topic}>
   <h1>{title}</h1>
   <p class="sandbox">{t('Simulasi lokal. Tidak ada uang yang berpindah. Jangan masukkan data kartu atau rekening.','Local simulation. No money changes hands. Never enter card or bank details.')}</p>
