@@ -1,5 +1,5 @@
 import { guide, button, start, centered, gsapCode } from './recipes.mjs'
-const box = `body{background:#e8f4f4}main{max-width:26rem}`
+const box = `main{max-width:26rem}`
 export const status = [
   guide(
     'C01',
@@ -12,7 +12,7 @@ export const status = [
     'Tampilkan pesan status di bawah tombol.|Show a status below the button.',
     (t) => ({
       html: `<main>${button(t, t('Simpan', 'Save'))}<output></output></main>`,
-      css: centered + box + `button{min-width:150px}button.done{background:#126742}`,
+      css: centered + box + `button{min-width:150px}button.done{background:var(--ink);color:white}`,
       js: `${start}const out=document.querySelector("output")
  go.onclick=async()=>{go.disabled=true;go.classList.remove('done');out.textContent='';go.textContent="${t('Menyimpan…', 'Saving…')}"
  await out.animate([],850).finished
@@ -33,7 +33,7 @@ export const status = [
       html: `<main class="stack"><article><img src="valley.webp" alt=""><h2>${t('Menjelajah danau', 'Explore the lake')}</h2></article>${button(t, t('Muat ulang', 'Reload'))}</main>`,
       css:
         box +
-        `article{background:white;border-radius:16px;overflow:hidden}img{width:100%;height:165px;object-fit:cover}h2{margin:1rem}.pending img,.pending h2{background:#d7e2e8;color:transparent}.pending img{opacity:0}.pending{background:linear-gradient(#d7e2e8 165px,white 165px)}`,
+        `article{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}img{width:100%;height:165px;object-fit:cover}h2{margin:1rem}.pending img,.pending h2{background:var(--line);color:transparent}.pending img{opacity:0}.pending{background:linear-gradient(var(--line) 165px,white 165px)}`,
       js: `${start}const article=document.querySelector("article")
  setupPlayback(async()=>{go.disabled=true;article.className="pending";article.setAttribute("aria-busy","true")
  await article.animate([],1250).finished
@@ -66,7 +66,7 @@ export const status = [
         css: `
           fieldset{display:grid;grid-template-columns:repeat(2,1.3rem minmax(0,1fr));gap:.4rem;min-inline-size:0;padding:0;border:0;margin:0}
           legend{font-weight:650;margin-bottom:.6rem}
-          label{font-size:.88rem;display:flex;align-items:center;padding:.1rem .25rem;border-radius:.45rem;cursor:pointer}input:checked + label{background:#e3f9f4}
+          label{font-size:.88rem;display:flex;align-items:center;padding:.1rem .25rem;border-radius:.45rem;cursor:pointer}input:checked + label{background:var(--canvas)}
           input{margin:0;width:1.2rem}
           .meter>div{display:none}
           ${[0, 1, 2, 3, 4]
@@ -97,7 +97,7 @@ export const status = [
       html: `<main>${button(t, t('Duplikat dokumen', 'Duplicate document'))}<ol><li>${t('Draf', 'Draft')}</li></ol><div hidden><output></output><button>${t('Tutup', 'Dismiss')}</button></div></main>`,
       css:
         box +
-        `main>div{position:fixed;bottom:1rem;right:1rem;padding:.6rem .9rem;background:#152b43;color:white;border-radius:12px}button+ol{margin-top:1rem}div button{font-weight:650}`,
+        `main>div{position:fixed;bottom:1rem;right:1rem;padding:.6rem .9rem;background:var(--ink);color:white;border-radius:12px}button+ol{margin-top:1rem}div button{font-weight:650;color:white;background:transparent}`,
       js: `${start}const toast=document.querySelector("div"),list=document.querySelector("ol")
  go.onclick=()=>{const item=document.createElement("li");item.textContent="${t('Salinan', 'Copy')} "+list.children.length;list.append(item);toast.hidden=false;document.querySelector("output").textContent=item.textContent+" ${t('dibuat.', 'created.')}"}
  toast.querySelector("button").onclick=()=>{toast.hidden=true;go.focus()}`,
@@ -116,7 +116,7 @@ export const status = [
       html: `<main><output>62%</output><input aria-label="${t('Kemajuan', 'Progress')}" type="range" value="62"></main>`,
       css:
         centered +
-        `output{--value:62%;display:grid;place-items:center;width:155px;aspect-ratio:1;border-radius:50%;font-size:1.8rem;background:radial-gradient(closest-side,white 83%,transparent 84%),conic-gradient(#1368df var(--value),#d3deeb 0)}input{width:72%}`,
+        `output{--value:62%;display:grid;place-items:center;width:155px;aspect-ratio:1;border-radius:50%;font-size:1.8rem;background:radial-gradient(closest-side,white 83%,transparent 84%),conic-gradient(var(--ink) var(--value),var(--line) 0)}input{width:72%}`,
       js: `const range=document.querySelector("input"),ring=document.querySelector("output")
  range.oninput=()=>{ring.textContent=range.value+"%";ring.style.setProperty("--value",ring.textContent)}`,
     }),
@@ -134,8 +134,8 @@ export const status = [
       html: `<main>${button(t, t('Tandai dibaca', 'Mark as read'))}</main>`,
       css:
         centered +
-        `button{padding:1rem 1.5rem;background:#096353}button[aria-pressed=true]{background:#1e3959}`,
-      ...gsapCode(`${start}const lift=gsap.to(go,{paused:true,duration:.26,y:-7,boxShadow:"0 16px 16px #1030562b"})
+        `button[aria-pressed=true]{background:var(--ink);color:white}`,
+      ...gsapCode(`${start}const lift=gsap.to(go,{paused:true,duration:.26,y:-7,boxShadow:"0 16px 16px #1012142b"})
  reduce.onchange=()=>lift.pause(0)
  go.onmouseenter=go.onfocus=()=>{if(!reduce.matches)lift.play()}
  go.onmouseleave=go.onblur=()=>lift.reverse()
@@ -155,7 +155,7 @@ export const status = [
       html: `<main class="panel stack">${[t('Sketsa', 'Sketch'), t('Warna', 'Color'), t('Uji', 'Test')].map((label) => `<label class="row"><input type="checkbox"><span>${label}</span></label>`).join('')}<output>0 / 3</output></main>`,
       css:
         box +
-        'input{width:22px}input:checked+span{text-decoration:line-through;color:#446057}output{font-size:1.3rem}',
+        'input{width:22px}input:checked+span{text-decoration:line-through;color:var(--ink)}output{font-size:1.3rem}',
       js: `document.onchange=()=>document.querySelector("output").textContent=document.querySelectorAll("input:checked").length+" / 3"`,
     }),
   ),
@@ -180,7 +180,7 @@ export const typography = [
       html: `<main><div><h1>${t('Arus air', 'Water flow')}</h1></div><input type="range" min="45" max="100" value="100" aria-label="${t('Lebar', 'Width')}"></main>`,
       css:
         centered +
-        `div{container-type:inline-size;border:1px dashed #567592;width:100%;padding:.85rem}h1{margin:0;font-size:clamp(1.3rem,13cqw,5rem);overflow-wrap:anywhere}input{width:85%}`,
+        `div{container-type:inline-size;border:1px dashed var(--ink);width:100%;padding:.85rem}h1{margin:0;font-size:clamp(1.3rem,13cqw,5rem);overflow-wrap:anywhere}input{width:85%}`,
       js: `document.querySelector("input").oninput=e=>document.querySelector("div").style.width=e.target.value+"%"`,
     }),
   ),
@@ -210,9 +210,7 @@ export const typography = [
     'Beri pembaca layar nilai akhir saja.|Give screen readers only the final value.',
     (t) => ({
       html: `<main><h1 aria-label="128 km"><span aria-hidden="true">128</span> km</h1>${button(t)}</main>`,
-      css:
-        centered +
-        `body{background:#ddf6e8}h1{font-size:clamp(2.5rem,12vw,5rem);font-variant-numeric:tabular-nums}`,
+      css: centered + `h1{font-size:clamp(2.5rem,12vw,5rem);font-variant-numeric:tabular-nums}`,
       ...gsapCode(`const tween=gsap.from("h1 span",{textContent:0,snap:{textContent:1},duration:1.8,immediateRender:false,paused:true})
  setupPlayback(()=>reduce.matches?tween.progress(1):tween.restart())`),
     }),
@@ -250,7 +248,7 @@ export const typography = [
         html: `<main><h1>${type === 'chars' ? 'Panorama' : copy(t)}</h1>${button(t)}</main>`,
         css:
           centered +
-          `body{background:${type === 'lines' ? '#143369' : type === 'words' ? '#352547' : '#132238'};color:white}h1{font:${type === 'chars' ? '600 10vw' : 'italic clamp(1.7rem,6vw,3.5rem)'} /1.1 Georgia,serif;max-width:16ch;overflow-wrap:anywhere}button{background:#fff;color:#172334}`,
+          `h1{font:${type === 'chars' ? '600 10vw' : '700 clamp(1.7rem,6vw,3.5rem)'} /1.1 var(--display);max-width:16ch;overflow-wrap:anywhere}`,
         ...gsapCode(
           `let split,anim
  setupPlayback(()=>{
@@ -276,7 +274,7 @@ export const typography = [
     'Gunakan jarak paragraf untuk menandai bab.|Use paragraph spacing to mark a chapter.',
     (t) => ({
       html: `<main><p>${copy(t)} ${t('Riak air menghapus bayangan pepohonan di tepi danau.', 'Ripples erase the reflection of trees on the lakeshore.')}</p></main>`,
-      css: `body{background:#f8f0de}p{font:1.6rem/1.45 Georgia,serif}p::first-letter{float:left;font-size:4em;line-height:.78;color:#a2381b;padding:.1em .1em 0 0}`,
+      css: `p{font:500 1.6rem/1.45 var(--display)}p::first-letter{float:left;font-size:4em;line-height:.78;color:var(--accent);padding:.1em .1em 0 0}`,
     }),
   ),
 ]

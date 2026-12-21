@@ -94,12 +94,12 @@ export const entrances = [
     'Rute tetap terlihat setelah label sementara menghilang.|The route stays visible after the temporary label disappears.',
     (t) =>
       graphic(
-        '<path d="M0 110Q80 0 140 60T320 30M10 30Q160 160 300 112" stroke="#b2cbd6" fill="none" stroke-width="12"/><path d="M15 94Q97 110 139 70T310 50" stroke="#0967a5" fill="none" stroke-width="7"/><circle cx="139" cy="70" r="10" fill="#ff936f" stroke="#132332" stroke-width="3"/>',
+        '<path d="M0 110Q80 0 140 60T320 30M10 30Q160 160 300 112" stroke="#b2cbd6" fill="none" stroke-width="12"/><path d="M15 94Q97 110 139 70T310 50" stroke="#095f92" fill="none" stroke-width="7"/><circle cx="139" cy="70" r="10" fill="#89aaff" stroke="var(--ink)" stroke-width="3"/>',
       ) +
       '<span class="tile m0">' +
       t('Jalur pesisir', 'Coastal trail') +
       '</span>',
-    '.stage{background:#e3f6eb}.m0{position:absolute;top:16%}',
+    '.stage{background:var(--canvas)}.m0{position:absolute;top:16%}',
     { kind: 'exit', component: 'message' },
   ),
   motion(
@@ -132,7 +132,7 @@ export const entrances = [
       '<article><b>Studio.pdf</b><div class="stripe"></div><div class="stripe"></div><div class="m0 disc">' +
       t('LOLOS', 'PASSED') +
       '</div></article>',
-    '.stage{background:var(--sky)}article{width:200px;padding:1.3rem 1rem 3rem;background:white;position:relative;border-radius:12px}.stripe{margin-top:.7rem}.m0{position:absolute;right:6px;bottom:4px;color:#005842;border:4px double;width:78px;background:var(--aqua);rotate:-12deg;font-size:.8rem;font-weight:800}',
+    '.stage{background:var(--sky)}article{width:200px;padding:1.3rem 1rem 3rem;background:white;position:relative;border-radius:12px}.stripe{margin-top:.7rem}.m0{position:absolute;right:6px;bottom:4px;color:var(--ink);border:4px double;width:78px;background:var(--aqua);rotate:-12deg;font-size:.8rem;font-weight:800}',
     { component: 'message' },
   ),
   motion(
@@ -159,7 +159,7 @@ export const entrances = [
     'Perhatikan foto mengecil ke titik asalnya.|Watch the photo shrink into its marker.',
     'Penanda bertahan sehingga lokasi masih mudah ditemukan.|The persistent marker makes the location easy to recover.',
     () => '<div class="disc"></div><figure class="m0">' + photo('valley') + '</figure>',
-    '.stage{background:#e0f5e9}.disc{background:var(--sea);width:28px;outline:6px solid #acd3ef}figure{position:absolute;width:60%;margin:0;padding:6px;border-radius:16px;background:white}',
+    '.stage{background:var(--canvas)}.disc{background:var(--sea);width:28px;outline:6px solid var(--line)}figure{position:absolute;width:60%;margin:0;padding:6px;border-radius:16px;background:white}',
     { kind: 'exit', assets: ['valley.webp'], component: 'image' },
   ),
   motion(
@@ -171,7 +171,7 @@ export const entrances = [
     'Perubahan kedalaman memisahkan undangan dari daftar yang tetap diam.|The change in depth separates the invite from the stationary list.',
     () =>
       graphic(
-        '<path d="M5 20H315M5 72H315M5 124H315" stroke="#dbe4eb" stroke-width="16" stroke-linecap="round"/><g class="m0"><rect x="67" y="12" width="186" height="120" rx="13" fill="#0967a5"/><path d="M67 26 160 94 253 26" stroke="#96dbfb" fill="none" stroke-width="5"/><circle cx="160" cy="88" r="20" fill="#ffda79"/></g>',
+        '<path d="M5 20H315M5 72H315M5 124H315" stroke="#dbe4eb" stroke-width="16" stroke-linecap="round"/><g class="m0"><rect x="67" y="12" width="186" height="120" rx="13" fill="#095f92"/><path d="M67 26 160 94 253 26" stroke="#71bcff" fill="none" stroke-width="5"/><circle cx="160" cy="88" r="20" fill="#e3f1fa"/></g>',
       ),
     '.m0{transform-origin:center}',
     { component: 'message' },
@@ -185,9 +185,9 @@ export const entrances = [
     'Pantulan berakhir tepat di titik pertemuan.|The bounce settles on the meeting point.',
     () =>
       graphic(
-        '<ellipse cx="160" cy="123" rx="110" ry="19" fill="#b2dff3"/><ellipse cx="160" cy="123" rx="41" ry="8" fill="#0967a5"/><g class="m0"><path d="M160 123Q113 75 113 52a47 47 0 1 1 94 0Q207 75 160 123" fill="#132332"/><circle cx="160" cy="52" r="19" fill="#8aefcd"/></g>',
+        '<ellipse cx="160" cy="123" rx="110" ry="19" fill="#b2dff3"/><ellipse cx="160" cy="123" rx="41" ry="8" fill="#095f92"/><g class="m0"><path d="M160 123Q113 75 113 52a47 47 0 1 1 94 0Q207 75 160 123" fill="var(--ink)"/><circle cx="160" cy="52" r="19" fill="#a8e6ff"/></g>',
       ),
-    '.stage{background:#e1f4ff}',
+    '.stage{background:var(--canvas)}',
     { component: 'path', duration: 1150 },
   ),
   motion(
@@ -235,7 +235,7 @@ export const entrances = [
     'Amati pusat piringan saat tiba di pemutar.|Follow the center as the record rolls into the player.',
     'Putaran berhenti ketika lubang piringan tepat di poros.|Rotation stops with the spindle centered in the record.',
     () => '<div class="disc m0"><div class="disc"><i></i></div></div>',
-    '.stage{background:var(--coral)}.m0{width:155px;background:repeating-radial-gradient(#182b38 0 3px,#294455 4px 5px)}.disc .disc{width:45%;background:conic-gradient(#8aefcd 70%,white 70%)}i{width:11px;height:11px;border-radius:50%;background:var(--navy)}',
+    '.stage{background:var(--coral)}.m0{width:155px;background:repeating-radial-gradient(var(--ink) 0 3px,#ffffff55 4px 5px)}.disc .disc{width:45%;background:conic-gradient(var(--line) 70%,white 70%)}i{width:11px;height:11px;border-radius:50%;background:var(--navy)}',
     { component: 'image' },
   ),
   motion(
@@ -276,7 +276,7 @@ export const entrances = [
       t('Putaran 04', 'Lap 04') +
       '</small><strong class="m0 big">01:24.68</strong></div>',
     band +
-      '.stage{background:linear-gradient(112deg,#19384a 30%,#132332 30%)}strong{display:block;color:var(--butter);font-style:italic;margin-top:4px}',
+      '.stage{background:linear-gradient(112deg,#101214c9 30%,var(--ink) 30%)}strong{display:block;color:var(--butter);font-style:italic;margin-top:4px}',
     motionText,
   ),
   motion(
@@ -327,9 +327,9 @@ export const entrances = [
     'Pilihan akhir tetap terlihat di pusat setelah opsi lain ditutup.|The chosen color remains at the center when alternatives close.',
     () =>
       '<div class="disc"></div><div class="disc m0">' +
-      range(8, (i) => '<i style="--turn:' + i * 45 + 'deg;--hue:' + i * 45 + '"></i>') +
+      range(8, (i) => '<i style="--turn:' + i * 45 + 'deg"><svg viewBox="0 0 29 29"><rect width="29" height="29" fill="hsl(' + i * 45 + ' 70% 66%)"/></svg></i>') +
       '</div>',
-    '.stage>.disc:first-child{width:40px;background:var(--sea)}.m0{position:absolute;width:140px}i{position:absolute;background:hsl(var(--hue) 70% 66%);width:29px;height:29px;rotate:var(--turn);transform-origin:center 70px;top:0;border-radius:55% 55% 9px 9px}',
+    '.stage>.disc:first-child{width:40px;background:var(--sea)}.m0{position:absolute;width:140px}i{position:absolute;overflow:hidden;width:29px;height:29px;rotate:var(--turn);transform-origin:center 70px;top:0;border-radius:55% 55% 9px 9px}',
     {
       kind: 'exit',
       component: 'selector',
@@ -657,7 +657,7 @@ export const entrances = [
       '</div><p>' +
       t('Kode salah. Coba lagi.', 'Invalid code. Try again.') +
       '</p></div>',
-    '.stage .line{gap:.4rem}b{display:grid;place-items:center;width:clamp(35px,12vw,52px);height:56px;border-radius:12px;border:1px solid #be4934;background:#fff2eb;font-size:1.45rem}p{color:#92261a;font-size:.92rem;padding-top:.7rem}',
+    '.stage .line{gap:.4rem}b{display:grid;place-items:center;width:clamp(35px,12vw,52px);height:56px;border-radius:12px;border:1px solid var(--ink);background:var(--canvas);font-size:1.45rem}p{color:var(--ink);font-size:.92rem;padding-top:.7rem}',
     { ...status, component: 'field', duration: 510 },
   ),
   motion(
@@ -673,7 +673,7 @@ export const entrances = [
       '</div><strong>' +
       t('Perangkat terhubung', 'Device connected') +
       '</strong>',
-    '.stage{align-content:center;gap:1rem}.disc{background:var(--aqua);width:99px;outline:7px solid #e5fcf2}',
+    '.stage{align-content:center;gap:1rem}.disc{background:var(--aqua);width:99px;outline:7px solid var(--line)}',
     { ...status, extra: '.playing .m0{animation-iteration-count:2}', duration: 500 },
   ),
 ]

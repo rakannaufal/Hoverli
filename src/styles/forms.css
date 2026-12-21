@@ -2,25 +2,6 @@
   max-width: 64rem;
   margin-top: clamp(2rem, 6svh, 5rem);
 }
-.flow.access {
-  max-width: 32rem;
-  padding: clamp(1.25rem, 3.3vw, 2.5rem);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  background: white;
-}
-.section-access .sheet {
-  background: linear-gradient(white 4rem, #eff6fa max(22rem, 45vh), white 54rem);
-}
-@media (max-width: 36rem) {
-  .flow.access {
-    padding: 0;
-    box-shadow: none;
-  }
-  .section-access .sheet {
-    background: white;
-  }
-}
 .reader.flow h1 {
   font-size: clamp(2rem, 4vw, 3.1rem);
   letter-spacing: -0.04em;
@@ -81,11 +62,6 @@
   line-height: 1.55;
   cursor: pointer;
   min-height: 44px;
-}
-.flow .legal-links {
-  font-size: 0.9rem;
-  gap: 0 1.2rem;
-  padding-left: 1.95rem;
 }
 .flow .rule {
   display: flex;

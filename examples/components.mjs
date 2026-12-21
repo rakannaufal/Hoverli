@@ -1,4 +1,5 @@
 import { series } from './series/index.mjs'
+import { collection } from './v8/release.mjs'
 
 // Classify the subject of the lesson, not incidental playback or navigation controls.
 export const components = [
@@ -56,7 +57,7 @@ export const components = [
   ['timeline', 'Garis waktu', 'Timeline', ['b153a', 'b154a', 't25a', 't28a', 't29a', 't40a']],
 ]
 
-for (const lesson of series) {
+for (const lesson of [...series, ...collection]) {
   const group = components.find(([key]) => key === lesson.component)
   if (!group) throw Error('Missing component for ' + lesson.id)
   group[3].push(lesson.id)

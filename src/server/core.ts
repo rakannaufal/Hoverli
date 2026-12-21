@@ -1,4 +1,4 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { services } from './local.mjs'
 export type DB = Pick<PoolClient, 'query'>
@@ -30,7 +30,7 @@ export function privateHeaders() {
     'X-Request-ID': randomUUID(),
   })
 }
-export async function boundedJSON(request: Request, limit = 80000): Promise<unknown> {
+export async function boundedBody(request: Request, limit: number) {
   ensure(request.headers.get('content-type')?.split(';')[0]?.trim() === 'application/json', 415)
   ensure(Number(request.headers.get('content-length') || 0) <= limit, 413, 'size')
   const reader = request.body?.getReader()
@@ -47,8 +47,12 @@ export async function boundedJSON(request: Request, limit = 80000): Promise<unkn
     }
     chunks.push(value)
   }
+  return Buffer.concat(chunks)
+}
+export async function boundedJSON(request: Request, limit = 80000): Promise<unknown> {
+  const bytes = await boundedBody(request, limit)
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
   } catch {
     throw new Problem(400, 'invalid')
   }
@@ -69,16 +73,18 @@ export async function transaction<T>(owner: string, task: (db: DB) => Promise<T>
   }
 }
 export async function limit(scope: string, actor: string, max: number) {
-  const { pool } = services()
+  const { pool, callback } = services()
   const { rows } = await pool.query<{ count: number }>(
     `INSERT INTO request_counts VALUES ($1,1,now()+interval '60 seconds')
    ON CONFLICT(key_hash) DO UPDATE SET
    count=CASE WHEN request_counts.reset_at<=now() THEN 1 ELSE request_counts.count+1 END,
    reset_at=CASE WHEN request_counts.reset_at<=now() THEN now()+interval '60 seconds' ELSE request_counts.reset_at END
    RETURNING count`,
-    [digest(scope + ':' + actor)],
+    [
+      createHmac('sha256', callback)
+        .update(scope + ':' + actor)
+        .digest('hex'),
+    ],
   )
   ensure(rows[0] && rows[0].count <= max, 429, 'rate')
-  if (rows[0].count === 1)
-    await pool.query("DELETE FROM request_counts WHERE reset_at<now()-interval '1 day'")
 }

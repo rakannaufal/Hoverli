@@ -21,7 +21,7 @@ export const fallbacks = [
     aliases: 'tulisan seperti tanda tangan handwriting draws itself signature stroke svg',
     make: (t) => ({
       html: `<main><svg aria-hidden="true" viewBox="0 0 380 180" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path pathLength="1" d="M42 123 Q55 87 77 37 M36 68 C84 -3 189 31 80 79 Q62 86 88 84 Q106 84 110 107 Q116 140 144 103"/><path pathLength="1" d="M176 91 C170 61 123 103 145 114 Q157 124 183 79 Q153 142 200 93 L208 79 L192 117 Q245 53 231 90 C211 141 249 106 261 80 Q229 148 323 87"/><path pathLength="1" d="M54 149 Q172 119 339 133"/><path pathLength="1" d="M270 62 l3 -5"/></svg><p>${t('Ilustrasi oleh', 'Illustration by')} <strong>Rani</strong></p><button id="go">${t('Tulis ulang', 'Write again')}</button></main>`,
-      css: `body{background:#f5f0e6}main{text-align:center;color:#1a3b82;max-width:27rem}p{font:italic 1.12rem Georgia,serif}path{stroke-dasharray:1;stroke-dashoffset:0}`,
+      css: `main{text-align:center;color:var(--ink);max-width:27rem}p{font:650 1.12rem var(--display)}path{stroke-dasharray:1;stroke-dashoffset:0}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
 const strokes=all("path")
@@ -61,7 +61,7 @@ reduce.onchange=()=>runs.forEach(a=>a.cancel())`,
     aliases: 'hold to confirm long press tekan tahan batal arsip',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Draf · Catatan rapat', 'Draft · Meeting notes')}</strong><button id="go"><svg viewBox="0 0 32 32" width="30" aria-hidden="true"><circle cx="16" cy="16" r="13" pathLength="1"/></svg>${t('Tahan 1 detik', 'Hold for 1 second')}</button><button id="confirm" class="soft">${t('Konfirmasi biasa', 'Regular confirmation')}</button><p role="status">${t('Simulasi arsip lokal', 'Local archive simulation')}</p></main>`,
-      css: `main{max-width:24rem}#go{display:flex;align-items:center;justify-content:center;gap:.55rem;user-select:none;touch-action:none}svg{rotate:-90deg}circle{fill:none;stroke:#afe8fd;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:none}.holding circle{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}p{min-height:2.75em}`,
+      css: `main{max-width:24rem}#go{display:flex;align-items:center;justify-content:center;gap:.55rem;user-select:none;touch-action:none}svg{rotate:-90deg}circle{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:none}.holding circle{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}p{min-height:2.75em}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -143,7 +143,7 @@ confirmButton.onkeydown=e=>{if(e.key==="Escape"&&asked){e.preventDefault();reset
     aliases: 'sidebar collapse navigation icon rail',
     make: (t) => ({
       html: `<main><button id="go" aria-controls="nav" aria-expanded="true">${t('Ringkas panel', 'Collapse panel')}</button><div class="stage"><nav id="nav"><button aria-current="page"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/></svg><span>${t('Berkas', 'Files')}</span></button><button><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M6 4h12v17l-6-5-6 5z"/></svg><span>${t('Favorit', 'Favorites')}</span></button></nav><h1>${t('Berkas', 'Files')}</h1></div></main>`,
-      css: `.stage{margin-top:.9rem;display:grid;grid-template-columns:minmax(0,48%) 1fr;min-height:13rem;background:white;border-radius:.65rem;transition:grid-template-columns .36s}.compact{grid-template-columns:minmax(0,3.75rem) 1fr}nav{padding:.4rem;border-right:1px solid var(--line)}nav button{display:flex;position:relative;align-items:center;gap:.45rem;background:white;color:var(--ink);padding:.42rem;border-radius:.4rem;width:100%;font-size:.9rem;overflow-wrap:anywhere}svg{flex:none;fill:none;stroke:currentColor;stroke-width:2}button[aria-current]{background:#e1edff;border-left:3px solid var(--blue)}h1{font-size:clamp(1rem,5vw,1.5rem);padding:1rem .4rem;overflow-wrap:anywhere}.compact button{justify-content:center}.compact span{position:absolute;left:100%;z-index:1;background:var(--ink);color:white;padding:.4rem .6rem;opacity:0;pointer-events:none}.compact button:is(:hover,:focus-visible) span{opacity:1}`,
+      css: `.stage{margin-top:.9rem;display:grid;grid-template-columns:minmax(0,48%) 1fr;min-height:13rem;background:white;border-radius:.65rem;transition:grid-template-columns .36s}.compact{grid-template-columns:minmax(0,3.75rem) 1fr}nav{padding:.4rem;border-right:1px solid var(--line)}nav button{display:flex;position:relative;align-items:center;gap:.45rem;background:white;color:var(--ink);padding:.42rem;border-radius:var(--button-radius);width:100%;font-size:.9rem;overflow-wrap:anywhere}svg{flex:none;fill:none;stroke:currentColor;stroke-width:2}button[aria-current]{background:var(--canvas);border-left:3px solid var(--blue)}h1{font-size:clamp(1rem,5vw,1.5rem);padding:1rem .4rem;overflow-wrap:anywhere}.compact button{justify-content:center}.compact span{position:absolute;left:100%;z-index:1;background:var(--ink);color:white;padding:.4rem .6rem;opacity:0;pointer-events:none}.compact button:is(:hover,:focus-visible) span{opacity:1}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -241,7 +241,7 @@ retry.onclick=()=>{
     aliases: 'refresh tanpa layar kosong stale while revalidate memperbarui loading',
     make: (t) => ({
       html: `<main class="panel stack"><small>${t('Simulasi perjalanan', 'Simulated trip')}</small><section><strong>Malang</strong><time>09:25</time></section><p>${t('Diperbarui', 'Updated')} <time>08:10</time></p><button id="go">${t('Perbarui', 'Refresh')}</button><span role="status">${t('Pembaruan pertama akan gagal.', 'The first refresh will fail.')}</span></main>`,
-      css: `main{max-width:24rem}section{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;border-block:1px solid var(--line);padding-block:.8rem;font-size:1.55rem}time{font-variant-numeric:tabular-nums}p{font-size:.9rem;color:#35526e}span{min-height:3em}`,
+      css: `main{max-width:24rem}section{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;border-block:1px solid var(--line);padding-block:.8rem;font-size:1.55rem}time{font-variant-numeric:tabular-nums}p{font-size:.9rem;color:var(--ink)}span{min-height:3em}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -292,7 +292,7 @@ go.onclick=()=>{
       'salin jadi centang copy check svg clipboard berhasil tombol berubah jadi centang copy button turns into checkmark',
     make: (t) => ({
       html: `<main class="panel stack"><label><input type="checkbox" checked> ${t('Izinkan simulasi salin', 'Allow simulated copy')}</label><div><code>gap: 1rem</code><button id="go"><svg width="24" viewBox="0 0 24 24" aria-hidden="true"><g><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3V16H5"/></g><path class="tick" pathLength="1" d="m4 12 5 5 11-11"/></svg>${t('Salin', 'Copy')}</button></div><p role="status">${t('Simulasi ini tidak mengubah papan klip.', 'This simulation leaves your clipboard untouched.')}</p></main>`,
-      css: `main{max-width:24rem}label,button,main div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}input{width:1.3rem}main div{justify-content:space-between}code{user-select:all}svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tick{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.done g{opacity:0}.done .tick{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .24s}p{min-height:3rem}`,
+      css: `main{max-width:24rem}label,button,main div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}input{width:1.3rem}main div{justify-content:space-between}code{user-select:all;font-family:inherit}svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tick{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.done g{opacity:0}.done .tick{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .24s}p{min-height:3rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

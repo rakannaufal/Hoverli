@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { context, launch } from './browser.mjs'
+import { context, launch, site } from './browser.mjs'
 import { routes, PAGE_SIZE } from '../src/lib/shared.ts'
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import { items } from '../scripts/manifest.mjs'
 import { checkButtons } from './buttons.mjs'
 
@@ -18,6 +19,38 @@ const engine = browser.browserType().name()
 const dir = 'test-results/terms-' + engine
 mkdirSync(dir, { recursive: true })
 const report = []
+async function formerPages(lang) {
+  const u = routes(lang)
+  const moves = Object.entries(config.movedPages).filter(([from]) => from.startsWith('/' + lang + '/'))
+  assert.equal(moves.length, 30)
+  assert.ok(!config.movedPages[u.list(162)])
+  assert.equal(config.movedPages[u.category('B', 41)], u.category('B', 17))
+  assert.match(
+    readFileSync('dist/client' + u.category('B', 17) + '/index.html', 'utf8'),
+    /data-pattern="B07"/,
+  )
+  for (const [i, [from, target]] of moves.entries()) {
+    const response = await fetch(new URL(from + '?unused=1', site), {
+      method: i % 2 ? 'HEAD' : 'GET',
+      redirect: 'manual',
+    })
+    await response.body?.cancel()
+    assert.equal(response.status, 302, from)
+    assert.equal(new URL(response.headers.get('location'), site).href, new URL(target, site).href, from)
+    assert.ok(target.startsWith('/' + lang + '/'))
+    assert.ok(!config.movedPages[target], target)
+    const html = readFileSync('dist/client' + target + '/index.html', 'utf8')
+    assert.match(html, /id="results"/)
+  }
+  for (const path of [
+    u.list(demoPages + Math.ceil(config.readings / PAGE_SIZE) + 1),
+    u.category('B', 42),
+  ]) {
+    const response = await fetch(new URL(path, site), { method: 'HEAD', redirect: 'manual' })
+    assert.equal(response.status, 404, path)
+  }
+  console.log(lang, moves.length, 'former page URLs redirected once in the original language')
+}
 function coverage(lang) {
   const localized = examples.filter((e) => e.detail.locale === lang)
   const scenarios = new Map(localized.map((e) => [e.detail.pattern, e.detail]))
@@ -42,7 +75,12 @@ function coverage(lang) {
     assert.doesNotMatch(html, /href="\/(id\/kamus|en\/glossary)/)
   }
   assert.equal(new Set(ids).size, ids.length)
-  const patterns = new Set(ids.map((id) => id.toUpperCase().replace(/[A-Z]$/, '')))
+  const patterns = new Set(ids.map((id) => (/^[A-Z]/.test(id) ? id : patternKey(id).toUpperCase())))
+  assert.equal(ids.length, localized.length + config.readings)
+  assert.deepEqual(
+    new Set(ids.filter((key) => /^[a-z]/.test(key))),
+    new Set(localized.map((e) => e.exampleId)),
+  )
   assert.deepEqual(patterns, new Set(items.map((term) => term.id)))
   for (const [i, item] of items.entries()) {
     const expected = [
@@ -106,10 +144,7 @@ async function check(lang, width) {
     const redirect = await p.request.get(old, { maxRedirects: 0 })
     assert.equal(redirect.status(), 301)
     assert.equal(
-      new URL(
-        redirect.headers().location,
-        p.url().startsWith('http') ? p.url() : 'http://localhost:4321',
-      ).pathname,
+      new URL(redirect.headers().location, p.url().startsWith('http') ? p.url() : site).pathname,
       u.gallery,
     )
     await p.goto(old)
@@ -126,6 +161,27 @@ async function check(lang, width) {
     await shot('gallery')
     await p.keyboard.press('/')
     assert.ok(await lookup.evaluate((el) => document.activeElement === el))
+    await lookup.fill(id ? 'judul ikut menempel saat digulir' : 'Pinned Heading')
+    await p.waitForFunction(() => document.querySelector('#results a.result')?.dataset.id === 'a02a')
+    assert.match(await p.innerText('#total'), id ? /hasil terkait/ : /related result/)
+    await lookup.fill('Pinned Section')
+    await p.waitForSelector('#suggested a[data-candidate=a01a]:visible')
+    await lookup.fill('Column Split')
+    await p.waitForSelector('#results a[data-id=c629a]')
+    assert.deepEqual(
+      await p.locator('#results a.result').evaluateAll((links) => links.map((a) => a.dataset.id)),
+      id ? ['l313a', 'c629a'] : ['l313a', 'c629a', 'm669a', 'm683a'],
+    )
+    assert.equal(await p.locator('#suggested:visible').count(), 0, 'Duplicate of the first card')
+    await lookup.fill('3D Extrude')
+    await p.waitForSelector('#other-format:visible')
+    assert.match(await p.innerText('#empty h3'), id ? /Kamus/ : /glossary/)
+    assert.equal(await p.locator('#suggestion:visible').count(), 0)
+    await open('#other-format')
+    await p.waitForSelector('a.result[data-id=O90]')
+    assert.equal(await lookup.inputValue(), '3D Extrude')
+    await open('[data-format=demo]')
+    await p.waitForSelector('[data-format=demo][aria-pressed=true]')
     await lookup.fill('A08')
     await p.waitForSelector('#other-format:visible')
     await open('#other-format')
@@ -165,8 +221,18 @@ async function check(lang, width) {
       assert.equal(await p.locator('a.result').first().getAttribute('data-id'), expected, query)
     }
     await lookup.fill('C21')
-    assert.equal(await p.locator('a.result[data-pattern=C21]').count(), 3)
-    assert.equal(await p.locator('a.result').count(), 3)
+    assert.deepEqual(
+      await p
+        .locator('a.result[data-pattern=C21]')
+        .evaluateAll((els) => els.map((el) => el.dataset.id).sort()),
+      [...Array.from({ length: 20 }, (_, i) => 'b' + (735 + i) + 'a'), 'c21a', 'c21b', 'c21c'],
+    )
+    await open('a.result[data-id=c21c]')
+    await p.waitForURL('**/c21c')
+    await p.waitForSelector('#detail:not([hidden]) #scenario:visible')
+    assert.equal(await p.locator('#scenario-choice').count(), 0)
+    await open('#back')
+    await p.waitForSelector('a.result[data-id=c21c]:focus')
     await lookup.fill(id ? 'kualitas gambar bertahap' : 'preview quality ladder')
     assert.equal(await p.locator('a.result').first().getAttribute('data-id'), 'c21c')
     await lookup.fill('')
@@ -205,6 +271,7 @@ async function check(lang, width) {
     await p.selectOption('#sort', 'rank')
     await open('#pages [rel=next]')
     await p.waitForSelector('[data-page="2"][aria-current]')
+    assert.equal(new URL(p.url()).pathname, u.list(demoPages + 2))
     await p.reload()
     await p.waitForSelector('[data-format=text][aria-pressed=true]')
     assert.equal(await p.getAttribute('#pages [aria-current]', 'data-page'), '2')
@@ -328,6 +395,7 @@ async function check(lang, width) {
 try {
   for (const lang of ['id', 'en']) {
     coverage(lang)
+    await formerPages(lang)
     for (const width of [1440, 390]) await check(lang, width)
     const { ctx, page } = await context(browser, 390, 844, { javaScriptEnabled: false })
     try {

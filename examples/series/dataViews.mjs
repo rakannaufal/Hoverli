@@ -20,7 +20,7 @@ export const dataViews = [
     aliases: 'chart legend isolate line data series',
     make: () => ({
       html: `<main class="panel stack"><svg viewBox="0 0 320 154" aria-hidden="true"><path d="M10 99 110 42 210 77 310 20"/><path d="M10 122 110 77 210 50 310 72"/></svg><button aria-pressed="false">2025 · 11, 23, 16, 28</button><button aria-pressed="false">2026 · 6, 16, 21, 17</button></main>`,
-      css: `svg{width:100%;fill:none}path{stroke:#0f4eb2;stroke-width:4;transition:opacity .26s,stroke-width .26s}path+path{stroke:#9d4313;stroke-dasharray:9 6}path.fade{opacity:.45}path.active{stroke-width:7}button{color:var(--ink);background:#e4f0ff;border-left:6px solid #0f4eb2}button+button{border-color:#9d4313;border-left-style:dashed}[aria-pressed=true]{text-decoration:underline}`,
+      css: `svg{width:100%;fill:none}path{stroke:var(--ink);stroke-width:4;transition:opacity .26s,stroke-width .26s}path+path{stroke:var(--ink);stroke-dasharray:9 6}path.fade{opacity:.45}path.active{stroke-width:7}button{color:var(--ink);background:var(--canvas);border-left:6px solid var(--ink)}button+button{border-color:var(--ink);border-left-style:dashed}[aria-pressed=true]{text-decoration:underline}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const series=all("path")
 all("button").forEach((button,i)=>button.onclick=()=>{
@@ -53,7 +53,7 @@ all("button").forEach((button,i)=>button.onclick=()=>{
     aliases: 'gsap route stops motion path marker transit',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Pasar · Taman · Terminal', 'Market · Park · Terminal')}</p><svg viewBox="0 0 360 160" aria-hidden="true"><path d="M25 125C83 125 109 32 180 32S268 125 335 125"/><circle cx="25" cy="125" r="9"/><circle cx="180" cy="32" r="9"/><circle cx="335" cy="125" r="9"/><rect width="20" height="20" x="-10" y="-10" rx="4" fill="#b4451a"/></svg><strong role="status">${t('Pasar', 'Market')}</strong><button id="go">${t('Mulai perjalanan', 'Start trip')}</button></main>`,
-      css: `svg{width:100%}path,circle{fill:none;stroke:#153c89;stroke-width:6}circle{fill:white}strong{min-height:2rem}`,
+      css: `svg{width:100%}path,circle{fill:none;stroke:var(--ink);stroke-width:6}circle{fill:white}strong{min-height:2rem}`,
       engine: 'gsap',
       plugins: ['MotionPathPlugin'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -98,7 +98,7 @@ reduce.onchange=()=>{if(reduce.matches && !timeline.paused())timeline.progress(1
     aliases: 'gsap flip transpose table axis',
     make: (t) => ({
       html: `<main class="panel stack"><table><caption>${t('Jumlah cetakan', 'Print counts')}</caption><thead><tr><th scope="col">${t('Seri', 'Series')}</th><th scope="col">${t('Apr', 'Apr')}</th><th scope="col">${t('Mei', 'May')}</th></tr></thead><tbody><tr><th scope="row">A</th><td>12</td><td class="key">42</td></tr><tr><th scope="row">B</th><td>16</td><td>23</td></tr></tbody></table><button id="go">${t('Tukar sumbu', 'Swap axes')}</button></main>`,
-      css: `table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:center}caption{padding-bottom:.8rem}td,th{padding:.7rem .15rem;border:1px solid var(--line);overflow-wrap:anywhere}th{background:#eef4fc}.key{font-weight:bold;background:#ffe3a1}`,
+      css: `table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:center}caption{padding-bottom:.8rem}td,th{text-align:center}.key{font-weight:700;background:var(--canvas);text-decoration:underline;text-underline-offset:.25em}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -145,7 +145,7 @@ reduce.onchange=()=>Flip.killFlipsOf("td")`,
     aliases: 'table reorder columns insert drop indicator',
     make: (t) => ({
       html: `<main class="panel stack"><table><caption>${t('Cetakan per kota', 'Prints by city')}</caption><thead><tr><th scope="col"><button>Solo</button></th><th scope="col"><button>Bali</button></th><th scope="col"><button>Palu</button></th></tr></thead><tbody><tr><td>27</td><td>34</td><td>48</td></tr><tr><td>18</td><td>26</td><td>39</td></tr></tbody></table><p role="status">${t('Seret atau tekan judul', 'Drag or press a header')}</p></main>`,
-      css: `table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}caption{margin-bottom:1rem}td{padding:.7rem .1rem;border-bottom:1px solid #b7ccdf}button{padding:.4rem;width:100%;touch-action:none;cursor:grab;user-select:none}.line{box-shadow:inset 4px 0 #b34018}.end{box-shadow:inset -4px 0 #b34018}`,
+      css: `table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}caption{margin-bottom:1rem}td,th{text-align:center}button{padding:.4rem;width:100%;touch-action:none;cursor:grab;user-select:none}.line{box-shadow:inset 4px 0 var(--ink)}.end{box-shadow:inset -4px 0 var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const statusLine = document.querySelector("[role=status]");
@@ -197,7 +197,7 @@ all("button").forEach(btn=>{
     aliases: 'bar to line morph chart svg',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Jan 30 · Feb 70 · Mar 50', 'Jan 30 · Feb 70 · Mar 50')}</p><svg viewBox="0 0 300 174" aria-hidden="true"><path d="M22 156H280" stroke="#547898"/><g><rect x="36" y="96" width="48" height="60"/><rect x="126" y="16" width="48" height="140"/><rect x="216" y="56" width="48" height="100"/></g><path class="trend" d="M60 96 150 16 240 56" pathLength="1"/><circle cx="60" cy="96" r="6"/><circle cx="150" cy="16" r="6"/><circle cx="240" cy="56" r="6"/></svg><button id="go" aria-pressed="false">${t('Tampilkan tren', 'Show trend')}</button></main>`,
-      css: `svg{width:100%;fill:#124492}g{fill:#6ba1dc;transition:opacity .42s}.trend{stroke:#124492;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;fill:none;transition:stroke-dashoffset .46s}.line .trend{stroke-dashoffset:0}.line g{opacity:.1}`,
+      css: `svg{width:100%;fill:var(--ink)}g{fill:var(--line);transition:opacity .42s}.trend{stroke:var(--ink);stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;fill:none;transition:stroke-dashoffset .46s}.line .trend{stroke-dashoffset:0}.line g{opacity:.1}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 go.onclick=()=>go.setAttribute("aria-pressed",String(one("svg").classList.toggle("line")))`,

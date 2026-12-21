@@ -20,7 +20,7 @@ const steps = [
     'a07b',
     'Navigasi bab|Chapter navigation',
     'Garis di samping judul menunjukkan bagian aktif.|A rule by the title identifies the current chapter.',
-    '.on{border-left:4px solid var(--coral);padding-left:10px;background:#254660}',
+    '.on{border-left:4px solid white;padding-left:10px;background:#ffffff17}',
   ],
   [
     'a21a',
@@ -44,7 +44,7 @@ const steps = [
     'a65b',
     'Tema bab|Chapter theme',
     'Latar dan warna teks mengikuti suasana bab.|Background and text colors follow the chapter.',
-    '.stage{transition:background-color .36s}.stage[data-index="1"]{background:#593646}.stage[data-index="2"]{background:#134c55}.stage[data-index="3"]{background:#34438b}',
+    '.stage[data-index="1"]{background:#101214cc}.stage[data-index="2"]{background:var(--line)}.stage[data-index="3"]{background:white}.stage:is([data-index="2"],[data-index="3"]) :is(li,figure){color:var(--ink)}.stage .on{text-decoration:underline;text-underline-offset:.25em}',
   ],
   [
     'a57f',
@@ -91,7 +91,7 @@ export const chapters = lab(steps, stories, (id, [title, why, css], [name, where
             .join(''),
         css:
           palette +
-          'body{display:block}main{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}.stage{display:flex;align-items:center;justify-content:space-evenly;background:var(--navy);color:white;padding:10px}.chapter{height:82vh}ol{padding:0;list-style:none;width:42%;font-size:clamp(.78rem,3vw,1rem)}li{padding:7px 4px;color:#c7ddeb}.on{color:var(--butter);font-weight:bold}figure{width:56%;text-align:center;margin:0}figure svg{width:100%}.value,.current{display:none}' +
+          'body{display:block}main{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}.stage{display:flex;align-items:center;justify-content:space-evenly;background:var(--navy);color:white;padding:10px}.chapter{height:82vh}ol{padding:0;list-style:none;width:42%;font-size:clamp(.78rem,3vw,1rem)}li{padding:7px 4px;color:var(--line)}.on{color:var(--butter);font-weight:bold}figure{width:56%;text-align:center;margin:0}figure svg{width:100%}.value,.current{display:none}' +
           css +
           '@media(prefers-reduced-motion:reduce){.stage,figure .item{animation:none;transition:none}}',
         js: `

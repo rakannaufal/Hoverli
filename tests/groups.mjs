@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { context, launch } from './browser.mjs'
+import { centerResult, context, launch } from './browser.mjs'
 
 import { PAGE_SIZE } from '../src/lib/shared.ts'
 import { topics } from '../examples/topics.mjs'
 const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
-const rows = unpackIndex(JSON.parse(readFileSync('public' + config.indexFiles.id)), 'id')
+import { readIndex } from '../scripts/read-index.mjs'
+const rows = unpackIndex(readIndex(config.indexFiles.id), 'id')
+const cards = rows
 const browser = await launch()
 const checks = []
 const ids = (rows) => rows.map((row) => row.id).sort()
@@ -57,7 +59,7 @@ async function run(lang, width) {
   }
   try {
     await page.goto(gallery)
-    const ordered = rows.toSorted((a, b) => a.letter.localeCompare(b.letter))
+    const ordered = cards.toSorted((a, b) => a.letter.localeCompare(b.letter))
     const expected = ordered.slice(0, 40).map((r) => r.id)
     assert.deepEqual(await resultIds(), expected)
     assert.equal(await page.locator('.group-title').count(), new Set(expected.map((id) => id[0])).size)
@@ -201,7 +203,7 @@ async function run(lang, width) {
       () => history.state?.query === 'JavaScript' && history.state.sort === 'component',
     )
     const row = page.locator('a.result').nth(24)
-    await row.evaluate((item) => item.scrollIntoView({ block: 'center' }))
+    await centerResult(row)
     const selected = await row.getAttribute('data-id')
     const offsets = () => page.evaluate(() => [scrollY, document.querySelector('#results').scrollTop])
     const before = await offsets()
@@ -263,7 +265,7 @@ async function pages() {
       await page.selectOption('#sort', mode)
       await page.waitForFunction(() => document.querySelector('#results h2')?.id === 'group-0')
       const all = []
-      for (let n = 1; n <= Math.ceil(rows.length / PAGE_SIZE); n++) {
+      for (let n = 1; n <= Math.ceil(cards.length / PAGE_SIZE); n++) {
         if (n > 1) await page.tap('#pages [data-page="' + n + '"]')
         await page.waitForSelector('#pages [aria-current][data-page="' + n + '"]')
         const entries = await page.locator('.result-group').evaluateAll((groups) =>
@@ -290,10 +292,11 @@ async function pages() {
           all.push(...ids)
         }
       }
-      assert.deepEqual(all.sort(), ids(rows))
+      assert.deepEqual(all.sort(), ids(cards))
+      assert.equal(new Set(all).size, all.length)
       checks.push({ action: 'all pages of ' + mode, total: all.length, unique: new Set(all).size })
     }
-    const byCategory = rows.toSorted((a, b) => a.letter.localeCompare(b.letter))
+    const byCategory = cards.toSorted((a, b) => a.letter.localeCompare(b.letter))
     const boundary = byCategory[39].id
     await page.goto('/id/contoh/' + boundary)
     await page.tap('[data-step="1"]')

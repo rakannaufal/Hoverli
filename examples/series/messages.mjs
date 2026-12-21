@@ -20,7 +20,7 @@ export const messages = [
     aliases: 'chat history prepend scroll loading older messages',
     make: (t) => ({
       html: `<main><button id="go">${t('Muat pesan lama', 'Load earlier messages')}</button><p role="status">${t('Riwayat simulasi', 'Simulated history')}</p><ol start="4"></ol></main>`,
-      css: `body{display:block;overflow-anchor:none}main{max-width:23rem}ol{padding-left:1.8rem}li{background:white;padding:1rem;min-height:22svh;margin-bottom:.65rem;border-radius:.75rem}li:nth-child(odd){border-left:4px solid #1b59bb}p{margin-top:1rem;min-height:1.5rem}`,
+      css: `body{display:block;overflow-anchor:none}main{max-width:23rem}ol{padding-left:1.8rem}li{background:white;padding:1rem;min-height:22svh;margin-bottom:.65rem;border-radius:.75rem}li:nth-child(odd){border-left:4px solid var(--ink)}p{margin-top:1rem;min-height:1.5rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -73,7 +73,7 @@ window.addEventListener("scroll",()=>{if(scrollY<35)earlier()},{passive:true})`,
     aliases: 'pull to refresh elastic motion mobile loading',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><button id="go">${t('Tarik atau tekan', 'Pull or press')}</button></div><p role="status">${t('Dua pesan simulasi', 'Two sample messages')}</p><ol><li>${t('Sketsa siap', 'Sketch ready')}</li><li>${t('Foto diterima', 'Photo received')}</li></ol></main>`,
-      css: `body{align-items:start}main{max-width:22rem;margin-top:max(1rem,50svh - 11rem)}.stage{height:8.5rem;position:relative;text-align:center}.stage:after{content:"";position:absolute;top:5.2rem;left:0;width:100%;border-bottom:2px dashed #7793ac}button{position:relative;z-index:1;touch-action:none;user-select:none}button[aria-busy=true]{background:#46566b;cursor:progress}ol{margin:0}li{padding:.35rem}`,
+      css: `body{align-items:start}main{max-width:22rem;margin-top:max(1rem,50svh - 11rem)}.stage{height:8.5rem;position:relative;text-align:center}.stage:after{content:"";position:absolute;top:5.2rem;left:0;width:100%;border-bottom:2px dashed var(--ink)}button{position:relative;z-index:1;touch-action:none;user-select:none}button[aria-busy=true]{background:var(--ink);cursor:progress;color:white}ol{margin:0}li{padding:.35rem}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -144,7 +144,7 @@ reduce.onchange=()=>{if(reduce.matches&&origin==null)settle()}`,
     aliases: 'order pending receipt check loading avoid duplicate',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Pesanan demo · Tanpa transaksi', 'Demo order · No transaction')}</strong><code>DEMO-042</code><p role="status">${t('Belum dimulai.', 'Not started.')}</p><button id="go">${t('Mulai simulasi', 'Start simulation')}</button></main>`,
-      css: `main{max-width:23rem}code{padding:.85rem;background:#fff0cd;border-radius:.6rem;font-weight:700}p{min-height:3rem}`,
+      css: `main{max-width:23rem}code{font-family:var(--display);padding:.85rem;background:var(--canvas);border-radius:.6rem;font-weight:700}p{min-height:3rem}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));
@@ -196,7 +196,7 @@ go.onclick=async()=>{
     aliases: 'chat bubble retry message pending loading',
     make: (t) => ({
       html: `<main class="stack"><p>${t('Rapat jadi?', 'Still meeting?')}</p><article><b>${t('Ya, pukul dua.', 'Yes, at two.')}</b><small role="status">${t('Draf simulasi', 'Sample draft')}</small><button id="go">${t('Kirim contoh', 'Simulate send')}</button></article></main>`,
-      css: `main{max-width:24rem}p,article{width:fit-content;padding:1rem;border-radius:1rem;background:white}article{max-width:80%;min-width:min(14rem,100%);justify-self:end;background:#cce4ff;border-bottom-right-radius:0}small{display:block;margin:.5rem 0;min-height:2rem}button{width:100%}`,
+      css: `main{max-width:24rem}p,article{width:fit-content;padding:1rem;border-radius:1rem;background:white}article{max-width:80%;min-width:min(14rem,100%);justify-self:end;background:var(--line);border-bottom-right-radius:0}small{display:block;margin:.5rem 0;min-height:2rem}button{width:100%}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

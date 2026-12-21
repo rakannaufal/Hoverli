@@ -1,4 +1,6 @@
 import { PAGE_SIZE } from './shared'
+import { patternKey } from './pattern-key.mjs'
+export { patternKey }
 
 type Group = { key: string; start: number; count: number }
 export type Listing<T> = { items: T[]; groups: Group[] }

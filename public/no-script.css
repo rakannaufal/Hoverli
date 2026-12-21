@@ -21,7 +21,7 @@
   /* biome-ignore lint/complexity/noImportantStyles: Steps are the no-script alternative. */
   display: grid !important;
 }
-#detail noscript {
+#detail > noscript {
   display: grid;
   gap: 0.85rem;
   padding: 1rem 1.5rem 2rem;

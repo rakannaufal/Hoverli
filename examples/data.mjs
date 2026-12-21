@@ -1,5 +1,5 @@
 import { guide, button, start, stepNames } from './recipes.mjs'
-const list = `.results{list-style:none;padding:0;margin:0}.results li{border-top:1px solid #c6d4de;padding-block:.75rem}input[type=checkbox]{width:20px;margin:0}`
+const list = `.results{list-style:none;padding:0;margin:0}.results li{border-top:1px solid var(--line);padding-block:.75rem}input[type=checkbox]{width:20px;margin:0}`
 const names = ['Pinned Section', 'Parallax Scrolling', 'SVG Path Morph', 'Card Flip']
 const patterns = `<ul class="results">${names.map((n) => `<li>${n}</li>`).join('')}</ul><output>4 / 4</output>`
 const items = `const items=[...document.querySelectorAll("li")]
@@ -77,7 +77,7 @@ export const discovery = [
   ),
 ]
 const places = (t) => [t('Pantai', 'Beach'), t('Hutan', 'Forest'), t('Danau', 'Lake')]
-const table = `table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:.7rem .5rem;border-bottom:1px solid #c7d6df}`
+const table = `table{border-collapse:collapse}`
 export const data = [
   guide(
     'L01',
@@ -89,7 +89,7 @@ export const data = [
     'Jangan urutkan jam tanpa tanggal untuk jadwal lintas hari.|Include the date for overnight schedules.',
     'Kelompokkan berdasarkan waktu pagi dan sore.|Group morning and afternoon departures.',
     (t) => ({
-      html: `<main class="panel"><table><thead><tr><th>${t('Tujuan', 'Stop')}</th><th aria-sort="ascending"><button>${t('Waktu', 'Time')} <span>↑</span></button></th></tr></thead><tbody>${places(
+      html: `<main class="panel"><table><thead><tr><th scope="col">${t('Tujuan', 'Stop')}</th><th scope="col" aria-sort="ascending"><button>${t('Waktu', 'Time')} <span>↑</span></button></th></tr></thead><tbody>${places(
         t,
       )
         .map((n, i) => `<tr><td>${n}</td><td>${['07:15', '10:30', '14:05'][i]}</td></tr>`)
@@ -116,7 +116,7 @@ export const data = [
       )
         .map((n) => `<div>${n} <span></span><i></i></div>`)
         .join('')}<small>0 – 60 ${t('menit', 'minutes')}</small></main>`,
-      css: `span{float:right}i{display:block;border-radius:0 6px 6px 0;background:#117867;height:20px;margin-top:.4rem;transition:width .35s}`,
+      css: `span{float:right}i{display:block;border-radius:0 6px 6px 0;background:var(--ink);height:20px;margin-top:.4rem;transition:width .35s}`,
       js: `const mode=document.querySelector("select")
  function plot(){const values=[[8,16,12],[24,56,40]][mode.selectedIndex]
  document.querySelectorAll("i").forEach((bar,i)=>{bar.style.width=values[i]*100/60+"%";bar.previousElementSibling.textContent=values[i]+" ${t('mnt', 'min')}"})}
@@ -133,7 +133,7 @@ export const data = [
     'Jangan membuat semua baris memerlukan pembukaan untuk membaca status.|Keep important statuses outside the expanded area.',
     'Buka halaman detail per pesanan.|Open a separate order page.',
     (t) => ({
-      html: `<main class="panel"><table><thead><tr><th>${t('Pesanan', 'Order')}</th><th>Total</th></tr></thead><tbody>${[t('Poster', 'Poster'), t('Kartu pos', 'Postcard')].map((s, i) => `<tr><td><button class="soft" aria-expanded="false" aria-controls="r${i}">#0${i + 1} <span>+</span></button></td><td>Rp${i ? '15' : '32'}.000</td></tr><tr id="r${i}" hidden><td colspan="2">${s} × 1</td></tr>`).join('')}</tbody></table></main>`,
+      html: `<main class="panel"><table><thead><tr><th scope="col">${t('Pesanan', 'Order')}</th><th scope="col">Total</th></tr></thead><tbody>${[t('Poster', 'Poster'), t('Kartu pos', 'Postcard')].map((s, i) => `<tr><td><button class="soft" aria-expanded="false" aria-controls="r${i}">#0${i + 1} <span>+</span></button></td><td>Rp${i ? '15' : '32'}.000</td></tr><tr id="r${i}" hidden><td colspan="2">${s} × 1</td></tr>`).join('')}</tbody></table></main>`,
       css: table,
       js: `for(const b of document.querySelectorAll("button"))b.onclick=()=>{const row=document.getElementById(b.getAttribute("aria-controls"));row.hidden=!row.hidden;b.setAttribute("aria-expanded",String(!row.hidden));b.querySelector("span").textContent=row.hidden?"+":"−"}`,
     }),
@@ -172,7 +172,7 @@ export const flows = [
     'Sediakan contoh koleksi yang bisa dibuka.|Offer a sample collection.',
     (t) => ({
       html: `<main class="panel stack"><div aria-live="polite"><h2>${t('Belum ada koleksi', 'No collections yet')}</h2><p>${t('Simpan contoh ke dalam satu kelompok.', 'Group related examples together.')}</p></div><article hidden>${t('Koleksi pertama', 'First collection')} · 0</article>${button(t, t('Buat koleksi', 'New collection'))}</main>`,
-      css: `main{max-width:23rem}article{font-size:1.3rem;border-left:6px solid teal;padding:1rem}`,
+      css: `main{max-width:23rem}article{font-size:1.3rem;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:1rem}`,
       js: `${start}const empty=document.querySelector("div"),item=document.querySelector("article")
  go.onclick=()=>{empty.hidden=!empty.hidden;item.hidden=!empty.hidden;go.textContent=item.hidden?"${t('Buat koleksi', 'New collection')}":"${t('Kosongkan', 'Empty collection')}"}`,
     }),

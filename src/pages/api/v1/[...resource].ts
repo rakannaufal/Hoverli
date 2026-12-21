@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
-import { catalog, requestWindow } from '../../../lib/catalog'
+import { catalog, requestWindow, RATE_LIMIT } from '../../../lib/catalog'
+import { publicQuota } from '../../../server/public-services'
 import { gallery } from '../../../lib/data'
 import type { Locale } from '../../../lib/shared'
 
@@ -32,7 +33,13 @@ export const ALL: APIRoute = async ({ request, params, url, clientAddress }) => 
     if (status === 200) headers.set('Cache-Control', 'public, max-age=60')
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(body), { status, headers })
   }
-  const retry = rate(clientAddress)
+  let retry: number
+  try {
+    retry = await publicQuota(clientAddress, 'catalog', RATE_LIMIT, rate)
+  } catch {
+    headers.set('Retry-After', '15')
+    return send(503, { error: 'unavailable' })
+  }
   if (retry) {
     headers.set('Retry-After', String(retry))
     return send(429, { error: 'rate_limit' })

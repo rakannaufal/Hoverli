@@ -1,36 +1,13 @@
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
-}
+@import './tokens.css';
 * {
   box-sizing: border-box;
 }
 :root {
-  --ink: #101214;
-  --muted: #475a6b;
-  --accent: #095f92;
-  --accent-hover: #054369;
-  --line: #dbe4eb;
-  --canvas: #f6f9fb;
-  --selected: #e3f1fa;
-  --hover: #eef5fa;
-  --field-bg: #f3f6f8;
   --mast-height: calc(76px + env(safe-area-inset-top));
-  --display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --red: #9b241f;
-  --success: #0f6045;
   --page-width: 74rem;
-  --field-line: #778795;
-  --field-radius: 12px;
-  --button-line: #7c8995;
-  --button-text: #17232e;
-  --button-radius: 100px;
   --gutter: clamp(20px, 3.4vw, 60px);
   --panel-radius: 22px;
   --gap: clamp(10px, 1.6vw, 24px);
-  --shadow: 0 16px 40px -12px #153c5c33, 0 3px 9px #1732470d;
   font:
     100%/1.5 -apple-system,
     BlinkMacSystemFont,
@@ -209,12 +186,16 @@ summary {
   display: none;
 }
 .home,
-.reader :is(h1, h2),
-.reference :is(h1, h2),
-#gallery-title,
 .mast,
 .footer {
   font-family: var(--display);
+}
+h1,
+h2,
+#gallery-title {
+  font-family: var(--display);
+  font-feature-settings: var(--lipat);
+  word-spacing: 0.045em;
 }
 .home :is(h2, h3),
 .reader :is(h1, h2),
@@ -229,6 +210,10 @@ summary {
 .brand img {
   width: 100%;
   height: auto;
+}
+.mast > .brand {
+  -webkit-tap-highlight-color: transparent;
+  filter: none;
 }
 .main-nav {
   margin-inline: auto;
@@ -427,6 +412,8 @@ label.inline {
   transform: rotate(180deg);
 }
 .flyout {
+  display: grid;
+  gap: 0.25rem;
   position: absolute;
   top: calc(100% + 0.45rem);
   right: 0;
@@ -467,9 +454,12 @@ label.inline {
   font-size: inherit;
   color: inherit;
 }
+.flyout > a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  outline-offset: -3px;
+}
 .flyout > a:hover {
   background: var(--hover);
-  color: var(--accent);
 }
 .flyout span {
   font-variant-numeric: tabular-nums;
@@ -479,6 +469,9 @@ label.inline {
 .flyout > [aria-current] {
   background: var(--selected);
   color: var(--accent);
+}
+.flyout:has(> a:not([aria-current]):is(:hover, :focus-visible)) > [aria-current]:not(:hover) {
+  background: transparent;
 }
 .mobile-nav {
   display: none;
@@ -722,12 +715,13 @@ select {
       border-radius: 14px;
       box-shadow: var(--shadow);
       color: var(--ink);
-      padding: 0.375rem;
+      padding: 0.45rem;
       overscroll-behavior: contain;
     }
     option {
       min-height: 44px;
       padding: 0.55rem 0.75rem;
+      background-color: transparent;
       border-radius: 8px;
       font-size: 0.94rem;
       font-weight: 400;
@@ -735,15 +729,25 @@ select {
       overflow-wrap: anywhere;
       cursor: pointer;
     }
+    option + option {
+      margin-block-start: 0.25rem;
+    }
+    /* A checkmark identifies the value even as the highlight moves between rows. */
     option:checked {
-      background-color: var(--selected);
       color: var(--accent-hover);
       font-weight: 600;
     }
-    option:hover,
-    option:focus-visible {
+    option:enabled:hover,
+    select:not(:has(option:enabled:hover)) option:enabled:focus-visible {
       background-color: var(--hover);
+    }
+    option:enabled:focus-visible {
+      outline: 2px solid var(--accent);
       outline-offset: -3px;
+    }
+    option:disabled {
+      cursor: default;
+      color: var(--muted);
     }
     option::checkmark {
       order: 1;
@@ -863,7 +867,6 @@ html:has(dialog:modal) {
     animation: enter-page 270ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .dropdown[open] .flyout,
-  #finder:not([hidden]),
   #wide:popover-open,
   .viewer [role='tabpanel']:not([hidden]) {
     animation: reveal-panel 185ms ease-out;

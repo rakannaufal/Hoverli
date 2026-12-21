@@ -44,7 +44,7 @@ function chart(n, title, where, control, result, draw) {
         js: `const slider=document.querySelector("#position")
 const output=document.querySelector("output")
 const art=SVG().addTo(".stage").viewbox(0,0,360,180)
-const ink="#132332",blue="#0967a5",teal="#008475",gold="#e98745",grid="#cfdeea",ice="#96dbfb"
+const ink="#132033",blue="#095f92",teal="#1e76ac",gold="#5170af",grid="#dbe4eb",ice="#71bcff"
 ${helpers}
 function draw(p){
   art.clear();

@@ -1,5 +1,5 @@
 import { guide, button, start } from './recipes.mjs'
-const modal = `dialog{padding:1.5rem;border:0;border-radius:16px;color:var(--ink);max-width:calc(100% - 1rem)}dialog::backdrop{background:#0d1c3580}main{max-width:24rem}`
+const modal = `dialog{padding:1.5rem;background:white;border:1px solid var(--line);border-radius:16px;color:var(--ink);max-width:calc(100% - 1rem)}dialog::backdrop{background:#10121480}main{max-width:24rem}`
 const prompt = (t, text) => `<button class="soft">${text || t('Tutup', 'Close')}</button>`
 const open = `const dialog=document.querySelector("dialog")
  for(const button of dialog.querySelectorAll("button"))button.onclick=()=>dialog.close(button.value)
@@ -10,7 +10,7 @@ const open = `const dialog=document.querySelector("dialog")
   dialog.showModal()
  }`
 const layout = `main{width:min(100% - 2rem,25rem)}output{display:block}label{line-height:1.6}`
-const check = `input:is([type=radio],[type=checkbox]){width:20px;margin:0}fieldset{min-width:0;border:1px solid #809ab0;border-radius:12px}`
+const check = `input:is([type=radio],[type=checkbox]){width:20px;margin:0}fieldset{min-width:0;border:1px solid var(--line);border-radius:16px;background:white}`
 export const overlays = [
   guide(
     'I01',
@@ -41,7 +41,7 @@ export const overlays = [
             `<details name="chapter" ${i ? '' : 'open'}><summary>0${i + 1} · ${title}</summary><p>${text}</p></details>`,
         )
         .join('')}</main>`,
-      css: `summary{cursor:pointer;min-height:48px;padding-block:.75rem;font-weight:bold}details+details{border-top:1px solid #c6d4df}p{padding-bottom:1rem;color:#385973}`,
+      css: `summary{cursor:pointer;min-height:48px;padding-block:.75rem;font-weight:bold}details+details{border-top:1px solid var(--line)}p{padding-bottom:1rem;color:var(--ink)}`,
     }),
   ),
   guide(
@@ -55,7 +55,7 @@ export const overlays = [
     'Tampilkan opsi urungkan setelah perubahan.|Offer undo after the change.',
     (t) => ({
       html: `<main class="panel stack"><h2>${t('Ruang baca', 'Reading room')}</h2>${button(t, t('Ganti warna', 'Switch colors'))}<dialog aria-labelledby="heading"><h2 id="heading">${t('Terapkan warna baru?', 'Apply new colors?')}</h2><div class="row"><button class="soft" value="cancel">${t('Batal', 'Cancel')}</button><button value="yes">${t('Terapkan', 'Apply')}</button></div></dialog></main>`,
-      css: modal + `body.alt{background:#163956}.alt main{background:#f6deac}`,
+      css: modal + `body.alt{background:var(--ink)}.alt main{background:var(--canvas)}`,
       js: `${open}
  dialog.onclose=()=>{if(dialog.returnValue==="yes")document.body.classList.toggle("alt");dialog.returnValue=""}`,
     }),
@@ -70,12 +70,12 @@ export const overlays = [
     'Kontrol yang harus selalu dicapai perlu tetap di luar popover.|Keep persistent controls outside a popover.',
     'Tampilkan warna sebagai pilihan radio.|Show colors as radio choices.',
     (t) => ({
-      html: `<main class="panel stack"><h1>${t('Rimba', 'Canopy')}</h1><button popovertarget="palette">${t('Pilih tinta', 'Choose ink')}</button><div id="palette" popover><div class="row">${[t('Biru', 'Blue'), t('Hijau', 'Green'), t('Merah', 'Red')].map((n, i) => `<button style="background:${['#183f91', '#13644f', '#992035'][i]}">${n}</button>`).join('')}</div></div></main>`,
+      html: `<main class="panel stack"><h1><svg viewBox="0 0 320 100" role="img" aria-label="${t('Rimba', 'Canopy')}"><text x="160" y="76" text-anchor="middle" fill="#101214">${t('Rimba', 'Canopy')}</text></svg></h1><button popovertarget="palette">${t('Pilih tinta', 'Choose ink')}</button><div id="palette" popover><div class="row">${[t('Biru', 'Blue'), t('Hijau', 'Green'), t('Merah', 'Red')].map((n, i) => `<button><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="8" fill="${['#183f91', '#13644f', '#992035'][i]}"/></svg>${n}</button>`).join('')}</div></div></main>`,
       css:
         layout +
-        `h1{font:italic clamp(2rem,12vw,5rem) Georgia;margin:auto}#palette{max-width:90%;border:1px solid #92a9c1;box-shadow:0 12px 45px #24425744;padding:.75rem;border-radius:12px}`,
+        `h1{margin:0}text{font:700 80px var(--display)}#palette{background:white;max-width:90%;border:1px solid var(--line);padding:1rem;border-radius:var(--radius)}#palette button{display:flex;gap:.5rem;align-items:center}`,
       js: `const palette=document.querySelector("#palette")
- for(const b of palette.querySelectorAll("button"))b.onclick=()=>{document.querySelector("h1").style.color=b.style.backgroundColor;palette.hidePopover()}`,
+ for(const b of palette.querySelectorAll("button"))b.onclick=()=>{document.querySelector("text").setAttribute("fill",b.querySelector("circle").getAttribute("fill"));palette.hidePopover()}`,
     }),
   ),
   guide(
@@ -89,7 +89,7 @@ export const overlays = [
     'Beri label teks yang selalu terlihat.|Use an always-visible text label.',
     (t) => ({
       html: `<main><div><button id="go" aria-label="${t('Lihat ukuran', 'View size')}" aria-describedby="hint">↔</button><span id="hint" role="tooltip" hidden>${t('Lihat ukuran', 'View size')}</span></div><output></output></main>`,
-      css: `main{display:grid;place-items:center;gap:1rem}div{position:relative}button{font-size:1.6rem;background:white;color:#123e78}span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:100%;background:#103864;color:white;border-radius:8px;padding:.5rem}`,
+      css: `main{display:grid;place-items:center;gap:1rem}div{position:relative}button{font-size:1.6rem;background:white;color:var(--ink)}span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:100%;background:var(--ink);color:white;border-radius:8px;padding:.5rem}`,
       js: `${start}const group=go.parentElement,hint=document.querySelector("span")
  go.onfocus=group.onpointerenter=()=>hint.hidden=false
  group.onpointerleave=()=>{if(document.activeElement!==go)hint.hidden=true}
@@ -132,7 +132,7 @@ export const overlays = [
         html: `<main><button id="go" aria-label="${t('Perbesar', 'Enlarge')}"><img src="ridge.webp" alt="${label}"></button><p>${label}</p><dialog aria-label="${label}"><img src="ridge.webp" alt="${label}"><div class="row">${label} ${prompt(t)}</div></dialog></main>`,
         css:
           modal +
-          `main{display:grid;justify-items:center;gap:.6rem}#go{padding:0;overflow:hidden}#go img{width:160px;height:160px;object-fit:cover}dialog{background:#14273b;color:white;padding:.6rem}dialog img{max-height:66svh;object-fit:contain}dialog .row{padding-top:.5rem;justify-content:space-between}`,
+          `main{display:grid;justify-items:center;gap:.6rem}#go{padding:0;overflow:hidden}#go img{width:160px;height:160px;object-fit:cover}dialog{background:white;color:var(--ink);padding:1rem}dialog img{max-height:66svh;object-fit:contain}dialog .row{padding-top:.5rem;justify-content:space-between}`,
         js: open,
       }
     },
@@ -168,7 +168,7 @@ export const forms = [
       html: `<main class="panel stack"><fieldset class="row"><legend>${t('Periode', 'Period')}</legend>${[t('Hari', 'Day'), t('Pekan', 'Week'), t('Bulan', 'Month')].map((s, i) => `<label><input type="radio" name="period" value="${[18, 124, 506][i]}" ${i ? '' : 'checked'}><span>${s}</span></label>`).join('')}</fieldset><output>18</output>${t('pembaca', 'readers')}</main>`,
       css:
         layout +
-        `fieldset{border:0;min-width:0;padding:0}label{position:relative;cursor:pointer}span{display:block;padding:.7rem;background:#dae5f5;border-radius:8px}input{opacity:0;position:absolute;width:100%;margin:0}input:checked+span{background:#134ca0;color:white}input:focus-visible+span{outline:3px solid #144d9b;outline-offset:3px}output{font-size:2.4rem}`,
+        `fieldset{border:0;min-width:0;padding:0}label{position:relative;cursor:pointer}span{display:block;padding:.7rem;background:var(--line);border-radius:8px}input{opacity:0;position:absolute;width:100%;margin:0}input:checked+span{background:var(--ink);color:white}input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}output{font-size:2.4rem}`,
       js: `document.onchange=e=>document.querySelector("output").textContent=e.target.value`,
     }),
   ),

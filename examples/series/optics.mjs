@@ -206,7 +206,7 @@ export const opticsLab = lab(
     void main(){
       float t=5.7*p;
       vec3 n=normalize(normalV)*(gl_FrontFacing?1.:-1.);
-      vec3 albedo=vec3(.22,.79,.91),warm=vec3(.99,.58,.22);
+      vec3 albedo=vec3(.44,.74,1.),warm=vec3(.99,.58,.22);
       vec3 view=normalize(vec3(0.,0.,3.)-pos);
       vec3 light=normalize(vec3(.54,.58,.73));
       float diffuse=max(0.,dot(n,light));
@@ -218,7 +218,7 @@ export const opticsLab = lab(
     }\`
   })
   const mesh=new Studio.Mesh(gl,{geometry,program})
-  mesh.rotation.set(.46,-.41,.19)
+  mesh.rotation.set(${id === 'o44e' ? '-.26,.24' : '.46,-.41'},.19)
   scene=p=>{program.uniforms.p.value=p;renderer.render({scene:mesh,camera})}
   destroy=()=>{geometry.remove();program.remove()}
  }

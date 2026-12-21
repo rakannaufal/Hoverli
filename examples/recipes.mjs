@@ -36,7 +36,7 @@ export const button = (t, caption = t('Ulangi gerak', 'Play motion')) =>
   `<button id="go">${caption}</button>`
 export const start = `const go=document.querySelector("#go");`
 export const change = `const stage=document.querySelector(".stage");document.querySelector("#go").onclick=()=>stage.classList.toggle("active")`
-export const centered = `main{display:grid;justify-items:center;gap:1.3rem}.stage{width:100%;display:grid;place-items:center;min-height:170px}`
+export const centered = `main{display:grid;justify-items:center;gap:1rem}.stage{width:100%;display:grid;place-items:center;min-height:clamp(168px,min(58vw,100svh - 118px),256px);border-radius:var(--radius)}`
 export const art = ['valley.webp', 'ridge.webp']
 export const stepNames = (t) => [t('Mata air', 'Spring'), t('Lembah', 'Valley'), t('Muara', 'Estuary')]
 export const track = (t) =>

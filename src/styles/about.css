@@ -1,0 +1,617 @@
+.about {
+  container: about / inline-size;
+  --blue: #0865a9;
+  --space: clamp(3rem, 5.6vw, 5rem);
+  --inset: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  --settle: cubic-bezier(0.18, 0.8, 0.22, 1);
+  overflow-wrap: anywhere;
+
+  .intro,
+  .about-body {
+    width: min(100% - 2 * var(--inset), var(--page-width));
+    margin-inline: auto;
+  }
+  .intro,
+  .story,
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .intro {
+    grid-template-areas: '. artwork' 'copy artwork' 'counts artwork' '. artwork';
+    grid-template-rows: 1fr auto auto 1fr;
+    padding-block: var(--space);
+    border-bottom: 1px solid var(--line);
+  }
+  .introduction {
+    grid-area: copy;
+  }
+  .intro h1 {
+    font: 720 clamp(2.25rem, 4.8vw, 4.3rem) / 1.12 var(--display);
+    font-feature-settings: var(--lipat);
+    letter-spacing: -0.04em;
+    word-spacing: 0.05em;
+    color: #0a1d35;
+  }
+  .introduction p {
+    margin-top: 1.35rem;
+    max-width: 49ch;
+    font-size: clamp(1.06rem, 1.38vw, 1.25rem);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .landscape {
+    grid-area: artwork;
+    aspect-ratio: 1.44;
+    width: 100%;
+    position: relative;
+  }
+  .landscape svg {
+    position: absolute;
+  }
+  .landscape img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Keep the sun centered in the fourth panel at both crop ratios. */
+    object-position: 39% center;
+    clip-path: url('#valley-panels');
+  }
+
+  .stats {
+    grid-area: counts;
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.72fr;
+    margin: clamp(1.8rem, 2.8vw, 2.75rem) 0 0;
+    padding: clamp(1.4rem, 2vw, 2rem) 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font: 550 clamp(0.85rem, 1.1vw, 1rem) / 1.4 var(--display);
+    color: var(--muted);
+  }
+  .stats li {
+    min-width: 0;
+  }
+  .value {
+    font-feature-settings: var(--lipat);
+    position: relative;
+    color: var(--blue);
+    font-size: clamp(1.55rem, 3.1vw, 2.875rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.16;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.18em;
+  }
+  .value strong {
+    font-weight: inherit;
+  }
+  .value span {
+    position: absolute;
+    inset: 0;
+  }
+  /* The final value reserves its space and stays in the accessibility tree. */
+  .value:has(span:not(:empty)) strong {
+    opacity: 0;
+  }
+
+  .about-body {
+    margin-block: var(--space) 4rem;
+  }
+  h2,
+  h3 {
+    font-weight: 700;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 2.65vw, 2.45rem);
+    letter-spacing: -0.04em;
+  }
+  .story h2 {
+    margin-bottom: 1.35rem;
+  }
+  .story p {
+    max-width: 55ch;
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+  }
+  .story p + p {
+    margin-top: 0.7rem;
+  }
+  .story nav {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pick,
+  .resources a {
+    display: grid;
+    align-items: center;
+    gap: clamp(0.8rem, 1.6vw, 1.35rem);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    transition: background-color 180ms;
+  }
+  .pick {
+    grid-template-columns: 32% 1fr auto;
+    padding: 0.85rem;
+    margin-inline: max(-0.85rem, -14px);
+  }
+  .pick strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    font: 700 1.1rem/1.25 var(--display);
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .pick .card-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--field-bg);
+  }
+  .pick img {
+    width: 100%;
+    height: auto;
+  }
+  .pick video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  .pick video.playing {
+    opacity: 1;
+  }
+  .pick:is(:hover, :focus-visible),
+  .resources a:is(:hover, :focus-visible) {
+    background-color: var(--hover);
+  }
+  .pick:is(:hover, :focus-visible) strong,
+  .resources a:is(:hover, :focus-visible) h3 {
+    color: var(--blue);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-areas: 'lake title' 'lake steps';
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    margin-top: var(--space);
+    padding-block: var(--space);
+    border-block: 1px solid var(--line);
+  }
+  .principles h2 {
+    grid-area: title;
+    margin-bottom: 1.5rem;
+  }
+  .lesson {
+    grid-area: lake;
+    align-self: start;
+  }
+  .lake {
+    --split: var(--about-color, 56%);
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+    position: relative;
+    aspect-ratio: 1.6;
+    background: var(--selected);
+    user-select: none;
+  }
+  .lake img,
+  .lake input,
+  .invitation img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .lake img:first-child {
+    filter: grayscale(1);
+  }
+  .lake img + img {
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  }
+  .lake input {
+    margin: 0;
+    opacity: 0;
+    pointer-events: auto;
+    cursor: ew-resize;
+    touch-action: pan-y pinch-zoom;
+  }
+  .lake:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .divider {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(white, white) var(--split) center / 3px 100% no-repeat;
+  }
+  .divider span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    position: absolute;
+    top: 50%;
+    left: clamp(25px, var(--split), 100% - 25px);
+    translate: -50% -50%;
+    color: var(--ink);
+    border-radius: 50%;
+    background: white;
+    border: 1px solid var(--field-line);
+    box-shadow: var(--shadow);
+  }
+  .lake input[hidden] + .divider span {
+    display: none;
+  }
+  .lake input:is(:active, :focus-visible) + .divider span {
+    background: var(--blue);
+    color: white;
+    outline: 2px solid white;
+  }
+  .lesson figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: 1.1rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .lesson strong {
+    display: block;
+    font: 700 1.15rem/1.45 var(--display);
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .lesson .action {
+    padding-inline: 1rem;
+  }
+  .principles ol {
+    grid-area: steps;
+    align-self: start;
+    list-style: none;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .principles details {
+    --number-width: clamp(2.2rem, 3.3vw, 3.25rem);
+    border-top: 1px solid var(--line);
+  }
+  .principles summary {
+    display: grid;
+    grid-template-columns: var(--number-width) 1fr auto;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+    font: 680 clamp(1.08rem, 1.54vw, 1.38rem)/1.35 var(--display);
+    font-feature-settings: var(--lipat);
+    padding-block: 1.2rem;
+    letter-spacing: -0.03em;
+  }
+  .principles summary::-webkit-details-marker {
+    display: none;
+  }
+  .principles summary span {
+    font-feature-settings: normal;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .principles summary:is(:hover, :focus-visible),
+  .principles [open] summary,
+  .principles [open] summary span {
+    color: var(--blue);
+  }
+  /* Reserve the diagonal of the rotating 19px chevron within the row. */
+  .principles summary svg {
+    margin-inline-end: 5px;
+  }
+  .principles [open] summary svg {
+    transform: rotate(180deg);
+  }
+  .principles details > div {
+    margin: -0.4rem 1rem 1.25rem var(--number-width);
+    text-wrap: pretty;
+  }
+  .principles details a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--blue);
+    font: 650 0.92rem/1.5 var(--display);
+  }
+  .principles details a:hover {
+    color: var(--accent-hover);
+  }
+  .next {
+    margin-top: var(--space);
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.35;
+  }
+  .resources h2 {
+    margin-bottom: 1rem;
+  }
+  .resources a {
+    grid-template-columns: auto 1fr auto;
+    margin-inline: max(-0.75rem, -12px);
+    padding: 1.2rem min(0.75rem, 12px);
+    border-radius: 0;
+    color: var(--blue);
+  }
+  .resources a + a {
+    border-top: 1px solid var(--line);
+  }
+  .resources h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+    color: var(--ink);
+  }
+  .invitation {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--stage);
+    color: white;
+    padding: clamp(1.65rem, 3.3vw, 3.5rem);
+    border-radius: var(--panel-radius);
+  }
+  .invitation img {
+    z-index: -2;
+    object-position: 35% center;
+    transform: scaleX(-1);
+  }
+  .invitation::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, #0a1d35f5, #0a1d35bd 48%, #0a1d350a 93%);
+  }
+  .invitation h2 {
+    max-width: min(13ch, 65%);
+  }
+  .invitation p {
+    margin-block: 0.9rem 1.6rem;
+    max-width: min(28ch, 60%);
+    color: white;
+    text-wrap: pretty;
+  }
+  .invitation a {
+    min-height: 48px;
+    max-width: 100%;
+    gap: 0.65rem;
+    background: white;
+    color: var(--ink);
+    border-color: transparent;
+  }
+  #correction {
+    max-width: 32rem;
+    margin: 2.5rem auto 0;
+  }
+  #correction > summary {
+    display: flex;
+    width: fit-content;
+    margin: auto;
+    gap: 0.45rem;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--blue);
+    list-style: none;
+  }
+  #correction > summary:hover {
+    color: var(--accent-hover);
+  }
+  #correction > summary::-webkit-details-marker {
+    display: none;
+  }
+  #correction[open] > summary [data-icon='down'] {
+    transform: rotate(180deg);
+  }
+  #correction > p {
+    margin: 1rem 0;
+  }
+}
+
+@container about (width > 54rem) {
+  @media (height >= 38rem) {
+    .about .lesson {
+      position: sticky;
+      top: calc(var(--mast-height) + 1.5rem);
+    }
+  }
+}
+@container about (width <= 54rem) {
+  .about {
+    .intro,
+    .story,
+    .next {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1.75rem;
+    }
+    .intro,
+    .about-body {
+      max-width: 40rem;
+    }
+    .intro {
+      grid-template-areas: 'copy' 'artwork' 'counts';
+      grid-template-rows: auto;
+    }
+    .intro h1 {
+      font-size: clamp(2.1rem, 10.2vw, 3.4rem);
+    }
+    .introduction p {
+      margin-top: 1rem;
+    }
+    .landscape {
+      aspect-ratio: 1.65;
+    }
+    .landscape img {
+      object-position: 10% center;
+    }
+    .stats {
+      margin: 0;
+      padding: 0;
+      border-top: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      text-align: center;
+    }
+    .value {
+      font-size: clamp(1.6rem, 7.8vw, 2.6rem);
+    }
+    .principles {
+      grid-template-areas: 'title' 'lake' 'steps';
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lesson {
+      margin-bottom: 1.5rem;
+    }
+  }
+}
+@container about (width <= 38rem) {
+  .about {
+    .intro {
+      padding-block: 2.5rem;
+    }
+    .pick {
+      grid-template-columns: 1fr auto;
+      padding: 0.8rem 0.85rem 1rem;
+    }
+    .pick .card-media {
+      grid-column: 1 / -1;
+    }
+    .invitation {
+      padding-top: 8rem;
+    }
+    .invitation::before {
+      background: linear-gradient(#0a1d3500 1rem, #0a1d35bd 8rem, #0a1d35 16rem);
+    }
+    .invitation img {
+      height: 16rem;
+    }
+    .invitation h2 {
+      max-width: 14ch;
+    }
+    .invitation p {
+      max-width: 32ch;
+    }
+    .principles summary {
+      padding-block: 1rem;
+    }
+  }
+}
+@container about (width < 19rem) {
+  .about {
+    .stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      text-align: start;
+    }
+    .stats li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .value {
+      flex: none;
+      font-size: 1.25rem;
+    }
+    .resources a {
+      gap: 0.4rem;
+    }
+    .invitation {
+      padding-inline: 0.8rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about {
+    .landscape rect {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: about-unfold 760ms var(--settle) backwards;
+    }
+    .landscape rect:nth-child(2) {
+      animation-delay: 70ms;
+    }
+    .landscape rect:nth-child(3) {
+      animation-delay: 140ms;
+    }
+    .landscape rect:nth-child(4) {
+      animation-delay: 210ms;
+    }
+    .landscape rect:nth-child(5) {
+      animation-delay: 280ms;
+    }
+    .pick > svg,
+    .resources a > svg:last-child,
+    #correction > summary [data-icon='down'] {
+      transition: transform 220ms var(--settle);
+    }
+    :is(.pick, .resources a):is(:hover, :focus-visible) > svg:last-child {
+      transform: translateX(4px);
+    }
+    .invitation a:is(:hover, :focus-visible) svg {
+      transform: rotate(-12deg);
+    }
+    .invitation a svg {
+      transition: transform 200ms var(--settle);
+    }
+    .lake[data-seen]:not([data-used]) {
+      animation: about-reveal 1250ms var(--settle);
+    }
+    .divider span {
+      transition: scale 180ms var(--settle);
+    }
+    .lake input:hover + .divider span {
+      scale: 1.08;
+    }
+    .invitation img {
+      transition: scale 750ms var(--settle);
+    }
+    .invitation:is(:hover, :focus-within) img {
+      scale: 1.045;
+    }
+  }
+}
+@keyframes about-unfold {
+  from {
+    transform: scaleY(0.28);
+  }
+}
+@property --about-color {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 56%;
+}
+@keyframes about-reveal {
+  from {
+    --about-color: 18%;
+  }
+  48% {
+    --about-color: 73%;
+  }
+}

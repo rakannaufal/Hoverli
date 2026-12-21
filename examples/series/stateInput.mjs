@@ -20,7 +20,7 @@ export const stateInput = [
     aliases: 'async username validation debounce error loading',
     make: (t) => ({
       html: `<main class="panel stack"><label for="name">${t('Nama pengguna simulasi', 'Sample username')}</label><input id="name" maxlength="30" autocomplete="off" aria-describedby="hint"><p id="hint">${t('Coba dara atau putus.', 'Try dara or offline.')}</p><strong role="status">${t('Belum diperiksa', 'Unchecked')}</strong></main>`,
-      css: `main{max-width:22rem}p{font-size:.9rem}strong{min-height:3rem}#name[aria-invalid=true]{border-color:#af3221;border-width:2px}`,
+      css: `main{max-width:22rem}p{font-size:.9rem}strong{min-height:3rem}#name[aria-invalid=true]{border-color:var(--ink);border-width:2px}`,
       js: `const one = selector => document.querySelector(selector);
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

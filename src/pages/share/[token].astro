@@ -10,7 +10,7 @@ import {limit,privateHeaders,Problem} from '../../server/core'
 import Presentation from '../../components/Presentation.astro'
 export const prerender=false
 for(const [k,v] of privateHeaders())Astro.response.headers.set(k,v)
-Astro.response.headers.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+Astro.response.headers.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 let board=null
 try{
  if(enabled&&Astro.url.origin===origin&&Astro.request.headers.get('host')===new URL(origin).host){
@@ -34,6 +34,11 @@ const heading=board?.title||t('Presentasi tidak tersedia','Presentation unavaila
  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
  <meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
  <title>{pageTitle(heading)}</title>
+ {/* Astro inlines styles during development. This read-only page accepts external CSS only. */}
+ {import.meta.env.DEV && <>
+   <link rel="stylesheet" href="/src/styles/base.css?direct"/>
+   <link rel="stylesheet" href="/src/styles/presentation.css?direct"/>
+ </>}
  <SiteIcons/>
 </head>
 <body><div class="sheet">

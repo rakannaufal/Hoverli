@@ -21,8 +21,15 @@ if (origin.origin === demo.origin || origin.hostname === demo.hostname || local(
 export default defineConfig({
   site: origin.origin,
   trailingSlash: 'never',
-  adapter: node({ mode: 'standalone', staticHeaders: true, bodySizeLimit: 128 * 1024 }),
+  adapter: node({ mode: 'standalone', staticHeaders: true, bodySizeLimit: 384 * 1024 }),
   security: {
+    allowedDomains: [
+      {
+        protocol: origin.protocol.slice(0, -1),
+        hostname: origin.hostname,
+        port: origin.port || undefined,
+      },
+    ],
     csp: {
       directives: [
         "default-src 'none'",
@@ -41,7 +48,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   markdown: { syntaxHighlight: false },
   build: { format: 'directory', inlineStylesheets: 'never' },
-  server: { host: 'localhost', port: 4321 },
+  server: { host: origin.hostname, port: Number(origin.port || (local(origin) ? 4321 : 443)) },
   vite: {
     server: {
       strictPort: true,

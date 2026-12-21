@@ -32,7 +32,7 @@ const tracks = [
     'b104b',
     'Garis menjadi bidang|Stroke to fill',
     'Bidang dasar terisi setelah kontur selesai.|The base fills in after the outline is complete.',
-    'trim.e=keys([[0,0],[21,100]]);if(!i)shapes.push({ty:"fl",c:fixed([.08,.51,.74,1]),o:keys([[20,0],[47,95]]),r:1})',
+    'trim.e=keys([[0,0],[21,100]]);if(!i)shapes.push({ty:"fl",c:fixed([.035,.373,.573,1]),o:keys([[20,0],[47,95]]),r:1})',
   ],
   [
     'b138b',
@@ -101,7 +101,7 @@ export const animationData = lab(tracks, emblems, (id, [title, why, build], [nam
           '</main>',
         css:
           palette +
-          '.stage{background:var(--navy);padding:0;height:238px}.stage svg{display:block;position:absolute;inset:0;width:100%;height:100%}',
+          '.stage{background:var(--navy);padding:0;height:var(--scene-height)}.stage svg{display:block;position:absolute;inset:0;width:100%;height:100%}',
         js: `
 const paths=${JSON.stringify(paths)}
 const count=paths.length
@@ -116,7 +116,7 @@ function stroke(points,i){
  const trim={ty:'tm',s:fixed(0),e:fixed(100),o:fixed(0),m:1}
  const shapes=[
  {ty:'sh',ks:fixed({i:tangents(),o:tangents(),v:points,c:false})},
- {ty:'st',c:fixed(i?[1,.84,.41,1]:[.53,.94,.81,1]),o:fixed(100),w:fixed(5),lc:2,lj:2},
+ {ty:'st',c:fixed(i?[.89,.945,.98,1]:[.443,.737,1,1]),o:fixed(100),w:fixed(5),lc:2,lj:2},
  trim]
  const layer={ty:4,ind:i+1,ip:0,op:52,st:0,sr:1,ks,shapes}
  ${build}

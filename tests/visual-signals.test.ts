@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import sharp from 'sharp'
 import { appearance, movement, height, width, videoFrame } from '../src/lib/visual'
 import { segments } from '../src/lib/motion-review'
+import { referenceCandidates } from '../src/lib/reference-context'
 import { dimensions, picture, recording } from '../src/scripts/reference-media'
 import { comparisons } from '../src/lib/recognition'
 import source from '../examples/catalog.json'
@@ -20,6 +21,18 @@ function grid(heights: number[], gray = false) {
   return bytes
 }
 describe('local reference processing', () => {
+  it('uses component and trigger to distinguish the same motion and can decline a guess', () => {
+    const defaults = segments(500, ['horizontal', 'horizontal'])[0]?.patterns || []
+    expect(referenceCandidates('horizontal', defaults, '')).toEqual(['E11', 'D23', 'B06'])
+    expect(referenceCandidates('horizontal', defaults, 'type')).toEqual(['D23'])
+    expect(referenceCandidates('horizontal', defaults, 'scroll')).toEqual(['A29'])
+    expect(referenceCandidates('horizontal', defaults, 'photo')).toEqual(['E11', 'E01'])
+    expect(referenceCandidates('local', [], 'pointer')).toContain('O02')
+    expect(referenceCandidates('aligned', [], 'layout')).toContain('G06')
+    expect(referenceCandidates('plain', ['N01'], 'layout')).toEqual([])
+    expect(referenceCandidates('soft', ['N03'], 'photo')).toEqual([])
+    expect(referenceCandidates('still', ['D23'], 'type')).toEqual([])
+  })
   it('only suggests static patterns from color, contrast and layout', () => {
     expect(appearance(grid([]))).toBe('plain')
     expect(appearance(grid([32, 32, 32]))).toBe('aligned')

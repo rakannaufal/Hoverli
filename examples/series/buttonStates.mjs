@@ -21,7 +21,7 @@ export const buttonStates = [
     aliases: 'undo send fuse timer deadline batalkan pesan',
     make: (t) => ({
       html: `<main class="panel stack"><p class="muted">${t('Kotak keluar simulasi', 'Simulated outbox')}</p><blockquote>${t('Sampai jumpa di stasiun besok pagi.', 'See you at the station tomorrow morning.')}</blockquote><button id="go"><svg aria-hidden="true"><rect x="4" y="4" rx="22" pathLength="1"/></svg><span>${t('Kirim pesan uji', 'Send test message')}</span></button><p role="status">${t('Belum dikirim', 'Not sent')}</p></main>`,
-      css: `blockquote{font:1.4rem/1.45 Georgia,serif;margin:0 0 .65rem}button{position:relative;min-height:54px;border-radius:3rem}svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#99daf9;stroke-width:3px}rect{width:calc(100% - 8px);height:calc(100% - 8px);stroke-dasharray:1;stroke-dashoffset:1}p{margin:0;text-align:center}`,
+      css: `blockquote{font:500 1.4rem/1.45 var(--display);margin:0 0 .65rem}button{position:relative;min-height:54px;border-radius:3rem}svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3px}rect{width:calc(100% - 8px);height:calc(100% - 8px);stroke-dasharray:1;stroke-dashoffset:1}p{margin:0;text-align:center}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -72,7 +72,7 @@ window.onpagehide=()=>{clearTimeout(timer);trace?.cancel()}`,
     aliases: 'radio tool button press segmented exclusive tombol alat',
     make: (t) => ({
       html: `<main class="panel stack"><fieldset class="row"><legend>${t('Alat bentuk', 'Shape tool')}</legend><label><input type="radio" name="shape" value="0" checked><span>${t('Kotak', 'Box')}</span></label><label><input type="radio" name="shape" value="1"><span>${t('Bulat', 'Circle')}</span></label><label><input type="radio" name="shape" value="2"><span>${t('Segitiga', 'Triangle')}</span></label></fieldset><svg aria-hidden="true" viewBox="0 0 290 136"><rect x="95" y="18" width="100" height="100"/><circle cx="145" cy="68" r="52"/><path d="M145 12L205 118H85Z"/></svg></main>`,
-      css: `fieldset{border:0;margin:0;padding:0;min-width:0}legend{margin-bottom:1rem}label{position:relative}input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}span{display:grid;align-items:center;min-height:44px;padding:.5rem .76rem;background:#e3ecfa;border-radius:.5rem;box-shadow:0 4px #9cbbdc;transition:translate .14s,box-shadow .14s}input:focus-visible+span{outline:3px solid #075fac;outline-offset:4px}input:checked+span{translate:0 4px;background:#173b61;color:white;box-shadow:0 0 #9cbbdc;text-decoration:underline;text-underline-offset:.2em}svg{fill:#1159cc;background:#f1f5fb;margin-top:.65rem;border-radius:.45rem}svg>*{display:none}.active{display:block;animation:place .18s ease-out}@keyframes place{from{translate:0 -4px}}`,
+      css: `fieldset{border:0;margin:0;padding:0;min-width:0}legend{margin-bottom:1rem}label{position:relative}input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}span{display:grid;align-items:center;min-height:44px;padding:.5rem .76rem;background:var(--canvas);border-radius:.5rem;box-shadow:0 4px var(--line);transition:translate .14s,box-shadow .14s}input:focus-visible+span{outline:3px solid var(--ink);outline-offset:4px}input:checked+span{translate:0 4px;background:var(--ink);color:white;box-shadow:0 0 var(--line);text-decoration:underline;text-underline-offset:.2em}svg{fill:var(--ink);background:var(--canvas);margin-top:.65rem;border-radius:.45rem}svg>*{display:none}.active{display:block;animation:place .18s ease-out}@keyframes place{from{translate:0 -4px}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const shapes=all("svg > *")
@@ -103,7 +103,7 @@ select()`,
     aliases: 'batch partial success retry invitations undangan gagal sebagian',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Undangan simulasi', 'Mock invitations')}</h1><p>Ari · Dita · Rio</p><div class="row"><button id="go">${t('Kirim tiga undangan', 'Send three invites')}</button><button id="view" class="soft" hidden aria-expanded="false" aria-controls="receipts">${t('Lihat hasil', 'See receipts')}</button></div><p role="status"></p><ol id="receipts" hidden></ol></main>`,
-      css: `h1{font-size:1.45rem}p{margin:0}ol{margin:0;padding-left:1.25rem;font-variant-numeric:tabular-nums}li{padding:.4rem 0}#view:not([hidden]),li{animation:split .28s ease-out}@keyframes split{from{translate:.6rem 0}}button[aria-disabled=true]{cursor:wait;background:#3f5667}`,
+      css: `h1{font-size:1.45rem}p{margin:0}ol{margin:0;padding-left:1.25rem;font-variant-numeric:tabular-nums}li{padding:.4rem 0}#view:not([hidden]),li{animation:split .28s ease-out}@keyframes split{from{translate:.6rem 0}}button[aria-disabled=true]{cursor:wait;background:var(--ink);color:white}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -167,7 +167,7 @@ go.onclick=async()=>{
     aliases: 'resend cooldown OTP countdown timer kirim ulang',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Verifikasi simulasi', 'Simulated verification')}</h1><button id="go">${t('Kirim kode uji', 'Send test code')}</button><p role="status">${t('Tidak ada email yang dikirim.', 'No email is sent.')}</p></main>`,
-      css: `main{text-align:center}h1{font-size:1.35rem}button{width:min(100%,15rem);justify-self:center;min-height:3.5rem;font-variant-numeric:tabular-nums;border-radius:2rem}button[aria-disabled=true]{background:#e4eef8;color:#17365b;cursor:wait}p{font-size:.93rem}`,
+      css: `main{text-align:center}h1{font-size:1.35rem}button{width:min(100%,15rem);justify-self:center;min-height:3.5rem;font-variant-numeric:tabular-nums;border-radius:2rem}button[aria-disabled=true]{background:var(--canvas);color:var(--ink);cursor:wait}p{font-size:.93rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -217,7 +217,7 @@ window.onpagehide=()=>clearTimeout(timer)`,
     aliases: 'popover arrow anchor notch menu view chooser takik',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><div class="anchor"><button id="go" aria-controls="views" aria-expanded="false">${t('Daftar', 'List')}</button><div id="views" hidden><button>${t('Daftar', 'List')}</button><button>${t('Kisi', 'Grid')}</button></div></div></div><label for="position">${t('Posisi tombol', 'Button position')}</label><input type="range" id="position" value="15"></main>`,
-      css: `.stage{position:relative;min-height:21rem;border-radius:1rem;background:#dbe6f6}.anchor{position:absolute;top:20%;left:50%;translate:-50% -50%}#go{position:relative;min-width:7.2rem}#go[aria-expanded=true]:after{content:"";position:absolute;left:calc(50% - 10px);bottom:-9px;width:20px;height:10px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}.above #go[aria-expanded=true]:after{top:-9px;bottom:auto;rotate:180deg}#views{position:absolute;width:10rem;background:#fff;border-radius:.9rem;left:50%;translate:-50% 0;top:calc(100% + 16px);padding:.45rem;box-shadow:0 .6rem 1rem #2c466624;animation:open .2s ease-out}#views button{width:100%;background:#fff;color:var(--ink);text-align:left}#views button:hover,#views button[aria-pressed=true]{background:#dfebfd}.above #views{top:auto;bottom:calc(100% + 16px)}input{width:100%;margin:0}@keyframes open{from{scale:.96}}`,
+      css: `.stage{position:relative;min-height:21rem;border-radius:1rem;background:var(--line)}.anchor{position:absolute;top:20%;left:50%;translate:-50% -50%}#go{position:relative;min-width:7.2rem}#go[aria-expanded=true]:after{content:"";position:absolute;left:calc(50% - 10px);bottom:-9px;width:20px;height:10px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}.above #go[aria-expanded=true]:after{top:-9px;bottom:auto;rotate:180deg}#views{position:absolute;width:10rem;background:#fff;border-radius:.9rem;left:50%;translate:-50% 0;top:calc(100% + 16px);padding:.45rem;box-shadow:0 .6rem 1rem #10121424;animation:open .2s ease-out}#views button{width:100%;background:#fff;color:var(--ink);text-align:left}#views button:hover,#views button[aria-pressed=true]{background:var(--canvas)}.above #views{top:auto;bottom:calc(100% + 16px)}input{width:100%;margin:0}@keyframes open{from{scale:.96}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");

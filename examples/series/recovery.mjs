@@ -60,7 +60,7 @@ go.onclick=()=>{
     aliases: 'abort cancel before commit pending confirm loading',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Simulasi penerbitan · Tanpa pengiriman', 'Publishing simulation · No delivery')}</p><strong role="status">${t('Siap', 'Ready')}</strong><button id="go">${t('Mulai simulasi', 'Start simulation')}</button></main>`,
-      css: `strong{border-left:4px solid #17499f;padding:.75rem;background:#e7eefb}button.cancel{background:#8a351b}`,
+      css: `strong{border-left:4px solid var(--ink);padding:.75rem;background:var(--canvas)}button.cancel{background:var(--ink);color:white}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));
@@ -116,7 +116,7 @@ go.onclick=async()=>{
     aliases: 'upload resume chunks retry progress loading',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Enam potongan simulasi', 'Six simulated chunks')}</strong><ol><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ol><p role="status">0 / 6</p><button id="go">${t('Unggah', 'Upload')}</button></main>`,
-      css: `ol{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin:0;list-style:none;padding:0}li{text-align:center;padding:.7rem .35rem;background:#e4edf7;border-radius:.5rem}li.done{background:#c4efdb;color:#0a4f3a}.missing{background:#ffddbf;color:#7c2713}`,
+      css: `ol{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin:0;list-style:none;padding:0}li{text-align:center;padding:.7rem .35rem;background:var(--canvas);border-radius:.5rem}li.done{background:var(--line);color:var(--ink)}.missing{background:var(--line);color:var(--ink)}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -164,7 +164,7 @@ go.onclick=async()=>{
     aliases: 'offline sync outbox drain loading retry queue',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go" class="soft">${t('Tambah draf contoh', 'Queue sample draft')}</button><button id="connection" aria-pressed="false">${t('Koneksi simulasi', 'Simulated connection')}</button><p role="status">${t('Luring', 'Offline')}</p><ol></ol></main>`,
-      css: `main{max-width:22rem}ol{margin:0;padding-left:1.6rem}li{padding:.35rem}button[aria-pressed=true]{background:#175d55;text-decoration:underline}`,
+      css: `main{max-width:22rem}ol{margin:0;padding-left:1.6rem}li{padding:.35rem}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -221,7 +221,7 @@ go.click()`,
     aliases: 'manual sync conflict offline version merge loading',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Konflik versi · Simulasi', 'Version conflict · Simulation')}</strong><button class="soft">${t('Lokal', 'Local')} · 09.30</button><button class="soft">Server · 10.00</button><button>${t('Simpan keduanya', 'Keep both')}</button><p role="status">${t('Sinkronisasi ditahan.', 'Sync on hold.')}</p></main>`,
-      css: `main{max-width:22rem}button[aria-pressed=true]{outline-offset:3px;text-decoration:underline;border-left:5px solid #236dc6}p{min-height:3rem}`,
+      css: `main{max-width:22rem}button[aria-pressed=true]{outline-offset:3px;text-decoration:underline;border-left:5px solid var(--ink)}p{min-height:3rem}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

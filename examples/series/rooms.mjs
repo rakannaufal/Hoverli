@@ -118,7 +118,7 @@ const assembly = [
     'Cahaya bidang|Area light',
     'Lebar|Width',
     'Lima sampel sumber memperlebar sebaran cahaya.|Five samples widen the light distribution.',
-    'area=p*8;ambient=-.1',
+    'area=.8+p*8;ambient=-.26;fit=.84',
   ],
   [
     'o59b',
@@ -193,6 +193,23 @@ const framing = [
     'stereo=1.2+p*6',
   ],
 ]
+// Five equal samples represent a panel of constant total power. Keep their
+// footprint visible above the model so the light width reads at card size.
+const panelLight = `for(let j=-2;j<=2;j++){
+        const dx=x-j*area*.25
+        light+=4.2/(1+.55*dx*dx+.1*(y-5)**2+.18*z*z)
+      }`
+const panelPreview = `
+  oy+=14
+  const half=area*16
+  ctx.lineWidth=1.8
+  ctx.strokeStyle='#f6cc82'
+  ctx.beginPath();ctx.moveTo(210-half,13);ctx.lineTo(210+half,13);ctx.stroke()
+  for(let i=-2;i<=2;i++){
+   const x=210+half*i/2
+   ctx.fillStyle='#fff1cd';ctx.beginPath();ctx.arc(x,13,3.5,0,Math.PI*2);ctx.fill()
+  }
+  ctx.lineWidth=1`
 function renderRoom(engine) {
   const babylon = engine === 'babylon'
   return (id, [title, control, why, setup], [name, where, plan]) =>
@@ -248,10 +265,10 @@ function renderRoom(engine) {
       const poly=slice(slice(points.map(k=>corners[k]),1,cut),-1,cut).map(project)
       if(poly.length<3)continue
       let light=0
-      for(let j=-2;j<=2;j++)light+=1/Math.hypot(2,x+j*area*.45,y-4,z)
+      ${id.startsWith('o35') ? panelLight : 'for(let j=-2;j<=2;j++)light+=1/Math.hypot(2,x+j*area*.45,y-4,z)'}
       const depth=poly.reduce((n,v)=>n+v[2],0)/poly.length
-      const l=31+[9,22,3,32,13,4][side]+ambient*42+light*9
-      const color=highlight&&choice===index?'#ff996f':'hsl('+(202-index%4*9)+' 69% '+l+'%)'
+      const l=31+[9,22,3,32,13,4][side]+ambient*42+${id.startsWith('o35') ? 'Math.min(38,light*4.25)' : 'light*9'}
+      const color=highlight&&choice===index?'#89aaff':'hsl('+(217-index%4*6)+' 69% '+l+'%)'
       polygons.push({poly,depth,color})
     }
   }
@@ -264,7 +281,7 @@ function renderRoom(engine) {
     oy-=scale*(Math.min(...y)+Math.max(...y))/2
   }
   ctx.setTransform(2,0,0,2,0,0)
-  ctx.clearRect(0,0,420,224)
+  ctx.clearRect(0,0,420,224)${id.startsWith('o35') ? panelPreview : ''}
   for(const {poly,depth,color} of polygons.sort((a,b)=>b.depth-a.depth)){
    ctx.globalAlpha=fog(depth)
    for(const eye of stereo?[-1,1]:[0]){
@@ -281,15 +298,15 @@ function renderRoom(engine) {
   if(annotate||badge){
     const i=badge?parts.length-1:choice,[x,y]=project(parts[i])
     const tx=ox+scale*x,ty=oy+scale*y
-    ctx.strokeStyle='#ffdb7b';ctx.fillStyle='#ffdb7b'
+    ctx.strokeStyle='#e3f1fa';ctx.fillStyle='#e3f1fa'
     ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(annotate?361:tx,annotate?34:ty-18);ctx.stroke()
-    ctx.font='bold 18px system-ui'
+    ctx.font='bold 18px "Plus Jakarta Sans", sans-serif'
     ctx.fillText('#'+(i+1),annotate?352:tx-12,annotate?30:ty-20)
   }
   if(axis){
     const [x,y]=project(center)
-    ctx.fillStyle='#8aefcd';ctx.fillRect(354+x,22+y,38,36)
-    ctx.fillStyle='#132332';ctx.font='bold 16px system-ui';ctx.fillText(['+Z','−X','−Z','+X'][Math.round(3*p)],360,46)
+    ctx.fillStyle='#a8e6ff';ctx.fillRect(354+x,22+y,38,36)
+    ctx.fillStyle='#132033';ctx.font='bold 16px "Plus Jakarta Sans", sans-serif';ctx.fillText(['+Z','−X','−Z','+X'][Math.round(3*p)],360,46)
   }
  }
  `,

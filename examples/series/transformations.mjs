@@ -151,7 +151,7 @@ const motif=new Path2D('${path}')
 function render(p){
  ctx.resetTransform()
  ctx.clearRect(0,0,720,360)
- const colors=['#80cffc','#ffda79','#8aefcd','#ff936f']
+ const colors=['#80cffc','#e3f1fa','#a8e6ff','#89aaff']
  for(let i=0;i<${count};i++){
    const parent=new Studio.Matrix()
    const t=i*Math.PI*2/${count}
@@ -164,7 +164,7 @@ function render(p){
    ctx.setTransform(a*2,b*2,c*2,d*2,tx*2,ty*2)
    ctx.fillStyle=colors[i%4]
    ctx.fill(motif,'evenodd')
-   ctx.strokeStyle='#132332'
+   ctx.strokeStyle='#132033'
    ctx.lineWidth=1.6
    ctx.stroke(motif)
  }

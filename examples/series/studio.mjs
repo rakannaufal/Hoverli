@@ -1,12 +1,12 @@
 import { study } from './study.mjs'
 export const pick = (t, line) => t(...line.split('|'))
-export const palette = `main{--navy:#132332;--sea:#0967a5;--sky:#96dbfb;--aqua:#8aefcd;--coral:#ff936f;--butter:#ffda79;--soft:#e2eff8;display:grid;justify-items:center;gap:1rem;width:min(100% - 2rem,30rem)}
-.stage{width:100%;position:relative;min-width:0;isolation:isolate;overflow:clip;border-radius:var(--radius);display:grid;place-items:center;min-height:clamp(176px,58vw,238px);background:var(--paper);padding:1.25rem}
+export const palette = `main{--navy:var(--stage);--sea:var(--accent);--sky:var(--line);--aqua:var(--paper);--coral:#dbe4eb99;--butter:var(--canvas);--soft:var(--hover);--scene-height:clamp(168px,min(58vw,100svh - 118px),256px);display:grid;justify-items:center;gap:1rem}
+.stage{width:100%;position:relative;min-width:0;isolation:isolate;overflow:clip;border-radius:var(--radius);display:grid;place-items:center;min-height:var(--scene-height);background:var(--paper);outline:1px solid var(--line);outline-offset:-1px;padding:1.25rem}
 .stage>*{min-width:0;max-width:100%}
 .stage svg{overflow:visible}
 .stage img{width:100%;height:100%;object-fit:cover}
-.stage strong{font-weight:700;letter-spacing:-.03em;line-height:1.16}
-.stage small{display:block;font-size:.82rem;font-weight:550;line-height:1.4}
+.stage strong{font-weight:700;letter-spacing:-.03em;line-height:1.18}
+.stage small{display:block;font-size:.86rem;font-weight:600;line-height:1.4}
 .stage p{margin:0}
 .stage .tile{background:var(--navy);color:white;padding:.85rem 1.25rem;border-radius:var(--field);font-weight:600}
 .stage .stripe{height:10px;border-radius:20px;background:var(--soft)}
@@ -14,9 +14,10 @@ export const palette = `main{--navy:#132332;--sea:#0967a5;--sky:#96dbfb;--aqua:#
 .stage .disc{border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
 .stage .big{font-size:clamp(1.5rem,7.5vw,2.35rem);font-weight:720;letter-spacing:-.035em;line-height:1.13}
 #go{justify-self:center}
-main>label{width:min(100%,23rem);font-size:.94rem}
-main>label input{display:block;width:100%}
-main>label output{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+main>small{font-size:.875rem;color:var(--muted);text-align:center}
+main>label,main>.scrubber{width:100%;font-size:.94rem;line-height:22px;letter-spacing:-.015em}
+.scrubber>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.scrubber label{overflow-wrap:anywhere}main>label input,main>.scrubber input{display:block;width:100%}
+main>label output,main>.scrubber output{float:right;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
 `
 export function specimen({
   id,

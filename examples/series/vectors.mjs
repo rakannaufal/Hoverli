@@ -33,7 +33,7 @@ export function vector(id, title, where, result, source, component = 'path', ful
         js: `const slider=document.querySelector('#position')
 const output=document.querySelector('output')
 const art=SVG().addTo('.stage').viewbox(0,0,360,180)
-const ink='#132332',sea='#0967a5',sky='#96dbfb',mint='#8aefcd',gold='#ffda79',red='#ff936f'
+const ink='#132033',sea='#095f92',sky='#71bcff',mint='#a8e6ff',gold='#e3f1fa',red='#89aaff'
 const stroke=(width=6,color=mint)=>({color,width,linecap:'round',linejoin:'round'})
 const {sin,cos,PI}=Math
 const list=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))

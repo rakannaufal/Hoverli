@@ -1,8 +1,10 @@
+import { voucherField } from './voucher'
 import { el, all, node, t, lang } from './dom'
 import { routes, other } from '../lib/shared'
 import { siteName } from '../lib/brand.mjs'
 import {
   duration,
+  plans,
   cadence,
   money,
   moment,
@@ -14,7 +16,8 @@ import {
   type Membership,
   type Payment,
 } from '../lib/pro'
-import { api, message, withIntent, destination, accountPath, onSessionChange } from './service'
+import { api, message, withIntent, destination, onSessionChange } from './service'
+import { startDemo } from './payment-demo'
 
 const u = routes(lang),
   alt = routes(other(lang)),
@@ -31,6 +34,7 @@ const params = new URLSearchParams(location.search)
 let method = params.get('method') as Method | null
 let renewal = params.get('renewal') as Renewal | null
 let offer: Quote, payment: Payment, sub: Membership
+let stopDemo: (() => void) | undefined
 let busy = false,
   requestKey = crypto.randomUUID(),
   timer = 0,
@@ -41,18 +45,46 @@ const stamp = (date: string | null) => moment(date, lang)
 const statusPath = (id: string) => withIntent(u.status, { ...pick, order: id })
 const manage = withIntent(u.account, pick) + '#subscription'
 const revise = withIntent(u.pro, pick) + '#plans'
+const defaultMode = el('#payment-mode').textContent
+const isLive = (provider: string) => provider === 'doku-live' || provider === 'xendit-live'
+const gateway = (provider: string) => (provider.startsWith('doku-') ? 'DOKU' : 'Xendit')
+// A missing checkout response enters review before DOKU allows the first status lookup.
+const canRecheck = (order: Payment) =>
+  order.status === 'pending' || (order.status === 'review' && order.provider.startsWith('doku-'))
+function displayMode(provider: string) {
+  const live = isLive(provider)
+  const name = gateway(provider)
+  el('#zero-charge').hidden = live
+  el('#payment-mode').textContent = live
+    ? t(
+        `Bayar satu kali melalui ${name}. Masukkan data pembayaran hanya di halaman ${name}.`,
+        `Pay once through ${name}. Enter payment details only on the ${name} checkout page.`,
+      )
+    : provider === 'xendit-test' || provider === 'doku-test'
+      ? t(
+          `Uji ${name}. Gunakan data uji saja. Tidak ada tagihan nyata.`,
+          `${name} test mode. Use test details only. No real charges.`,
+        )
+      : t(
+          'Simulasi lokal. Tidak ada uang yang berpindah. Jangan masukkan data kartu atau rekening.',
+          'Local simulation. No money changes hands. Never enter card or bank details.',
+        )
+}
 el<HTMLAnchorElement>('#manage').href = manage
+el<HTMLAnchorElement>('#leave-payment').href = checkout ? revise : manage
 redirect.href = withIntent(u.login, intent)
 url.href = withIntent(checkout ? alt.checkout : alt.status, intent)
 
 function showGuard(title: string, body: string, href: string, label: string) {
   purchase.hidden = true
-  guard.hidden = false
+  guard.removeAttribute('data-preview')
+  if (checkout) el('#terms-preview').hidden = true
   el('#guard-title').textContent = title
   el('#guard-reason').textContent = body
   const link = el<HTMLAnchorElement>('#proceed')
   link.href = href
   link.textContent = label
+  guard.hidden = false
 }
 
 async function work(fn: () => Promise<void>, background = false) {
@@ -68,6 +100,12 @@ async function work(fn: () => Promise<void>, background = false) {
     await fn()
   } catch (error) {
     const code = error instanceof Error ? error.message : ''
+    if (!checkout) {
+      const pay = el<HTMLAnchorElement>('#pay-provider')
+      pay.hidden = true
+      pay.removeAttribute('href')
+      el('#void').hidden = true
+    }
     if (code === 'session' || code === 'changed' || code === 'missing') purchase.hidden = true
     if (code === 'session') window.dispatchEvent(new Event('identitychange'))
     guard.hidden = true
@@ -90,7 +128,7 @@ async function work(fn: () => Promise<void>, background = false) {
       !document.hidden &&
       issue.hidden &&
       payment &&
-      ['pending', 'retrying'].includes(payment.status) &&
+      (canRecheck(payment) || payment.status === 'retrying') &&
       checks < 5
     ) {
       timer = window.setTimeout(
@@ -106,7 +144,10 @@ async function work(fn: () => Promise<void>, background = false) {
 function summary(plan: Quote | Payment, start: string, end: string) {
   el('#plan').textContent = 'Pro · ' + duration(plan.months, lang)
   el('#period').textContent = stamp(start) + '\n' + t('sampai ', 'until ') + stamp(end)
-  el('#price').textContent = price(plan.amount)
+  const discount = plan.discount || 0
+  el('#price').textContent = price(plan.amount + discount)
+  el('#discount-caption').hidden = el('#discount').hidden = !discount
+  el('#discount').textContent = price(-discount)
   el('#tax').textContent = price('tax' in plan ? plan.tax : 0)
   el('#fee').textContent = price('fee' in plan ? plan.fee : 0)
   el('#total').textContent = price(plan.amount + ('tax' in plan ? plan.tax + plan.fee : 0))
@@ -199,19 +240,71 @@ function chooseMethod(value: Method | null, preferred: Renewal | null = null) {
   )
   review()
 }
+function requestQuote(months: Quote['months'], code?: string) {
+  return code
+    ? api<Quote>('billing/quote', 'POST', { months, voucher: code })
+    : api<Quote>('billing/quote?months=' + months)
+}
+const voucher = checkout
+  ? voucherField('#voucher', async (code) => {
+      if (busy || uncertain) throw Error('billing')
+      const submit = el<HTMLButtonElement>('#submit')
+      submit.disabled = true
+      const current = offer
+      try {
+        const next = await requestQuote(current.months, code)
+        if (current !== offer || purchase.hidden || busy) throw Error('changed')
+        offer = next
+        drawQuote()
+        return next.discount || 0
+      } finally {
+        submit.disabled = false
+      }
+    })
+  : null
+function markTerm() {
+  const picker = el('#account-plan')
+  el('fieldset', picker).hidden = offer.extending
+  for (const radio of all<HTMLInputElement>('input', picker))
+    radio.checked = Number(radio.value) === offer.months
+  all('.term-track i', picker).forEach((mark, i) => {
+    mark.classList.toggle('filled', i < offer.months)
+  })
+}
 function drawQuote() {
+  markTerm()
+  el('#voucher').hidden = offer.extending
+  voucher?.display(offer.discount || 0)
+  if (offer.voucher) method = 'single'
+  displayMode(offer.provider)
   summary(offer, offer.startsAt, offer.endsAt)
-  el('#submit').textContent = t('Simulasikan pembayaran ', 'Simulate payment of ') + price(offer.amount)
+  el('#submit').textContent =
+    (offer.provider === 'local'
+      ? t('Simulasikan pembayaran ', 'Simulate payment of ')
+      : t('Buat pesanan ', 'Place order for ')) + price(offer.amount)
+  el('#total-consent').textContent = isLive(offer.provider)
+    ? t(
+        'Saya menyetujui syarat penggunaan dan total pembayaran ini.',
+        'I accept the terms of use and this payment total.',
+      )
+    : t(
+        'Saya menyetujui syarat penggunaan dan total pembayaran simulasi ini.',
+        'I accept the terms of use and this simulated total.',
+      )
   el('#timing').textContent =
     t(
       'Perkiraan jika dibayar sekarang. Tanggal mengikuti waktu pelunasan. Harga ini berlaku hingga ',
       'Estimate for payment now. Dates depend on confirmation time. This quote expires at ',
     ) +
     stamp(new Date(offer.validUntil).toISOString()) +
-    '.'
+    (offer.voucher
+      ? t(
+          '. Kuota ditahan saat pesanan dibuat. Beli lagi setelah masa aktif berakhir.',
+          '. A spot is reserved when the order is created. Buy again after access ends.',
+        )
+      : '.')
   const change = el<HTMLAnchorElement>('#revise')
   change.hidden = offer.extending
-  change.href = revise
   const methods = Object.keys(offer.methods) as Method[]
   if (!methods.length)
     return showGuard(
@@ -246,6 +339,7 @@ async function submit() {
   const data = {
     requestKey,
     offer: offer.offer,
+    voucher: offer.voucher,
     terms: offer.terms,
     version: offer.version,
     validUntil: offer.validUntil,
@@ -262,7 +356,10 @@ async function submit() {
     location.assign(statusPath(result.orderId))
   } catch (error) {
     purchase.hidden = true
-    if (error instanceof Error && ['session', 'quote', 'billing', 'invalid'].includes(error.message))
+    if (
+      error instanceof Error &&
+      ['session', 'quote', 'billing', 'invalid', 'voucher'].includes(error.message)
+    )
       uncertain = false
     throw error
   }
@@ -306,7 +403,9 @@ const labels: Record<Payment['status'], [string, string]> = {
     ),
   ],
 }
-function drawPayment() {
+function drawPayment(checkoutUrl: string | null, canCancel = true) {
+  const name = gateway(payment.provider)
+  displayMode(payment.provider)
   const current = sub.pendingOrder === payment.id
   const open = current && ['pending', 'retrying'].includes(payment.status)
   summary(payment, payment.start, payment.end)
@@ -315,7 +414,16 @@ function drawPayment() {
   el('#order-renewal').textContent = renewalLabel(payment.renewal)
   const [title, body] = labels[payment.status]
   el('#status-title').textContent = title
-  el('#status-note').textContent = body
+  const local = payment.provider === 'local'
+  el('#status-note').textContent =
+    !local && payment.status === 'paid'
+      ? t('Bukti pembayaran tersedia di bawah.', 'Your receipt is available below.')
+      : !local && open && !checkoutUrl
+        ? t(
+            `Menunggu konfirmasi ${name}. Simpan referensi ini dan periksa lagi.`,
+            `Waiting for ${name}. Keep this reference and check again.`,
+          )
+        : body
   el('#timing').textContent = payment.paidAt
     ? t('Lunas pada ', 'Paid on ') + stamp(payment.paidAt)
     : open && payment.expires
@@ -330,12 +438,18 @@ function drawPayment() {
       : sub.readable
         ? t('Baca dan ekspor sampai ', 'Read and export until ') + stamp(sub.readUntil)
         : t('Akun Gratis', 'Free account')
-  el('#simulation').hidden = !open || sub.review
-  el('#void').hidden = payment.status !== 'pending'
+  el('#simulation').hidden = !local || !open || sub.review
+  const pay = el<HTMLAnchorElement>('#pay-provider')
+  pay.hidden = local || !open || sub.review || !checkoutUrl
+  pay.textContent = t('Bayar di ', 'Pay on ') + name
+  if (!pay.hidden && checkoutUrl) pay.href = checkoutUrl
+  else pay.removeAttribute('href')
+  el('#void').hidden =
+    !canCancel || !open || sub.review || payment.status !== 'pending' || (!local && !checkoutUrl)
   el('#receipt').hidden = payment.status !== 'paid'
   const boards = el<HTMLAnchorElement>('#boards')
   boards.hidden = !sub.readable
-  boards.href = accountPath(pick)
+  boards.href = withIntent(u.account, pick) + '#boards'
   const again = el<HTMLAnchorElement>('#again')
   again.hidden =
     !['failed', 'cancelled', 'expired'].includes(payment.status) ||
@@ -348,16 +462,40 @@ function drawPayment() {
 }
 async function refresh() {
   if (!intent.order) throw Error('missing')
-  const result = await api<Payment>('billing/orders/' + intent.order)
+  let result = await api<Payment>('billing/orders/' + intent.order)
+  let checkoutUrl: string | null = null
+  let canCancel = true
+  if (result.provider !== 'local' && canRecheck(result)) {
+    const provider = await api<{
+      checkoutUrl: string | null
+      canCancel?: boolean
+    }>('billing/refresh', 'POST', {
+      orderId: intent.order,
+    })
+    checkoutUrl = provider.checkoutUrl
+    canCancel = provider.canCancel !== false
+    result = await api<Payment>('billing/orders/' + intent.order)
+  }
   sub = await api<Membership>('me/subscription')
   payment = result
   uncertain = false
-  drawPayment()
+  drawPayment(checkoutUrl, canCancel)
 }
 async function boot() {
+  stopDemo?.()
+  stopDemo = undefined
   checks = 0
+  guard.hidden = true
+  el('#payment-mode').textContent = defaultMode
   const info = await api<AuthStatus>('auth/status')
-  if (info.mode !== 'local')
+  const closed =
+    info.mode === 'disabled' ||
+    (info.mode === 'production' && info.payments !== 'live' && info.payments !== 'test')
+  if (checkout && closed && !params.has('months') && !params.has('order') && !intent.months)
+    intent.months = plans[0].months
+  const preview = checkout && plans.find((plan) => plan.months === intent.months)
+  if (preview && closed && !info.signedIn) return previewTerm(preview)
+  if (info.mode === 'disabled')
     return showGuard(
       t('Layanan uji belum aktif', 'Test service unavailable'),
       t(
@@ -397,8 +535,23 @@ async function boot() {
       revise,
       t('Lihat harga', 'View prices'),
     )
-  offer = await api<Quote>('billing/quote?months=' + intent.months)
+  if (preview && closed) return previewTerm(preview)
+  offer = await requestQuote(intent.months)
   drawQuote()
+}
+function previewTerm(plan: (typeof plans)[number]) {
+  showGuard('', '', revise, t('Kembali ke pilihan paket', 'Back to plans'))
+  el('#payment-mode').textContent = t(
+    'Pembayaran belum dibuka. Demo ini tidak menagih atau mengaktifkan Pro.',
+    'Payments are closed. This demo won’t charge you or activate Pro.',
+  )
+  guard.dataset.preview = ''
+  stopDemo = startDemo(plan, (selected) => {
+    intent.months = selected.months
+    url.href = withIntent(alt.checkout, intent)
+    redirect.href = withIntent(u.login, intent)
+    history.replaceState(history.state, '', withIntent(u.checkout, intent))
+  })
 }
 async function simulate(action: string) {
   uncertain = true
@@ -421,15 +574,25 @@ async function simulate(action: string) {
 function download() {
   if (payment.status !== 'paid') return
   const text = [
-    siteName + ' · ' + t('Bukti simulasi lokal', 'Local simulation receipt'),
+    siteName +
+      ' · ' +
+      (isLive(payment.provider)
+        ? t('Bukti pembayaran', 'Payment receipt')
+        : t('Bukti simulasi', 'Simulation receipt')),
     payment.id,
     'Pro · ' + duration(payment.months, lang),
     stamp(payment.paidAt),
     methodLabel(payment.method, lang),
     renewalLabel(payment.renewal),
+    ...(payment.discount
+      ? [
+          t('Harga Pro ', 'Pro price ') + price(payment.amount + payment.discount),
+          t('Diskon voucher ', 'Voucher discount ') + price(-payment.discount),
+        ]
+      : []),
     price(payment.amount),
     stamp(payment.start) + ' / ' + stamp(payment.end),
-    t('Tagihan nyata ', 'Actual charge ') + price(0),
+    t('Tagihan nyata ', 'Actual charge ') + price(isLive(payment.provider) ? payment.amount : 0),
   ].join('\n')
   const link = node('a')
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
@@ -438,9 +601,33 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(link.href), 15000)
 }
 if (checkout) {
+  el('#account-plan').onchange = (event) => {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement)) return
+    const next = plans.find((plan) => plan.months === Number(input.value))
+    if (!next || busy || uncertain || offer.extending || !voucher?.ready()) return markTerm()
+    // A term change requires a fresh signed quote. Never drop a discount silently.
+    void work(async () => {
+      review()
+      try {
+        const updated = await requestQuote(next.months, offer.voucher)
+        if (purchase.hidden) return
+        offer = updated
+        intent.months = updated.months
+        redirect.href = withIntent(u.login, intent)
+        history.replaceState(history.state, '', withIntent(u.checkout, intent))
+        drawQuote()
+      } catch (error) {
+        markTerm()
+        throw error
+      }
+    }).then(() => {
+      if (issue.hidden && !purchase.hidden) input.focus({ preventScroll: true })
+    })
+  }
   el<HTMLFormElement>('#checkout').onsubmit = (e) => {
     e.preventDefault()
-    void work(submit)
+    if (voucher?.ready()) void work(submit)
   }
 } else {
   el('#receipt').onclick = download
@@ -454,6 +641,7 @@ if (checkout) {
   })
 }
 onSessionChange(() => {
+  stopDemo?.()
   clearTimeout(timer)
   purchase.hidden = true
   issue.hidden = false
@@ -465,6 +653,8 @@ onSessionChange(() => {
 el('#check').onclick = () => work(boot)
 addEventListener('pagehide', () => {
   clearTimeout(timer)
+  stopDemo?.()
+  guard.hidden = true
   purchase.hidden = true
 })
 addEventListener('pageshow', (e) => {

@@ -1,13 +1,13 @@
-import { launch, context, site } from './browser.mjs'
+import { openAccountPanel, launch, context, site } from './browser.mjs'
 import { checkButtons } from './buttons.mjs'
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
-import { services, origin, enabled } from '../src/server/local.mjs'
+import { services, origin, sandbox } from '../src/server/local.mjs'
 import assert from 'node:assert/strict'
 import { AxeBuilder } from '@axe-core/playwright'
 import { routes } from '../src/lib/shared.ts'
 import { ref } from './reference-fixture.mjs'
-assert.ok(enabled && origin === site, 'Local sandbox required')
+assert.ok(sandbox && origin === site, 'Local sandbox required')
 const browser = await launch()
 const { pool } = services()
 const testAccounts = []
@@ -27,6 +27,10 @@ const captures = {
 mkdirSync('test-results', { recursive: true })
 if (process.env.REVIEW_UI) mkdirSync('.impeccable/review', { recursive: true })
 async function check(page, state) {
+  // Sample the panel at its final contrast after the navigation fade.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((motion) => motion.animationName !== 'workspace-enter'),
+  )
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
@@ -107,8 +111,9 @@ async function confirmReferences(ctx, lang, errors) {
   await p.locator('.finder-answer button').first().click()
   assert.deepEqual(await p.locator('.chosen strong').allTextContents(), ['Pinned Section', 'Bento Grid'])
   await p.click('.finder-modes [value=image]')
-  await p.check('.consent input')
   const file = p.locator('#finder input[type=file]')
+  assert.ok(await file.isEnabled())
+  assert.equal(await p.locator('#finder input[type=checkbox]').count(), 0)
   const direction = p.locator('.chosen textarea').nth(1)
   const inspectArea = async (index) => {
     await p.selectOption('.crop-controls select', index)
@@ -128,7 +133,7 @@ async function confirmReferences(ctx, lang, errors) {
   await direction.fill(initialSource)
   await p.locator('.finder-answer li:has([data-candidate=G36]) button').click()
   assert.match(await direction.inputValue(), /Area 2.*Area 1/)
-  await p.click('.finder-input .group button')
+  await p.click('.media-remove')
   assert.equal(await file.inputValue(), '')
   await file.setInputFiles({ ...ref, name: 'private-second.png' })
   await inspectArea('0')
@@ -137,7 +142,9 @@ async function confirmReferences(ctx, lang, errors) {
   assert.equal(await p.locator('.chosen').count(), 2)
   assert.deepEqual(requests, [])
   await p.click('.finder-modes [value=video]')
-  await p.check('.consent input')
+  assert.ok(await file.isEnabled())
+  assert.equal(await p.locator('#finder input[type=checkbox]').count(), 0)
+  assert.match(await p.innerText('#media-notice'), /¼/)
   const video = p.locator('#finder video')
   const source = JSON.parse(readFileSync('.generated/examples.json', 'utf8')).find(
     ({ id }) => id === 'id-d23a',
@@ -186,7 +193,7 @@ async function confirmReferences(ctx, lang, errors) {
       .locator('.media-content')
       .screenshot({ path: dir + '/chromium-' + lang + '-' + p.viewportSize().width + '-timeline.png' })
   }
-  await p.uncheck('.consent input')
+  await p.click('.media-remove')
   assert.equal(await video.count(), 0)
   assert.ok(await p.evaluate((src) => window.released.includes(src), url))
   assert.equal(await file.inputValue(), '')
@@ -292,7 +299,7 @@ try {
     await p.click('#fill-code')
     await p.click('#confirm-code')
     await p.waitForSelector('#checkout:visible')
-    assert.match(await p.textContent('#total'), /372[.,]000/)
+    assert.match(await p.textContent('#total'), /102[.,]000/)
     await p.check('input[value="flex"]')
     await p.check('input[value="automatic"]')
     assert.equal(await p.isChecked('#consent'), false)
@@ -334,12 +341,19 @@ try {
     assert.match((await file).suggestedFilename(), /^guide-.*\.txt$/)
     await confirmReferences(ctx, lang, errors)
     await p.click('#boards')
-    await p.waitForURL('**' + account + '?add=b01a&impl=gsap')
+    await p.waitForURL('**' + account + '?add=b01a&impl=gsap#boards')
+    await p.waitForSelector('.account-links a[href="#boards"][aria-current]', { state: 'attached' })
     await p.fill('#board-name', 'Blue hillside')
     await p.waitForSelector('#items li textarea')
     assert.equal(await p.locator('#items li').count(), 1)
     await p.locator('#items textarea').first().fill('Client reason')
     await p.locator('#items textarea').nth(1).fill('Test confidential')
+    await p.fill('#search-item', 'zzzxnomatch')
+    assert.equal(await p.locator('#item-select option').count(), 0)
+    assert.ok(await p.isDisabled('#add-item'))
+    await p.fill('#search-item', 'e01a')
+    await p.press('#search-item', 'Enter')
+    await p.waitForSelector('#item-select:focus')
     await p.selectOption('#item-select', 'e01a-js')
     await p.click('#add-item')
     await p.click('#add-item')
@@ -355,6 +369,15 @@ try {
     await p.click('#save-board')
     await p.waitForSelector('#project-actions:visible')
     await p.waitForFunction(() => !document.querySelector('#present').disabled)
+    const previewItems = p.locator('#preview-items')
+    assert.equal(await previewItems.locator('a').count(), 2)
+    assert.match(await previewItems.locator('a').first().innerText(), /Before/)
+    assert.ok(!(await previewItems.innerText()).includes('Test confidential'))
+    await previewItems.locator('img').first().scrollIntoViewIfNeeded()
+    await previewItems
+      .locator('img')
+      .first()
+      .evaluate((image) => image.decode())
     await check(p, 'Saved board')
     const documentText = await readDownload(p, p.locator('#export-brief'))
     assert.ok(documentText.includes('Client reason'))
@@ -409,8 +432,11 @@ try {
     await p.click('#delete-board')
     await p.click('#accept')
     await p.waitForFunction(() => document.querySelectorAll('#board-list button').length === 1)
+    await openAccountPanel(p, 'subscription')
     await p.click('#refresh')
+    await openAccountPanel(p, 'boards')
     await p.waitForSelector('#board-name:visible')
+    await openAccountPanel(p, 'subscription')
     await p.click('#clock-controls summary')
     await p.click('[data-operation=renew]')
     await p.waitForFunction(() => !document.querySelector('main').hasAttribute('aria-busy'))
@@ -421,6 +447,7 @@ try {
     await p.click('[data-action=success]')
     await p.waitForSelector('#receipt:visible')
     await p.click('#boards')
+    await openAccountPanel(p, 'subscription')
     await p.click('#cancel-plan')
     await p.click('#accept')
     await p.waitForSelector('#cancel-plan', { state: 'hidden' })
@@ -434,11 +461,13 @@ try {
     await p.click('#fill-code')
     await p.click('#confirm-code')
     await p.waitForFunction(() => document.querySelectorAll('#board-list button').length === 1)
+    await openAccountPanel(p, 'subscription')
     assert.equal(await p.isVisible('#cancel-plan'), false)
     if (!(await p.locator('#clock-controls').evaluate((el) => el.open)))
       await p.click('#clock-controls summary')
     await p.click('[data-operation=expire]')
     await p.click('#accept')
+    await openAccountPanel(p, 'boards')
     await p.waitForSelector('#checkout-area:visible')
     await p.waitForFunction(() => !document.querySelector('main').hasAttribute('aria-busy'))
     await p.waitForSelector('#export:visible')

@@ -21,7 +21,7 @@ export const readingAids = [
     aliases: 'translation terjemahan bilingual highlight pasangan',
     make: () => ({
       html: `<main class="stack"><div class="panel" lang="id"><small>Bahasa Indonesia</small><p><button data-part="a">Setelah hujan,</button> <button data-part="b">kami</button> <button data-part="c">menyusuri sungai.</button></p></div><div class="panel" lang="en"><small>English</small><p><button data-part="b">We</button> <button data-part="c">walked along the river</button> <button data-part="a">after the rain.</button></p></div></main>`,
-      css: `small{font:600 .82rem system-ui;letter-spacing:.05em;color:#41658a}p{margin-top:.65rem;line-height:1.8}button{font:1.24rem Georgia,serif;padding:.12rem .18rem;color:inherit;background:none;border-radius:.2rem}button[aria-pressed=true]{background:#fce5b6;text-decoration:underline .12rem #9b5721;text-underline-offset:.22em}`,
+      css: `small{font:600 .82rem var(--display);letter-spacing:.05em;color:var(--ink)}p{margin-top:.65rem;line-height:1.8}button{font:650 1.24rem var(--display);padding:.12rem .48rem;color:inherit;background:transparent}button[aria-pressed=true]{background:var(--line);text-decoration:underline .12rem var(--ink);text-underline-offset:.22em}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
 const phrases=all("button")
@@ -30,7 +30,7 @@ function pair(id){
   const selected=phrase.dataset.part===id
   phrase.setAttribute("aria-pressed",selected)
   phrase.getAnimations().forEach(a=>a.cancel())
-  if(selected&&!reduce.matches)phrase.animate({backgroundColor:["#fff","#f4c76e","#fce5b6"]},{duration:360})
+  if(selected&&!reduce.matches)phrase.animate({backgroundColor:["#fff","#dbe4eb","#dbe4eb"]},{duration:360})
  }
 }
 phrases.forEach(phrase=>phrase.onclick=()=>pair(phrase.dataset.part))
@@ -57,7 +57,7 @@ pair("a")`,
     aliases: 'filename ellipsis focus nama file terpotong',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Lampiran', 'Attachments')}</h1><button><span>${t('Panduan', 'Handbook')}</span><span class="details">_${t('penyuntingan_edisi_September', 'editing_September_edition')}_v03</span><b>.pdf</b></button><button><span>${t('Laporan', 'Report')}</span><span class="details">_${t('riset_kuartal_keempat', 'research_fourth_quarter')}_v12</span><b>.csv</b></button></main>`,
-      css: `button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;align-items:start;background:#eef5fa;color:var(--ink);font-size:.94rem;padding:1rem .55rem;transition:background-color .2s}b{color:#104998}.details{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}button[aria-expanded=true]{background:#dceaff}[aria-expanded=true] .details{white-space:normal;overflow-wrap:anywhere;grid-row:2;grid-column:1/-1;padding-top:.35em;animation:open .18s ease-out}b{grid-column:3}@keyframes open{from{opacity:.35;transform:translateY(-.25rem)}}`,
+      css: `button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;align-items:start;background:var(--canvas);color:var(--ink);font-size:.94rem;padding:1rem .55rem;transition:background-color .2s}b{color:var(--ink)}.details{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}button[aria-expanded=true]{background:var(--canvas)}[aria-expanded=true] .details{white-space:normal;overflow-wrap:anywhere;grid-row:2;grid-column:1/-1;padding-top:.35em;animation:open .18s ease-out}b{grid-column:3}@keyframes open{from{opacity:.35;transform:translateY(-.25rem)}}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 for(const item of all("button")){
  item.setAttribute("aria-expanded",false)
@@ -94,7 +94,7 @@ for(const item of all("button")){
     aliases: 'line guide reading ruler dyslexia sorot baris',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><i aria-hidden="true"></i><p>${t('Menjelang pagi, embun mengumpul di ujung daun. Satu tetes jatuh ke permukaan kolam. Lingkaran kecil melebar perlahan sampai menyentuh bayangan batang bambu di tepi air.', 'Just before dawn, dew gathers on the tips of leaves. One drop falls into the pond. A small circle slowly grows until it reaches the reflection of bamboo stems along the water’s edge.')}</p></div><div class="row"><button class="soft">${t('Naik', 'Up')}</button><button>${t('Turun', 'Down')}</button><output></output></div></main>`,
-      css: `.stage{position:relative;isolation:isolate;font:1.2rem/1.7 Georgia,serif}i{position:absolute;z-index:-1;top:0;left:-.35rem;right:-.35rem;background:#ffe3a0;border-inline-start:3px solid #c26415;transition:transform .2s ease-out}button{padding:.5rem .7rem}output{font-variant-numeric:tabular-nums}`,
+      css: `.stage{position:relative;isolation:isolate;font:500 1.2rem/1.7 var(--display)}i{position:absolute;z-index:-1;top:0;left:-.35rem;right:-.35rem;background:var(--line);border-inline-start:3px solid var(--ink);transition:transform .2s ease-out}button{padding:.5rem .7rem}output{font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const stage = document.querySelector(".stage");
@@ -145,7 +145,7 @@ new ResizeObserver(measure).observe(paragraph)`,
     aliases: 'citation catatan kaki footnote connector svg',
     make: (t) => ({
       html: `<main class="panel"><h1>${t('Catatan pasang surut', 'Tide notes')}</h1><div class="stage"><p>${t('Batas air hari ini', 'Today’s waterline')} <button aria-label="${t('Catatan 1', 'Note 1')}" aria-controls="a" aria-describedby="a">1</button> ${t('diukur sejak terbit bulan.', 'was measured from moonrise.')} <button aria-label="${t('Catatan 2', 'Note 2')}" aria-controls="b" aria-describedby="b">2</button></p><svg aria-hidden="true"><path pathLength="1"/></svg><aside id="a">1 · ${t('Garis pada tiang dermaga.', 'Mark on the pier post.')}</aside><aside id="b">2 · ${t('Pengamatan pukul 18.40.', 'Observed at 18:40.')}</aside></div></main>`,
-      css: `.stage{position:relative;padding-right:1.25rem;font:1.12rem/1.75 Georgia,serif}button{min-width:44px;border-radius:50%;color:#0b479b;background:#e3efff;font:bold 1rem system-ui}aside{font: .92rem/1.5 system-ui;padding:.65rem;margin-top:.6rem;border-right:3px solid transparent}aside.active{border-color:var(--blue);background:#e3efff}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}path{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-dasharray:1;stroke-linecap:round}`,
+      css: `.stage{position:relative;padding-right:1.25rem;font:500 1.12rem/1.75 var(--display)}button{min-width:44px;border-radius:50%;color:var(--ink);background:var(--canvas);font:bold 1rem var(--display)}aside{font: .92rem/1.5 var(--display);padding:.65rem;margin-top:.6rem;border-right:3px solid transparent}aside.active{border-color:var(--blue);background:var(--canvas)}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}path{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-dasharray:1;stroke-linecap:round}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -189,7 +189,7 @@ new ResizeObserver(()=>connect(anchor)).observe(stage)`,
     make: (t) => ({
       html: `<main class="stack"><pre><code>const port = {
 <span>  zone: "WIB"</span><span>  id: 42</span><span>  name: "Banda"</span>};</code></pre><div class="row"><button id="go">${t('Urutkan properti', 'Sort properties')}</button><span role="status"></span></div></main>`,
-      css: `pre{background:#142b43;padding:1.1rem;color:white;border-radius:.85rem;font:clamp(.88rem,3vw,1.1rem)/2 monospace;white-space:pre-wrap;margin:0}code span{display:block;color:#a4e5f8}code span[data-key=id]{color:#ffda95}code span[data-key=name]{color:#a2edc1}`,
+      css: `pre{background:var(--ink);padding:1.1rem;color:white;border-radius:.85rem;font:clamp(.88rem,3vw,1.1rem)/2 var(--display);white-space:pre-wrap;margin:0}code{font-family:inherit}code span{display:block;color:white}code span[data-key=id]{font-weight:700}code span[data-key=name]{text-decoration:underline}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));

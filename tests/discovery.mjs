@@ -29,9 +29,11 @@ async function run(lang, width, height, full) {
   p.setDefaultTimeout(12000)
   const posts = [],
     indexes = [],
+    finderStyles = [],
     blocked = []
   p.on('request', (request) => {
     const path = new URL(request.url()).pathname
+    if (/\/finder[.-][^/]+\.css$/.test(path)) finderStyles.push(path)
     if (/^\/(library\/index|guide\/(id|en))-[a-f\d]+\.json$/.test(path)) indexes.push(path)
     if (request.method() !== 'GET') posts.push(new URL(request.url()).pathname)
     if (request.url().includes(ref.name)) blocked.push('Filename in URL')
@@ -69,7 +71,7 @@ async function run(lang, width, height, full) {
     }
     if (screens && engine === 'chromium') {
       await p.screenshot({ path: output + '/' + tag + '-' + state + '.png', animations: 'disabled' })
-      if (['finder', 'crop', 'pro', 'compare'].includes(state)) {
+      if (['finder', 'image', 'recording', 'crop', 'pro', 'compare'].includes(state)) {
         const area = state === 'pro' ? '.brief-intro' : state === 'compare' ? '#suggested' : '#finder'
         await p.locator(area).screenshot({
           path: output + '/' + tag + '-' + state + '-section.png',
@@ -180,16 +182,51 @@ async function run(lang, width, height, full) {
     await input.fill('')
     assert.equal(indexes.length, 1, 'Do not download the glossary for comparison hints or misses')
     assert.match(indexes[0], /^\/library\/index-/)
-    await p.click('#identify')
+    const identify = p.getByRole('switch', {
+      name: id ? 'Kenali pola' : 'Identify patterns',
+      exact: true,
+    })
+    const checkSwitch = async (active) => {
+      assert.equal(await identify.getAttribute('aria-checked'), String(active))
+      assert.equal(await identify.getAttribute('aria-expanded'), String(active))
+      assert.equal(await p.isVisible('#finder'), active)
+    }
+    await checkSwitch(false)
+    assert.equal(finderStyles.length, 0, 'Finder styles must wait for the first activation')
+    await identify.click()
     await p.waitForSelector('#finder-title:visible')
+    assert.equal(finderStyles.length, 1)
+    await checkSwitch(true)
     await check('finder', full)
     assert.ok(await hintFits(p.locator('.refine input')), tag + ' truncated correction hint')
     if (full) {
-      for (const option of await p.locator('.finder-cues button').all()) {
+      const cues = p.locator('.finder-cues button')
+      assert.equal(await cues.count(), 9)
+      assert.ok(
+        await cues.evaluateAll((buttons) =>
+          buttons.every((button) => button.querySelector('svg use')?.getBBox().width > 0),
+        ),
+        tag + ' clue icons must reference visible gallery symbols',
+      )
+      const firstMatch = p.locator('.finder-answer a').first()
+      await firstMatch.hover()
+      await p.waitForTimeout(220)
+      assert.equal(await p.locator('#finder video').count(), 0, 'Honor reduced motion in the finder')
+      await p.getByRole('button', { name: id ? 'Warna' : 'Color', exact: true }).click()
+      assert.deepEqual(await p.locator('.finder-answer strong').allTextContents(), [
+        'Monochrome',
+        'Duotone',
+        'Gradient Mesh',
+      ])
+      assert.doesNotMatch(await p.innerText('.finder-answer'), /bayangan|shadow/i)
+      for (const option of await cues.all()) {
         await option.click()
         assert.equal(await option.getAttribute('aria-pressed'), 'true')
+        assert.equal(await p.locator('.finder-cues [aria-pressed=true] .finder-marker').count(), 1)
+        assert.equal(await option.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
         assert.ok((await p.locator('.finder-answer a').count()) >= 2)
       }
+      const photoPatterns = await p.locator('.finder-answer strong').allTextContents()
       assert.equal(indexes.length, 1, 'Clues and their text-only hints use the demo index')
       const glossary = /\/guide\/(id|en)-[a-f\d]+\.json$/
       await p.route(glossary, (route) => route.fulfill({ json: [] }), { times: 1 })
@@ -204,6 +241,16 @@ async function run(lang, width, height, full) {
       assert.equal(indexes.length, 3)
       await p.fill('.refine input', await p.getAttribute('.refine input', 'placeholder'))
       await p.waitForSelector('.finder-answer [data-candidate=b86a]')
+      assert.equal(await p.locator('.finder-cues [aria-pressed=true]').count(), 0)
+      await p.fill('.refine input', '')
+      assert.deepEqual(await p.locator('.finder-answer strong').allTextContents(), photoPatterns)
+      assert.equal(await cues.last().getAttribute('aria-pressed'), 'true')
+      assert.ok(await p.locator('.refine input:focus').count())
+      await p.fill('.refine input', 'xyqzvnotacluezzzz')
+      await p.locator('.finder-answer > button').click()
+      assert.equal(await p.inputValue('.refine input'), '')
+      assert.deepEqual(await p.locator('.finder-answer strong').allTextContents(), photoPatterns)
+      assert.ok(await p.locator('.refine input:focus').count())
       await p.fill('.refine input', 'Glassmorphism')
       await p.waitForSelector('.finder-answer [data-candidate=n01a]')
       assert.equal(indexes.length, 3, 'Further corrections must reuse the loaded glossary')
@@ -219,6 +266,8 @@ async function run(lang, width, height, full) {
       await p.waitForSelector('a.result[data-id="' + firstId + '"]:focus')
       await p.locator('.finder-answer button').first().click()
       assert.equal(await p.locator('.chosen strong').first().innerText(), 'Glassmorphism')
+      assert.equal(await p.getAttribute('.finder-answer [data-chosen]', 'data-choice'), 'n01a')
+      assert.equal(await p.locator('.confirmed h3:focus').count(), 1)
       await p.locator('.chosen .group button').first().click()
       assert.equal(await p.evaluate(() => window.lastCopy), 'Glassmorphism')
       await p.locator('.chosen .group button').last().click()
@@ -235,22 +284,61 @@ async function run(lang, width, height, full) {
       assert.deepEqual([...selected.searchParams.keys()], ['add', 'impl'])
       assert.equal(selected.searchParams.get('add'), 'n01a')
       await p.click('.chosen .line button')
-      await p.click('.finder-modes [value=video]')
-      await p.waitForSelector('.finder-status a[href*="pro"]')
-      assert.equal(await p.getAttribute('.finder-status a', 'href'), u.pro)
-      assert.equal(await p.locator('#finder video').count(), 0)
+      assert.equal(await p.locator('.finder-answer [data-chosen]').count(), 0)
+    }
+    await p.click('.finder-modes [value=video]')
+    await p.waitForSelector('.recording-preview .finder-status a[href*="pro"]')
+    assert.equal(await p.getAttribute('.finder-status a', 'href'), u.pro)
+    assert.equal(await p.getAttribute('.finder-modes [value=video]', 'aria-pressed'), 'true')
+    assert.equal(await p.locator('#finder video, #finder input[type=file], .media-pick').count(), 0)
+    await check('recording', full)
+    if (full) {
+      if (engine === 'chromium') {
+        await p.click('.sample-frame button')
+        await p.waitForFunction(() => {
+          const video = document.querySelector('.sample-frame video')
+          return video?.muted && video.controls && video.currentTime > 0
+        })
+      }
+      await p.locator('.recording-sample figcaption button').press('Enter')
+      await p.waitForSelector('#viewer[open] #pattern-name:visible')
+      assert.equal(await p.textContent('#pattern-name'), 'Parallax Scrolling')
+      assert.equal(
+        await p.locator('.sample-frame video').evaluateAll((videos) => videos.every((v) => v.paused)),
+        true,
+      )
+      await p.keyboard.press('Escape')
+      await p.waitForSelector('.recording-sample figcaption button:focus')
     }
     await p.click('.finder-modes [value=image]')
     assert.equal(await p.locator('.finder-status a').count(), 0)
     const file = p.locator('#finder input[type=file]')
-    assert.ok(await file.isDisabled())
-    await p.check('.consent input')
+    assert.ok(await file.isEnabled())
+    assert.equal(await p.locator('#finder input[type=checkbox]').count(), 0)
+    assert.equal(await p.getAttribute('.media-privacy a', 'href'), u.privacy + '#references')
+    assert.match(await p.innerText('#media-notice'), id ? /perangkat ini/ : /this device/)
+    await check('image', full)
     if (full) {
-      await file.setInputFiles({ ...ref, buffer: Buffer.from('<svg></svg>') })
+      const picker = p.waitForEvent('filechooser')
+      await p.locator('.media-pick').press('Enter')
+      await (await picker).setFiles({ ...ref, buffer: Buffer.from('<svg></svg>') })
       await p.waitForSelector('#finder .error')
       assert.equal(await p.locator('#finder canvas').count(), 0)
+      const transfer = await p.evaluateHandle(
+        ({ bytes, name, type }) => {
+          const data = new DataTransfer()
+          data.items.add(new File([new Uint8Array(bytes)], name, { type }))
+          return data
+        },
+        { bytes: [...ref.buffer], name: ref.name, type: ref.mimeType },
+      )
+      await p.dispatchEvent('.media-drop', 'drop', { dataTransfer: transfer })
+      await transfer.dispose()
+    } else {
+      const picker = p.waitForEvent('filechooser')
+      await p.click('.media-pick')
+      await (await picker).setFiles(ref)
     }
-    await file.setInputFiles(ref)
     await p.waitForSelector('#finder canvas')
     if (full) {
       await p.locator('#finder canvas').scrollIntoViewIfNeeded()
@@ -262,6 +350,13 @@ async function run(lang, width, height, full) {
       await p.mouse.up()
       assert.equal(await p.inputValue('.crop-controls select'), 'custom')
       assert.ok(Number(await p.locator('.bounds input').first().inputValue()) > 0)
+      await p.click('.finder-modes [value=video]')
+      assert.ok(await p.locator('.recording-preview').isVisible())
+      assert.ok(await p.locator('.crop-frame').isHidden())
+      await p.click('.finder-modes [value=image]')
+      assert.ok(await p.locator('#finder canvas').isVisible())
+      assert.equal(await p.inputValue('.crop-controls select'), 'custom')
+      assert.ok(await file.isEnabled())
       await p.selectOption('.crop-controls select', '0')
     }
     await p.locator('.crop-controls summary').click()
@@ -275,6 +370,12 @@ async function run(lang, width, height, full) {
     if (!(await p.locator('.finder-answer a[href$="#G36"]').count()))
       failures.push([tag, 'image', await p.innerText('.finder-answer')])
     if (full) {
+      const context = p.locator('.finder-input > label select')
+      await context.selectOption('layout')
+      await p.waitForSelector('.finder-answer [data-candidate=g06a]')
+      await context.selectOption('press')
+      assert.equal(await p.locator('.finder-answer a').count(), 0)
+      await context.selectOption('')
       await p.locator('.finder-answer li:has([data-candidate=G36]) button').click()
       await p.selectOption('.crop-controls select', '2')
       await p.click('.crop-controls button')
@@ -282,10 +383,20 @@ async function run(lang, width, height, full) {
       assert.equal(await p.getAttribute('.finder-status a', 'href'), u.pro + '?add=G36&impl=guide')
       assert.equal(await p.locator('.finder-answer a').count(), 0)
     }
-    await p.click('.finder-input .group button')
+    await p.click('.media-remove')
     assert.equal(await p.locator('#finder canvas').count(), 0)
+    assert.equal(await file.inputValue(), '')
+    assert.equal(await p.locator('.media-pick:focus').count(), 1)
     await p.click('#finder .line button')
     assert.equal(await p.getAttribute('#identify', 'aria-expanded'), 'false')
+    await checkSwitch(false)
+    assert.equal(await p.locator('#identify:focus').count(), 1)
+    await identify.press('Space')
+    await p.waitForSelector('#finder-title:focus')
+    assert.equal(finderStyles.length, 1, 'Reopening must reuse the loaded stylesheet')
+    await checkSwitch(true)
+    await identify.press('Enter')
+    await checkSwitch(false)
     assert.equal(await p.locator('iframe').count(), 0)
     await p.goto(u.pro)
     await check('pro', full)
@@ -306,8 +417,28 @@ async function run(lang, width, height, full) {
       const notice = await p.request.get('/guide/third-party-notices.txt')
       assert.match(notice.headers()['content-type'], /text\/plain/)
       assert.match(await notice.text(), /GreenSock/)
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
       await p.goto(u.gallery + '#identify')
       await p.waitForSelector('#finder-title:visible')
+      await checkSwitch(true)
+      const motion = await p.evaluate(() => {
+        const moving = (selector) => document.querySelector(selector).getAnimations().length > 0
+        const toggle = document.querySelector('#identify')
+        document.querySelectorAll('.finder-cues button')[3].click()
+        const cue = moving('.finder-cues .finder-marker')
+        document.querySelector('.finder-modes [value=image]').click()
+        const mode = moving('.finder-modes .finder-marker')
+        toggle.click()
+        const closing = moving('.finder-slot') && document.querySelector('#finder').inert
+        toggle.click()
+        return { cue, mode, closing }
+      })
+      assert.deepEqual(motion, { cue: true, mode: true, closing: true })
+      await p.waitForSelector('#finder-title:focus')
+      await p.waitForSelector('.finder-slot:not([data-folding])')
+      await checkSwitch(true)
+      assert.equal(await p.locator('.finder-modes [aria-pressed=true]').getAttribute('value'), 'cues')
+      await p.emulateMedia({ reducedMotion: 'reduce' })
       await p.evaluate(() => {
         document.documentElement.style.fontSize = '200%'
       })

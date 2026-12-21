@@ -144,12 +144,12 @@ export const pointFields = lab(
   out vec4 pixel;
   void main(){
     if(length(gl_PointCoord-.5)>.5)discard;
-    pixel=vec4(mix(vec3(.19,.68,.97),vec3(1.,.81,.38),tone),1.);
+    pixel=vec4(mix(vec3(.22,.57,1.),vec3(.82,.94,1.),tone),1.);
   }\`)
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);fallback();return}
   gl.useProgram(program)
-  gl.clearColor(.074,.137,.196,1)
+  gl.clearColor(.0745,.1255,.2,1)
   const control=gl.getUniformLocation(program,'p')
   paint=p=>{gl.uniform1f(control,p);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,768)}
   destroy=()=>gl.deleteProgram(program)

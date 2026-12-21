@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { checkDelivery } from './delivery-outcomes.mjs'
 
 // Verify the lesson that a visitor can observe, independently from the generic control sweep.
 export async function checkLesson(frame, id) {
+  if (/^(e318|c3(3[7-9]|4[0-9]|5[0-4])|m30[0-9])a$/.test(id)) return checkDelivery(frame, id)
   const first = (q) => frame.locator(q).first()
   const last = (q) => frame.locator(q).last()
   const press = (q = '#go', key = 'Enter') => first(q).press(key)
@@ -46,6 +48,279 @@ export async function checkLesson(frame, id) {
     )
   }
   switch (id) {
+    case 'e303a':
+      await press('#control', 'Home')
+      assert.equal(await count('.used'), 1)
+      await press('#control', 'End')
+      assert.deepEqual(await frame.locator('.used b').allTextContents(), ['503', '429', '503'])
+      assert.match(await text('#state'), /Batas tercapai|Limit reached/)
+      break
+    case 'e304a':
+      await press('#control', 'Home')
+      await first('img').evaluate((img) => img.decode())
+      await press('#control', 'End')
+      assert.equal(await count('img'), 0)
+      assert.equal(await text('#state'), 'AbortError')
+      await press('#control', 'Home')
+      await first('img').evaluate((img) => img.decode())
+      break
+    case 'e305a':
+      for (const [key, letters] of [
+        ['Home', 'ABC'],
+        ['End', 'CBA'],
+      ]) {
+        await press('#control', key)
+        assert.deepEqual(await frame.locator('.tile b').allTextContents(), [...letters])
+        assert.equal(await text('.first span'), '0 px')
+      }
+      break
+    case 'e309a':
+    case 'e310a':
+    case 'e311a':
+    case 'e312a':
+    case 'e313a':
+    case 'e314a':
+    case 'e315a':
+    case 'e316a':
+    case 'e317a': {
+      const slot = '#slot'
+      const verifyEmpty = async () => {
+        assert.equal(await count('#slot > *'), 0)
+        if (id === 'e313a') assert.equal(await count('img'), 0)
+      }
+      await verifyEmpty()
+      await press()
+      assert.ok(await first(slot).isVisible())
+      if (id === 'e309a') {
+        await press('#film', 'End')
+        assert.equal(await value('#slot img', 'src'), 'coast.webp')
+        assert.equal(await text('#slot span'), '00:09')
+      } else if (id === 'e310a') {
+        await press('#zoom', 'End')
+        assert.equal(await text('#slot span'), '1.8×')
+        assert.match(await style('#slot svg', 'transform'), /1\.8/)
+      } else if (id === 'e311a') assert.equal(await count('#slot li'), 2)
+      else if (id === 'e312a') assert.equal(await count('.chat p'), 2)
+      else if (id === 'e313a') {
+        await first('img').evaluate((img) => img.decode())
+        assert.equal(await value('img', 'src'), 'coast.webp')
+      } else if (id === 'e314a') {
+        await press('#page', 'End')
+        assert.equal(await text('article b'), '03')
+        assert.match(await text('article h2'), /Danau|Lake/)
+      } else if (id === 'e315a') {
+        assert.equal(await text('code em'), '.card')
+        assert.equal(await text('code .rule span'), '16px')
+      } else if (id === 'e316a') {
+        assert.equal(await count('.chart span'), 5)
+        assert.equal(await style('.chart span', 'height', '::after'), '32px')
+      } else assert.match(await text('.photo b'), /Tersimpan|Saved/)
+      await press()
+      await verifyEmpty()
+      break
+    }
+    case 'q331a': {
+      const links = frame.locator('.surface a')
+      assert.equal(await links.count(), 2)
+      const before = await style('a', 'background-color')
+      await press()
+      assert.notEqual(await style('a', 'background-color'), before)
+      for (const [i, id] of ['forest', 'lake'].entries()) {
+        await links.nth(i).press('Enter')
+        assert.equal(await value(':focus', 'id'), id)
+      }
+      await press()
+      assert.equal(await style('a', 'background-color'), before)
+      break
+    }
+    case 'q338a': {
+      const words = await frame.locator('p span').allTextContents()
+      for (const [key, pos] of [
+        ['Home', 0],
+        ['ArrowRight', 1],
+        ['End', words.length - 1],
+      ]) {
+        await press('#control', key)
+        assert.equal(await count('span[aria-current]'), 1)
+        assert.equal(await text('span[aria-current]'), words[pos])
+        assert.equal(
+          await value('#control', 'aria-valuetext'),
+          `${pos + 1} / ${words.length} · ${words[pos]}`,
+        )
+      }
+      break
+    }
+    case 'k337a':
+    case 'k338a':
+    case 'k339a':
+    case 'k340a':
+    case 'k341a':
+    case 'k342a':
+    case 'k343a':
+    case 'k344a': {
+      const inspect = async (key, metric, places) => {
+        if (typeof key === 'string') await press('#control', key)
+        else
+          await first('#control').evaluate((range, position) => {
+            range.value = String(position)
+            range.dispatchEvent(new Event('input', { bubbles: true }))
+          }, key)
+        const state = await value('#control', 'aria-valuetext')
+        assert.equal(state, await value('canvas', 'aria-label'))
+        assert.match(await text('#value'), metric)
+        const results = state.split(/ · (?:Hasil|Results) /).at(-1)
+        if (places) assert.equal(results, [...places].join(', '))
+        else assert.match(results, /^(Tidak ada|None)$/)
+        const count = id === 'k344a' ? places : places.length + ' / ' + (id === 'k341a' ? 6 : 8)
+        assert.equal(await text('#matches'), count)
+      }
+      if (id === 'k337a') {
+        await inspect('Home', /^460 m$/, '')
+        await inspect(62, /^1700 m$/, 'CF')
+        await inspect('ArrowRight', /^1720 m$/, 'CFG')
+        await inspect('End', /^2460 m$/, 'BCEFG')
+      } else if (id === 'k338a') {
+        await inspect('Home', /^0%$/, 'A')
+        await inspect('End', /^100%$/, 'ABCDEFGH')
+      } else if (id === 'k339a') {
+        await inspect('Home', /^80 m$/, '')
+        await inspect(10, /^160 m$/, 'E')
+        await inspect('End', /^880 m$/, 'CDE')
+      } else if (id === 'k340a') {
+        await inspect('Home', /^0 (menit|min)$/, '')
+        await inspect(25, /^15 (menit|min)$/, 'CEF')
+        await inspect('End', /^60 (menit|min)$/, 'ABCDEFGH')
+      } else if (id === 'k341a') {
+        await inspect('Home', /^06:00$/, 'A')
+        await inspect(41, /^12:50$/, 'BCD')
+        await inspect('ArrowRight', /^13:00$/, 'BD')
+        await inspect(66, /^17:00$/, 'CDE')
+        await inspect('End', /^22:40$/, '')
+      } else if (id === 'k342a') {
+        await inspect('Home', /^A · E · B$/, 'AEB')
+        await inspect('End', /^H · D · G$/, 'HDG')
+      } else if (id === 'k343a') {
+        await inspect('Home', /^(Barat|West)$/, 'ABE')
+        await inspect('ArrowRight', /^(Tengah|Central)$/, 'CF')
+        await inspect('ArrowRight', /^(Timur|East)$/, 'DGH')
+        await inspect('ArrowLeft', /^(Tengah|Central)$/, 'CF')
+      } else {
+        await inspect('Home', /^(Otomatis|Auto)$/, 'A')
+        await inspect('End', /^\+400 m$/, 'H')
+        await inspect('Home', /^(Otomatis|Auto)$/, 'A')
+      }
+      break
+    }
+    case 'g356a':
+      assert.deepEqual(await frame.locator('.route b').allTextContents(), ['CGK', 'DPS'])
+      assert.deepEqual(await frame.locator('dd').allTextContents(), ['08.00', 'B4', '14A'])
+      break
+    case 'd414a':
+      assert.deepEqual(await frame.locator('dt code').allTextContents(), ['404', '429', '503'])
+      assert.match(await frame.locator('dd').nth(1).innerText(), /Tunggu|Wait/)
+      break
+    case 'l470a':
+    case 'l471a': {
+      const read = async () => {
+        const description = await value('#control', 'aria-valuetext')
+        assert.equal(await value('canvas', 'aria-label'), description)
+        return description.match(/[+-]?\d+/g).map(Number)
+      }
+      await press('#control', 'Home')
+      if (id === 'l470a') {
+        assert.deepEqual(await read(), [1, 82, 12])
+        await press('#control', 'ArrowRight')
+        assert.deepEqual(await read(), [2, 32, 26])
+        await press('#control', 'End')
+        assert.deepEqual(await read(), [6, 61, 22])
+      } else {
+        assert.deepEqual(await read(), [1, 82, 2, 32, 50])
+        await press('#pin')
+        await press('#control', 'End')
+        assert.deepEqual(await read(), [6, 61, 1, 82, -21])
+        await press('#pin', 'Space')
+        assert.deepEqual(await read(), [6, 61, 6, 61, 0])
+        await press('#pin')
+        assert.deepEqual(await read(), [6, 61])
+        await press('#control', 'ArrowLeft')
+        assert.deepEqual(await read(), [5, 93])
+        // Text zoom does not necessarily change viewport breakpoints.
+        const fit = await first('#pin').evaluate((button) => {
+          const root = document.documentElement
+          const panel = button.closest('main')
+          const track = panel.querySelector('#control')
+          const { fontSize } = root.style
+          const { maxWidth } = panel.style
+          try {
+            root.style.fontSize = '200%'
+            panel.style.maxWidth = '272px'
+            const rect = track.getBoundingClientRect()
+            return rect.width >= 220 && button.getBoundingClientRect().top >= rect.bottom
+          } finally {
+            root.style.fontSize = fontSize
+            panel.style.maxWidth = maxWidth
+          }
+        })
+        assert.ok(fit, 'Pin action must wrap below the range at 200% text size')
+      }
+      break
+    }
+    case 'o356a':
+    case 'o357a':
+    case 'o358a': {
+      // Sample the same interior disk, excluding silhouette antialiasing.
+      const levels = await first('canvas').evaluate((canvas) => {
+        const { data } = canvas.getContext('2d').getImageData(340, 116, 280, 280)
+        const greens = new Set()
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 0) throw Error('Missing triangle')
+          greens.add(data[i + 1])
+        }
+        return greens.size
+      })
+      assert.ok(id === 'o358a' ? levels >= 8 && levels <= 84 : levels > 100, id + ' ' + levels)
+      break
+    }
+    case 'd376a':
+    case 'd377a':
+    case 'd378a':
+    case 'd379a':
+    case 'd380a':
+    case 'd381a':
+    case 'd382a':
+    case 'd383a':
+    case 'd384a': {
+      const before = await text('.reading')
+      await press()
+      assert.equal(await value('#go', 'aria-pressed'), 'true')
+      assert.notEqual(await text('.reading'), before)
+      if (id === 'd376a') assert.match(await text('aside'), /Tepian|Shore/)
+      if (id === 'd377a') {
+        const hash = await text('code')
+        assert.equal(hash, '#shore')
+        assert.equal(await count(hash), 1)
+      }
+      if (id === 'd378a')
+        assert.match(await frame.evaluate(() => window.getSelection().toString()), /Hoverli/)
+      if (id === 'd379a') assert.notEqual(await style('svg', 'fill'), 'none')
+      if (id === 'd380a') {
+        const columns = await frame.locator('.parallel p:visible').all()
+        assert.equal(columns.length, 2)
+        assert.ok((await columns[0].boundingBox()).x < (await columns[1].boundingBox()).x)
+        assert.notEqual(await value('html', 'lang'), await value('p[lang]', 'lang'))
+      }
+      if (id === 'd381a') assert.equal(await style('.reading p', 'font-size'), '22px')
+      if (id === 'd382a') {
+        assert.equal(await count('ol li:nth-child(2).moved'), 1)
+        assert.match(await text('.moved'), /Shore|Tepian/)
+      }
+      if (id === 'd383a') assert.match(await text('.reading'), /MLA[\s\S]+2026\.$/)
+      if (id === 'd384a') assert.match(await text('aside'), /kemarau|dry season/)
+      await press()
+      assert.equal(await text('.reading'), before)
+      assert.equal(await value('#go', 'aria-pressed'), 'false')
+      break
+    }
     case 'd03a': {
       const label = first('summary span')
       const initial = (await label.boundingBox()).width

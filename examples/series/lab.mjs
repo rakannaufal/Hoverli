@@ -5,7 +5,9 @@ export function lab(rows, subjects, make) {
     subjects.map((subject, index) => {
       const suffix = String.fromCharCode(start.charCodeAt(start.length - 1) + index)
       if (suffix > 'z') throw Error('No free scenario suffix: ' + start)
-      return make(start.slice(0, -1) + suffix, operation, subject, index)
+      const demo = make(start.slice(0, -1) + suffix, operation, subject, index)
+      // Each row defines one operation. Its subjects supply interchangeable artwork.
+      return { ...demo, motion: start }
     }),
   )
 }

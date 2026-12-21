@@ -4,6 +4,11 @@ Monochrome SVG paths identify software used in the gallery. Trademarks belong
 to their respective owners. Inclusion does not imply endorsement. All other
 line icons illustrate the tools' functions and are not official brand marks.
 
+Google Identity, Google G icon for account sign-in and linking
+https://developers.google.com/identity/branding-guidelines
+https://developers.google.com/static/identity/images/g-logo.png
+The Google G is a trademark of Google LLC.
+
 Footer marks from Simple Icons 16.0.0, CC0 (individual brand rights still apply)
 https://github.com/simple-icons/simple-icons/tree/16.0.0/icons
 X, Facebook, Instagram, Pinterest

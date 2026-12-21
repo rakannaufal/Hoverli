@@ -21,7 +21,7 @@ export const buttonChoices = [
     aliases: 'hover bin lid trash delete svg',
     make: (t) => ({
       html: `<main class="panel stack"><p>Seruni.pdf</p><button id="go"><svg width="28" viewBox="0 0 28 28" aria-hidden="true"><path class="lid" d="M4 7H24M10 6V3H18V6"/><path d="M6 10 8 25H20L22 10M12 12V21M16 12V21"/></svg><span>${t('Ke sampah', 'Move to trash')}</span></button><p role="status">${t('Di folder demo', 'In demo folder')}</p></main>`,
-      css: `main{max-width:19rem}button{display:flex;gap:.7rem;align-items:center;justify-content:center;background:#fff0ed;color:#8d241c}svg{overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.lid{transform-box:fill-box;transform-origin:left bottom;transition:rotate .23s}button:not(.undo):is(:hover,:focus-visible) .lid{rotate:-19deg}button.undo{color:#103761;background:#e5f0ff}`,
+      css: `main{max-width:19rem}button{display:flex;gap:.7rem;align-items:center;justify-content:center;background:var(--canvas);color:var(--ink)}svg{overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.lid{transform-box:fill-box;transform-origin:left bottom;transition:rotate .23s}button:not(.undo):is(:hover,:focus-visible) .lid{rotate:-19deg}button.undo{color:var(--ink);background:var(--canvas)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -110,7 +110,7 @@ toggle.onclick=()=>{
     aliases: 'split button export format menu',
     make: (t) => ({
       html: `<main class="panel stack"><div class="split"><button id="go">${t('Ekspor', 'Export')} <b>PNG</b></button><button id="more" aria-controls="formats" aria-expanded="false" aria-label="${t('Pilih format', 'Choose format')}"><svg width="20" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div id="formats" hidden><button class="soft">PNG</button><button class="soft">SVG</button></div><p role="status">${t('Simulasi ekspor', 'Export simulation')}</p></main>`,
-      css: `main{max-width:19rem}.split{display:flex}.split button{border-radius:.6rem 0 0 .6rem}#more{border-radius:0 .6rem .6rem 0;border-left:2px solid white;min-width:48px;padding:.7rem}#more[aria-expanded=true]{background:#174eb8}#more svg{transition:rotate .2s}#more[aria-expanded=true] svg{rotate:180deg}#formats{display:flex;gap:.5rem}`,
+      css: `main{max-width:19rem}.split{display:flex}.split button{border-radius:var(--button-radius) 0 0 var(--button-radius)}#more{border-radius:0 var(--button-radius) var(--button-radius) 0;border-left:0;min-width:48px;padding:.7rem}#more[aria-expanded=true]{background:var(--ink);color:white}#more svg{transition:rotate .2s}#more[aria-expanded=true] svg{rotate:180deg}#formats{display:flex;gap:.5rem}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -149,7 +149,7 @@ document.onkeydown=e=>{if(e.key==="Escape"&&!panel.hidden){e.preventDefault();sh
     aliases: 'pin note lock toggle svg',
     make: (t) => ({
       html: `<main><p>${t('Bawa buku sketsa.', 'Bring a sketchbook.')}</p><button id="go" aria-pressed="false"><svg viewBox="0 0 32 38" width="28" aria-hidden="true"><path d="M8 35H24"/><g><path d="M10 4H22L21 14L25 19H7L11 14ZM16 19V32"/></g></svg>${t('Sematkan', 'Pin note')}</button><p role="status">${t('Lepas', 'Loose')}</p></main>`,
-      css: `main{background:#ffefb2;max-width:20rem;padding:1.2rem;border-radius:.5rem;box-shadow:0 8px 0 #e8d899}p:first-child{font:italic 1.5rem Georgia,serif}button{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}svg{stroke:white;stroke-width:2;overflow:visible;fill:none}g{transform-origin:16px 18px;transform:translateY(-4px) rotate(28deg);transition:transform .34s cubic-bezier(.2,1.5,.4,1)}[aria-pressed=true] g{transform:translateY(2px)}`,
+      css: `main{background:white;max-width:20rem;padding:1.2rem;border-radius:var(--radius);border:1px solid var(--line)}p:first-child{font:650 1.5rem var(--display)}button{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}svg{stroke:currentColor;stroke-width:2;overflow:visible;fill:none}g{transform-origin:16px 18px;transform:translateY(-4px) rotate(28deg);transition:transform .34s cubic-bezier(.2,1.5,.4,1)}[aria-pressed=true] g{transform:translateY(2px)}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 go.onclick=()=>{
@@ -179,7 +179,7 @@ go.onclick=()=>{
     aliases: 'roving focus toolbar halo motion group',
     make: (t) => ({
       html: `<main class="panel stack"><div role="toolbar" aria-label="${t('Perataan', 'Alignment')}"><i></i><button aria-pressed="true">${t('Kiri', 'Left')}</button><button aria-pressed="false" tabindex="-1">${t('Tengah', 'Center')}</button><button aria-pressed="false" tabindex="-1">${t('Kanan', 'Right')}</button></div><p>${t('Sepotong teks', 'A short line')}</p></main>`,
-      css: `main{max-width:24rem}main div{position:relative;isolation:isolate;display:flex;gap:.2rem;flex-wrap:wrap}button{font-size:.9rem;padding:.45rem;background:transparent;color:var(--ink)}[aria-pressed=true]{text-decoration:underline;text-underline-offset:.25rem}i{position:absolute;z-index:-1;top:0;left:0;background:#c9e1ff;border-radius:.5rem;visibility:hidden}div:focus-within i{visibility:visible}p{padding:1rem .25rem;border-block:1px solid var(--line)}`,
+      css: `main{max-width:24rem}main div{position:relative;isolation:isolate;display:flex;gap:.2rem;flex-wrap:wrap}button{font-size:.9rem;padding:.45rem;background:transparent;color:var(--ink)}[aria-pressed=true]{text-decoration:underline;text-underline-offset:.25rem}i{position:absolute;z-index:-1;top:0;left:0;background:var(--line);border-radius:.5rem;visibility:hidden}div:focus-within i{visibility:visible}p{padding:1rem .25rem;border-block:1px solid var(--line)}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

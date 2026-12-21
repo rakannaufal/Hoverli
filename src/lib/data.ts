@@ -1,3 +1,4 @@
+import { organize } from './gallery-list'
 import { getCollection } from 'astro:content'
 import config from '../../.generated/config.json'
 import { readFileSync } from 'node:fs'
@@ -7,7 +8,18 @@ export const indexable =
   import.meta.env.PUBLIC_INDEXABLE === '1' &&
   import.meta.env.PUBLIC_SITE_URL?.startsWith('https://') === true &&
   !['localhost', '127.0.0.1', '[::1]'].includes(new URL(import.meta.env.PUBLIC_SITE_URL).hostname)
-export async function gallery(lang: Locale) {
+const cache = new Map<Locale, ReturnType<typeof readGallery>>()
+export function gallery(lang: Locale) {
+  if (import.meta.env.DEV) return readGallery(lang)
+  let pending = cache.get(lang)
+  if (!pending) {
+    pending = readGallery(lang)
+    cache.set(lang, pending)
+    pending.catch(() => cache.delete(lang))
+  }
+  return pending
+}
+async function readGallery(lang: Locale) {
   const t = choose(lang),
     urls = routes(lang)
   const entries = (await getCollection('examples'))
@@ -22,7 +34,9 @@ export async function gallery(lang: Locale) {
       count: entries.filter((s) => s.detail.letter === c.code).length,
     }))
     .filter((c) => c.count)
-  return { entries, categories }
+  const listing = organize(entries, (entry) => entry.detail.letter, true)
+  const positions = new Map(listing.items.map((entry, index) => [entry.exampleId, index]))
+  return { entries, categories, listing, positions }
 }
 export const locales = ['id', 'en'] as const
 

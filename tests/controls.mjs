@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { variations } from '../examples/v8/release.mjs'
+const series = new Map(variations.filter((d) => !d.pilot).map((d) => [d.id, d]))
 
 const selector = 'button,a[href],input,select,textarea,summary'
 // Use the original DOM order even when a control moves or becomes hidden.
@@ -9,6 +11,11 @@ const paths = {
   c29b: [0, 0],
   c70b: [0, 2, 1, 1],
   h36a: [0, 1, 0, 2, 3],
+  h310a: [0, 4, 3, 2, 1, 6, 7, 5],
+  h311a: [2, 1, 3, 4, 5, 0],
+  h312a: [0, 3, 2, 4, 5, 6, 7, 1],
+  h315a: [0, 1, 2, 3, 0],
+  h316a: [1, 3, 1, 2, 0],
   j31a: [0, 1, 0],
   d09a: [1, 0],
   h40a: [0, 1, 2, 1, 3],
@@ -32,6 +39,10 @@ const paths = {
   r04a: [0, 2, 1, 2],
   s05a: [0, 2, 1, 2],
   t40a: [0, 0],
+  h610a: [0, 1, 0, 2],
+  c629a: [0, 2, 1],
+  h632a: [0, 3, 5, 1, 5, 2, 4, 6],
+  h639a: [0, 2, 1, 3],
 }
 async function activate(control, id) {
   const type = await control.evaluate((el) => el.type || el.localName)
@@ -51,6 +62,8 @@ async function activate(control, id) {
     await control.press('Home')
   } else if (type === 'date') {
     await control.fill('2027-03-20')
+  } else if (type === 'time') {
+    await control.fill('15:00')
   } else if (type === 'email') {
     await control.fill('reader@example.test')
   } else if (['search', 'text', 'textarea'].includes(type)) {
@@ -97,13 +110,68 @@ async function recordControls(frame) {
   }, selector)
 }
 export async function exerciseControls(p, { id, trigger, mode }) {
+  const item = series.get(id)
   const recorder = await recordControls(p)
   const controls = await p.$$(
     mode === 'auto' ? selector.replace('button', 'button:not([hidden])') : selector,
   )
   const total = controls.length
   let actions = 0
-  if (trigger === 'scroll') {
+  if (id === 'd393a') {
+    // The print-only reference navigates away. Collect the click before its document unloads.
+    assert.equal(total, 1)
+    const link = p.locator('.on-paper a[href="ridge.webp"]')
+    assert.ok(await link.isHidden())
+    const page = p.page()
+    const image = new URL('ridge.webp', p.url()).href
+    try {
+      await page.emulateMedia({ media: 'print' })
+      await link.waitFor({ state: 'visible' })
+      assert.match(await link.evaluate((el) => getComputedStyle(el, '::after').content), /ridge\.webp/)
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+      const [events, response] = await Promise.all([
+        recorder.evaluate(
+          (finish) =>
+            new Promise((done) =>
+              document.addEventListener('click', () => done(finish()), { once: true }),
+            ),
+        ),
+        page.waitForResponse(image),
+        link.click(),
+      ])
+      assert.ok(response.ok())
+      assert.equal(response.headers()['content-type'], 'image/webp')
+      assert.equal(events.length, 1)
+      assert.ok(events[0].event === 'click' && events[0].label && events[0].tag === 'a')
+      return { controls: total, actions: 1, events }
+    } finally {
+      await recorder.dispose()
+      await page.emulateMedia({ media: 'screen' })
+    }
+  }
+  if (id === 'd372a') {
+    const panel = p.locator('.art[role=region]')
+    await panel.press('End')
+    await p.waitForFunction(() => document.querySelector('.art').scrollTop > 0)
+    assert.equal(await p.evaluate(() => scrollY), 0)
+    await panel.evaluate((el) => (el.scrollTop = 0))
+  } else if (id === 'a601a' || id === 'a603a') {
+    const track = p.locator(id === 'a601a' ? '.track' : '.tour')
+    await track.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    assert.ok(await track.evaluate((el) => el.scrollTop > 0))
+    if (id === 'a601a') await p.waitForFunction(() => document.querySelector('#level').value === '100')
+    else await p.waitForSelector('#p2[aria-pressed=true]')
+    await track.evaluate((el) => (el.scrollTop = 0))
+    if (id === 'a601a') await p.waitForFunction(() => document.querySelector('#level').value === '0')
+    else await p.waitForSelector('#p0[aria-pressed=true]')
+  } else if (item?.series === 'R1') {
+    const track = p.locator('#track')
+    await track.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    await p.waitForFunction(() => document.querySelector('#level').value === '100')
+    assert.equal(await p.evaluate(() => scrollY), 0)
+    await track.evaluate((el) => (el.scrollTop = 0))
+    await p.waitForFunction(() => document.querySelector('#level').value === '0')
+  } else if (trigger === 'scroll') {
     await p.evaluate(async () => {
       scrollTo(0, document.documentElement.scrollHeight)
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -117,11 +185,99 @@ export async function exerciseControls(p, { id, trigger, mode }) {
       await p.waitForFunction(
         () => parseFloat(document.querySelector('main > div').style.getPropertyValue('--tilt')) < 0,
       )
+    } else if (await p.locator('.art canvas').count()) {
+      const canvas = p.locator('.art canvas')
+      const { width, height } = await canvas.boundingBox()
+      for (const percent of [20, 80]) {
+        await canvas.hover({ position: { x: (width * percent) / 100, y: height / 2 } })
+        const value = await p.locator('#control').inputValue()
+        assert.ok(Math.abs(Number(value) - percent) <= 1, 'Pointer position should drive the range')
+        const caption = await p.locator('#value').textContent()
+        if (/^k(33[7-9]|34[0-4])a$/.test(id)) {
+          const state = await canvas.getAttribute('aria-label')
+          assert.ok(caption && state.startsWith(caption + ' · '))
+          assert.equal(await p.locator('#control').getAttribute('aria-valuetext'), state)
+        } else assert.equal(caption, value + '%')
+      }
     } else {
       await p.locator('.stage, #go, button').first().hover()
     }
   }
-  if (id === 'g94b') {
+  // These variations replace nodes when selection, filtering or history changes.
+  // Locate each button again after a state transition.
+  if (item?.series === 'R4') {
+    if (await p.locator('#open').count()) {
+      await p.click('#open')
+      actions++
+    }
+    if (await p.locator('#query').count()) {
+      await p.fill('#query', 'missing-111')
+      assert.equal(await p.locator('nav button:visible').count(), 0)
+      await p.fill('#query', '')
+      actions += 2
+    }
+    for (const target of ['#n2', '#n1', '#n3', '#n0', '#back', '#reset']) {
+      await p.locator(target).click()
+      actions++
+    }
+    assert.ok(await p.locator('#back').isDisabled())
+  } else if (item?.series === 'X2') {
+    for (const n of [1, 2, 3, 4]) {
+      await p.click('#item' + n)
+      await p.click('#edit')
+      if (await p.locator('#apply').count()) {
+        await p.click('#apply')
+        actions++
+      }
+      assert.equal(await p.locator('dialog[open]').count(), 0)
+      await p.click('#reset')
+      actions += 3
+    }
+  } else if (item && (item.section === 'X1.03' || item.section === 'X5.03')) {
+    const timeline = () => p.locator('.strip button').allTextContents()
+    for (const n of [0, 1, 2, 3]) {
+      const option = p.locator('.strip [data-key="' + n + '"]')
+      await option.click()
+      assert.equal(await option.getAttribute('aria-pressed'), 'true')
+      actions++
+    }
+    if (item.section === 'X1.03') {
+      await activate(p.locator('#level'), id)
+      actions++
+    } else {
+      await p.click('#play')
+      await p.locator('.strip button').first().focus()
+      actions++
+    }
+    const before = await timeline()
+    await p.click('#action')
+    assert.ok(await p.locator('#undo').isEnabled())
+    await p.click('#undo')
+    assert.deepEqual(await timeline(), before)
+    actions += 2
+  } else if (id === 'f710a') {
+    // Selecting a clip replaces the strip's buttons. Resolve each from the new DOM.
+    assert.equal(total, 7)
+    for (const key of [0, 1, 2, 3]) {
+      const option = p.locator('.strip [data-key="' + key + '"]')
+      await option.click()
+      assert.equal(await option.getAttribute('aria-pressed'), 'true')
+      actions++
+    }
+    await p.locator('#level').press('End')
+    await p.click('#action')
+    assert.match(await p.innerText('output'), /^D/)
+    await p.click('#undo')
+    assert.match(await p.innerText('output'), /^A/)
+    actions += 3
+  } else if (id === 'g622a') {
+    assert.equal(total, 6)
+    for (const control of controls) {
+      await control.press('Enter')
+      assert.equal(await control.getAttribute('aria-pressed'), 'true')
+      actions++
+    }
+  } else if (id === 'g94b') {
     assert.equal(total, 6)
     for (let i = 0; i < 4; i++) {
       const record = p.locator('#records button').nth(i)
@@ -171,6 +327,31 @@ export async function exerciseControls(p, { id, trigger, mode }) {
     for (const index of order) {
       await activate(controls[index], id)
       actions++
+      if (/^h31[0-6]a$/.test(id)) {
+        const places = await controls[index].getAttribute('data-place')
+        if (places) {
+          const selected = p.locator('[aria-current=page]')
+          assert.equal(await selected.getAttribute('data-place'), places)
+          assert.equal(
+            await p.locator('output').textContent(),
+            await selected.getAttribute('aria-label'),
+          )
+          assert.equal(
+            await p
+              .locator('img:not([hidden])')
+              .evaluateAll((list) => list.map((el) => el.dataset.photo).join(' ')),
+            places,
+          )
+        }
+        if (id === 'h310a' && (index === 2 || index === 5))
+          assert.equal(await p.evaluate(() => document.activeElement.id), index === 2 ? 'day0' : 'day1')
+        if (id === 'h311a') assert.equal(await p.locator('[aria-expanded=true]').count(), 1)
+        if (id === 'h312a' && index === 4) assert.ok(await p.locator('#list1').isHidden())
+        if (id === 'h315a')
+          assert.equal(await p.locator('#rail span').first().isVisible(), actions < order.length)
+        if (id === 'h316a' && places)
+          assert.equal(await p.locator('#places').isVisible(), places === '3')
+      }
     }
   }
   if (id === 'j09a') {

@@ -1,4 +1,4 @@
-import { context, launch, site } from './browser.mjs'
+import { context, launch, site, preview } from './browser.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { routes, engines } from '../src/lib/shared.ts'
@@ -120,7 +120,9 @@ try {
     assert.equal(await p.locator('.gallery,iframe,.search-bar').count(), 0)
     assert.equal(await p.locator('.hero').count(), 1)
     assert.equal(await p.locator('.picks .pick').count(), 3)
-    assert.ok(!hits.some((url) => url.includes(':4322') || /\/api\/|\/library\/index-/.test(url)))
+    assert.ok(
+      !hits.some((url) => url.startsWith(preview + '/') || /\/api\/|\/library\/index-/.test(url)),
+    )
     const hero = await p.locator('.hero').boundingBox()
     assert.equal(hero.x, 0)
     assert.equal(hero.width, phone ? 390 : 1440)
@@ -347,6 +349,12 @@ try {
     await p.click('.language summary')
     await p.click('[data-lang]')
     await p.waitForURL('**' + alt.docs + '#share')
+    assert.equal(await p.getAttribute('html', 'lang'), other)
+    await p.click('article a[href="' + alt.gallery + '#v8"]')
+    await p.waitForURL('**' + alt.gallery + '#v8')
+    await p.waitForSelector('#results a.result[data-id="a601a"]')
+    assert.equal(await p.locator('#results a.result').count(), 40)
+    assert.equal(await p.inputValue('#search'), 'V8')
     assert.equal(await p.getAttribute('html', 'lang'), other)
     await p.goto(u.root + '#' + (phone ? 'gallery' : 'galeri'))
     await p.waitForURL('**' + u.gallery)

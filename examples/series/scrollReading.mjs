@@ -20,7 +20,7 @@ export const scrollReading = [
     aliases: 'scrolltrigger batch stagger rows gsap list',
     make: (t) => ({
       html: `<main><h1>${t('Seri koleksi', 'Collection series')}</h1><ol><li>${t('Tanah', 'Earth')}</li><li>${t('Angin', 'Wind')}</li><li>${t('Air', 'Water')}</li><li>${t('Api', 'Fire')}</li><li>${t('Langit', 'Sky')}</li><li>${t('Pasir', 'Sand')}</li><li>${t('Batu', 'Stone')}</li><li>${t('Awan', 'Cloud')}</li></ol></main>`,
-      css: `body{display:block}ol{padding-left:1.8rem}li{min-height:29svh;background:white;border-radius:.8rem;padding:1rem;margin-bottom:.7rem;font:italic 1.8rem Georgia,serif}li:nth-child(even){background:#ffebbd}`,
+      css: `body{display:block}ol{padding-left:1.8rem}li{min-height:29svh;background:white;border-radius:.8rem;padding:1rem;margin-bottom:.7rem;font:650 1.8rem var(--display)}li:nth-child(even){background:var(--canvas)}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `gsap.registerPlugin(ScrollTrigger)
@@ -97,7 +97,7 @@ choose()`,
     aliases: 'parallel translation synced scroll article',
     make: () => ({
       html: `<main><header><b>Indonesia</b><b>English</b></header><section><p lang="id">01 · Ruang baca tersedia bagi semua pengunjung setiap sore.</p><p lang="en">01 · Everyone can use the reading room each afternoon.</p></section><section><p lang="id">02 · Buku dikembalikan ke meja petugas sebelum ruang tutup.</p><p lang="en">02 · Return books to the desk before closing.</p></section><section><p lang="id">03 · Jaga suasana tenang.</p><p lang="en">03 · Please keep noise to a minimum.</p></section></main>`,
-      css: `body{display:block;background:#fffefa}header,section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}header{position:sticky;top:0;background:#fffefa;padding:1rem 0;border-bottom:2px solid}section{min-height:66svh;border-top:3px solid transparent;transition:border-color .15s}section.active{border-color:#1851c5;background:#f3f7fe}p{padding:.7rem .25rem;overflow-wrap:anywhere;font-family:Georgia,serif;line-height:1.6}`,
+      css: `body{display:block}header,section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}header{position:sticky;top:0;background:#f6f9fb;padding:1rem 0;border-bottom:2px solid}section{min-height:66svh;border-top:3px solid transparent;transition:border-color .15s}section.active{border-color:var(--ink);background:var(--canvas)}p{padding:.7rem .25rem;overflow-wrap:anywhere;font-family:var(--display);line-height:1.6}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const sections=all("section")
 function read(){
@@ -129,7 +129,7 @@ read()`,
     aliases: 'pin gsap matchmedia revert responsive scrolltrigger',
     make: (t) => ({
       html: `<main><figure>01</figure><article><p>${t('Bab pertama dimulai dari pelabuhan.', 'Chapter one begins at the port.')}</p><p>${t('Jalur berbelok ke arah mercusuar.', 'The path turns toward the lighthouse.')}</p><p>${t('Di ujungnya ada pantai.', 'The beach lies at the end.')}</p></article></main>`,
-      css: `body{display:block;background:#f7e7d7}main{width:min(92%,47rem)}figure{margin:0;color:#872f19;font:italic 7rem Georgia,serif}p{min-height:62svh;margin:0;padding-top:16svh;font-size:1.4rem}@media(min-width:600px){main{display:grid;grid-template-columns:40% 60%;align-items:start}}`,
+      css: `body{display:block}main{width:min(92%,47rem)}figure{margin:0;color:var(--ink);font:650 7rem var(--display)}p{min-height:62svh;margin:0;padding-top:16svh;font-size:1.4rem}@media(min-width:600px){main{display:grid;grid-template-columns:40% 60%;align-items:start}}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `gsap.registerPlugin(ScrollTrigger)
@@ -159,7 +159,7 @@ window.onpagehide=()=>media.revert()`,
     aliases: 'fastScrollEnd prevent overlaps gsap scroll',
     make: (t) => ({
       html: `<main><section>01 · ${t('Awal tahun', 'Year opening')}</section><section>02 · ${t('Pengembangan', 'Development')}</section><section>03 · ${t('Pengujian', 'Testing')}</section><section>04 · ${t('Penutup', 'Closing')}</section></main>`,
-      css: `body{display:block}section{font:italic clamp(1.4rem,6vw,2.5rem) Georgia,serif;display:grid;align-items:center;min-height:78svh;padding:.8rem;border-bottom:1px solid #64829c;transform-origin:left}`,
+      css: `body{display:block}section{font:650 clamp(1.4rem,6vw,2.5rem) var(--display);display:grid;align-items:center;min-height:78svh;padding:.8rem;border-bottom:1px solid var(--ink);transform-origin:left}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `const all = selector => Array.from(document.querySelectorAll(selector));

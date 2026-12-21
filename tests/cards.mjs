@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
-import { context, launch } from './browser.mjs'
+import { centerResult, context, launch } from './browser.mjs'
 import { checkButtons } from './buttons.mjs'
 const browser = await launch()
 const engine = browser.browserType().name()
@@ -54,6 +54,12 @@ try {
           assert.deepEqual(item.axe, [])
         }
       }
+      if (!touch)
+        await p.addInitScript(() =>
+          Object.defineProperty(navigator, 'connection', {
+            value: Object.assign(new EventTarget(), { saveData: false }),
+          }),
+        )
       await p.goto(url)
       await p.waitForSelector('.card-media img:visible')
       await p.waitForFunction(() =>
@@ -79,6 +85,11 @@ try {
       const initialTop = await pagerTop()
       const lastCard = p.locator('a.result').last()
       await lastCard.scrollIntoViewIfNeeded()
+      // Firefox can reach the last card before it starts the lazy image request.
+      await p.waitForFunction(() => {
+        const image = [...document.querySelectorAll('a.result .card-media img')].at(-1)
+        return image?.complete && image.naturalWidth > 0
+      })
       await lastCard.locator('.card-media img').evaluate((img) => img.decode())
       assert.ok(
         Math.abs((await pagerTop()) - initialTop) < 1,
@@ -94,6 +105,21 @@ try {
           await p.locator(a + ' video').evaluate((v) => v.muted && v.loop && v.playsInline),
           true,
         )
+        // A bandwidth/RTT update should not end the preview under a stationary pointer.
+        const networkChange = (saveData) =>
+          p.evaluate((saveData) => {
+            navigator.connection.saveData = saveData
+            navigator.connection.dispatchEvent(new Event('change'))
+          }, saveData)
+        await networkChange(false)
+        assert.equal(await p.locator(a + ' video.playing').count(), 1, 'Playback lost on RTT update')
+        await networkChange(true)
+        assert.equal(await p.locator('video').count(), 0)
+        await p.hover(b)
+        await p.waitForTimeout(220)
+        assert.equal(await p.locator('video').count(), 0)
+        await networkChange(false)
+        await p.mouse.move(0, 0)
         await p.hover(b)
         await p.waitForSelector(b + ' video.playing')
         assert.equal(await p.locator('video').count(), 1)
@@ -137,12 +163,8 @@ try {
       await open('#pages [data-page="4"]')
       await p.waitForSelector('#pages [aria-current][data-page="4"]')
       assert.equal(await p.locator('iframe').count(), 0)
-      // A Playwright click retry on a moving card can scroll it before pointerdown.
-      await p.locator('#results').evaluate(async (list) => {
-        await Promise.all(list.getAnimations().map((animation) => animation.finished))
-      })
       const card = p.locator('a.result').nth(12)
-      await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await centerResult(card)
       const before = await p.evaluate(() => scrollY)
       await card.click()
       await p.waitForSelector('#viewer:modal #detail:visible')
@@ -197,6 +219,39 @@ try {
       await p.waitForSelector(character + ':focus')
       await p.focus('#search')
       assert.equal(await p.locator('iframe,video').count(), 0)
+      await open('#identify')
+      const pinned = '.finder-answer a[data-candidate=a01a]'
+      const parallax = '.finder-answer a[data-candidate=a05a]'
+      await p.waitForSelector(pinned)
+      if (!touch) {
+        // A one-shot clip removes itself on ended. Inspect it in the playing frame.
+        const playing = (card) =>
+          p.waitForFunction((selector) => {
+            const clip = document.querySelector(selector + ' video.playing')
+            return (
+              clip?.muted &&
+              !clip.loop &&
+              clip.playsInline &&
+              document.querySelectorAll('video').length === 1
+            )
+          }, card)
+        await p.hover(pinned)
+        await playing(pinned)
+        await p.mouse.move(0, 0)
+        await p.focus('.refine input')
+        await p.keyboard.press('Tab')
+        await playing(pinned + ':focus')
+        await p.hover(parallax)
+        await playing(parallax)
+      }
+      await open(parallax)
+      await p.waitForSelector('#viewer:modal #stage[data-state=ready]')
+      assert.equal(await p.locator('video').count(), 0)
+      await open('#back')
+      await p.waitForSelector(parallax + ':focus')
+      await open('.finder-head .icon-btn')
+      assert.equal(await p.locator('video,iframe').count(), 0)
+      assert.equal(await p.inputValue('#search'), 'Canvas 2D')
       assert.deepEqual([...errors, ...log], [])
       console.log(lang, width, 'cards, video, popup, demo, tabs, keyboard, pagination and history OK')
     } finally {

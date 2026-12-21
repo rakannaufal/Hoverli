@@ -8,7 +8,7 @@ const motions = {
       'a03b',
       'Pemindaian|Scan',
       'Sorotan bergerak satu titik demi satu titik.|A highlight passes from mark to mark.',
-      'node.style.opacity=.25+.75*Math.max(0,1-Math.abs(i-8*p))',
+      'node.style.opacity=.56+.44*Math.max(0,1-Math.abs(i-8*p))',
     ],
     [
       'a30b',
@@ -99,7 +99,7 @@ const style =
   palette +
   `
 body{display:block;min-height:240svh}
-main{position:sticky;top:max(8px,50svh - 145px);margin:auto;gap:12px}
+main{position:sticky;top:max(8px,50svh - var(--scene-height)/2 - 26px);margin:auto;gap:12px}
 .stage{padding:0;background:var(--navy)}
 .stage svg{width:90%}
 .mark{transform-box:fill-box;transform-origin:center}

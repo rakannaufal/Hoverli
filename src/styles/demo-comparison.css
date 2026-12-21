@@ -1,0 +1,211 @@
+#compare-tray {
+  position: fixed;
+  z-index: 12;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 50rem;
+  max-width: calc(100% - 24px);
+  container: tray / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 10px;
+  border-radius: 1.55rem;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+#compare-tray > span {
+  padding-inline: 0.5rem;
+  max-width: 11rem;
+  font: 650 0.85rem / 1.45 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+#compare-tray > div {
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+}
+#compare-tray > div .action {
+  padding-inline: 0.85rem 0.65rem;
+  background: var(--canvas);
+  min-width: 0;
+}
+#compare-tray > div span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 10rem;
+  font-size: 0.85rem;
+}
+#compare-tray svg {
+  flex: none;
+}
+#compare-clear {
+  border-color: transparent;
+}
+#compare-tray .action {
+  min-height: 44px;
+}
+html:has(#compare-tray:not([hidden])) {
+  scroll-padding-bottom: 10rem;
+}
+body:has(#compare-tray:not([hidden])) {
+  padding-bottom: 10rem;
+}
+#compare-dialog {
+  max-width: min(94vw, 76rem);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+#compare-dialog:has(article:nth-child(2):last-child) {
+  max-width: min(94vw, 54rem);
+}
+#compare-dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem 1.45rem;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+#compare-dialog h2 {
+  font: 730 clamp(1.15rem, 3vw, 1.55rem) / 1.25 var(--display);
+  font-feature-settings: var(--lipat);
+  letter-spacing: -0.035em;
+}
+.comparison-grid {
+  display: grid;
+  grid-template-rows: repeat(8, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+}
+.comparison-grid article {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / -1;
+  scroll-snap-align: start;
+  padding: 1.3rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.comparison-grid article + article {
+  border-left: 1px solid var(--line);
+}
+.comparison-grid h3 {
+  font: 700 1.1rem / 1.4 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0 0 0.85rem;
+}
+.comparison-grid .card-media {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.comparison-grid article > div:nth-child(3) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.9rem;
+}
+.comparison-grid .action {
+  flex: 1 1 auto;
+  padding-inline: 0.8rem;
+  font-size: 0.9rem;
+}
+.comparison-grid article > div:nth-child(n + 5) {
+  border-top: 1px solid var(--line);
+  padding-block: 0.8rem;
+  line-height: 1.5;
+}
+.comparison-grid article > div > span,
+.comparison-grid [role='status'] {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+.comparison-grid p {
+  margin: 0.2rem 0 0;
+  font-size: 0.96rem;
+}
+@media (max-width: 55rem) {
+  #compare-tray {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px;
+    width: 32rem;
+    border-radius: 1.25rem;
+  }
+  #compare-tray > div {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  #compare-tray .action {
+    font-size: 0.8rem;
+    padding-inline: 0.65rem;
+  }
+  #compare-tray > span {
+    font-size: 0.78rem;
+    padding-inline: 0;
+  }
+  .comparison-grid {
+    grid-auto-columns: max(15.25rem, 43%);
+  }
+  .comparison-grid article {
+    padding: 1rem;
+  }
+  #compare-dialog header {
+    padding: 0.75rem 1rem;
+  }
+}
+@media (max-width: 540px) {
+  #compare-dialog {
+    border-radius: 18px;
+  }
+  .comparison-grid {
+    grid-auto-columns: 85%;
+  }
+  #compare-tray > div .action {
+    padding-inline: 9px;
+    flex: 1;
+    gap: 4px;
+  }
+}
+/* Keep the status and both actions readable with enlarged text. */
+@container tray (width < 16rem) {
+  #compare-tray > :is(span, button) {
+    grid-column: 1 / -1;
+    text-align: center;
+    max-width: none;
+  }
+  #compare-tray .action {
+    padding-block: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #compare-tray:not([hidden]) {
+    animation: dim-page 150ms ease-out;
+  }
+  #compare-dialog[open] {
+    animation: compare-in 0.21s ease-out;
+  }
+  @keyframes compare-in {
+    from {
+      opacity: 0;
+      translate: 0 0.55rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+}

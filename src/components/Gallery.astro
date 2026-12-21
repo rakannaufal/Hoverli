@@ -12,15 +12,16 @@ import '../styles/gallery.css'
 
 interface Props {lang:Locale;example?:string;page?:number;category?:string}
 const {lang,example,page=1,category}=Astro.props
-const {entries,categories}=await gallery(lang)
+const {entries,categories,listing:allDemos,positions}=await gallery(lang)
 const t=choose(lang),urls=routes(lang),alt=routes(other(lang))
 const demos=category?entries.filter(e=>e.detail.letter===category):entries
 const demoPages=Math.ceil(demos.length/PAGE_SIZE)
 const textOnly=page>demoPages
 const cards=textOnly?readings(lang).filter(term=>!category||term.letter===category):demos
-const listing=organize<(typeof cards)[number]>(cards,entry=>'detail' in entry?entry.detail.letter:entry.letter,true)
-const position=example?listing.items.findIndex(e=>'detail' in e&&e.exampleId===example):(page-(textOnly?demoPages:0)-1)*PAGE_SIZE
+const listing=!textOnly&&!category?allDemos:organize<(typeof cards)[number]>(cards,entry=>'detail' in entry?entry.detail.letter:entry.letter,true)
+const position=example?(positions.get(example)??-1):(page-(textOnly?demoPages:0)-1)*PAGE_SIZE
 const selected=listing.items[position]
+if(example&&(!selected||position<0))throw Error('Unknown gallery demo '+example)
 const initial=selected&&'detail' in selected?selected:entries[0]
 if(!initial)throw Error('Gallery route does not have a matching example')
 const current=Math.floor(position/PAGE_SIZE)+1
@@ -41,7 +42,7 @@ const tabs=[['preview',t('Contoh','Preview')],['code',t('Kode','Code')],['usage'
 const labels={
   save:t('Simpan di perangkat','Save on this device'), share:t('Salin tautan','Copy link'),
   expand:t('Perbesar tampilan','Expand preview'), close:t('Kembali ke ukuran semula','Restore preview size'),
-  previous:t('Pola sebelumnya','Previous pattern'),next:t('Pola berikutnya','Next pattern'),
+  previous:t('Demo sebelumnya','Previous demo'),next:t('Demo berikutnya','Next demo'),
   copy:t('Salin berkas','Copy file'),stop:t('Hentikan','Stop')
 }
 const tabIcons={preview:'eye',code:'code',usage:'book'} as const
@@ -66,9 +67,12 @@ const contrasts=[
       <defs>{gallerySymbols.map(icon=><Icon definition={'topic-'+icon} name={icon as ComponentProps<typeof Icon>['name']}/>)}</defs>
     </svg>
     <div class="gallery-heading">
-     {example?<p id="gallery-title" tabindex="-1">{heading}</p>:<h1 id="gallery-title" tabindex="-1">{cat?.name||t('Galeri pola','Pattern gallery')}</h1>}
+     {example?<div id="gallery-title" tabindex="-1">{heading}</div>:<h1 id="gallery-title" tabindex="-1">{cat?.name||t('Galeri pola','Pattern gallery')}</h1>}
      <div class="gallery-actions js-only">
-      <button type="button" id="identify" aria-expanded="false" aria-controls="finder"><Icon name="image" size={18}/>{t('Kenali pola','Identify patterns')}</button>
+      <button type="button" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
+       {t('Kenali pola','Identify patterns')}
+       <span class="identify-track" aria-hidden="true"></span>
+      </button>
       <button class="plain" id="topics" data-facet="topic" inert={textOnly} type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="layers" size={18}/>{t('Topik','Topics')}<Icon name="down" size={16}/></button>
      </div>
      <div id="formats" class="js-only" role="group" aria-label={t('Jenis isi','Content type')}>
@@ -96,7 +100,19 @@ const contrasts=[
         <button type="button" id="filters" class="icon-btn" aria-label={filterLabel} title={filterLabel} aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="filter" size={18}/></button>
        </div>
       </div>
-      <section id="finder" hidden aria-labelledby="finder-title"></section>
+      <div class="finder-slot"><section id="finder" hidden inert aria-labelledby="identify"></section></div>
+      <template id="compare-template">
+       <button class="icon-btn" type="button" aria-label={t('Bandingkan demo','Compare demos')} title={t('Bandingkan demo','Compare demos')}>
+        <svg data-icon="compare" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <g class="compare-fold">
+          <path fill="currentColor" stroke="none" d="M1.5 7.2a2.75 2.75 0 0 1 2.18-2.69L10 3.2v16L4.8 20.3a2.75 2.75 0 0 1-3.3-2.69ZM22.5 16.8a2.75 2.75 0 0 1-2.18 2.69L14 20.8v-16l5.2-1.1a2.75 2.75 0 0 1 3.3 2.69Z"/>
+          <path d="M12 2.1v19.8" stroke-width="1.5"/>
+         </g>
+         <path class="compare-left" d="M18 6 12 12 18 18" vector-effect="non-scaling-stroke"/>
+         <path class="compare-right" d="M6 6 12 12 6 18" vector-effect="non-scaling-stroke"/>
+        </svg>
+       </button>
+      </template>
       <section id="suggested" hidden aria-labelledby="suggested-title"></section>
       {!list.some(group=>group.items.some(item=>'detail' in item))&&<template id="demo-template"><GalleryCard entry={initial}/></template>}
       <template id="reading-template">
@@ -136,7 +152,7 @@ const contrasts=[
         <a rel="next" role="link" href={current<more?pageURL(current+1):undefined} aria-label={t('Halaman berikutnya','Next page')} aria-disabled={current>=more?'true':undefined}><Icon name="right" size={18}/></a>
       </nav>
      </div>
-     <dialog class="viewer" id="viewer" aria-labelledby="pattern-name" open={!!example}>
+     <dialog class="viewer" id="viewer" aria-labelledby="pattern-name scenario" open={!!example}>
        <div class="viewer-bar">
       <div class="mobile-return">
         <a href={urls.category(d.letter)} id="back" class="icon-btn" aria-label={t('Kembali ke kategori','Back to category')} title={t('Kembali ke kategori','Back to category')}><Icon name="back" size={20}/><Icon name="close" size={20}/></a>
@@ -167,7 +183,10 @@ const contrasts=[
        <div class="viewer-content" id="wide">
         <button type="button" class="icon-btn" data-close-wide hidden aria-label={labels.close} title={labels.close}><Icon name="shrink"/></button>
         <div class="pattern-head">
-          <div><Topic lang="en" id="pattern-name" tabindex="-1">{d.name}</Topic><p id="scenario">{d.title}</p></div>
+          <div class="pattern-intro">
+           <Topic lang="en" id="pattern-name" tabindex="-1">{d.name}</Topic>
+           <p id="scenario">{d.title}</p>
+          </div>
           <div class="implementation">
            <span id="single-tech" hidden={d.implementations.length>1}>{active.label}</span>
            <select class="tech" id="implementation" aria-label={t('Implementasi','Implementation')} hidden={d.implementations.length<2}>{d.implementations.map(imp=><option value={imp.engine}>{imp.label}</option>)}</select>

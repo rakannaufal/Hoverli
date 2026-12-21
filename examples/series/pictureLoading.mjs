@@ -20,7 +20,7 @@ export const pictureLoading = [
     aliases: 'LQIP thumbnail progressive image loading decode',
     make: (t) => ({
       html: `<main class="stack"><figure><img src="ridge-small.webp" alt=""><img src="ridge.webp" alt="${t('Siluet bukit saat senja', 'Ridges at dusk')}"></figure><p role="status">${t('Ukuran penuh', 'Full size')}</p><button id="go">${t('Muat ulang', 'Reload')}</button></main>`,
-      css: `figure{position:relative;aspect-ratio:1.85;margin:0;overflow:hidden;background:#415467;border-radius:.75rem}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}button{justify-self:start}`,
+      css: `figure{position:relative;aspect-ratio:1.85;margin:0;overflow:hidden;background:var(--ink);border-radius:.75rem}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}button{justify-self:start}`,
       assets: ['ridge.webp', 'ridge-small.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -64,8 +64,8 @@ setupPlayback(async()=>{
       'Bidang biru rata berubah menjadi foto tanpa menggeser keterangan.|A blue surface becomes a photo without shifting its caption.',
     aliases: 'dominant color palette placeholder loading photo',
     make: (t) => ({
-      html: `<main class="stack"><figure><div><img src="valley.webp" alt="${t('Palet biru lembah', 'Blue valley palette')}"></div><figcaption>${t('Koleksi warna · Biru danau', 'Color collection · Lake blue')}</figcaption></figure><button id="go">${t('Muat ulang', 'Reload')}</button></main>`,
-      css: `figure{margin:0}figure div{aspect-ratio:1.95;background:rgb(104 151 181);overflow:hidden;border-radius:.7rem}img{width:100%;height:100%;object-fit:cover}figcaption{padding-top:.75rem;font-weight:600}button{justify-self:start}`,
+      html: `<main class="stack"><figure><div><svg viewBox="0 0 195 100" aria-hidden="true"><rect width="195" height="100" fill="#6897b5"/></svg><img src="valley.webp" alt="${t('Palet biru lembah', 'Blue valley palette')}"></div><figcaption>${t('Koleksi warna · Biru danau', 'Color collection · Lake blue')}</figcaption></figure><button id="go">${t('Muat ulang', 'Reload')}</button></main>`,
+      css: `figure{margin:0}figure div{aspect-ratio:1.95;display:grid;overflow:hidden;border-radius:var(--radius)}svg,img{grid-area:1/1;min-height:0;width:100%;height:100%;object-fit:cover}figcaption{padding-top:.75rem;font-weight:600}button{justify-self:start}`,
       assets: ['valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

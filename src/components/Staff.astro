@@ -1,0 +1,67 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import {choose,other,routes,type Locale} from '../lib/shared'
+import '../styles/workspace.css'
+import '../styles/staff.css'
+interface Props {lang:Locale;login:boolean}
+const {lang,login}=Astro.props,t=choose(lang),u=routes(lang)
+const title=login?t('Masuk staf','Staff sign-in'):t('Ruang staf','Staff workspace')
+const preview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1'
+const candidate = preview ? process.env.GUIDE_ROLE_CANDIDATE : undefined
+const menu=[
+ ['business',t('Ringkasan bisnis','Business overview'),'chart'],
+ ['tickets',t('Tiket bantuan','Support tickets'),'chat'],
+ ['catalog',t('Katalog dan rilis','Catalog and releases'),'layers'],
+ ['report',t('Laporan pembayaran','Payment report'),'chart'],
+ ['refunds',t('Pengembalian dana','Refunds'),'again'],
+ ['reviews',t('Rekonsiliasi','Reconciliation'),'card'],
+ ['customers',t('Kelola pengguna','Manage users'),'users'],
+ ['staff',t('Hak akses staf','Staff access'),'user'],
+ ['pending',t('Menunggu keputusan','Pending decisions'),'selector'],
+ ['audit',t('Log aktivitas','Activity log'),'list'],
+ ['vouchers',t('Voucher','Vouchers'),'ticket'],
+] as const
+---
+<Site {lang} {title} section="admin" alternate={routes(other(lang))[login?'staffLogin':'admin']} noindex>
+ <main id="content" class:list={['reader','staff',{'staff-login':login,workspace:!login}]}>
+  <div class="line workspace-heading">
+   <h1 class="heading">{title}</h1>
+   {!login&&<span id="staff-simulation" class="simulation" hidden><Icon name="info" size={16}/>{t('Simulasi lokal. Gunakan data rekaan.','Local simulation. Use fictional data.')}</span>}
+   {!login&&<button type="button" id="staff-logout" class="plain" aria-label={t('Keluar dari ruang staf','Sign out of staff workspace')} hidden><Icon name="exit" size={18}/>{t('Keluar','Sign out')}</button>}
+  </div>
+  <noscript><p>{t('Aktifkan JavaScript untuk memeriksa akses staf.','Enable JavaScript to check staff access.')}</p></noscript>
+  <p id="staff-status" class="staff-muted js-only" role="status">{t('Memeriksa akses…','Checking access…')}</p>
+  <button id="staff-retry" class="action" type="button" hidden><Icon name="again" size={18}/>{t('Periksa lagi','Check again')}</button>
+  {login?
+   <div class="column">
+    <p>{t('Gunakan kode sekali pakai dari pengelola identitas staf. Kode masuk pelanggan hanya berlaku untuk akun pribadi.','Use the one-time code from your staff identity provider. Customer codes only work for personal accounts.')}</p>
+    <form id="staff-form" class="column" method="post" hidden>
+     <label>{t('Kode akses staf','Staff access code')}
+      <input id="staff-code" type="password" minlength="43" maxlength="43" required autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="staff-status"/>
+     </label>
+     <button class="action primary" id="staff-submit">{t('Masuk ke ruang staf','Enter staff workspace')}</button>
+    </form>
+    <a class="text-link" href={u.login}>{t('Masuk sebagai pelanggan','Sign in as a customer')}</a>
+   </div>:
+   <div id="staff-workspace" data-preview={preview || undefined} data-candidate={candidate?.match(/^demo_trainee_[a-f0-9]{12}$/)?.[0]} class="workspace-grid" hidden>
+    <aside class="workspace-rail">
+     <div class="workspace-person">
+      <span class="workspace-avatar" aria-hidden="true"><Icon name="user" size={20}/></span>
+      <span class="identity"><strong id="staff-duty"></strong><span id="staff-principal"></span></span>
+     </div>
+     <nav id="staff-nav" class="workspace-menu" aria-label={t('Tugas staf','Staff duties')}>
+      {menu.map(([id,label,icon])=><a href={'#'+id} hidden><Icon name={icon} size={19}/>{label}</a>)}
+     </nav>
+    </aside>
+    <section aria-labelledby="staff-title">
+     <h2 id="staff-title" tabindex="-1"></h2>
+     <div id="staff-inbox"></div>
+     <div id="staff-panel"></div>
+    </section>
+   </div>}
+ </main>
+<script>
+ import '../scripts/staff'
+</script>
+</Site>

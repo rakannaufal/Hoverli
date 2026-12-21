@@ -1,6 +1,10 @@
+import { redirects } from './demo-ids'
 import { components } from '../../.generated/config.json'
 import { topics } from '../../examples/topics.mjs'
+import { studyAliases } from '../../examples/v8/aliases.mjs'
+import { referenceLabels } from '../../examples/v8/reference-labels.mjs'
 import { describedPatterns } from './cues'
+import { patternKey } from './gallery-list'
 import {
   simpleText,
   isTerm,
@@ -13,9 +17,28 @@ import {
   type TermEntry,
   type Reading,
 } from './shared'
+export { describedPatterns }
 export type Facet = 'engines' | 'trigger' | 'goal' | 'letter' | 'component' | 'topic' | 'saved'
 export type Filters = Partial<Record<Facet, string[]>>
 export type SearchRecord = { row: Row; name: string; aliases: string; title: string; text: string }
+// A full scenario title can contain a technology name without using that runtime.
+// Keep each locale's exact matches with the prepared list so a new index invalidates them.
+const exactPhrases = new WeakMap<SearchRecord[], Map<string, Row[]>>()
+const namedCues = new Map(
+  Object.entries(studyAliases).flatMap(([id, phrases]) =>
+    phrases.map((phrase) => [normalizeQuery(phrase), id] as const),
+  ),
+)
+// A comparison is narrower than a synonym. Only match the complete description,
+// without adding unrelated words to broad queries or changing the catalog name.
+const comparisons = new Map<string, string>()
+for (const [target, name, clue] of referenceLabels) {
+  comparisons.set(simpleText(name), target)
+  comparisons.set(simpleText(clue), target)
+}
+export function referenceTarget(input: string) {
+  return comparisons.get(simpleText(input.slice(0, 160)))
+}
 export function prepare(list: Row[], terms: TermEntry[] = []) {
   const facts = new Map(
     terms
@@ -23,10 +46,18 @@ export function prepare(list: Row[], terms: TermEntry[] = []) {
       .map(([id, application, technique]) => [id, application + ' ' + technique]),
   )
   const labels = ['id', 'en'].map((lang) => facets(choose(lang === 'id' ? 'id' : 'en')))
-  return list.map((row) => {
+  const exact = new Map<string, Row[]>()
+  const records = list.map((row) => {
     const { id, en } = row.copy
     const name = simpleText(row.name)
-    const aliases = simpleText(row.aliases + ' ' + id.alias)
+    const titles = [row.name, id.alias, id.title, en.title].map(normalizeQuery)
+    for (const phrase of new Set(titles)) {
+      if (!phrase.includes(' ')) continue
+      const batch = exact.get(phrase)
+      if (batch) batch.push(row)
+      else exact.set(phrase, [row])
+    }
+    const aliases = simpleText([row.aliases, id.alias, ...(studyAliases[row.id] ?? [])].join(' '))
     const title = simpleText(id.title + ' ' + en.title)
     const meanings = labels.flatMap((f) => [
       f.goal[row.goal as keyof typeof f.goal],
@@ -42,7 +73,7 @@ export function prepare(list: Row[], terms: TermEntry[] = []) {
         id.where,
         en.where,
         row.id,
-        facts.get(row.id.slice(0, -1).toUpperCase()),
+        facts.get(patternKey(row.id).toUpperCase()),
         row.trigger,
         row.goal,
         row.tags,
@@ -60,6 +91,8 @@ export function prepare(list: Row[], terms: TermEntry[] = []) {
     )
     return { row, name, aliases, title, text }
   })
+  exactPhrases.set(records, exact)
+  return records
 }
 export function prepareReadings(terms: TermEntry[], category: (letter: string) => string) {
   return terms
@@ -102,9 +135,10 @@ export function searchReadings(
   }
   const words = query.split(' ')
   const described = queryEngine(input) ? [] : describedPatterns(query)
+  const target = comparisons.get(query)
   const found = records.filter(({ text, term }) => {
     if (!matchesReading(term, filters)) return false
-    if (described.includes(term.id)) return true
+    if (term.id === target || described.includes(term.id)) return true
     if (words.length === 1) return text.includes(query)
     // Avoid matching "section" inside "IntersectionObserver" for "pinned section".
     return words.every((word) => text.includes(' ' + word) || text.startsWith(word))
@@ -114,6 +148,7 @@ export function searchReadings(
     .map(({ term, name, alias, text }) => ({
       term,
       weight: Math.max(
+        term.id === target ? 97 : 0,
         relevance(query, name, alias, simpleText(term.technique), text),
         described.includes(term.id) ? 89 - described.indexOf(term.id) : 0,
       ),
@@ -121,31 +156,41 @@ export function searchReadings(
     .sort((a, b) => b.weight - a.weight)
     .map((item) => item.term)
 }
-export function matches(item: Row, picks: Filters, saved: string[]) {
+export function matches(item: Row, picks: Filters, saved: ReadonlySet<string>) {
   return (Object.keys(picks) as Facet[]).every((key) => {
     const selected = picks[key]
     if (!selected?.length) return true
-    if (key === 'saved') return saved.includes(item.id)
+    if (key === 'saved') return saved.has(item.id)
     if (key === 'engines') return selected.some((engine) => item.engines.includes(engine))
     return selected.includes(item[key])
   })
 }
-// Count each visible facet in one pass, ignoring the current choice in that
-// facet only. Multi-engine demos contribute once to each eligible technology.
-export function facetCounts(rows: Row[], picks: Filters, saved: string[], key: Facet, engine: string) {
+// Count one pattern per eligible value, after applying the other facets.
+export function facetCounts(
+  rows: Row[],
+  picks: Filters,
+  saved: ReadonlySet<string>,
+  key: Facet,
+  engine: string,
+) {
   const other = { ...picks }
   delete other[key]
   const counts = new Map<string, number>()
-  const add = (value: string) => counts.set(value, (counts.get(value) ?? 0) + 1)
+  const seen = new Set<string>()
+  function add(value: string, row: Row) {
+    const key = value + '/' + row.id
+    if (seen.has(key)) return
+    seen.add(key)
+    counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
   if (engine && other.engines?.length && !other.engines.includes(engine)) return counts
-  const savedIDs = key === 'saved' ? new Set(saved) : undefined
   for (const row of rows) {
     if (!matches(row, other, saved)) continue
     if (key === 'engines') {
-      for (const value of row.engines) if (!engine || engine === value) add(value)
+      for (const value of row.engines) if (!engine || engine === value) add(value, row)
     } else if (key === 'saved') {
-      if (savedIDs?.has(row.id)) add('yes')
-    } else add(row[key])
+      if (saved.has(row.id)) add('yes', row)
+    } else add(row[key], row)
   }
   return counts
 }
@@ -222,7 +267,9 @@ function subjectOf(query: string): Subject & { engine: string } {
   return { engine: explicitEngine(query) }
 }
 function normalizeQuery(q: string) {
-  return simpleText(q.slice(0, 160)).replace(/\bbuttons\b/g, 'button')
+  return simpleText(q.slice(0, 160))
+    .replace(/\bbuttons\b/g, 'button')
+    .replace(/\b(?:neu|neo)brutalism\b/g, 'neo brutalism')
 }
 export function queryEngine(q: string) {
   return subjectOf(normalizeQuery(q)).engine
@@ -238,17 +285,19 @@ export function search(
   records: SearchRecord[],
   q: string,
   filters: Filters,
-  bookmarks: string[],
+  saved: string[],
   sort = 'rank',
 ) {
+  const bookmarks = new Set(filters.saved?.length ? saved : undefined)
   const query = normalizeQuery(q)
   if (/^[a-t]\d{2,3}[a-z]$/.test(query)) {
-    const match = records.find(({ row }) => row.id === query)
+    const id = redirects[query] ?? query
+    const match = records.find(({ row }) => row.id === id)
     if (match) return matches(match.row, filters, bookmarks) ? [match.row] : []
   }
   if (isTerm(query.toUpperCase())) {
     return records
-      .filter(({ row }) => row.id.slice(0, -1) === query && matches(row, filters, bookmarks))
+      .filter(({ row }) => patternKey(row.id) === query && matches(row, filters, bookmarks))
       .map(({ row }) => row)
   }
   const { engine, topic: namedTopic, component: namedComponent } = subjectOf(query)
@@ -264,7 +313,28 @@ export function search(
   const topic = namedTopic || topicQuery(query, focus)
   const scroll = topic !== 'scroll' && /\b(scroll|gulir)\b/.test(remaining)
   const broad = component || topic || /^(scroll|gulir)$/.test(focus) || (engine && !subject)
-  const words = broad ? [] : remaining.replace(/\bmotion ?js\b/g, 'motion').split(' ')
+  const exact = !broad && exactPhrases.get(records)?.get(query)
+  const preferred = namedCues.get(query)
+  const target = broad ? undefined : comparisons.get(query)
+  // Token fragments in unrelated demos must not hide the link to a text guide.
+  if (target && isTerm(target) && !exact && !preferred) return []
+  if (!preferred && exact && query.split(' ').length >= 3) {
+    const results = exact.filter((row) => matches(row, filters, bookmarks))
+    if (sort !== 'rank') results.sort((a, b) => (sort === 'az' ? 1 : -1) * a.name.localeCompare(b.name))
+    return results
+  }
+  // Match short connectors inside a phrase as words ("to" is not part of
+  // "indicator"). Leave the last token open for search while typing.
+  const words = broad
+    ? []
+    : remaining
+        .replace(/\bmotion ?js\b/g, 'motion')
+        .split(' ')
+        .map((part, i, parts) =>
+          i > 0 && i < parts.length - 1 && /^(to|on|in|of|by|at|di|ke)$/.test(part)
+            ? ' ' + part + ' '
+            : part,
+        )
   const patterns = broad ? [] : describedPatterns(subject).map((id) => id.toLowerCase())
   // A curated phrase can point to one specific example rather than every
   // implementation of the same pattern. Keep its original result set.
@@ -273,7 +343,6 @@ export function search(
   const filtered = Object.keys(filters).length > 0
   // Relevance has a small, fixed set of scores. Keep ties in editorial order.
   const ranked = sort === 'rank' && query !== ''
-  const phrase = query.includes(' ')
   const scores = new Map<number, Row[]>()
   const found: Row[] = []
   const first = words[0]
@@ -282,8 +351,8 @@ export function search(
     if (topic && row.topic !== topic) continue
     if (component && row.component !== component) continue
     if (engine && !row.engines.includes(engine)) continue
-    const cue = patterns.length ? patterns.indexOf(row.id.slice(0, -1)) : -1
-    if (cue < 0) {
+    const cue = patterns.length ? patterns.indexOf(patternKey(row.id)) : -1
+    if (cue < 0 && row.id !== target) {
       if (scroll && row.trigger !== 'scroll' && (words.length < 2 || !text.includes(query))) continue
       if (first && !text.includes(first)) continue
       if (words.length > 1 && !words.every((part, i) => i === 0 || text.includes(part))) continue
@@ -294,14 +363,20 @@ export function search(
       continue
     }
     const exactTitle =
-      phrase &&
       item.title.includes(query) &&
       (simpleText(row.copy.id.title) === query || simpleText(row.copy.en.title) === query)
-    const weight = exactTitle
-      ? item.name === query
-        ? 101
-        : 99
-      : Math.max(relevance(query, item.name, item.aliases, item.title, text), cue < 0 ? 0 : 89 - cue)
+    const weight =
+      row.id === preferred
+        ? 102
+        : exactTitle
+          ? item.name === query
+            ? 101
+            : 99
+          : Math.max(
+              relevance(query, item.name, item.aliases, item.title, text),
+              row.id === target ? 97 : 0,
+              cue < 0 ? 0 : 89 - cue,
+            )
     const bucket = scores.get(weight)
     if (bucket) bucket.push(row)
     else scores.set(weight, [row])
@@ -311,6 +386,13 @@ export function search(
   return found
 }
 function distance(a: string, b: string) {
+  // A single pair of swapped adjacent letters is a common typing error.
+  if (a.length === b.length) {
+    let i = 0
+    while (i < a.length && a[i] === b[i]) i++
+    if (i === a.length) return 0
+    if (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) return 1
+  }
   const scores = Array.from({ length: b.length + 1 }, (_, i) => i)
   for (let x = 1; x <= a.length; x++) {
     let corner = x - 1
@@ -330,8 +412,10 @@ export function suggestion(records: SearchRecord[], q: string) {
     candidate = ''
   for (const item of records) {
     if (input === item.name) return ''
-    if (Math.abs(input.length - item.name.length) >= best) continue
-    const score = distance(input, item.name)
+    const wordEnd = item.name.indexOf(' ')
+    const short = !input.includes(' ') && wordEnd >= 4 && Math.abs(input.length - wordEnd) < best
+    if (!short && Math.abs(input.length - item.name.length) >= best) continue
+    const score = short ? distance(input, item.name.slice(0, wordEnd)) : distance(input, item.name)
     if (score < best) {
       best = score
       candidate = item.row.name

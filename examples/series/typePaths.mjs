@@ -21,7 +21,7 @@ export const typePaths = [
     aliases: 'phrase slot width motion text',
     make: (t) => ({
       html: `<main class="stack"><h1 aria-live="polite">${t('Temukan', 'Find')} <span>${t('warna', 'color')}</span> ${t('baru.', 'today.')}</h1><button id="go">${t('Ganti frasa', 'Change phrase')}</button></main>`,
-      css: `body{background:#f8f1df}h1{font:clamp(1.5rem,6vw,2.15rem)/1.5 Georgia,serif}span{color:#155247;display:inline-block;max-width:100%;overflow:clip;white-space:nowrap;vertical-align:bottom;font-style:italic}button{justify-self:start}`,
+      css: `h1{font:650 clamp(1.5rem,6vw,2.15rem)/1.5 var(--display)}span{color:var(--ink);display:inline-block;max-width:100%;overflow:clip;white-space:nowrap;vertical-align:bottom;font-style:italic}button{justify-self:start}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -60,7 +60,7 @@ window.onresize=reduce.onchange=()=>{motion?.stop();phrase.style.width=""}`,
     aliases: 'motionpath gsap textpath scrub',
     make: (t) => ({
       html: `<main class="panel stack"><svg viewBox="0 0 420 215" aria-label="${t('Jalur Sungai Biru', 'Blue River route')}" role="img"><path id="river" d="M15 155C112 -30 191 259 290 127Q352 40 408 92" fill="none" stroke="#a3d6ec" stroke-width="13"/><text dy="-14"><textPath href="#river" startOffset="36%">${t('Sungai Biru', 'Blue River')}</textPath></text><circle r="7" fill="#154ab0"/></svg><label for="position">${t('Posisi label', 'Label position')}</label><input id="position" type="range" value="50"></main>`,
-      css: `svg{width:100%;font:italic 21px Georgia,serif;fill:#103961}input{width:100%;margin:0}`,
+      css: `svg{width:100%;font:650 21px var(--display);fill:var(--ink)}input{width:100%;margin:0}`,
       engine: 'gsap',
       plugins: ['MotionPathPlugin'],
       js: `const one = selector => document.querySelector(selector);
@@ -96,7 +96,7 @@ place()`,
     aliases: 'rotating dial circle text month',
     make: (t) => ({
       html: `<main class="panel stack"><svg viewBox="0 0 260 260" aria-hidden="true"><defs><path id="circle" d="M130 130m-98 0a98 98 0 1 1 196 0a98 98 0 1 1-196 0"/></defs><circle cx="130" cy="130" r="85" fill="#e4eefc"/><g/><path d="m123 7 7 8 7-8Z" fill="#1546b1"/><text x="130" y="139" id="month"></text></svg><label for="choice">${t('Bulan', 'Month')} · <output></output></label><input type="range" id="choice" min="1" max="12" value="1"></main>`,
-      css: `svg{width:min(100%,15rem);margin:auto;text-anchor:middle;font:bold 14px system-ui;fill:#1a3553}#month{font-size:1.5rem}g{transform-origin:130px 130px;transition:rotate .32s ease-out}input{width:100%;margin:0}`,
+      css: `svg{width:min(100%,15rem);margin:auto;text-anchor:middle;font:bold 14px var(--display);fill:var(--ink)}#month{font-size:1.5rem}g{transform-origin:130px 130px;transition:rotate .32s ease-out}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const field=one("input")
 const names=Array.from({length:12},(_,i)=>new Date(2025,i,1).toLocaleString(document.documentElement.lang,{month:"short"}))
@@ -130,7 +130,7 @@ select()`,
     aliases: 'marquee ticker seamless text loop',
     make: (t) => ({
       html: `<main class="stack"><div aria-hidden="true"><section><b>09.00 · ${t('Foto', 'Photo')} / 11.00 · ${t('Film', 'Film')} / 14.00 · ${t('Cetak', 'Print')} /</b></section></div><ol><li>09.00 · ${t('Foto', 'Photo')}</li><li>11.00 · ${t('Film', 'Film')}</li><li>14.00 · ${t('Cetak', 'Print')}</li></ol><button id="go">${t('Jalankan pita', 'Run ticker')}</button></main>`,
-      css: `main{overflow:hidden}div{background:#154541;color:white;overflow:hidden}section{display:flex;width:max-content}b{font:italic 1.65rem Georgia,serif;padding:.75rem .8rem .75rem 0;min-width:32rem}ol{margin:0;line-height:1.8}button{justify-self:start}`,
+      css: `main{overflow:hidden}div{background:var(--ink);color:white;overflow:hidden}section{display:flex;width:max-content}b{font:650 1.65rem var(--display);padding:.75rem .8rem .75rem 0;min-width:32rem}ol{margin:0;line-height:1.8}button{justify-self:start}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -161,7 +161,7 @@ go.onclick=()=>{
     aliases: 'ink spread distortion text svg',
     make: (t) => ({
       html: `<main class="stack"><svg viewBox="0 0 370 220" role="img" aria-label="Larik"><defs><filter id="soak"><feTurbulence baseFrequency=".044" numOctaves="3" result="fiber"/><feDisplacementMap in="SourceGraphic" in2="fiber" scale="0"/></filter></defs><text x="185" y="142" text-anchor="middle">LARIK</text></svg><button id="go">${t('Cetak lagi', 'Print again')}</button></main>`,
-      css: `body{background:#ece5d8}svg{width:100%;background:#f8efd7;font:bold 84px Georgia,serif;fill:#632411}button{justify-self:center}`,
+      css: `svg{width:100%;background:var(--canvas);font:bold 84px var(--display);fill:var(--ink)}button{justify-self:center}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const title=one("text"),map=one("feDisplacementMap")
@@ -204,7 +204,7 @@ setupPlayback(async()=>{
     aliases: 'misprint rgb split chromatic misregistration',
     make: (t) => ({
       html: `<main><p>${t('Konser malam', 'Night concert')}</p><h1>RIUH</h1><button id="go" aria-pressed="false">${t('Geser tinta', 'Offset plates')}</button></main>`,
-      css: `body{background:#ffeabd}main{text-align:center}h1{color:#23201f;font:900 clamp(3rem,18vw,7rem)/1.2 system-ui;letter-spacing:-.08em;transition:text-shadow .38s}h1.offset{text-shadow:-.065em .035em #e74721,.065em -.035em #1491ad}`,
+      css: `main{text-align:center}h1{color:var(--ink);font:800 clamp(3rem,18vw,7rem)/1.2 var(--display);letter-spacing:-.04em;transition:text-shadow .38s}h1.offset{text-shadow:-.065em .035em var(--ink),.065em -.035em var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 go.onclick=()=>go.setAttribute("aria-pressed",String(one("h1").classList.toggle("offset")))`,

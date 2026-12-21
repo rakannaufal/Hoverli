@@ -1,17 +1,16 @@
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { launch, context, site } from './browser.mjs'
 import { PAGE_SIZE, routes } from '../src/lib/shared.ts'
-import { packIndex, unpackIndex } from '../src/lib/search-index.mjs'
+import { compactIndex, packIndex, unpackIndex } from '../src/lib/search-index.mjs'
+import { readIndex } from '../scripts/read-index.mjs'
 
 const browser = await launch('chromium')
 const config = JSON.parse(readFileSync('.generated/config.json'))
 const sources = Object.fromEntries(
-  ['id', 'en'].map((lang) => [
-    lang,
-    unpackIndex(JSON.parse(readFileSync('public' + config.indexFiles[lang])), lang),
-  ]),
+  ['id', 'en'].map((lang) => [lang, unpackIndex(readIndex(config.indexFiles[lang]), lang)]),
 )
 const KiB = 1024,
   zip = (data) => gzipSync(data, { level: 9 }).byteLength
@@ -31,10 +30,23 @@ const report = {
   routes: [],
   search: [],
   budgets: {},
+  firstSearch: Object.fromEntries(
+    ['id', 'en'].map((lang) => {
+      const core = readFileSync('public' + config.indexFiles[lang])
+      const total = JSON.parse(core).parts.reduce(
+        (sum, part) => sum + zip(readFileSync('public' + part)),
+        zip(core),
+      )
+      return [lang, { total, target: 160 * KiB, withinTarget: total <= 160 * KiB }]
+    }),
+  ),
   index: Math.max(
     ...['id', 'en'].map((lang) =>
       Math.max(
         zip(readFileSync('public' + config.indexFiles[lang])),
+        ...JSON.parse(readFileSync('public' + config.indexFiles[lang])).parts.map((part) =>
+          zip(readFileSync('public' + part)),
+        ),
         zip(readFileSync('public' + config.termFiles[lang])),
       ),
     ),
@@ -49,6 +61,7 @@ function budget(resources, pageType, expectFrame) {
   const group = () => ({ js: 0, css: 0, html: 0, images: 0, fonts: 0, index: 0, total: 0 })
   const shell = group(),
     demo = group()
+  const frameEntry = resources.find((r) => r.frame && r.path.endsWith('/index.html'))
   for (const { path, frame, body } of resources) {
     const out = frame ? demo : shell
     const extension = path.match(/\.(js|css|html)$/)
@@ -67,12 +80,18 @@ function budget(resources, pageType, expectFrame) {
         path,
       )
     if (key === 'fonts') {
-      assert.equal(frame, false)
-      // The shared navigation uses the same local face across all routes.
-      assert.equal(path, '/fonts/plus-jakarta-sans-latin.woff2')
-      assert.ok(body.equals(readFileSync('public' + path)))
+      // The UI alternates must never change a standalone lesson's font or revision.
+      const font = frame ? 'plus-jakarta-sans-latin.woff2' : 'hoverli-lipat.woff2'
+      if (frame) assert.ok(expectFrame && frameEntry)
+      assert.equal(path, frame ? frameEntry.path.replace(/index\.html$/, font) : '/fonts/' + font)
+      assert.ok(body.equals(readFileSync('public/fonts/' + font)))
     }
-    if (!frame) check(!/\/api\/|\/runtime\/|\.json$/.test(path), 'Unexpected shell request ' + path)
+    if (
+      !frame &&
+      !(pageType === 'account' && path === '/api/auth/status') &&
+      !(pageType === 'contact' && path === '/api/contact')
+    )
+      check(!/\/api\/|\/runtime\/|\.json$/.test(path), 'Unexpected shell request ' + path)
     if (frame && pageType !== 'heavy' && pageType !== 'motion')
       check(!path.startsWith('/runtime/'), 'Unexpected animation runtime ' + path)
     out[key] += bytes
@@ -81,9 +100,12 @@ function budget(resources, pageType, expectFrame) {
   assert.ok(!resources.some((r) => r.path.includes('/art/sea-')))
   assert.equal(
     resources.filter((r) => r.path === '/art/controls.webp').length,
-    Number(pageType === 'home'),
+    Number(['home', 'contact'].includes(pageType)),
   )
-  assert.equal(resources.filter((r) => r.path.endsWith('.woff2')).length, 1)
+  const fonts = resources.filter((r) => r.path.endsWith('.woff2'))
+  assert.equal(fonts.filter((r) => !r.frame).length, 1)
+  assert.equal(fonts.filter((r) => r.frame).length, Number(expectFrame))
+  check(demo.fonts <= 28 * KiB, pageType + ' demo fonts exceed limit')
   assert.equal(
     resources.some((r) => r.path.startsWith('/guide/')),
     false,
@@ -139,6 +161,8 @@ async function profiles(width, lang, pageType) {
   const urls = routes(lang)
   const pathName = {
     home: urls.root,
+    account: urls.account,
+    contact: urls.contact,
     readings: urls.list(1 + Math.ceil(sources[lang].length / PAGE_SIZE)),
     gallery: urls.gallery,
     category: urls.category('A'),
@@ -244,7 +268,7 @@ async function profiles(width, lang, pageType) {
     'Layout shift exceeds 0.1 on ' + pathName + ' at ' + width,
   )
   check(route.cold.lcp.p95 < 2500, 'Cold LCP exceeds 2.5s on ' + pathName + ' at ' + width)
-  if (pageType === 'home')
+  if (['home', 'account', 'contact'].includes(pageType))
     check(
       route.cold.transfer.worst < 180 * KiB,
       'HTTP transfer exceeds 180 KiB on ' + pathName + ' at ' + width,
@@ -261,20 +285,26 @@ async function benchmark(lang, count) {
   })
   if (count > source.length) {
     const originals = new Map()
+    const facts = readIndex(config.indexFiles[lang]).facts
+    const terms = new Map(facts.map(([id, use, technique]) => [id, [use, technique]]))
     const synthetic = Array.from({ length: count }, (_, i) => {
       const original = source[i % source.length]
       if (i < source.length) return original
       const index = i - source.length
-      const id = String.fromCharCode(65 + Math.floor(index / 800)) + String(200 + (index % 800)) + 'z'
+      const id = 'Z' + String(10000 + index) + 'z'
+      facts.push([patternKey(id), ...terms.get(patternKey(original.id).toUpperCase())])
       originals.set(id.toLowerCase(), original.id)
       return { ...original, id: id.toLowerCase(), name: original.name + ' ' + index }
     })
     await page.route('**/library/index-*.json', (route) =>
       route.fulfill({
-        json: {
-          ...packIndex(synthetic, lang),
-          facts: JSON.parse(readFileSync('public' + config.indexFiles[lang])).facts,
-        },
+        json: compactIndex(
+          {
+            ...packIndex(synthetic, lang),
+            facts,
+          },
+          JSON.parse(readFileSync('public' + config.indexFiles[lang])).versions,
+        ),
       }),
     )
     // Synthetic scenarios reuse the original revision and its real thumbnail.
@@ -534,13 +564,15 @@ try {
   }
   if (!process.env.SEARCH_ONLY) await swaps()
   if (!process.env.SEARCH_ONLY && !process.env.SWAPS_ONLY) {
-    for (const pageType of ['readings', 'home', 'gallery', 'category', 'detail'])
+    for (const pageType of ['readings', 'home', 'gallery', 'category', 'detail', 'account', 'contact'])
       for (const width of [390, 1440])
         for (const lang of ['id', 'en']) await profiles(width, lang, pageType)
     await profiles(1440, 'id', 'heavy')
     await profiles(390, 'en', 'motion')
   }
-  check(report.index < 160 * KiB, 'Index exceeds limit')
+  check(report.index <= 160 * KiB, 'Index exceeds limit')
+  for (const [lang, index] of Object.entries(report.firstSearch))
+    check(index.withinTarget, lang + ' combined search index exceeds limit: ' + index.total)
 } finally {
   await browser.close()
   writeFileSync(

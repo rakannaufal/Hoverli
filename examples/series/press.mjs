@@ -20,7 +20,7 @@ export const press = [
     aliases: 'save bookmark folded ribbon lipat ikon',
     make: (t) => ({
       html: `<main class="panel"><p>${t('Esai pendek', 'Short essay')}</p><h1>${t('Merekam hujan', 'Recording rain')}</h1><div class="row"><button id="go" aria-pressed="false"><svg width="22" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3H19V21L12 16 5 21Z"/></svg>${t('Simpan', 'Save')}</button><span role="status">${t('Belum ditandai', 'Unmarked')}</span></div></main>`,
-      css: `main{max-width:24rem}h1{font-family:Georgia,serif}button{display:flex;align-items:center;gap:.5rem;border-radius:3rem}path{fill:transparent;stroke:white;stroke-width:2;transition:fill .24s;transform-origin:top}button[aria-pressed=true] path{fill:#ffe091;animation:fold .38s ease-out}@keyframes fold{40%{transform:scaleY(.58) skewX(10deg)}75%{transform:scaleY(1.07)}}`,
+      css: `main{max-width:24rem}h1{font-family:var(--display)}button{display:flex;align-items:center;gap:.5rem;border-radius:3rem}path{fill:transparent;stroke:currentColor;stroke-width:2;transition:fill .24s;transform-origin:top}button[aria-pressed=true] path{fill:currentColor;animation:fold .38s ease-out}@keyframes fold{40%{transform:scaleY(.58) skewX(10deg)}75%{transform:scaleY(1.07)}}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 go.onclick=()=>{
@@ -49,7 +49,7 @@ go.onclick=()=>{
     aliases: 'clipboard permission failed copy manual fallback',
     make: (t) => ({
       html: `<main class="panel stack"><label for="code">CSS</label><input id="code" type="text" value="display: grid" readonly><label><input type="checkbox"> ${t('Izinkan simulasi', 'Allow simulation')}</label><button id="go">${t('Salin', 'Copy')}<svg hidden aria-hidden="true" width="21" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><p role="status">${t('Simulasi ini tidak menulis ke papan klip.', 'This simulation leaves your clipboard unchanged.')}</p></main>`,
-      css: `main{max-width:23rem}button,label{display:flex;align-items:center;gap:.5rem}button{justify-content:center}#code{font-family:monospace}p{min-height:3em;font-size:.9rem}`,
+      css: `main{max-width:23rem}button,label{display:flex;align-items:center;gap:.5rem}button{justify-content:center}#code{font-weight:700}p{min-height:3em;font-size:.9rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -98,7 +98,7 @@ go.onclick=async()=>{
     aliases: 'gsap flip fit thumbnail inspector zoom',
     make: (t) => ({
       html: `<main class="stack"><div><img src="ridge.webp" alt="${t('Punggung bukit', 'Ridge')}"><section>${t('Detail', 'Detail')}</section></div><button id="go" aria-expanded="false">${t('Periksa gambar', 'Inspect image')}</button><p role="status">${t('Cetakan 02', 'Print 02')}</p></main>`,
-      css: `main div{display:grid;grid-template-columns:29% 1fr;gap:1rem;align-items:center}img,section{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:.7rem}section{display:grid;place-items:center;outline:1px dashed #66778d}img{z-index:1}button{justify-self:start}`,
+      css: `main div{display:grid;grid-template-columns:29% 1fr;gap:1rem;align-items:center}img,section{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:.7rem}section{display:grid;place-items:center;outline:1px dashed var(--ink)}img{z-index:1}button{justify-self:start}`,
       engine: 'gsap',
       plugins: ['Flip'],
       assets: ['ridge.webp'],
@@ -145,7 +145,7 @@ reduce.onchange=()=>fit(0)`,
     aliases: 'flip reorder list prioritas',
     make: (t) => ({
       html: `<main class="stack"><h1>${t('Prioritaskan tugas', 'Prioritize a task')}</h1><ol><li><button>${t('Periksa teks', 'Review copy')}</button></li><li><button>${t('Pasang foto', 'Place photos')}</button></li><li><button>${t('Cetak bukti', 'Print proof')}</button></li></ol><p role="status"></p></main>`,
-      css: `main{max-width:24rem}ol{margin:0;padding-left:1.7rem}li{margin-bottom:.55rem}button{text-align:left;width:100%;background:white;color:var(--ink)}li:first-child button{background:#1746ac;color:white}`,
+      css: `main{max-width:24rem}ol{margin:0;padding-left:1.7rem}li{margin-bottom:.55rem}button{text-align:left;width:100%;background:white;color:var(--ink)}li:first-child button{background:var(--ink);color:white}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");

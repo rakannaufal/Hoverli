@@ -21,7 +21,7 @@ export const panes = [
     aliases: 'swap panes editor preview scroll preserve',
     make: (t) => ({
       html: `<main class="stack"><button id="go">${t('Tukar sisi', 'Swap sides')}</button><div class="stage"><section tabindex="0" aria-label="${t('Editor', 'Editor')}"><b>Editor</b><p>font-size: 24px</p><p>color: navy</p><p>padding: 20px</p><p>border: solid</p></section><section tabindex="0" aria-label="${t('Hasil', 'Preview')}"><b>${t('Hasil', 'Preview')}</b><p>${t('Judul', 'Title')}</p><p>${t('Biru', 'Blue')}</p><p>${t('Ruang', 'Space')}</p><p>${t('Batas', 'Border')}</p></section></div></main>`,
-      css: `.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}section{background:white;border-radius:.6rem;overflow:auto;height:11rem;overflow-wrap:anywhere;padding:.75rem}section p{margin:2rem 0;font-size:.95rem}section[aria-label=Editor]{font-family:monospace;color:#18408e}b{position:sticky;top:0;background:white;display:block}`,
+      css: `.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}section{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;height:11rem;overflow-wrap:anywhere;padding:.75rem}section p{margin:2rem 0;font-size:.95rem}b{position:sticky;top:0;background:white;display:block}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -58,7 +58,7 @@ go.onclick=()=>{
     aliases: 'layout three panes compare panel',
     make: (t) => ({
       html: `<main class="stack"><button id="go" aria-expanded="false" aria-controls="diff">${t('Bandingkan', 'Compare')}</button><div class="stage"><section>${t('Awal', 'Before')}<b>42</b></section><section id="diff" hidden>${t('Selisih', 'Change')}<b>+12</b></section><section>${t('Akhir', 'After')}<b>54</b></section></div><p>${t('Jumlah halaman', 'Page count')}</p></main>`,
-      css: `.stage{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}.open{grid-template-columns:repeat(3,1fr)}section{padding:1rem .6rem;background:white;border-radius:.7rem;text-align:center}b{display:block;font-size:1.9rem}#diff{background:#c3f2d8;color:#123e30}@media(max-width:375px){.stage{grid-template-columns:1fr}.stage section{display:flex;align-items:center;justify-content:space-between}}`,
+      css: `.stage{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}.open{grid-template-columns:repeat(3,1fr)}section{padding:1rem .6rem;background:white;border-radius:.7rem;text-align:center}b{display:block;font-size:1.9rem}#diff{background:var(--line);color:var(--ink)}@media(max-width:375px){.stage{grid-template-columns:1fr}.stage section{display:flex;align-items:center;justify-content:space-between}}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -111,7 +111,7 @@ reduce.onchange=reset`,
     aliases: 'dock edge preview layout draggable panel',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><i></i><button id="go">${t('Panel alat', 'Tool pane')}</button></div><p role="status">${t('Kiri', 'Left')}</p></main>`,
-      css: `.stage{display:grid;grid-template-columns:1fr .45fr 1fr;height:12rem;padding:.6rem;border-radius:.8rem;background:white;position:relative;overflow:hidden}button,i{grid-area:1/1;min-width:0;border-radius:.65rem;padding:.4rem}button{touch-action:none;user-select:none;cursor:grab;z-index:1;box-shadow:0 8px 14px #13263b24}i{border:2px dashed #164fc3;background:#e3f0ff;visibility:hidden}.over{visibility:visible}.right{grid-column:3}`,
+      css: `.stage{display:grid;grid-template-columns:1fr .45fr 1fr;height:12rem;padding:.6rem;border-radius:.8rem;background:white;position:relative;overflow:hidden}button,i{grid-area:1/1;min-width:0;border-radius:.65rem;padding:.4rem}button{touch-action:none;user-select:none;cursor:grab;z-index:1;border-radius:var(--radius)}i{border:2px dashed var(--ink);background:var(--canvas);visibility:hidden}.over{visibility:visible}.right{grid-column:3}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -170,7 +170,7 @@ go.onclick=e=>{if(!e.detail||!dragged)place(!go.classList.contains("right"))}`,
     aliases: 'inspector remember width panel',
     make: (t) => ({
       html: `<main class="stack"><label for="size">${t('Lebar pilihan', 'Preferred width')} · <output>180 px</output></label><input type="range" id="size" min="114" max="344" value="180"><button id="go" aria-controls="pane" aria-expanded="true">${t('Panel properti', 'Properties')}</button><div class="stage"><div></div><aside id="pane">${t('Bentuk', 'Shape')}<br>24 × 24</aside></div></main>`,
-      css: `.stage{min-height:9rem;display:flex;border-radius:.8rem;background:white;overflow:hidden}.stage div{align-self:center;width:2.5rem;height:2.5rem;border-radius:50%;background:#164cb2;margin-inline:auto}aside{background:#192e47;color:white;width:min(var(--w,180px),100% - 4rem);padding:.8rem;transition:width .27s;overflow-wrap:anywhere}input{width:100%;margin:0}`,
+      css: `.stage{min-height:9rem;display:flex;border-radius:.8rem;background:white;overflow:hidden}.stage div{align-self:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--ink);margin-inline:auto}aside{background:var(--ink);color:white;width:min(var(--w,180px),100% - 4rem);padding:.8rem;transition:width .27s;overflow-wrap:anywhere}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const field=one("input"),pane=one("aside")

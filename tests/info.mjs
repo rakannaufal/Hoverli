@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { launch, context } from './browser.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import { routes } from '../src/lib/shared.ts'
-const { indexFiles } = JSON.parse(readFileSync('.generated/config.json'))
+const { choiceFiles } = JSON.parse(readFileSync('.generated/config.json'))
 // Check a real frame of the closing animation, then reverse before the panel disappears.
 async function checkReversal(panel) {
   const result = await panel.evaluate(async (details) => {
@@ -57,25 +58,105 @@ try {
       assert.match(await p.title(), / \| Hoverli$/)
       if (key === 'about') {
         const id = lang === 'id'
+        assert.equal(await p.locator('h1').textContent(), id ? 'Tentang Hoverli' : 'About Hoverli')
         assert.equal(
-          await p.locator('h1').textContent(),
-          id
-            ? 'Pernah lihat efeknya, tapi belum tahu namanya?'
-            : 'Seen the effect, but don’t know what it’s called?',
+          await p.locator('.story h2').innerText(),
+          id ? 'Mengapa Hoverli dibuat?' : 'Why Hoverli exists',
         )
-        assert.equal(await p.locator('.story h2').innerText(), id ? 'Tentang Hoverli' : 'About Hoverli')
-        const index = indexFiles[lang]
-        const { id: ids } = JSON.parse(readFileSync('public' + index))
+        const intro = await p.locator('.intro').evaluate((el) => {
+          const rect = (selector) => el.querySelector(selector).getBoundingClientRect()
+          const text = rect('.introduction')
+          const art = rect('.landscape')
+          const stats = rect('.stats')
+          return {
+            aligned: getComputedStyle(el.querySelector('h1')).textAlign,
+            columns: text.right <= art.left && stats.right <= art.left,
+            stacked: text.bottom <= art.top && art.bottom <= stats.top,
+            panels: el.querySelectorAll('clipPath rect').length,
+          }
+        })
+        assert.ok(['start', 'left'].includes(intro.aligned))
+        assert.equal(intro.columns, id)
+        assert.equal(intro.stacked, !id)
+        assert.equal(intro.panels, 5)
+        const index = choiceFiles[lang]
+        const ids = JSON.parse(readFileSync('public' + index))
+          .filter((row) => row[2])
+          .map((row) => row[0])
         const counts = [
           ids.length,
-          new Set(ids.map((s) => s.slice(0, -1))).size,
+          new Set(ids.map(patternKey)).size,
           new Set(ids.map((s) => s[0])).size,
         ]
         assert.deepEqual(
           await p.locator('.stats strong').allTextContents(),
           counts.map(new Intl.NumberFormat(lang).format),
         )
-        await p.locator('.story img').evaluate((img) => img.decode())
+        const animated = p.locator('.stats [data-total]')
+        assert.deepEqual(
+          await animated.evaluateAll((els) => els.map((el) => Number(el.dataset.total))),
+          counts,
+        )
+        await p.waitForFunction(() =>
+          [...document.querySelectorAll('.stats [data-total]')].every((el) => {
+            const current = Number(el.textContent.replace(/\D/g, ''))
+            return (
+              current > 0 &&
+              current < Number(el.dataset.total) &&
+              el.getAttribute('aria-hidden') === 'true'
+            )
+          }),
+        )
+        await p.waitForFunction(() => !document.querySelector('.stats [data-total]:not(:empty)'))
+        assert.deepEqual(
+          await p.locator('.stats strong').allInnerTexts(),
+          counts.map(new Intl.NumberFormat(lang).format),
+        )
+        await p.locator('.landscape img').evaluate((img) => img.decode())
+        const posters = p.locator('.story img')
+        assert.equal(await posters.count(), 2)
+        await posters.evaluateAll((images) => Promise.all(images.map((image) => image.decode())))
+        await p.emulateMedia({ reducedMotion: 'reduce' })
+        await p.reload()
+        await p.locator('.story a').first().hover()
+        await p.waitForTimeout(250)
+        assert.equal(await p.locator('.story video').count(), 0)
+        assert.equal(await p.locator('.stats [data-total]:not(:empty)').count(), 0)
+        assert.equal(
+          await p.locator('.intro').evaluate((el) => el.getAnimations({ subtree: true }).length),
+          0,
+        )
+        const slider = p.getByRole('slider', {
+          name: id ? 'Persentase gambar berwarna' : 'Percentage of image in color',
+        })
+        const lake = p.locator('.lake')
+        await lake.scrollIntoViewIfNeeded()
+        await lake.locator('img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
+        assert.equal(await lake.evaluate((el) => el.getAnimations().length), 0)
+        const color = () => lake.locator('img + img').evaluate((el) => getComputedStyle(el).clipPath)
+        await slider.press('Home')
+        const gray = await color()
+        assert.equal(await slider.inputValue(), '0')
+        await slider.press('End')
+        assert.equal(await slider.inputValue(), '100')
+        assert.notEqual(await color(), gray)
+        await slider.press('ArrowLeft')
+        assert.equal(await slider.inputValue(), '99')
+        const bar = await slider.boundingBox()
+        await p.mouse.move(bar.x + bar.width - 8, bar.y + bar.height / 2)
+        await p.mouse.down()
+        await p.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2, { steps: 4 })
+        await p.mouse.up()
+        assert.ok(Math.abs(Number(await slider.inputValue()) - 50) <= 1)
+        const steps = p.locator('.principles details')
+        assert.equal(await steps.count(), 4)
+        for (const step of await steps.all()) {
+          const toggle = step.locator('summary')
+          if (await step.evaluate((el) => el.open)) await toggle.press('Space')
+          await toggle.press('Enter')
+          assert.equal(await step.locator('p').isVisible(), true)
+        }
+        await p.emulateMedia({ reducedMotion: 'no-preference' })
         assert.deepEqual(
           await p
             .locator('main a')
@@ -83,6 +164,9 @@ try {
           [
             urls.detail('a01a'),
             urls.detail('a02a'),
+            urls.detail('e01a'),
+            urls.detail('e01a', 'usage'),
+            urls.detail('e01a', 'code'),
             urls.docs,
             urls.pro + '#sample',
             urls.license,
@@ -101,11 +185,19 @@ try {
           0,
         )
         await p.route('**' + index, (route) => route.fulfill({ json: {} }), { times: 1 })
-        const summary = p.locator('#correction summary')
+        const summary = p.locator('#correction > summary')
         await summary.press('Enter')
         await p.locator('#report-loader button').click()
         await p.waitForSelector('#report:visible')
-        assert.equal(await p.locator('#subject option').count(), ids.length + 1)
+        assert.equal(await p.locator('#subject option').count(), 21)
+        await p.fill('#search-subject', 'zzzxnomatch')
+        assert.equal(await p.locator('#subject option').count(), 1)
+        await p.fill('#search-subject', ids.at(-1))
+        await p.press('#search-subject', 'Enter')
+        await p.waitForSelector('#subject:focus')
+        await p.selectOption('#subject', ids.at(-1))
+        assert.equal(await p.inputValue('#subject'), ids.at(-1))
+        await p.fill('#search-subject', 'a01a')
         await p.selectOption('#subject', 'a01a')
         await p.selectOption('#tech', 'gsap')
         await p.fill('#note', 'Check diagram')
@@ -169,6 +261,11 @@ try {
         )
         await index.locator('a').last().press('Enter')
         await p.waitForURL('**' + urls[key] + '#' + ids.at(-1))
+        // Navigation commits before the browser dispatches hashchange to the language link.
+        await p.waitForFunction(
+          (hash) => document.querySelector('[data-lang]').hash === hash,
+          '#' + ids.at(-1),
+        )
         assert.equal(await p.evaluate(() => document.activeElement.id), ids.at(-1))
         assert.equal(await p.locator('[data-lang]').evaluate((a) => a.hash), '#' + ids.at(-1))
       }
@@ -283,7 +380,7 @@ try {
       window.allowCopy = true
     })
     await p.selectOption('#topic', 'billing')
-    assert.match(await p.innerText('#note-hint'), /pesanan uji|test order/)
+    assert.match(await p.innerText('#note-hint'), /nomor pesanan|order reference/)
     assert.equal(await p.isVisible('#tech'), false)
     await p.click('#copy-note')
     await p.waitForFunction(() => window.copyValue)
@@ -297,11 +394,20 @@ try {
       assert.equal(await p.getAttribute('html', 'lang'), lang)
       assert.match(result.headers()['cache-control'], /no-store/)
       assert.equal(await p.getAttribute('[data-lang]', 'href'), other.root + path.slice(-4))
+      assert.match(await p.getAttribute('meta[name="robots"]', 'content'), /noindex/)
+      if (result.status() === 500) {
+        assert.equal(await p.getAttribute('main .primary', 'href'), urls.account + '#subscription')
+        assert.equal(await p.locator('main img').count(), 0)
+      }
     }
     const broken = await p.goto(urls.root + '/missing-guide-page')
     assert.equal(broken.status(), 404)
     assert.equal(await p.getAttribute('html', 'lang'), lang)
     assert.match(broken.headers()['cache-control'], /no-store/)
+    const heading = lang === 'id' ? 'Halaman tidak ditemukan.' : 'Page not found.'
+    assert.equal(await p.getByRole('heading', { name: '404 · ' + heading }).count(), 1)
+    assert.equal(await p.locator('main img').evaluate((img) => img.naturalWidth), 1320)
+    assert.equal(await p.locator('main a[href="' + urls.root + '"]').isVisible(), true)
     await p.click('main a[href$="#search"]')
     await p.waitForFunction(() => document.activeElement.id === 'search')
     assert.deepEqual(errors, [])

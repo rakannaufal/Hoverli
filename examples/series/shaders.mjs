@@ -22,10 +22,10 @@ vec3 sampleScene(vec2 uv){
 float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 `
 const surface = `
-vec3 base=vec3(.12,.64,.86);
-vec3 sun=vec3(.45,.97,.79);
+vec3 base=vec3(.14,.55,.95);
+vec3 sun=vec3(.66,.90,1.);
 vec3 dusk=vec3(.98,.48,.29);
-vec3 ink=vec3(.047,.09,.14);
+vec3 ink=vec3(.0745,.1255,.2);
 float diffuse(vec3 n,vec3 l){return max(0.,dot(n,normalize(l)));}
 float shine(vec3 n,vec3 l,float gloss){
  return pow(max(dot(reflect(-normalize(l),n),vec3(0.,0.,1.)),0.),gloss);

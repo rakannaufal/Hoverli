@@ -70,7 +70,7 @@ const actions = [
     'a35b',
     'Separasi warna|Color separation',
     'Warna hasil cetak muncul satu per satu dari sketsa monokrom.|Print colors emerge one by one from a monochrome proof.',
-    'from{fill:#53738b;stroke:#ecf6ff}to{fill:var(--paint);stroke:var(--navy)}',
+    'from{fill:var(--line);stroke:var(--paper)}to{fill:var(--paint);stroke:var(--navy)}',
     0.49,
     'animation-range:var(--start) var(--end)',
   ],

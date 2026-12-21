@@ -1,4 +1,4 @@
-import { launch, context, site } from './browser.mjs'
+import { openAccountPanel, launch, context, site } from './browser.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -86,7 +86,7 @@ try {
   assert.equal(await p.isChecked('input[value=manual]'), true)
   assert.equal(await p.isChecked('#terms'), false)
   assert.equal(await p.isVisible('#consent'), false)
-  assert.match(await p.textContent('#submit'), /690[.,]000/)
+  assert.match(await p.textContent('#submit'), /192[.,]000/)
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth === innerWidth), true)
   pass(
     'Google cancellation and registration, annual manual price, language change preserves selection and clears consent',
@@ -130,7 +130,9 @@ try {
   )
   await p.click('#boards')
   await account(p)
+  await openAccountPanel(p, 'subscription')
   assert.equal(await p.isVisible('#cancel-plan'), false)
+  await openAccountPanel(p, 'boards')
   assert.equal(await p.inputValue('#item-select'), 'b01a-gsap')
   await p.fill('#board-name', 'Temporary test draft')
   await p.locator('#items textarea').last().fill('PRIVATE DRAFT')
@@ -220,6 +222,7 @@ try {
   await account(q)
   const original = (await status(q)).owner
   assert.ok(original && !(await status(q)).google)
+  await openAccountPanel(q, 'methods')
   await q.click('#toggle-google')
   await q.click('#accept')
   await q.waitForSelector('#challenge:visible')
@@ -233,6 +236,7 @@ try {
   await google(q, third)
   await account(q)
   assert.equal((await status(q)).owner, original)
+  await openAccountPanel(q, 'methods')
   await q.click('#toggle-google')
   await q.click('#accept')
   await verify(q)

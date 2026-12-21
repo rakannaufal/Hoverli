@@ -5,7 +5,9 @@ import { unzipSync } from 'fflate'
 import { PAGE_SIZE, routes } from '../src/lib/shared.ts'
 
 const config = JSON.parse(readFileSync('.generated/config.json'))
-const demoCount = JSON.parse(readFileSync('public' + config.indexFiles.id)).id.length
+const demoCount = JSON.parse(readFileSync('.generated/examples.json')).filter(
+  (entry) => entry.detail.locale === 'id',
+).length
 const lastPage = Math.ceil(demoCount / PAGE_SIZE)
 const firstGlossary = routes('en').list(lastPage + 1)
 const browser = await launch()
@@ -41,6 +43,17 @@ try {
     }),
     'The sign-in link must start with its final contrast on a cold page load',
   )
+  const logo = p.locator('.mast > .brand')
+  assert.equal(await logo.getAttribute('href'), '/id')
+  await logo.hover()
+  await p.mouse.down()
+  assert.equal(await logo.evaluate((el) => getComputedStyle(el).filter), 'none')
+  // Keep the current document alive long enough to inspect click feedback.
+  await logo.evaluate((el) =>
+    el.addEventListener('click', (event) => event.preventDefault(), { once: true }),
+  )
+  await p.mouse.up()
+  assert.equal(await logo.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
   await p.click('.hero [data-gallery]')
   await p.waitForURL('**/id/galeri')
   assert.equal(await p.locator('.hero').count(), 0)
@@ -53,7 +66,7 @@ try {
   await p.click('[data-focus-search]')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'search')
   const first = p.locator('[data-id=a01a]')
-  for (const result of [first, first, p.locator('[data-id=a01b]')]) {
+  for (const result of [first, first, p.locator('a.result').nth(1)]) {
     await result.press('Enter')
     await p.waitForFunction(() => document.activeElement.id === 'pattern-name')
     assert.equal(new URL(p.url()).pathname, '/id/contoh/' + (await result.getAttribute('data-id')))
@@ -64,12 +77,23 @@ try {
   await p.waitForURL('**/id/contoh/a01a')
   await p.waitForSelector('#detail:visible')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'pattern-name')
+  assert.equal(await p.locator('#scenario-choice').count(), 0)
   await p.keyboard.press('Escape')
-  await p.waitForSelector('a.result:focus')
+  await p.waitForSelector('a.result[data-id=a01a]:focus')
+  await p.locator('a.result[data-id=a01b]').press('Enter')
+  await p.waitForURL('**/id/contoh/a01b')
+  await p.waitForSelector('#detail:not([hidden]) #scenario:visible')
+  assert.equal(await p.textContent('#scenario'), 'Peta perjalanan')
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('a.result[data-id=a01b]:focus')
   await p.click('.mast .brand')
   assert.equal(await p.locator('.mast .categories, .mast [data-category-link]').count(), 0)
-  const menu = p.locator('.directory a')
+  const directory = p.locator('.directory')
+  assert.equal(await directory.locator('a').count(), 21)
+  assert.equal(await directory.locator('.directory-intro a').getAttribute('href'), '/id/galeri#v8')
+  const menu = directory.locator('li a[href^="/id/kategori/"]')
   assert.equal(await menu.count(), 20)
+  assert.equal(new Set(await menu.evaluateAll((links) => links.map((a) => a.href))).size, 20)
   await menu.first().click()
   await p.waitForURL('**/id/kategori/gulir')
   await p.waitForSelector('#chips button')

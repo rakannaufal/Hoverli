@@ -1,0 +1,19 @@
+[Unit]
+Description=Reconcile pending Hoverli DOKU invoices
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hoverli-serve
+WorkingDirectory=/srv/hoverli/current
+EnvironmentFile=/etc/hoverli/serve.env
+ExecStart=/usr/bin/node dist/server/reconcile.mjs
+TimeoutStartSec=70s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077

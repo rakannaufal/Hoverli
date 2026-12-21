@@ -1,7 +1,6 @@
 import { guide, art, button, start, change } from './recipes.mjs'
 const artLabel = (t) => t('Ilustrasi panorama danau', 'Lake panorama illustration')
 const lake = (t) => `<img src="valley.webp" alt="${artLabel(t)}">`
-const warm = `body{background:#f8f2e8;color:#203a37}h1,h2{font-family:Georgia,serif}`
 export const layouts = [
   guide(
     'G02',
@@ -14,10 +13,8 @@ export const layouts = [
     'Susun sampul dan deskripsi dari atas ke bawah.|Stack the cover over the description.',
     (t) => ({
       assets: ['valley.webp'],
-      html: `<main><article><small>01 / 04</small><h1>${t('Di tepian', 'On the shore')}</h1><details><summary>${t('Baca cuplikan', 'Read excerpt')}</summary>${t('Di tepi danau, seekor burung menunggu matahari terbit.', 'At the lake’s edge, a bird waits for the sun to rise.')}</details></article>${lake(t)}</main>`,
-      css:
-        warm +
-        `main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:center;gap:1.2rem}h1{font-size:2.3rem;margin-block:.6em}img{aspect-ratio:4/5;width:100%;object-fit:cover;box-shadow:6px 6px 0 #b6a183}summary{min-height:44px;cursor:pointer;font-weight:650}`,
+      html: `<main class="panel"><article><small>01 / 04</small><h1>${t('Di tepian', 'On the shore')}</h1><details><summary>${t('Baca cuplikan', 'Read excerpt')}</summary>${t('Di tepi danau, seekor burung menunggu matahari terbit.', 'At the lake’s edge, a bird waits for the sun to rise.')}</details></article>${lake(t)}</main>`,
+      css: `main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));align-items:center;gap:1.2rem}h1{font-size:2.3rem;margin-block:.6em}img{aspect-ratio:4/5;width:100%;object-fit:cover;border-radius:var(--radius)}summary{min-height:44px;cursor:pointer;font-weight:650}`,
     }),
   ),
   guide(
@@ -32,7 +29,7 @@ export const layouts = [
     (t) => ({
       assets: art,
       html: `<main class="stack"><div class="stage">${[1, 2, 3, 4, 5, 6].map((i) => `<div>0${i}</div>`).join('')}</div>${button(t, t('2 atau 3 kolom', '2 or 3 columns'))}</main>`,
-      css: `.stage{columns:3;column-gap:.6rem}.active{columns:2}.stage div{break-inside:avoid;margin-bottom:.6rem;padding:.65rem;font:italic 2rem Georgia;background:linear-gradient(#172b45aa,transparent),url(ridge.webp) center/cover;color:white;height:105px}.stage div:nth-child(2n){height:138px;background-color:#7656a1;background-image:none}.stage div:nth-child(3n){height:80px;background-image:linear-gradient(#183453aa,transparent),url(valley.webp)}`,
+      css: `.stage{columns:3;column-gap:.6rem}.active{columns:2}.stage div{break-inside:avoid;margin-bottom:.6rem;padding:.65rem;font:650 2rem var(--display);background:linear-gradient(#101214aa,transparent),url(ridge.webp) center/cover;color:white;height:105px}.stage div:nth-child(2n){height:138px;background-color:var(--ink);background-image:none}.stage div:nth-child(3n){height:80px;background-image:linear-gradient(#101214aa,transparent),url(valley.webp)}`,
       js: change,
     }),
   ),
@@ -48,9 +45,7 @@ export const layouts = [
     (t) => ({
       assets: ['valley.webp'],
       html: `<main><h1>${t('Rona pagi', 'Morning light')}</h1>${lake(t)}<p>${t('Garis batas air memanjang hingga kaki bukit. Jalur di sebelah timur baru terlihat setelah kabut menghilang.', 'The waterline stretches to the foothills. The eastern trail appears only once the mist lifts.')}</p></main>`,
-      css:
-        warm +
-        `main{width:100%;display:grid;grid-template-columns:1fr min(100% - 2rem,24rem) 1fr}main>*{grid-column:2}img{grid-column:1/-1;width:100%;height:46svh;object-fit:cover;margin-bottom:1rem}`,
+      css: `main{width:100%;display:grid;grid-template-columns:1fr min(100% - 2rem,24rem) 1fr}main>*{grid-column:2}img{grid-column:1/-1;width:100%;height:46svh;object-fit:cover;margin-bottom:1rem}`,
     }),
   ),
   guide(
@@ -63,7 +58,7 @@ export const layouts = [
     'Tabel lebar sulit dipindai saat memuat belasan paket.|Tables become hard to scan with dozens of options.',
     'Bandingkan dua pilihan yang dipilih pengguna.|Compare two user-selected options.',
     (t) => ({
-      html: `<main class="stack panel"><table><thead><tr><th>${t('Kelas', 'Class')}</th><th>${t('Dasar', 'Basic')}</th><th>Studio</th></tr></thead><tbody>${[
+      html: `<main class="stack panel"><table><thead><tr><th scope="col">${t('Kelas', 'Class')}</th><th scope="col">${t('Dasar', 'Basic')}</th><th scope="col">Studio</th></tr></thead><tbody>${[
         [t('Sesi', 'Sessions'), '4', '8'],
         [t('Lokasi', 'Location'), 'Online', 'Online'],
         [t('Ulasan', 'Reviews'), '1', '3'],
@@ -72,10 +67,10 @@ export const layouts = [
         .join(
           '',
         )}</tbody></table><label class="row">${t('Sorot', 'Highlight')} <select><option>${t('Dasar', 'Basic')}</option><option>Studio</option></select></label></main>`,
-      css: `table{border-collapse:collapse;text-align:left;width:100%;table-layout:fixed}td,th{padding:.7rem .15rem;border-bottom:1px solid #c1cdd8;overflow-wrap:anywhere}th:first-child{width:38%}`,
+      css: `table{border-collapse:collapse;table-layout:fixed}th.selected{text-decoration:underline;text-underline-offset:.3em}td.selected{background:var(--canvas);font-weight:700}th:first-child{width:38%}`,
       js: `const choose=document.querySelector("select")
  function highlight(){for(const row of document.querySelector("table").rows){
-   for(const cell of row.cells)cell.style.background=cell.cellIndex===choose.selectedIndex+1?"#cbece8":""}}
+   for(const cell of row.cells)cell.classList.toggle("selected",cell.cellIndex===choose.selectedIndex+1)}}
  choose.onchange=highlight;highlight()`,
     }),
   ),
@@ -86,7 +81,7 @@ const names = (t) => [
   t('Danau pagi', 'Morning lake'),
   t('Catatan lama', 'Old notes'),
 ]
-const navCss = `nav{display:flex;flex-wrap:wrap;gap:.3rem}button{background:transparent;color:var(--ink);padding:.6rem .8rem}button[aria-current=page],button[aria-selected=true]{background:#104ea4;color:white}`
+const navCss = `nav{display:flex;flex-wrap:wrap;gap:.3rem}button{background:transparent;color:var(--ink);padding:.6rem .8rem}button[aria-current=page],button[aria-selected=true]{background:var(--ink);color:white}`
 export const navigation = [
   guide(
     'H01',
@@ -120,9 +115,7 @@ export const navigation = [
     'Tampilkan tautan kategori induk.|Link to the immediate parent.',
     (t) => ({
       html: `<main class="panel stack"><nav aria-label="${t('Jejak kategori', 'Breadcrumb')}"></nav><h1 tabindex="-1"></h1>${button(t, t('Buka isi', 'Open child'))}</main>`,
-      css:
-        warm +
-        `nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}nav button{color:#12385b;padding:.5rem .2rem;background:transparent;font-weight:650}`,
+      css: `nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}nav button{color:var(--ink);padding:.5rem .2rem;background:transparent;font-weight:650}`,
       js: `${start}const path=${JSON.stringify([t('Koleksi', 'Collection'), t('Buku', 'Books'), t('Perjalanan', 'Travel')])},nav=document.querySelector("nav"),title=document.querySelector("h1")
  function render(depth,focus=true){nav.replaceChildren()
  path.slice(0,depth).forEach((name,i)=>{const link=document.createElement("button");link.textContent=name;link.onclick=()=>render(i);nav.append(link," / ")})
@@ -164,7 +157,7 @@ export const navigation = [
       html: `<main><div><img src="ridge.webp" alt="${t('Bukit', 'Hills')}"><output>Rinjani</output></div><nav>${[t('Peta', 'Map'), t('Waktu', 'Time'), t('Tiket', 'Ticket')].map((s, i) => `<button aria-current="${i ? 'false' : 'page'}">${s}</button>`).join('')}</nav></main>`,
       css:
         navCss +
-        `main{background:white;padding:.45rem;max-width:22rem;border-radius:16px}div{position:relative}img{width:100%;border-radius:12px}output{position:absolute;bottom:.7rem;left:.7rem;background:#133551;color:white;padding:.4rem .8rem;border-radius:.6rem}nav{padding-top:.5rem}button{flex:1;padding:.45rem}`,
+        `main{background:white;padding:.45rem;max-width:22rem;border-radius:16px}div{position:relative}img{width:100%;border-radius:12px}output{position:absolute;bottom:.7rem;left:.7rem;background:var(--ink);color:white;padding:.4rem .8rem;border-radius:.6rem}nav{padding-top:.5rem}button{flex:1;padding:.45rem}`,
       js: `const links=[...document.querySelectorAll("button")]
  links.forEach((item,i)=>item.onclick=()=>{for(const link of links)link.setAttribute("aria-current",link===item?"page":"false");document.querySelector("output").textContent=["Rinjani","07:30","A · 04"][i]})`,
     }),
@@ -180,7 +173,7 @@ export const navigation = [
     'Sediakan menu tindakan biasa.|Provide a visible actions menu.',
     (t) => ({
       html: `<main class="stack"><output>960 × 640</output>${button(t, t('Cari perintah', 'Find command'))}<dialog aria-label="${t('Perintah gambar', 'Drawing commands')}"><section class="stack"><label>${t('Ukuran kanvas', 'Canvas size')}<input type="search"></label>${[t('Persegi', 'Square'), t('Tegak', 'Portrait'), t('Mendatar', 'Landscape')].map((s) => `<button>${s}</button>`).join('')}<span hidden>${t('Tidak ada perintah', 'No commands')}</span><div><button class="soft">${t('Tutup', 'Close')}</button></div></section></dialog></main>`,
-      css: `main{max-width:20rem}output{font-size:2rem;text-align:center;padding:2rem 0;background:white;border:1px dashed #24496f}dialog{border:0;border-radius:14px;width:min(92%,24rem)}dialog::backdrop{background:#142b4e80}`,
+      css: `main{max-width:20rem}output{font-size:2rem;text-align:center;padding:2rem 0;background:white;border:1px dashed var(--ink)}dialog{background:white;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);width:min(92%,24rem)}dialog::backdrop{background:#10121480}`,
       js: `${start}const dialog=document.querySelector("dialog"),input=document.querySelector("input"),options=[...document.querySelectorAll("section>button")]
  go.onclick=()=>{dialog.showModal();input.select()}
  dialog.querySelector(".soft").onclick=()=>dialog.close()
@@ -200,7 +193,7 @@ export const navigation = [
     'Gunakan tombol muat lagi untuk aliran terus berubah.|Use load more for a changing feed.',
     (t) => ({
       html: `<main class="panel stack"><h2>${t('Edisi', 'Issues')}</h2><ol aria-live="polite"></ol><nav>${[1, 2, 3].map((i) => `<button>${i}</button>`).join('')}</nav></main>`,
-      css: navCss + `li{padding:.6rem;border-bottom:1px solid #c6ced8}button{width:44px}`,
+      css: navCss + `li{padding:.6rem;border-bottom:1px solid var(--line)}button{width:44px}`,
       js: `const list=document.querySelector("ol"),pages=[...document.querySelectorAll("button")],months=${JSON.stringify(t(['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep'], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']))}
  function show(index){list.start=index*3+1;list.replaceChildren(...months.slice(index*3,index*3+3).map(name=>{const li=document.createElement("li");li.textContent=name;return li}))
  pages.forEach((b,i)=>b.setAttribute("aria-current",i===index?"page":"false"))}

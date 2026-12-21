@@ -161,6 +161,15 @@
   color: var(--accent);
   background: var(--canvas);
 }
+.support-body aside a + a {
+  margin-block-start: 0.25rem;
+}
+.support-body aside nav:has(a:not([aria-current]):hover) [aria-current] {
+  background: transparent;
+}
+.support-body .support-menu a:not([aria-current]):hover {
+  background: white;
+}
 .support-body aside [aria-current] {
   font-weight: 650;
   color: var(--accent-hover);

@@ -1,5 +1,10 @@
 import { study } from './study.mjs'
 
+const diagram = (i) => `<svg aria-hidden="true" viewBox="0 0 360 126">
+<g fill="none" stroke="#101214" stroke-width="1.25"><path d="M86 23v-9h9M265 14h9v9M86 103v9h9M265 112h9v-9"/><path stroke="#DBE4EB" stroke-width="1" d="M180 4v118M52 63h256" />
+<ellipse cx="180" cy="63" rx="73" ry="42" stroke-width="2" ${i === 1 ? 'stroke-dasharray="5 5"' : ''} ${i === 2 ? 'fill="#101214"' : ''}/>
+${i === 0 ? '<path d="M142 21h76M142 105h76"/><g fill="#FFFFFF"><circle cx="142" cy="21" r="2.5"/><circle cx="218" cy="21" r="2.5"/><circle cx="142" cy="105" r="2.5"/><circle cx="218" cy="105" r="2.5"/><rect x="177" y="18" width="6" height="6"/><rect x="177" y="102" width="6" height="6"/></g>' : ''}</g></svg>`
+
 export const first = [
   // TX01
   study({
@@ -22,7 +27,7 @@ export const first = [
       'huruf acak jadi kata hurufnya acak lalu jadi kata teks terenkripsi scrambled letters settle text decode',
     make: (t) => ({
       html: `<main class="stack"><section><header><span>${t('Keberangkatan', 'Departures')}</span><b>KA 72</b></header><div class="board"><time datetime="08:45">08.45</time><h1><span class="sr">Pasar Senen</span><span aria-hidden="true"><b>PASAR</b> <b>SENEN</b></span></h1></div><footer>${t('Jalur', 'Track')} 04</footer></section><button id="go">${t('Ulangi', 'Replay')}</button></main>`,
-      css: `body{background:#e9e5dc}section{background:#162328;color:white;border-radius:.7rem;padding:clamp(1rem,4vw,1.6rem);font-size:.88rem}header,.board{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}.board{padding:1.25rem 0;border-block:1px solid #597078;margin:1rem 0;font:700 clamp(1.25rem,5vw,1.85rem)/1.35 ui-monospace,monospace;color:#ffe297}h1{margin:0;font:inherit;letter-spacing:.045em;white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button{justify-self:center}`,
+      css: `section{background:var(--ink);color:white;border-radius:var(--radius);padding:clamp(1rem,4vw,1.6rem);font-size:.88rem}header,.board{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}.board{padding:1.25rem 0;border-block:1px solid var(--ink);margin:1rem 0;font:700 clamp(1.25rem,5vw,1.85rem)/1.35 var(--display);color:var(--paper)}h1{margin:0;font:inherit;letter-spacing:.01em;white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button{justify-self:center}`,
       engine: 'gsap',
       plugins: ['ScrambleTextPlugin'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -64,7 +69,7 @@ setupPlayback(async()=>{
     aliases: 'tombol ngikut kursor tombol mengikuti mouse efek magnet magnetic button cursor pull',
     make: (t) => ({
       html: `<main><div class="cover"><span>01 / 03</span><h1>Meridian</h1><button id="go" aria-expanded="false" aria-controls="project"><span>${t('Lihat proyek', 'View project')}</span></button></div><p hidden id="project">${t('Poster pameran tipografi · Sablon dua warna, 42 × 59 cm.', 'Typography show poster · Two-color screen print, 42 × 59 cm.')}</p></main>`,
-      css: `body{background:#ecebe5}.cover{position:relative;isolation:isolate;overflow:hidden;color:white;background:#143cb4;border-radius:1rem;padding:1.4rem}.cover:before{content:"";position:absolute;z-index:-1;inset:0 -20% 0 30%;transform:skewX(-20deg);background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 7%,#a5d8ff36 7.1% 7.5%)}h1{font:italic clamp(2.2rem,10vw,4.7rem) Georgia,serif;margin:.25em 0 .45em}button{border-radius:3rem;background:white;color:#103496;width:12rem;min-height:58px}button span{display:block;pointer-events:none;transition:transform .14s ease-out}p{padding:1rem;background:white}`,
+      css: `.cover{position:relative;isolation:isolate;overflow:hidden;color:white;background:var(--stage);border-radius:var(--radius);padding:1.4rem}.cover:before{content:"";position:absolute;z-index:-1;inset:0 -20% 0 30%;transform:skewX(-20deg);background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 7%,#dbe4eb36 7.1% 7.5%)}h1{font:650 clamp(2.2rem,10vw,4.7rem) var(--display);margin:.25em 0 .45em}button{background:var(--paper);color:var(--accent-hover);border-color:var(--line);width:12rem;min-height:52px}button span{display:block;pointer-events:none;transition:transform .14s ease-out}p{padding:1rem;background:white}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -97,7 +102,7 @@ go.onclick=()=>{
     goal: 'organize',
     where: 'Katalog produk|Product catalog',
     title: 'Kisi cetakan merapat setelah disaring|Filtered Grid Repack',
-    task: 'Pilih cetakan biru lalu tambahkan filter stok. Lepas filter untuk mengembalikan hasil.|Choose blue prints, add the stock filter, then remove filters to restore the results.',
+    task: 'Pilih cetakan bertitik lalu tambahkan filter stok. Lepas filter untuk mengembalikan hasil.|Choose dotted prints, add the stock filter, then remove filters to restore the results.',
     benefit:
       'Menjaga identitas cetakan yang tersisa membantu pembaca mengikuti perubahan susunan.|Keeping the same print elements lets readers follow the rearrangement.',
     risk: 'Hindari menerbangkan semua kartu bila ratusan hasil berubah serentak.|Avoid moving every card when hundreds of results change at once.',
@@ -107,8 +112,8 @@ go.onclick=()=>{
       'Nomor 01, 03 dan 06 mengisi tiga tempat pertama. Urutan lengkap kembali saat filter dilepas.|Prints 01, 03 and 06 fill the first three positions. Clearing restores the full order.',
     aliases: 'kartu rapat lagi setelah filter grid closes gaps after filtering flip susun ulang',
     make: (t) => ({
-      html: `<main class="stack"><header class="row"><button id="go" aria-pressed="false">${t('Hanya biru', 'Blue only')}</button><button id="stock" aria-pressed="false">${t('Tersedia', 'In stock')}</button><span role="status">6 ${t('cetakan', 'prints')}</span></header><div class="grid"><article class="blue">01</article><article data-stock>02</article><article class="blue">03</article><article data-stock>04</article><article data-stock>05</article><article class="blue">06</article></div></main>`,
-      css: `body{background:#f6f5ef}button[aria-pressed=true]{background:#0e49b6}button[aria-pressed=true]:before{content:"✓ "}main{min-height:clamp(15rem,58vw,23rem)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;align-self:start}article{position:relative;isolation:isolate;overflow:hidden;background:#ffd6ae;color:#331e18;aspect-ratio:1.22;padding:.4rem;font-weight:750;border-radius:.4rem}article:before{content:"";position:absolute;z-index:-1;border-radius:50%;background:#b83f24;width:90%;aspect-ratio:1;left:24%;top:34%}article:nth-child(2n):before{border-radius:0;transform:rotate(40deg)}article:nth-child(3n):before{background:repeating-linear-gradient(45deg,currentColor 0 4px,transparent 5px 10px)}.blue{background:#badfff;color:#0a2c75}.blue:before{background:#164dbf}`,
+      html: `<main class="stack"><header class="row"><button id="go" aria-pressed="false">${t('Bertitik', 'Dotted only')}</button><button id="stock" aria-pressed="false">${t('Tersedia', 'In stock')}</button><span role="status">6 ${t('cetakan', 'prints')}</span></header><div class="grid"><article class="dotted">01</article><article data-stock>02</article><article class="dotted">03</article><article data-stock>04</article><article data-stock>05</article><article class="dotted">06</article></div></main>`,
+      css: `button[aria-pressed=true]{background:var(--ink);color:white}button[aria-pressed=true]:before{content:"✓ "}main{min-height:clamp(15rem,58vw,23rem)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;align-self:start}article{position:relative;isolation:isolate;overflow:hidden;background:white;border:1px solid var(--line);color:var(--ink);aspect-ratio:1.22;padding:.4rem;font-weight:750;border-radius:var(--radius)}article:before{content:"";position:absolute;z-index:-1;border-radius:50%;background:var(--ink);width:90%;aspect-ratio:1;left:24%;top:34%}article:nth-child(2n):before{border-radius:0;transform:rotate(40deg)}article:nth-child(3n):before{background:repeating-linear-gradient(45deg,currentColor 0 4px,transparent 5px 10px)}.dotted:after{content:"";display:block;position:absolute;top:.6rem;right:.6rem;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--ink)}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -123,11 +128,11 @@ function filter(event){
  toggle.setAttribute("aria-pressed",toggle.getAttribute("aria-pressed")!=="true")
  motion?.progress(1)
  const before=Flip.getState(prints)
- const blue=go.getAttribute("aria-pressed")==="true"
+ const dotted=go.getAttribute("aria-pressed")==="true"
  const available=stock.getAttribute("aria-pressed")==="true"
- prints.forEach(print=>print.hidden=(blue&&!print.classList.contains("blue"))||(available&&!print.hasAttribute("data-stock")))
+ prints.forEach(print=>print.hidden=(dotted&&!print.classList.contains("dotted"))||(available&&!print.hasAttribute("data-stock")))
  const visible=prints.filter(print=>!print.hidden)
- statusLine.textContent=visible.length?visible.length+" ${t('cetakan', 'prints')}":"${t('Tidak ada cetakan biru yang tersedia. Lepas satu filter.', 'No blue prints in stock. Clear one filter.')}"
+ statusLine.textContent=visible.length?visible.length+" ${t('cetakan', 'prints')}":"${t('Tidak ada cetakan bertitik yang tersedia. Lepas satu filter.', 'No dotted prints in stock. Clear one filter.')}"
  if(visible.length&&!reduce.matches)motion=Flip.from(before,{targets:visible,duration:.46,ease:"power2.inOut",onEnter:els=>gsap.from(els,{opacity:0,duration:.24})})
 }
 go.onclick=stock.onclick=filter
@@ -160,7 +165,7 @@ reduce.addEventListener("change",()=>motion?.progress(1))`,
 <label><input type="radio" name="result" value="fast">${t('Cepat', 'Fast')}</label>
 <label><input type="radio" name="result" value="slow">${t('Lambat', 'Slow')}</label>
 </div></fieldset></main>`,
-      css: `main{max-width:25rem;padding:1rem}.stack{gap:.5rem}fieldset{border:0;border-top:1px solid var(--line);padding:.25rem 0 0;margin:0;min-width:0}legend{font-size:.88rem;color:#41556f;padding:0 .5rem 0 0}.scenarios{display:flex;flex-wrap:wrap;column-gap:.75rem;justify-content:space-between}.scenarios label{display:flex;align-items:center;gap:.35rem;font-weight:500;font-size:.92rem;min-height:44px;cursor:pointer}.scenarios input{margin:0;min-height:1rem;width:1rem;flex:none}.scenarios label:has(:checked){color:#124699;font-weight:700}button{background:#184cb7;border-radius:2rem;display:flex;justify-content:center;align-items:center;gap:.6rem}button[aria-busy=true]:before{content:"";width:1em;height:1em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}p{min-height:3em;font-size:.92rem;overflow-wrap:anywhere}`,
+      css: `main{max-width:25rem;padding:1rem}.stack{gap:.5rem}fieldset{border:0;border-top:1px solid var(--line);padding:.25rem 0 0;margin:0;min-width:0}legend{font-size:.88rem;color:var(--ink);padding:0 .5rem 0 0}.scenarios{display:flex;flex-wrap:wrap;column-gap:.75rem;justify-content:space-between}.scenarios label{display:flex;align-items:center;gap:.35rem;font-weight:500;font-size:.92rem;min-height:44px;cursor:pointer}.scenarios input{margin:0;min-height:1rem;width:1rem;flex:none}.scenarios label:has(:checked){color:var(--ink);font-weight:700}button{display:flex;justify-content:center;align-items:center;gap:.6rem}button[aria-busy=true]:before{content:"";width:1em;height:1em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}p{min-height:3em;font-size:.92rem;overflow-wrap:anywhere}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -230,7 +235,7 @@ go.onclick=async()=>{
     aliases: 'garis menu jadi silang hamburger morph menu close icon svg',
     make: (t) => ({
       html: `<main class="panel"><header><strong>Atlas</strong><button id="go" aria-controls="menu" aria-expanded="false"><span>Menu</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/></svg></button></header><nav id="menu" hidden><button>${t('Peta', 'Map')}</button><button>${t('Koleksi', 'Collection')}</button></nav><h1 tabindex="-1">${t('Peta', 'Map')}</h1></main>`,
-      css: `main{max-width:24rem}header,button,nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}strong{font:italic 1.65rem Georgia,serif}button{padding:.5rem .8rem;border-radius:2rem}nav{margin-top:1rem;border-block:1px solid var(--line);padding-block:.4rem}nav button{background:none;color:#1248ad}h1{margin:1.6rem 0 .3rem}path{stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-origin:12px 12px;transition:transform .28s,opacity .18s}[aria-expanded=true] path:first-child{transform:rotate(45deg) translateY(7px)}[aria-expanded=true] path:nth-child(2){opacity:0}[aria-expanded=true] path:last-child{transform:rotate(-45deg) translateY(-7px)}`,
+      css: `main{max-width:24rem}header,button,nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}strong{font:650 1.65rem var(--display)}button{padding:.5rem .8rem;border-radius:2rem}nav{margin-top:1rem;border-block:1px solid var(--line);padding-block:.4rem}nav button{background:none;color:var(--ink)}h1{margin:1.6rem 0 .3rem}path{stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-origin:12px 12px;transition:transform .28s,opacity .18s}[aria-expanded=true] path:first-child{transform:rotate(45deg) translateY(7px)}[aria-expanded=true] path:nth-child(2){opacity:0}[aria-expanded=true] path:last-child{transform:rotate(-45deg) translateY(-7px)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const menu=one("nav")
@@ -281,15 +286,23 @@ document.onkeydown=e=>{
       'Judul pertama dan kedua tetap tampak di atas bab ketiga. Setelah bab terakhir seluruh tumpukan ikut bergulir.|The first two headings remain above chapter three. The stack scrolls away after the last step.',
     aliases: 'kartu menumpuk saat scroll tumpukan kartu saat gulir stacking cards on scroll sticky',
     make: (t) => ({
-      html: `<main><h1>${t('Cetak manual', 'Hand printing')}</h1><section><article><h2>01 · ${t('Sketsa', 'Sketch')}</h2><p>${t('Buat garis besar objek pada kertas tipis.', 'Outline the subject on tracing paper.')}</p><i></i></article><article><h2>02 · ${t('Potong', 'Cut')}</h2><p>${t('Buka bidang yang akan terisi tinta.', 'Cut away the areas that will receive ink.')}</p><i></i></article><article><h2>03 · ${t('Cetak', 'Print')}</h2><p>${t('Ratakan tinta dan angkat stensil perlahan.', 'Spread ink evenly and gently lift the stencil.')}</p><i></i></article></section><footer>${t('Keringkan sebelum disimpan.', 'Let the print dry before storing.')}</footer></main>`,
-      css: `body{display:flow-root;height:100svh;container-type:size;background:#f8f7f2;font-size:1rem;overflow-wrap:anywhere}h1{font:italic clamp(2rem,7vw,3rem) Georgia,serif}article{background:#ffe0ab;border:1px solid #664d32;padding:1rem;border-radius:.9rem;margin-bottom:1.25rem}h2{font-size:1.25rem}article:nth-child(2){background:#bce2fc;--index:1}article:last-child{background:#163885;color:white;--index:2;margin-bottom:0}i{display:block;width:28%;aspect-ratio:1.6;margin:1.25rem auto;border:2px solid;border-radius:50%}article:nth-child(2) i{border-style:dashed}article:last-child i{background:currentColor}footer{padding:1.25rem 0;font-size:1.4rem}@media(max-height:379px){article{padding:.7rem}article i{margin:.6rem auto;width:16%}h2{font-size:1.05rem}}
-@media(prefers-reduced-motion:no-preference){
+      html: `<main><h1>${t('Cetak manual', 'Hand printing')}</h1><section><article><h2><span>01</span> ${t('Sketsa', 'Sketch')}</h2><p>${t('Buat garis besar objek pada kertas tipis.', 'Outline the subject on tracing paper.')}</p>${diagram(0)}</article><article><h2><span>02</span> ${t('Potong', 'Cut')}</h2><p>${t('Buka bidang yang akan terisi tinta.', 'Cut away the areas that will receive ink.')}</p>${diagram(1)}</article><article><h2><span>03</span> ${t('Cetak', 'Print')}</h2><p>${t('Ratakan tinta dan angkat stensil perlahan.', 'Spread ink evenly and gently lift the stencil.')}</p>${diagram(2)}</article></section><footer>${t('Keringkan sebelum disimpan.', 'Let the print dry before storing.')}</footer></main>`,
+      css: `body{display:flow-root;height:100svh;container-type:size;overflow-wrap:anywhere}
+ h1{font:720 clamp(2rem,6.8vw,2.75rem)/1.15 var(--display);letter-spacing:-.035em;margin:0 0 1.25rem}
+ article{padding:1.125rem clamp(.875rem,4vw,1.375rem);border:1px solid var(--line);border-radius:var(--radius);background:white;margin-bottom:1rem}
+ article:nth-child(2){--index:1}article:last-child{--index:2;margin-bottom:0}
+ h2{display:flex;align-items:center;gap:10px;font-size:1.25rem;letter-spacing:-.023em;margin-bottom:.75rem}
+ h2 span{font-size:.875rem;font-weight:650;line-height:28px;min-width:30px;text-align:center;border-radius:50%;border:1px solid currentColor}
+ svg{width:100%;max-height:132px;margin:auto}
+ footer{padding:1.25rem 0}
+ @media(max-height:379px){article{padding:.7rem}article svg{height:3.5rem}h2{font-size:1.05rem}}
+ @media(prefers-reduced-motion:no-preference){
  @container (min-width:13rem) and (min-height:14.75rem){
-  article{position:sticky;top:calc(.5rem + var(--index,0) * 2.85rem);margin-bottom:22svh;min-height:54svh}
-  section:after{display:block;content:"";height:62svh}
-  footer{padding:20svh 0 34svh}
+ article{position:sticky;top:calc(.5rem + var(--index,0) * 3.25rem);margin-bottom:22svh}
+ section:after{display:block;content:"";height:62svh}
+ footer{padding:20svh 0 34svh}
  }
-}`,
+ }`,
     }),
   }),
 ]

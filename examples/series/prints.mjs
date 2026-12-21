@@ -129,7 +129,7 @@ export const prints = lab(brushes, paths, (id, [title, why, draw, repeats = 1], 
   ctx.lineJoin='round'
   ctx.lineWidth=${repeats === 1 ? 3.5 : 1.8}
   for(let j=0;j<${repeats};j++){
-    ctx.strokeStyle=['#8aefcd','#8dd3fa','#ffda79','#fb926c'][j%4]
+    ctx.strokeStyle=['#a8e6ff','#71bcff','#e3f1fa','#89aaff'][j%4]
     ctx.beginPath()
     for(const [i,[x,y]] of dots.entries()){
      const u=i/500,a=6.283*u

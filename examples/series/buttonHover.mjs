@@ -42,7 +42,7 @@ export const buttonHover = [
     aliases: 'conic gradient animated border button sweep',
     make: (t) => ({
       html: `<main><details class="stage"><summary><span>${t('Pratinjau bingkai', 'Preview frame')}</span></summary><div>01 / 12</div></details></main>`,
-      css: `body{background:#eef0f4}details{max-width:17rem;margin:auto}summary{isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;cursor:pointer;border-radius:2rem;min-height:52px;background:#263951}summary::-webkit-details-marker{display:none}summary:before,summary:after{content:"";position:absolute;z-index:-1}summary:before{width:140%;aspect-ratio:1;background:conic-gradient(transparent 71%,#2762fa 88%,#9dd8ff);opacity:0}summary:after{inset:3px;background:white;border-radius:inherit}summary:is(:hover,:focus-visible):before{animation:ring .85s ease-in-out}@keyframes ring{0%{opacity:0;rotate:0deg}15%,80%{opacity:1}to{opacity:0;rotate:360deg}}div{display:grid;place-items:center;border:1rem double #8f673d;background:#fae6b4;aspect-ratio:1.6;margin-top:1rem;font:italic 1.5rem Georgia,serif}`,
+      css: `details{max-width:17rem;margin:auto}summary{isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;cursor:pointer;border-radius:2rem;min-height:52px;background:white;border:1px solid var(--ink)}summary::-webkit-details-marker{display:none}summary:before,summary:after{content:"";position:absolute;z-index:-1}summary:before{width:140%;aspect-ratio:1;background:conic-gradient(transparent 71%,var(--ink) 88%,var(--line));opacity:0}summary:after{inset:3px;background:white;border-radius:inherit}summary:is(:hover,:focus-visible):before{animation:ring .85s ease-in-out}@keyframes ring{0%{opacity:0;rotate:0deg}15%,80%{opacity:1}to{opacity:0;rotate:360deg}}div{display:grid;place-items:center;border:1rem double var(--ink);background:var(--canvas);aspect-ratio:1.6;margin-top:1rem;font:650 1.5rem var(--display)}`,
     }),
   }),
   // BT17
@@ -64,7 +64,7 @@ export const buttonHover = [
     aliases: 'shimmer satin shine light sweep button kilau lewat di tombol shine across a button',
     make: (t) => ({
       html: `<main><details class="stage"><summary>${t('Lihat kain satin', 'View satin')}</summary><div></div><p>${t('Satin biru · Permukaan licin dengan kilau halus.', 'Blue satin · A smooth surface with a soft sheen.')}</p></details></main>`,
-      css: `details{width:min(100%,17rem);margin:auto}summary{cursor:pointer;display:grid;text-align:center;place-items:center;position:relative;isolation:isolate;background:linear-gradient(165deg,#203b69,#192953);color:white;overflow:hidden;border-radius:3rem;min-height:52px}summary::-webkit-details-marker{display:none}summary:after{position:absolute;inset:0 auto 0 -45%;content:"";width:40%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,#ffffff38,transparent);z-index:-1}summary:is(:hover,:focus-visible):after{animation:glint .68s ease-out}@keyframes glint{to{translate:400% 0}}div{border-radius:.65rem;background:linear-gradient(125deg,#17274d,#667fac 27%,#1f335d 39%,#233f6c 62%,#8b9fc0 74%,#233758);height:6rem;margin-block:1rem}`,
+      css: `details{width:min(100%,17rem);margin:auto}summary{cursor:pointer;display:grid;text-align:center;place-items:center;position:relative;isolation:isolate;background:var(--ink);color:white;border:1px solid var(--ink);overflow:hidden;border-radius:3rem;min-height:52px}summary::-webkit-details-marker{display:none}summary:after{position:absolute;inset:0 auto 0 -45%;content:"";width:40%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,#ffffff38,transparent);z-index:-1}summary:is(:hover,:focus-visible):after{animation:glint .68s ease-out}@keyframes glint{to{translate:400% 0}}div{border-radius:.65rem;background:linear-gradient(125deg,var(--ink),var(--ink) 27%,var(--ink) 39%,var(--ink) 62%,var(--line) 74%,var(--ink));height:6rem;margin-block:1rem}`,
     }),
   }),
   // BT18
@@ -85,8 +85,8 @@ export const buttonHover = [
       'Bayangan kembali ke tengah saat kursor keluar. Status warna bertahan.|The shadow recenters on exit. The color selection persists.',
     aliases: 'shadow hover pointer cursor light button',
     make: (t) => ({
-      html: `<main class="stack"><button id="go" aria-pressed="false">${t('Biru tinta', 'Ink blue')}</button><p role="status">${t('Pilih warna', 'Choose a color')}</p></main>`,
-      css: `main{justify-items:center;gap:2.2rem}button{background:#224fa6;border-radius:1rem;width:10rem;min-height:8rem;box-shadow:var(--x,0px) var(--y,8px) 24px #12367659;transition:box-shadow .12s}button[aria-pressed=true]{outline:3px double #14263b;outline-offset:6px}button:focus-visible{outline:3px solid #075fac}`,
+      html: `<main class="stack"><button id="go" aria-pressed="false"><svg width="38" height="26" viewBox="0 0 38 26" aria-hidden="true"><rect width="38" height="26" rx="6" fill="#224fa6"/></svg>${t('Biru tinta', 'Ink blue')}</button><p role="status">${t('Pilih warna', 'Choose a color')}</p></main>`,
+      css: `main{justify-items:center;gap:2.2rem}button{display:flex;align-items:center;gap:.7rem;background:white;min-height:56px;box-shadow:var(--x,0px) var(--y,8px) 24px #10121459;transition:box-shadow .12s}button[aria-pressed=true]{outline:3px double var(--ink);outline-offset:6px}button:focus-visible{outline:3px solid var(--ink)}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -119,11 +119,11 @@ go.onclick=()=>{
     risk: 'Jumlah reaksi tidak boleh bergantung pada akhir animasi.|Never wait for an animation to update reaction state.',
     alternative: 'Tukar ikon isi dan garis secara langsung.|Swap solid and outline icons directly.',
     result:
-      'Bidang merah naik dari dasar dan turun kembali mengikuti pilihan.|The red fill rises from the bottom and reverses with selection.',
+      'Isian naik dari dasar dan turun kembali mengikuti pilihan.|The fill rises from the bottom and reverses with selection.',
     aliases: 'svg heart like fill level',
     make: (t) => ({
       html: `<main class="panel stack"><img src="ridge.webp" alt="${t('Senja di bukit', 'Sunset on a ridge')}"><button id="go" aria-pressed="false"><svg width="32" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="shape"><path d="M16 28 4 16C-4 5 9 0 16 8C23 0 36 5 28 16Z"/></clipPath></defs><g clip-path="url(#shape)"><rect width="32" height="32"/></g><path d="M16 28 4 16C-4 5 9 0 16 8C23 0 36 5 28 16Z"/></svg>${t('Suka', 'Like')}</button></main>`,
-      css: `main{max-width:20rem}img{width:100%;border-radius:.6rem;aspect-ratio:1.65;object-fit:cover}button{display:flex;align-items:center;justify-content:center;gap:.5rem;color:#97314a;background:#ffe5ec}svg>path{stroke:#a32c4d;stroke-width:2;fill:none}rect{fill:#ad2647;transform:translateY(100%);transition:transform .38s}[aria-pressed=true] rect{transform:translateY(0)}`,
+      css: `main{max-width:20rem}img{width:100%;border-radius:.6rem;aspect-ratio:1.65;object-fit:cover}button{display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--ink);background:var(--canvas)}svg>path{stroke:var(--ink);stroke-width:2;fill:none}rect{fill:var(--ink);transform:translateY(100%);transition:transform .38s}[aria-pressed=true] rect{transform:translateY(0)}`,
       assets: ['ridge.webp'],
       js: `const go = document.getElementById("go");
 go.onclick=()=>go.setAttribute("aria-pressed",String(go.getAttribute("aria-pressed")==="false"))`,

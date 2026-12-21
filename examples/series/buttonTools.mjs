@@ -21,7 +21,7 @@ export const buttonTools = [
     aliases: 'svg audio mute waveform tombol suara bisu',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go" aria-pressed="false"><svg viewBox="0 0 68 40" aria-hidden="true"><path d="M6 15v10"/><path d="M14 8v24"/><path d="M22 12v16"/><path d="M30 3v34"/><path d="M38 6v28"/><path d="M46 12v16"/><path d="M54 10v20"/><path d="M62 16v8"/><path d="M6 20h56"/></svg>${t('Bisukan', 'Mute')}</button><p role="status">${t('Simulasi · Suara aktif', 'Simulation · Sound on')}</p></main>`,
-      css: `main{text-align:center}button{display:flex;align-items:center;gap:1rem;padding:.7rem 1.6rem;border-radius:4rem;justify-self:center}svg{width:4.3rem;stroke:#9ae2ff;stroke-linecap:round;stroke-width:3}path{transform-origin:center;transition:transform .32s ease}path:last-child{transform:scaleX(0)}[aria-pressed=true] path{transform:scaleY(.03)}[aria-pressed=true] path:last-child{transform:scaleX(1)}`,
+      css: `main{text-align:center}button{display:flex;align-items:center;gap:1rem;padding:.7rem 1.6rem;border-radius:4rem;justify-self:center}svg{width:4.3rem;stroke:currentColor;stroke-linecap:round;stroke-width:3}path{transform-origin:center;transition:transform .32s ease}path:last-child{transform:scaleX(0)}[aria-pressed=true] path{transform:scaleY(.03)}[aria-pressed=true] path:last-child{transform:scaleX(1)}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 go.onclick=()=>{
@@ -51,7 +51,7 @@ go.onclick=()=>{
     aliases: 'keyboard chord shortcut tutor keydown pintasan',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go"><kbd>Shift</kbd> + <kbd>K</kbd><span>${t('Latih pintasan', 'Practice shortcut')}</span></button><p role="status">${t('Tekan kedua tuts sekaligus.', 'Press both keys together.')}</p></main>`,
-      css: `button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1.25rem .45rem;background:#20364e}kbd{min-width:3rem;background:white;color:#102a43;padding:.6rem;border-radius:.45rem;box-shadow:0 5px #abc1d6;transition:translate .12s,box-shadow .12s}kbd.held{translate:0 5px;box-shadow:0 0 #abc1d6;background:#ffda99}span{width:100%;margin-top:.6rem}p{text-align:center}`,
+      css: `button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1.25rem .45rem;background:var(--ink);color:white}kbd{font-family:var(--display);min-width:3rem;background:white;color:var(--ink);padding:.6rem;border-radius:.45rem;box-shadow:0 5px var(--line);transition:translate .12s,box-shadow .12s}kbd.held{translate:0 5px;box-shadow:0 0 var(--line);background:var(--line)}span{width:100%;margin-top:.6rem}p{text-align:center}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -104,7 +104,7 @@ go.onclick=()=>{
     aliases: 'floating action button dock sticky akhir daftar',
     make: (t) => ({
       html: `<main><h1>${t('Kunjungan studio', 'Studio stops')}</h1><ol><li>${t('Keramik', 'Ceramics')}</li><li>${t('Tenun', 'Weaving')}</li><li>${t('Cetak', 'Printing')}</li><li>${t('Kaca', 'Glass')}</li><li>${t('Kayu', 'Wood')}</li></ol><div class="tray"><button id="go">${t('Tambah kunjungan', 'Add a stop')}</button></div><footer><span role="status">5 ${t('kunjungan', 'stops')}</span></footer></main>`,
-      css: `body{display:block}ol{padding:0;margin:0;list-style:none;counter-reset:stop}li{counter-increment:stop;min-height:29svh;background:white;padding:1rem;font:1.48rem Georgia,serif;border-top:1px solid #9fbad6}li:before{display:block;content:counter(stop,decimal-leading-zero);font: .88rem monospace;color:#335678;margin-bottom:.65rem}.tray{position:sticky;bottom:1rem;display:flex;justify-content:flex-end;margin-top:1rem;pointer-events:none}button{pointer-events:auto;box-shadow:0 .6rem 1.3rem #132f5560;border-radius:2rem;transition:box-shadow .15s,border-radius .15s}button.docked{box-shadow:none;border-radius:.6rem}footer{padding:1rem 0 1.5rem}`,
+      css: `body{display:block}ol{padding:0;margin:0;list-style:none;counter-reset:stop}li{counter-increment:stop;min-height:29svh;background:white;padding:1rem;font:650 1.48rem var(--display);border-top:1px solid var(--line)}li:before{display:block;content:counter(stop,decimal-leading-zero);font:600 .88rem var(--display);color:var(--muted);margin-bottom:.65rem}.tray{position:sticky;bottom:1rem;display:flex;justify-content:flex-end;margin-top:1rem;pointer-events:none}button{pointer-events:auto;box-shadow:0 .6rem 1.3rem #10121460;border-radius:2rem;transition:box-shadow .15s,border-radius .15s}button.docked{box-shadow:none;border-radius:.6rem}footer{padding:1rem 0 1.5rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -164,7 +164,7 @@ window.onpagehide=()=>observer.disconnect()`,
  53%{transform:translate(66px,-10px) scale(.8) rotate(-12deg)}
  84%{transform:translate(133px,20px) scale(.56)}
 }
-main{justify-items:center}h1{font-size:1.32rem;margin:0}#go{border-radius:2rem;min-width:8rem}div{border-radius:2rem;background:#eff5fd}div button{width:48px;height:48px;padding:12px;border-radius:50%;animation:split .25s ease-out}div button:first-child{--dx:35px}button svg{stroke:currentColor;stroke-width:2;stroke-linecap:round}output{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}@keyframes split{from{translate:var(--dx,-35px) 0}}`,
+main{justify-items:center}h1{font-size:1.32rem;margin:0}#go{border-radius:2rem;min-width:8rem}div{border-radius:2rem;background:var(--canvas)}div button{width:48px;height:48px;padding:12px;border-radius:50%;animation:split .25s ease-out}div button:first-child{--dx:35px}button svg{stroke:currentColor;stroke-width:2;stroke-linecap:round}output{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}@keyframes split{from{translate:var(--dx,-35px) 0}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -219,7 +219,7 @@ plus.onclick=()=>update(1)`,
     aliases: 'download unroll progress loading button tombol unduh',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Atlas warna', 'Color atlas')}</h1><div class="stage"><button id="go" aria-controls="track" aria-expanded="false">${t('Simulasi unduhan', 'Simulate download')}</button><div id="track" aria-hidden="true"><div><progress aria-label="${t('Progres unduhan uji', 'Test download progress')}" max="100" value="0"></progress></div></div></div><p role="status">${t('Contoh lokal · 5 MB', 'Local sample · 5 MB')}</p></main>`,
-      css: `h1{font-size:1.35rem}main{text-align:center}.stage{background:#183952;border-radius:.85rem;overflow:hidden}button{width:100%;min-height:3.6rem;background:transparent}button:focus-visible{outline-color:white;outline-offset:-5px}#track{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#track[aria-hidden=false]{grid-template-rows:1fr}#track>div{overflow:hidden}progress{width:calc(100% - 2rem);height:.7rem;margin-bottom:1rem;accent-color:#7dd5f9}`,
+      css: `h1{font-size:1.35rem}main{text-align:center}.stage{background:var(--ink);border-radius:.85rem;overflow:hidden}button{width:100%;min-height:3.6rem;background:transparent;color:white}button:focus-visible{outline-color:white;outline-offset:-5px}#track{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#track[aria-hidden=false]{grid-template-rows:1fr}#track>div{overflow:hidden}progress{width:calc(100% - 2rem);height:.7rem;margin-bottom:1rem;accent-color:var(--paper)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

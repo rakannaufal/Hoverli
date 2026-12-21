@@ -81,6 +81,7 @@ const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
     <div class="directory-intro">
      <h2 id="categories" tabindex="-1">{t('Jelajahi ','Browse by ')}<em>{t('kategori','category')}</em></h2>
      <p>{t('Pilih gerakan yang paling mirip dengan efek yang dicari.','Pick the movement closest to the effect you’re looking for.')}</p>
+     <a href={u.gallery+'#v8'} class="text-link js-only">{t('Lihat demo terbaru','View the latest demos')}<Icon name="forward" size={16}/></a>
      <div class="curve-study" aria-hidden="true">
       <svg viewBox="0 0 360 160" fill="none" stroke="currentColor" stroke-width="2">
        <path d="M14 126C112 126 98 27 220 54S302 105 346 27" stroke-width="3"/>
@@ -104,7 +105,7 @@ const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
         <p lang="en">{c.samples.join(' · ')}</p>
        </div>
        <CategoryMotion letter={c.letter}/>
-       <span class="topic-count">{t(`${c.count} contoh`,`${c.count} examples`)}</span>
+       <span class="topic-count">{t(`${c.count} pola`,`${c.count} patterns`)}</span>
        <Icon name="forward" size={20}/>
       </a>
      </li>)}

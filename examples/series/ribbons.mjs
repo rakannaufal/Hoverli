@@ -119,7 +119,7 @@ const paintFocus = `
     const path=new Path2D()
     for(const pt of points)path.lineTo(...pt)
     path.closePath()
-    const color='hsl('+(181+31*light)+' 70% '+(57+18*light)+'%)'
+    const color='hsl('+(218-18*light)+' 70% '+(57+18*light)+'%)'
     // Overlap adjacent planes so the focus moves continuously along the ribbon.
     const weights=[1-blur/2,Math.min(blur, (5-blur)/2), (blur-2)/1.5]
     planes.forEach((brush,i)=>{
@@ -177,8 +177,8 @@ export const ribbons = lab(
    ctx.beginPath()
    for(const pt of points)ctx.lineTo(...pt)
    ctx.closePath()
-   ctx.fillStyle=stripe?'#ffad76':'hsl('+(181+31*light)+' 70% '+(57+18*light)+'%)'
-   ctx.strokeStyle=wire?'#132332':ctx.fillStyle
+   ctx.fillStyle=stripe?'#e3f1fa':'hsl('+(218-18*light)+' 70% '+(57+18*light)+'%)'
+   ctx.strokeStyle=wire?'#132033':ctx.fillStyle
    ctx.fill()
    ctx.stroke()
   }

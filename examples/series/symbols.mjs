@@ -77,7 +77,7 @@ reduce.onchange=()=>timeline?.progress(1)`,
     aliases: 'folder drop target valid drag svg',
     make: (t) => ({
       html: `<main class="panel stack"><label for="kind">${t('Jenis berkas', 'File type')}</label><select id="kind"><option>PNG</option><option>TXT</option></select><div><button id="go">01.png</button><svg viewBox="0 0 128 98" role="img" aria-label="${t('Folder PNG', 'PNG folder')}"><path d="M10 80V17H52L61 26H118V80Z" fill="#db9422"/><path id="front" d="M10 80V35H118V80Z" fill="#ffd270"/><text x="64" y="70" text-anchor="middle" fill="#243040">PNG</text></svg></div><p role="status">${t('Hanya PNG', 'PNG only')}</p></main>`,
-      css: `main div{display:flex;justify-content:space-between;align-items:center}button{touch-action:none;user-select:none;cursor:grab;padding:.6rem}svg{width:49%;stroke-width:2}path{stroke:#543810;transform-origin:64px 80px;transition:transform .22s}.open #front{transform:skewX(-12deg) scaleY(.68)}p{min-height:3em}`,
+      css: `main div{display:flex;justify-content:space-between;align-items:center}button{touch-action:none;user-select:none;cursor:grab;padding:.6rem}svg{width:49%;stroke-width:2}path{stroke:var(--ink);transform-origin:64px 80px;transition:transform .22s}.open #front{transform:skewX(-12deg) scaleY(.68)}p{min-height:3em}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -126,7 +126,7 @@ go.onclick=e=>{if(!e.detail||!drag)drop()}`,
     aliases: 'svg stroke fill logo mark',
     make: (t) => ({
       html: `<main><svg viewBox="0 0 240 160" aria-hidden="true"><path pathLength="1" d="M18 133 103 22 188 133H136L103 88 70 133Z"/><path pathLength="1" fill="#d26128" d="M136 34H182L226 92 204 122Z"/></svg><h1>${t('Festival Bukit', 'Hill Festival')}</h1><button id="go">${t('Ulangi', 'Replay')}</button></main>`,
-      css: `body{background:#fcf8ee}main{text-align:center}svg{width:13rem;margin:auto;fill:#135c53;stroke:#122f2c;stroke-width:3;stroke-linejoin:round;stroke-dasharray:1}h1{font:italic 2rem Georgia,serif}`,
+      css: `main{text-align:center}svg{width:13rem;margin:auto;fill:var(--ink);stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-dasharray:1}h1{font:650 2rem var(--display)}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
 let active=[]

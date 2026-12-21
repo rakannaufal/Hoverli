@@ -10,10 +10,10 @@ export const RATE_LIMIT = 120
 
 export function catalog(lang: Locale, data: Dataset) {
   const u = routes(lang)
-  const categories = data.categories.map(({ letter: code, name, url, count }) => ({
+  const categories = data.categories.map(({ letter: code, name, url }) => ({
     code,
     name,
-    count,
+    count: data.entries.filter(({ detail }) => detail.letter === code).length,
     url,
   }))
   const examples = data.entries.map(({ detail: d, version }) => {

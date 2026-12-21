@@ -20,7 +20,7 @@ export const jobs = [
     aliases: 'queue position loading jobs',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Antrean ekspor simulasi', 'Simulated export queue')}</strong><ol><li>PDF 01</li><li>PDF 02</li><li>${t('PDF saya', 'My PDF')}</li></ol><p role="status">${t('Posisi', 'Position')} 3</p><button id="go">${t('Selesaikan satu', 'Complete one')}</button></main>`,
-      css: `main{max-width:23rem}ol{margin:0;padding-left:1.4rem}li{padding:.45rem .6rem;border-radius:.4rem;margin:.24rem 0;background:var(--wash)}li:last-child{color:white;background:#113d9e}li.done{background:#edf4ef;text-decoration:line-through;color:#27462f}`,
+      css: `main{max-width:23rem}ol{margin:0;padding-left:1.4rem}li{padding:.45rem .6rem;border-radius:.4rem;margin:.24rem 0;background:var(--wash)}li:last-child{color:white;background:var(--ink)}li.done{background:var(--canvas);text-decoration:line-through;color:var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -60,7 +60,7 @@ go.onclick=()=>{
     aliases: 'pause resume download checkpoint loading',
     make: (t) => ({
       html: `<main class="panel stack"><label for="amount">${t('Materi kelas · Simulasi', 'Course files · Simulation')}</label><progress value="0" max="20" id="amount"></progress><span>0 / 20 MiB</span><p role="status">${t('Siap', 'Ready')}</p><button id="go">${t('Mulai', 'Start')}</button></main>`,
-      css: `progress{width:100%;accent-color:#124fb2}.paused{accent-color:#875421}span{font-variant-numeric:tabular-nums}`,
+      css: `progress{width:100%;accent-color:var(--ink)}.paused{accent-color:var(--ink)}span{font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -164,7 +164,7 @@ retry.onclick=async()=>{
     aliases: 'retry after rate limit loading cooldown',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Simulasi permintaan kode', 'Code request simulation')}</p><button id="go">${t('Minta kode uji', 'Request test code')}</button><span role="status">${t('Tidak ada pengiriman nyata.', 'No real delivery.')}</span><details><summary>${t('Bantuan', 'Help')}</summary>${t('Periksa alamat dan folder spam sebelum mencoba lagi.', 'Check the address and spam folder before trying again.')}</details></main>`,
-      css: `summary{min-height:44px;cursor:pointer;color:#134694;padding:.55rem 0}button{font-variant-numeric:tabular-nums}main{max-width:24rem}`,
+      css: `summary{min-height:44px;cursor:pointer;color:var(--ink);padding:.55rem 0}button{font-variant-numeric:tabular-nums}main{max-width:24rem}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const label=go.textContent
@@ -210,7 +210,7 @@ go.onclick=()=>{
     aliases: 'bulk import partial failure loading',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go">${t('Impor contoh', 'Import sample')}</button><section><h2>${t('Berhasil', 'Accepted')}</h2><ul></ul></section><section hidden><h2>${t('Perlu koreksi', 'Needs correction')}</h2><p>03 · ${t('Nama kosong', 'Missing name')}</p><button id="retry" class="soft">${t('Isi Dina dan ulangi', 'Fill Dina and retry')}</button></section><p role="status">${t('3 baris contoh', '3 sample rows')}</p></main>`,
-      css: `h2{font-size:1.1rem}section{padding-left:.8rem;border-left:3px solid #146550}section+section{border-color:#a83f21}ul{margin:0;padding-left:1rem}`,
+      css: `h2{font-size:1.1rem}section{padding-left:.8rem;border-left:3px solid var(--ink)}section+section{border-color:var(--ink)}ul{margin:0;padding-left:1rem}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");

@@ -1,3 +1,4 @@
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { comparisons } from '../src/lib/recognition'
@@ -5,6 +6,7 @@ import { motionStep, segments, signals } from '../src/lib/motion-review'
 import { prepare, prepareReadings, search, searchReadings } from '../src/lib/search'
 import { unpackIndex } from '../src/lib/search-index.mjs'
 import config from '../.generated/config.json'
+import { studyAliases } from '../examples/v8/aliases.mjs'
 
 const examples = [
   ['N01', 'kartu bening seperti kaca buram', 'a transparent card with a blurry background'],
@@ -27,6 +29,20 @@ const examples = [
     'the picture sticks while you scroll past the text',
   ],
   ['A02', 'judul tabel tetap terlihat saat digulir', 'table header stays visible while scrolling'],
+  ['A02', 'judul tabel tidak ikut hilang saat digulir', 'headings stay in view while scrolling'],
+  ['C05', 'pesan singkat menghilang setelah disimpan', 'a message disappears seconds after saving'],
+  ['B01', 'garis berubah jadi bentuk baru', 'a path turns into a different outline'],
+  ['C26', 'cahaya lewat berulang di kotak kosong', 'a streak moves over the loading screen'],
+  ['I01', 'ketuk pertanyaan lalu jawaban terbuka', 'click the question and its answer opens'],
+  ['I04', 'petunjuk saat kursor di ikon', 'a hint when hovering over the button'],
+  ['I07', 'klik miniatur untuk membuka foto besar', 'click a thumbnail to open a large picture'],
+  ['I02', 'panel tengah mengunci halaman', 'a centered panel blocks the page'],
+  ['K10', 'tombol tambah hasil', 'a button adds more results'],
+  ['H02', 'jejak tautan dari beranda', 'a trail of links back home'],
+  ['H06', 'pintasan cari perintah', 'keyboard shortcut to search commands'],
+  ['H07', 'nomor halaman di akhir daftar', 'page numbers below the results'],
+  ['E11', 'geser deretan gambar', 'swipe photos with dots'],
+  ['E300', 'foto dimuat saat mendekati layar', 'images only load when visible'],
   ['A05', 'background bergerak lebih lambat saat scroll', 'the background moves slower as I scroll'],
   ['C52', 'tombol ikut mendekati kursor', 'button moves toward my cursor'],
   ['B86', 'ikon menu berubah jadi silang', 'menu icon turns into an x'],
@@ -150,20 +166,32 @@ const examples = [
     'card tilts in 3d when I move my pointer over it',
   ],
 ] as const
+import { readIndex } from '../scripts/read-index.mjs'
 for (const lang of ['id', 'en'] as const) {
   const read = (path: string) => JSON.parse(readFileSync('public' + path, 'utf8'))
-  const packed = read(config.indexFiles[lang])
+  const packed = readIndex(config.indexFiles[lang])
   const records = prepare(unpackIndex(packed, lang), packed.facts)
   const guides = prepareReadings(read(config.termFiles[lang]), (letter) => letter)
   const find = (input: string) => search(records, input, {}, [])
   describe('descriptions ' + lang, () => {
+    it('ranks the curated scenarios without overriding bookmarks or engine filters', () => {
+      for (const [id, queries] of Object.entries(studyAliases)) {
+        for (const q of queries) expect(find(q)[0]?.id, q).toBe(id)
+      }
+      const phrase = '  Huruf  Acak jadi Kata  '
+      expect(search(records, phrase, { saved: ['yes'] }, [])).toEqual([])
+      expect(search(records, phrase, { saved: ['yes'] }, ['d14a'])[0]?.id).toBe('d14a')
+      expect(search(records, phrase, { engines: ['three'] }, []).some((row) => row.id === 'd14a')).toBe(
+        false,
+      )
+    })
     it('can show every comparison and recording hint without loading the full glossary', () => {
       const needed = new Set([
         ...comparisons(lang).flatMap(({ options }) => Object.keys(options)),
         ...signals.flatMap((signal) => segments(motionStep, [signal]).flatMap((s) => s.patterns)),
       ])
       const quick = prepareReadings(packed.facts, (letter) => letter)
-      const ids = new Set(records.map(({ row }) => row.id.slice(0, -1).toUpperCase()))
+      const ids = new Set(records.map(({ row }) => patternKey(row.id).toUpperCase()))
       for (const id of needed) {
         if (ids.has(id)) continue
         const full = guides.find(({ term }) => term.id === id)
@@ -190,6 +218,10 @@ for (const lang of ['id', 'en'] as const) {
       expect(find('tombol tidak ikut kursor').some((row) => row.id.startsWith('c52'))).toBe(false)
       expect(find('button does not follow mouse').some((row) => row.id.startsWith('c52'))).toBe(false)
       expect(find('tulisan tidak ngetik').some((row) => row.id.startsWith('d15'))).toBe(false)
+      expect(find('foto tidak dimuat saat terlihat').some((row) => row.id.startsWith('e300'))).toBe(
+        false,
+      )
+      expect(find('a question without an answer').some((row) => row.id.startsWith('i01'))).toBe(false)
       expect(find('a circle never expands on tap').some((row) => row.id.startsWith('c51'))).toBe(false)
       expect(find('a small tile').some((row) => row.id.startsWith('g03'))).toBe(false)
       expect(searchReadings(guides, 'kotak kecil', {}).some((term) => term.id === 'G36')).toBe(false)
@@ -203,6 +235,13 @@ for (const lang of ['id', 'en'] as const) {
       expect(search(records, q, { goal: ['feedback'] }, []).some((row) => row.id === 'a01a')).toBe(false)
       expect(searchReadings(guides, 'beda ukuran kotak', { engines: ['gsap'] })).toEqual([])
       expect(searchReadings(guides, 'kotak beda ukuran GSAP', {})).toEqual([])
+    })
+    it.each([
+      ['A78', 'konten otomatis bertambah di bawah', 'more results automatically at the end'],
+      ['J61', 'label kolom naik saat diketik', 'the field label moves up when typing'],
+      ['N42', 'tombol pastel terlihat menggembung', 'puffy buttons with pastel colors'],
+    ])('recognizes guide %s from a description', (id, local, english) => {
+      expect(searchReadings(guides, lang === 'id' ? local : english, {})[0]?.id).toBe(id)
     })
   })
 }

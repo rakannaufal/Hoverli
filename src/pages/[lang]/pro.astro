@@ -18,7 +18,7 @@ const benefits=[
  ['image',t('Kenali gaya dari gambar','Image style matching'),t('Satu area','One area'),t('Beberapa area dan gambar','Multiple areas and images')],
  ['motion',t('Analisis gerak dalam rekaman','Recording review'),t('Pilih ciri secara manual','Choose clues manually'),t('Saran berdasarkan waktu, hingga 15 detik','Timed suggestions for up to 15 seconds')],
  ['pages',t('Brief proyek','Project brief'),t('Satu pola','One pattern'),t('Hingga 30 pola, ekspor dalam bahasa Indonesia atau Inggris','Up to 30 patterns, export in Indonesian or English')],
- ['bookmark',t('Simpan pilihan','Save selections'),t('Di perangkat ini','On this device'),t('Di papan akun uji','On test account boards')],
+ ['bookmark',t('Simpan pilihan','Save selections'),t('Di perangkat ini','On this device'),t('Di papan akun','On your account boards')],
  ['board',t('Papan proyek dan catatan privat','Project boards and private notes'),t('Tidak tersedia','Unavailable'),t('Susun, salin, dan ekspor','Organize, duplicate and export')],
  ['link',t('Presentasi untuk klien','Client presentations'),t('Hanya melihat','View only'),t('Bagikan tautan baca yang bisa dicabut','Share revocable read-only links')],
 ] as const
@@ -39,7 +39,7 @@ const preview=comparison&&card(comparison)
 const exampleBrief='data:text/plain;charset=utf-8,'+encodeURIComponent(projectBrief(board,lang).text)
 const questions=[
  [t('Apakah gambar dan video saya diunggah?','Are my images and videos uploaded?'),
-  t('Keduanya tetap di perangkatmu. Untuk rekaman, Pro hanya mengirim durasi dan kategori gerak ke layanan lokal. Cocokkan saran dengan contoh sebelum menyimpan pilihan.','Both stay on your device. For recordings, Pro only sends the duration and motion categories to the local service. Check suggestions against examples before saving.')],
+  t('Keduanya tetap di perangkatmu. Untuk rekaman, Pro hanya mengirim durasi dan kategori gerak ke Hoverli. Cocokkan saran dengan contoh sebelum menyimpan pilihan.','Both stay on your device. For recordings, Pro only sends the duration and motion categories to Hoverli. Check suggestions against examples before saving.')],
  [t('Apa yang bisa dilihat klien?','What can clients see?'),
   t('Klien bisa melihat pilihan yang kamu bagikan lewat tautan baca. Tautan berlaku maksimal 14 hari dan bisa kamu cabut lebih awal. Catatan privat hanya ikut dalam ekspor JSON pemilik.','Clients can view your selections through a read-only link. Links last up to 14 days and you can revoke them sooner. Only the owner’s JSON export includes private notes.')],
  [t('Bagian mana yang bisa diekspor dalam dua bahasa?','What can I export in two languages?'),
@@ -84,7 +84,7 @@ const questions=[
    <div class="line">
     <div>
      <h2 id="pricing-title">{t('Pilih durasi Pro','Choose your Pro term')}</h2>
-     <p class="simulation">{t('Simulasi harga dalam rupiah. Tidak ada tagihan nyata.','Simulated prices in rupiah. No real charges.')}</p>
+     <p class="simulation">{t('Semua fitur Pro termasuk di setiap paket.','Every term includes all Pro features.')}</p>
     </div>
     <a href="#compare" class="plain"><Icon name="table" size={17}/>{t('Bandingkan fitur','Compare features')}</a>
    </div>
@@ -92,13 +92,14 @@ const questions=[
     {plans.map(plan=>{
      const label=duration(plan.months,lang),saving=plans[0].amount*plan.months-plan.amount
      return <section class:list={['offer',{'annual':plan.months===12}]}>
-      <h3>{label}
-       <span class="months" aria-hidden="true">{Array.from({length:12},(_,i)=><i class:list={{filled:i<plan.months}}></i>)}</span>
-      </h3>
-      <p class="amount"><span class="sr">Total </span>{money(plan.amount,lang)}</p>
-      <p class="equivalent">{plan.months===1?t('Tarif bulanan','Monthly rate'):t('Setara ','Equivalent to ')+money(plan.amount/plan.months,lang)+t(' per bulan',' per month')}</p>
-      <p class="saving">{saving>0?t('Hemat ','Save ')+money(saving,lang):t('Harga standar','Standard price')}</p>
-      <a class="action primary" data-months={plan.months} href={urls.checkout+'?months='+plan.months} hidden>{t('Pilih ','Choose ')}{label}</a>
+      <div class="offer-heading">
+       <h3>{label}</h3>
+       {saving>0 && <p class="saving">{t('Hemat ','Save ')}{money(saving,lang)}</p>}
+      </div>
+      <span class="months" aria-hidden="true">{Array.from({length:12},(_,i)=><i class:list={{filled:i<plan.months}}></i>)}</span>
+      <div class="amount"><span class="sr">Total </span>{money(plan.amount,lang)}</div>
+      <p class="equivalent">{plan.months===1?t('Akses Pro selama 1 bulan','One month of Pro access'):t('Setara ','Equivalent to ')+money(plan.amount/plan.months,lang)+t(' per bulan',' per month')}</p>
+      <a class="action primary" data-months={plan.months} href={urls.checkout+'?months='+plan.months} hidden>{t('Beli Pro ','Buy Pro for ')}{label}</a>
      </section>
     })}
    </div>
@@ -201,14 +202,23 @@ const questions=[
    for(const option of options)option.hidden=true
    try{
      const info=await api<AuthStatus>('auth/status')
+     if(info.mode==='production'){
+       el('.simulation').textContent=info.payments==='live'
+         ? t('Bayar satu kali melalui DOKU. Tanpa debit otomatis.','Pay once through DOKU. No automatic debits.')
+         : info.payments==='test'
+           ? t('Uji DOKU. Tidak ada tagihan nyata.','DOKU test mode. No real charges.')
+           : t('Semua fitur Pro termasuk di setiap paket.','Every term includes all Pro features.')
+       el('.renewal').textContent=t('Penghematan dibandingkan dengan membayar bulanan selama durasi yang sama. Perpanjang secara manual.','Savings are compared with paying monthly for the same period. Renew manually.')
+     }else el('.simulation').textContent=t('Simulasi harga dalam rupiah. Tidak ada tagihan nyata.','Simulated prices in rupiah. No real charges.')
      const sub=info.signedIn?await api<Membership>('me/subscription'):null
      if(sub&&(sub.active||sub.pendingOrder||sub.review)){
        status.textContent=sub.pendingOrder?t('Periksa pesanan yang sedang menunggu.','Check your pending order.'):sub.review?t('Pembayaran sedang diperiksa.','Your payment is under review.'):t('Pro sudah aktif di akun ini.','Pro is active on this account.')
        next.textContent=t('Kelola langganan','Manage subscription')
        next.href=withIntent(u.account,pick)+'#subscription'
        next.hidden=false
-     }else if(info.mode==='disabled'){
-       status.textContent=t('Pemesanan uji belum tersedia. Kamu tetap bisa melihat contoh papan.','Test orders are unavailable. You can still explore the sample board.')
+     }else if(info.mode==='disabled'||(info.mode==='production'&&info.payments!=='test'&&info.payments!=='live')){
+       showTerms(u.checkout)
+       status.textContent=t('Pembayaran belum dibuka. Pilih paket untuk mencoba simulasi dan mengunduh bukti demo.','Payments are closed. Choose a plan to simulate a payment and download a demo receipt.')
        next.textContent=t('Lihat contoh papan','View sample board')
        next.href='#sample'
        next.hidden=false
@@ -372,12 +382,19 @@ figcaption p {font-size: .9rem; margin-top: .23rem}
   font-variant-numeric: tabular-nums;
 }
 .offer:focus-within {border-color: var(--accent)}
-.offer h3 {display: flex; align-items: center; justify-content: space-between; gap: .55rem; flex-wrap: wrap; font-size: 1.2rem}
-.months {display: flex; gap: 3px; height: 1.1rem; color: var(--accent)}
-.months i {width: 4px; border-radius: 3px; background: currentColor; opacity: .18}
+.offer-heading {display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; min-height: 2rem}
+@container plans (width > 44rem) {
+  .offers {row-gap: 0}
+  .offer {display: grid; grid-row: span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0,1fr)}
+  .offer-heading {align-content: start}
+}
+.offer h3 {font-size: 1.25rem; font-feature-settings: var(--lipat); letter-spacing: -.025em}
+.months {display: flex; gap: 4px; height: .32rem; color: var(--accent); margin-top: 1.1rem}
+.months i {flex: 1; border-radius: 3px; background: currentColor; opacity: .14}
 .months .filled {opacity: 1}
 .offer p {font-size: .94rem}
 .offer .amount {
+  font-feature-settings: var(--lipat);
   margin: 1.6rem 0 .45rem;
   font-weight: 700;
   color: inherit;
@@ -385,15 +402,21 @@ figcaption p {font-size: .9rem; margin-top: .23rem}
   letter-spacing: -.04em;
   line-height: 1.2;
 }
-.equivalent {margin-bottom: 1.25rem}
-.saving {border-top: 1px solid var(--line); margin-top: auto; padding-top: 1rem; font-weight: 600}
-.offer:not(:first-child) .saving {color: var(--accent)}
-.offer .action {margin-top: 1.25rem; width: 100%}
-.annual {background: #0b263d; border-color: #0b263d; color: white}
-.annual .months, .annual .equivalent {color: var(--selected)}
-.offer.annual .saving {color: #c7e7fc; border-color: var(--muted)}
-.annual a.action.primary {color: var(--ink); background: white; border-color: white}
+.equivalent {margin-bottom: 1.7rem}
+.offer .saving {font-weight: 650; font-size: .82rem; padding: .32rem .65rem; color: var(--accent-hover); background: var(--selected); border-radius: 2rem}
+.offer .action {margin-top: auto; width: 100%; min-height: 48px; font-size: 1rem; text-align: center}
+.offer:not(.annual) .action {background: white; color: var(--ink); border-color: var(--button-line); box-shadow: none}
+.offer:not(.annual) .action:hover {background: var(--selected); color: var(--accent-hover); border-color: var(--accent)}
+.annual {background: linear-gradient(145deg,#123d62,#0b263d 68%); border-color: #0b263d; color: white}
+.annual .months {color: #79ccff}
+.annual .equivalent {color: var(--selected)}
+.annual a.action.primary {color: #0b263d; background: white; border-color: white}
 .annual a.action.primary:hover {background: var(--selected); color: var(--accent-hover)}
+.annual a.action:focus-visible {outline: 3px solid white; outline-offset: 4px}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .months i {transition: transform .18s ease}
+  .offer:has(.action:is(:hover,:focus-visible)) .filled {transform: scaleY(1.6)}
+}
 .service {
   margin-top: 1.1rem;
   padding: .7rem 1.25rem;
@@ -469,8 +492,7 @@ details p {max-width: 66ch; margin-bottom: 1.3rem}
   .offers {grid-template-columns: minmax(0,1fr); margin-top: 1.25rem}
   .offer {padding: 1.25rem}
   .offer .amount {margin-top: 1rem; font-size: clamp(1.5rem, 9cqi, 2.25rem)}
-  .saving {padding-top: .8rem}
-  .equivalent {margin-bottom: .8rem}
+  .equivalent {margin-bottom: 1.1rem}
   .service {padding: 1rem; gap: .75rem}
   .service .plain {width: 100%}
   table, tbody, tr, th, td {display: block}

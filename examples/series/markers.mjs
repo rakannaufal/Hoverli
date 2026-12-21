@@ -21,7 +21,7 @@ export const markers = [
     aliases: 'data join enter update exit bar chart',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go">${t('Ganti pekan', 'Switch week')}</button><h2 role="status">${t('Pekan', 'Week')} 1</h2><ol></ol></main>`,
-      css: `ol{list-style:none;margin:0;padding:0;position:relative}li{display:grid;grid-template-columns:4rem 1fr 2rem;gap:.5rem;align-items:center;min-height:2.9rem;font-variant-numeric:tabular-nums}svg{width:100%;height:1.2rem;background:#eff4fc}rect{fill:#1550bc;transform-origin:left;transition:width .42s}h2{font-size:1rem;margin:0}`,
+      css: `ol{list-style:none;margin:0;padding:0;position:relative}li{display:grid;grid-template-columns:4rem 1fr 2rem;gap:.5rem;align-items:center;min-height:2.9rem;font-variant-numeric:tabular-nums}svg{width:100%;height:1.2rem;background:var(--canvas)}rect{fill:var(--ink);transform-origin:left;transition:width .42s}h2{font-size:1rem;margin:0}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -73,7 +73,7 @@ render()`,
     goal: 'navigate',
     where: 'Tab dokumentasi|Documentation tabs',
     title: 'Penanda tab mengikuti panjang label|Active Tab Width Match',
-    task: 'Pilih tab, lalu ganti bahasa label dan perhatikan garis biru.|Select a tab and switch the label language. Watch the blue line.',
+    task: 'Pilih tab, lalu ganti bahasa label dan perhatikan garis penanda.|Select a tab and switch the label language. Watch the indicator line.',
     benefit:
       'Garis yang sejajar dengan label memperjelas bagian aktif.|An aligned underline makes the current pane unambiguous.',
     risk: 'Lebar tetap bisa menyasar tab lain setelah font atau bahasa berubah.|A fixed width can point at the wrong tab after a language or font change.',
@@ -84,7 +84,7 @@ render()`,
     aliases: 'garis mengikuti tab moving tab underline active indicator',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><div role="tablist" aria-label="${t('Topik', 'Topics')}"><button role="tab" id="a" aria-selected="true" aria-controls="pane">${t('Mulai', 'Start')}</button><button role="tab" id="b" tabindex="-1" aria-selected="false" aria-controls="pane">${t('Instalasi', 'Install')}</button><button role="tab" id="c" tabindex="-1" aria-selected="false" aria-controls="pane">API</button></div><i></i></div><div id="pane" role="tabpanel" aria-labelledby="a" tabindex="0"></div><button id="go">${t('Label Inggris', 'Indonesian labels')}</button></main>`,
-      css: `.stage{position:relative;border-bottom:1px solid var(--line)}[role=tablist]{display:flex;flex-wrap:wrap;gap:.25rem}[role=tab]{background:white;color:var(--ink);font-size:.95rem;padding:.35rem .4rem}[aria-selected=true]{color:#1844b3;text-decoration-thickness:2px}i{position:absolute;left:0;top:0;background:#1844b3;height:3px;pointer-events:none}#pane{padding:.6rem 0;font-size:1.1rem}`,
+      css: `.stage{position:relative;border-bottom:1px solid var(--line)}[role=tablist]{display:flex;flex-wrap:wrap;gap:.25rem}[role=tab]{background:white;color:var(--ink);font-size:.95rem;padding:.35rem .4rem}[aria-selected=true]{color:var(--ink);text-decoration-thickness:2px}i{position:absolute;left:0;top:0;background:var(--ink);height:3px;pointer-events:none}#pane{padding:.6rem 0;font-size:1.1rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));

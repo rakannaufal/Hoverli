@@ -1,0 +1,122 @@
+---
+import Site from '../src/layouts/Site.astro'
+import AccessLayout from '../src/components/AccessLayout.astro'
+import Icon from '../src/components/Icon.astro'
+import GoogleMark from '../src/components/GoogleMark.astro'
+import { choose, other, routes } from '../src/lib/shared'
+
+export const prerender = false
+const lang = Astro.url.pathname.startsWith('/id/') ? 'id' : 'en'
+const t = choose(lang)
+const u = routes(lang)
+const title = t('Masuk akun uji', 'Test account sign-in')
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+<Site {lang} {title} canonical={u.login} alternate={routes(other(lang)).login} section="access" noindex>
+  <link slot="head" rel="stylesheet" href="/access-navigation.css"/>
+  <AccessLayout {lang} topic="login">
+    <h1>{t('Masuk ke Hoverli','Sign in to Hoverli')}</h1>
+    <p class="purpose">{t('Gunakan email dan kata sandi akun uji.', 'Enter your test account email and password.')}</p>
+    <p class="sandbox"><Icon name="info" size={16}/>{t('Mode uji lokal. Hanya untuk alamat @example.test.', 'Local testing only. Use an @example.test address.')}</p>
+    <noscript>{t('Aktifkan JavaScript untuk masuk.', 'Enable JavaScript to sign in.')}</noscript>
+    <form id="role-login" class="fields" method="post" data-staff={u.admin}>
+      <label>{t('Alamat email', 'Email address')}
+        <input id="test-email" type="email" autocomplete="username" required maxlength="80" autocapitalize="none" spellcheck="false" placeholder="pro@example.test" />
+      </label>
+      <div>
+        <label for="test-password">{t('Kata sandi', 'Password')}</label>
+        <div class="password-field">
+          <input id="test-password" type="password" autocomplete="current-password" required maxlength="128" />
+          <button type="button" id="show-password" class="icon-btn" title={t('Tampilkan kata sandi','Show password')} aria-label={t('Tampilkan kata sandi','Show password')} aria-pressed="false" aria-controls="test-password"><Icon name="eye" size={20}/></button>
+        </div>
+      </div>
+      <p class="error" id="role-error" role="alert" tabindex="-1" hidden></p>
+      <a class="text-link" id="current-session" hidden>{t('Buka sesi aktif', 'Open current session')}</a>
+      <button type="submit" class="action primary" disabled>{t('Masuk', 'Sign in')}</button>
+    </form>
+    <p class="rule">{t('atau', 'or')}</p>
+    <a class="action" id="other-login" href={u.login+'?method=code#google-choice'}><GoogleMark/>{t('Masuk dengan Google', 'Sign in with Google')}</a>
+    <a class="text-link" id="code-login" href={u.login+'?method=code'}>{t('Masuk dengan kode email', 'Sign in with an email code')}</a>
+    <div class="flow-links">
+      <span>{t('Belum punya akun?', 'New to Hoverli?')}</span>
+      <a class="text-link" id="switch-mode" href={u.register}>{t('Daftar', 'Register')}</a>
+    </div>
+  </AccessLayout>
+  <script>
+    import { el, t } from '../src/scripts/dom'
+    import { destination, nextPath, withIntent } from '../src/scripts/service'
+    const form = el<HTMLFormElement>('#role-login')
+    const email = el<HTMLInputElement>('#test-email')
+    const password = el<HTMLInputElement>('#test-password')
+    const submit = el<HTMLButtonElement>('#role-login button[type="submit"]')
+    const toggle = el<HTMLButtonElement>('#show-password')
+    function reveal(show: boolean) {
+      password.type = show ? 'text' : 'password'
+      toggle.title = show ? t('Sembunyikan kata sandi','Hide password') : t('Tampilkan kata sandi','Show password')
+      toggle.setAttribute('aria-pressed', String(show))
+    }
+    toggle.onclick = () => reveal(password.type === 'password')
+    addEventListener('pagehide', () => {
+      reveal(false)
+      password.value = ''
+    })
+    const error = el('#role-error')
+    const current = el<HTMLAnchorElement>('#current-session')
+    const intent = destination()
+    const alt = el<HTMLAnchorElement>('[data-lang]')
+    alt.href = withIntent(alt.pathname, intent)
+    const register = el<HTMLAnchorElement>('#switch-mode')
+    register.href = withIntent(register.pathname, intent)
+    const methods = el<HTMLAnchorElement>('#other-login')
+    const methodUrl = new URL(withIntent(methods.pathname, intent), location.origin)
+    methodUrl.searchParams.set('method', 'code')
+    el<HTMLAnchorElement>('#code-login').href = methodUrl.href
+    methods.href = methodUrl.href + '#google-choice'
+    const label = submit.textContent
+    submit.disabled = false
+    form.onsubmit = async event => {
+      event.preventDefault()
+      if (submit.disabled) return
+      submit.disabled = true
+      reveal(false)
+      toggle.disabled = true
+      submit.textContent = t('Memeriksa…', 'Checking…')
+      error.hidden = true
+      current.hidden = true
+      try {
+        const response = await fetch('/api/staff/preview-login', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-guide': '1' },
+          body: JSON.stringify({ email: email.value, password: password.value }),
+          redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000),
+        })
+        if (response.ok || response.status === 409) {
+          const { area } = await response.json()
+          const next = area === 'staff' ? form.dataset.staff : nextPath(intent)
+          if (!next || !['customer', 'staff'].includes(area)) throw Error('session')
+          if (response.ok) {
+            location.replace(next)
+            return
+          }
+          current.href = next
+          current.hidden = false
+          error.textContent = t('Keluar dari akun yang aktif sebelum berganti peran.', 'Sign out of your current account before switching roles.')
+        } else if (response.status === 403 && (await response.json()).area === 'suspended') {
+          error.textContent = t('Akses masuk ditangguhkan. Hubungi pengelola akses.', 'Sign-in is suspended. Contact an access manager.')
+        } else error.textContent = response.status === 429
+          ? t('Tunggu satu menit sebelum mencoba lagi.', 'Wait one minute before trying again.')
+          : response.status === 401
+            ? t('Email atau sandi uji tidak cocok. Periksa keduanya.', 'Check your test email and password and try again.')
+            : t('Akun uji belum tersedia. Periksa server lokal.', 'Test account unavailable. Check the local server.')
+      } catch {
+        error.textContent = t('Koneksi terputus. Coba masuk lagi.', 'Connection lost. Try signing in again.')
+      } finally {
+        password.value = ''
+        toggle.disabled = false
+      }
+      error.hidden = false
+      submit.disabled = false
+      submit.textContent = label
+      error.focus()
+    }
+  </script>
+</Site>

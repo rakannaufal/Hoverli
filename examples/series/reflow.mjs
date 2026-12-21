@@ -173,9 +173,9 @@ export const reflow = lab(
             '</button></main>',
           css:
             palette +
-            '.stage{background:var(--navy);padding:10px 5px;min-height:250px}ol{list-style:none;padding:0;margin:0;' +
+            '.stage{background:var(--navy);padding:10px 5px;min-height:max(250px,var(--scene-height))}ol{list-style:none;padding:0;margin:0;' +
             layout +
-            '}li{font-size:clamp(.73rem,3.8vw,.88rem);font-weight:600;line-height:1.2;color:var(--navy);background:var(--chip);font-variant-numeric:tabular-nums;' +
+            '}li{font-size:clamp(.8125rem,3.8vw,.88rem);font-weight:600;line-height:1.2;color:var(--navy);background:var(--chip);font-variant-numeric:tabular-nums;' +
             card +
             '}li b{font-weight:800}',
           js: `
@@ -190,7 +190,7 @@ function create(key,n){
  el.append(name,count)
  el.dataset.key=key
  el.style.setProperty('--value',n)
- el.style.setProperty('--chip','var(--'+['sky','butter','aqua','coral'][key%4]+')')
+ el.style.setProperty('--chip','var(--'+['sky','butter','aqua','line'][key%4]+')')
  return el
 }
 const value=el=>Number(el.lastChild.textContent)

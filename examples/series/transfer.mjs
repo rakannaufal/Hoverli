@@ -20,7 +20,7 @@ export const transfer = [
     aliases: 'time ranges buffer seek loading video',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Simulasi video · 100 detik', 'Simulated video · 100 seconds')}</strong><div class="stage" aria-hidden="true"><i></i><b></b></div><p>${t('Tersedia', 'Buffered')} · 0–24 s / 59–86 s</p><label for="seek">${t('Posisi', 'Position')} · <output></output></label><input type="range" id="seek" value="10" min="0" max="100"><p role="status"></p></main>`,
-      css: `.stage{height:1.6rem;position:relative;background:linear-gradient(90deg,#477295 0 24%,#e1e9f2 24% 59%,#477295 59% 86%,#e1e9f2 86%);border-radius:.35rem}i{position:absolute;top:0;height:100%;width:var(--time,10%);border-bottom:5px solid #143ca1}b{position:absolute;height:130%;width:4px;background:#891e15;left:var(--time,10%);top:-15%}input{margin:0;width:100%}`,
+      css: `.stage{height:1.6rem;position:relative;background:linear-gradient(90deg,var(--ink) 0 24%,var(--line) 24% 59%,var(--ink) 59% 86%,var(--line) 86%);border-radius:.35rem}i{position:absolute;top:0;height:100%;width:var(--time,10%);border-bottom:5px solid var(--ink)}b{position:absolute;height:130%;width:4px;background:var(--ink);left:var(--time,10%);top:-15%}input{margin:0;width:100%}`,
       js: `const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
 const statusLine = document.querySelector("[role=status]");
@@ -56,7 +56,7 @@ seek()`,
     aliases: '3d model ready loading decode first frame',
     make: (t) => ({
       html: `<main class="panel stack"><svg class="waiting" viewBox="0 0 180 140" aria-hidden="true"><path fill="#c0ddff" d="M90 6 148 36 90 66 32 36Z"/><path fill="#1748a4" d="M32 36 90 66V132L32 101Z"/><path fill="#537ed2" d="M148 36 90 66V132L148 101Z"/></svg><label for="transfer">${t('Transfer simulasi', 'Simulated transfer')} · <span>0%</span></label><progress id="transfer" max="4" value="0"></progress><p role="status">${t('Belum dimulai', 'Not started')}</p><button id="go">${t('Muat model', 'Load model')}</button></main>`,
-      css: `main{max-width:22rem}svg{width:9rem;justify-self:center}svg.waiting path{fill:#e9f2fb;stroke:#7990a7;stroke-dasharray:3 3}progress{width:100%;accent-color:#194eba}`,
+      css: `main{max-width:22rem}svg{width:9rem;justify-self:center}svg.waiting path{fill:var(--canvas);stroke:var(--ink);stroke-dasharray:3 3}progress{width:100%;accent-color:var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -101,7 +101,7 @@ go.onclick=async()=>{
     aliases: 'exponential backoff retry loading countdown network',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Koneksi simulasi', 'Simulated connection')}</h1><p role="status">${t('Siap mencoba', 'Ready to try')}</p><button id="go">${t('Hubungkan', 'Connect')}</button></main>`,
-      css: `main{max-width:22rem}h1{font-size:1.3rem}p{font-variant-numeric:tabular-nums;min-height:3rem}button.running{background:#8a311f}`,
+      css: `main{max-width:22rem}h1{font-size:1.3rem}p{font-variant-numeric:tabular-nums;min-height:3rem}button.running{background:var(--ink);color:white}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 let timer=0,attempt=0,seconds=0
@@ -149,7 +149,7 @@ window.addEventListener("pagehide",()=>clearInterval(timer))`,
     aliases: 'local synced status badge offline spinner',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Draf simulasi · Rapat Senin', 'Sample draft · Monday meeting')}</p><div class="row"><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path d="M4 15A12 12 0 0 1 25 8L28 12M28 5V12H21M28 17A12 12 0 0 1 7 24L4 20M4 27V20H11"/><path hidden d="m6 16 7 7L27 8"/></svg><span role="status">${t('Lokal', 'Local')}</span></div><button id="go">${t('Sinkronkan', 'Sync')}</button></main>`,
-      css: `main{max-width:23rem}svg{fill:none;stroke:#0f499e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pending{animation:sync .95s infinite linear}@keyframes sync{to{rotate:360deg}}`,
+      css: `main{max-width:23rem}svg{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pending{animation:sync .95s infinite linear}@keyframes sync{to{rotate:360deg}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");

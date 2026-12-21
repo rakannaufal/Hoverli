@@ -1,0 +1,16 @@
+[Unit]
+Description=Hoverli data retention
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hoverli-retention
+WorkingDirectory=/srv/hoverli/current
+EnvironmentFile=/etc/hoverli/retention.env
+ExecStart=/usr/bin/node scripts/retention.mjs
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+LimitCORE=0
+UMask=0077

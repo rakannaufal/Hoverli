@@ -1,6 +1,8 @@
-import { el, node, all, t, lang, dataAttr, resetCopy } from './dom'
+import { el, node, all, t, lang, resetCopy } from './dom'
 import { date, type Board, type BoardItem, type Membership, type Share } from '../lib/pro'
-import { routes } from '../lib/shared'
+import { routes, engines } from '../lib/shared'
+import { loadChoices, optionsFor } from './choices'
+import { destination } from './service'
 import { downloadBrief } from './brief'
 import type { api } from './service'
 import type { task, announce, ask, copy } from './account'
@@ -18,29 +20,81 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     form = el<HTMLFormElement>('#editor')
   const input = el<HTMLInputElement>('#board-name'),
     list = el('#items'),
-    nav = el('#board-list')
+    nav = el('#board-list'),
+    preview = el('#preview-items')
   const review = el<HTMLDialogElement>('#review'),
     url = el<HTMLInputElement>('#share-url'),
     create = el<HTMLButtonElement>('#create-link')
-  const args = new URLSearchParams(location.search)
-  const requested = args.get('add'),
-    engine = args.get('impl')
-  const pick = [...select.options].find(
-    (o) => o.dataset.id === requested && (!engine || o.dataset.engine === engine),
-  )
-  const currentItem = (choice: HTMLOptionElement): BoardItem => ({
-    id: dataAttr(choice, 'id'),
-    engine: dataAttr(choice, 'engine'),
-    revision: dataAttr(choice, 'revision'),
+  const recent = el('#recent-patterns')
+  const sample = el('#recent-sample')
+  function overview(title?: string, cards: HTMLLIElement[] = []) {
+    const hasBoard = !!title && cards.length > 0
+    recent.hidden = !hasBoard
+    sample.hidden = hasBoard
+    el('#recent-heading').textContent = hasBoard ? title : t('Contoh papan', 'Sample board')
+    recent.replaceChildren(...(hasBoard ? cards.map((card) => card.cloneNode(true)) : []))
+  }
+  const search = el<HTMLInputElement>('#search-item')
+  const { add, impl } = destination()
+  type OptionData = {
+    value: string
+    label: string
+    id: string
+    engine: string
+    revision: string
+    alternate: string
+  }
+  let choices: OptionData[] = []
+  const currentItem = (choice: OptionData): BoardItem => ({
+    id: choice.id,
+    engine: choice.engine,
+    revision: choice.revision,
     locale: lang,
     note: '',
     reason: '',
   })
-  const pending = pick ? currentItem(pick) : null
-  if (pick) {
-    select.value = pick.value
-    el('#return-choice').hidden = false
-    el('#return-choice').textContent = t('Siap ditambahkan · ', 'Ready to add · ') + pick.textContent
+  let pending: BoardItem | null = null
+  function filter(selected = '') {
+    const visible = optionsFor(choices, search.value, selected)
+    select.replaceChildren(...visible.map((o) => new Option(o.label, o.value)))
+    el<HTMLButtonElement>('#add-item').disabled = !visible.length
+    el('#item-status').textContent = visible.length
+      ? ''
+      : t('Tidak ditemukan. Coba kata lain.', 'No matches. Try another search.')
+  }
+  search.oninput = () => filter()
+  search.onkeydown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      select.focus()
+    }
+  }
+  async function loadPicker() {
+    if (choices.length) return
+    const data = await loadChoices(select)
+    choices = data.flatMap(([id, title, , keys, revisions, alternate]) =>
+      keys.map((engine, i) => {
+        const revision = revisions[i],
+          translated = alternate[i]
+        if (!revision || !translated) throw Error('invalid')
+        return {
+          id,
+          engine,
+          value: id + '-' + engine,
+          revision,
+          alternate: translated,
+          label:
+            title + ' · ' + (engine === 'guide' ? t('Panduan teks', 'Text guide') : engines[engine]),
+        }
+      }),
+    )
+    const pick = choices.find((o) => o.id === add && o.engine === impl)
+    if (pick) {
+      pending = currentItem(pick)
+      el('#return-choice').hidden = false
+      el('#return-choice').textContent = t('Siap ditambahkan · ', 'Ready to add · ') + pick.label
+    }
+    filter(pick?.value)
   }
   let summaries: Summary[] = [],
     current: Board | null = null
@@ -71,10 +125,9 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
       t('Tinggalkan perubahan?', 'Discard changes?'),
       t('Perubahan yang belum disimpan akan hilang.', 'Your unsaved edits will be lost.'),
     ))
-  const choiceFor = (item: BoardItem) =>
-    [...select.options].find((o) => o.value === item.id + '-' + item.engine)
+  const choiceFor = (item: BoardItem) => choices.find((o) => o.value === item.id + '-' + item.engine)
   const labelFor = (item: BoardItem) =>
-    (choiceFor(item)?.textContent || item.id) +
+    (choiceFor(item)?.label || item.id) +
     (item.locale === lang ? '' : ' (' + item.locale.toUpperCase() + ')')
   const path = () => {
     if (!current) throw Error('missing')
@@ -98,6 +151,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     return control
   }
   function draw() {
+    const cards: HTMLLIElement[] = []
     list.replaceChildren(
       ...items.map((item, index) => {
         const row = node('li'),
@@ -110,7 +164,24 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
         top.append(title)
         row.append(top)
         const option = choiceFor(item)
-        const revision = item.locale === lang ? option?.dataset.revision : option?.dataset.alternate
+        const revision = item.locale === lang ? option?.revision : option?.alternate
+        if (cards.length < 3 && revision === item.revision && option) {
+          const card = node('li')
+          const link = title.cloneNode(false) as HTMLAnchorElement
+          link.className = 'pattern-link'
+          if (option.engine !== 'guide') {
+            const image = node('img')
+            image.alt = ''
+            image.loading = 'lazy'
+            image.src = '/library/' + item.locale + '/' + option.id + '/' + revision + '/card.webp'
+            image.onerror = () => image.remove()
+            link.append(image)
+          }
+          const [pattern, ...details] = name.split(' · ')
+          link.append(node('strong', pattern), node('span', details.join(' · ')))
+          card.append(link)
+          cards.push(card)
+        }
         if (revision !== item.revision) {
           const target = title.href
           title.removeAttribute('href')
@@ -207,6 +278,12 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
         return row
       }),
     )
+    preview.replaceChildren(...cards)
+    overview(current?.title, cards)
+    el('#board-preview').hidden = !cards.length
+    el('#board-action').textContent = editing
+      ? t('Edit papan', 'Edit board')
+      : t('Lihat rincian', 'View details')
     if (!items.length)
       list.append(
         node('li', t('Pilih contoh yang ingin ditambahkan.', 'Select an example to add.'), 'notice'),
@@ -255,15 +332,21 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     )
   }
   function menu() {
+    el('#board-count').textContent = summaries.length + t(' dari 24 papan', ' of 24 boards')
     nav.replaceChildren(
       ...summaries.map((b) => {
         const ctrl = button(b.title, () =>
           task(async () => {
-            if (current?.id !== b.id && (await discard())) show(await api<Board>('boards/' + b.id))
+            if (current?.id === b.id) afterTask(input)
+            else if (await discard()) {
+              show(await api<Board>('boards/' + b.id))
+              afterTask(el('#board-list [aria-current]'))
+            }
           }),
         )
         ctrl.dataset.board = b.id
         ctrl.append(node('span', ' ' + b.count))
+        ctrl.ariaLabel = b.title + ' · ' + b.count + t(' pola', b.count === 1 ? ' pattern' : ' patterns')
         if (b.id === current?.id) ctrl.setAttribute('aria-current', 'page')
         return ctrl
       }),
@@ -299,6 +382,11 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     form.hidden = true
     input.value = url.value = ''
     nav.replaceChildren()
+    preview.replaceChildren()
+    overview()
+    el('#board-preview').hidden = true
+    el('#new-board').hidden = el('#no-boards').hidden = true
+    el('#board-count').textContent = ''
     list.replaceChildren()
     el('#links').replaceChildren()
     el('#selection').replaceChildren()
@@ -313,6 +401,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
       clear()
       return
     }
+    await loadPicker()
     if (editing && !sub.active) {
       editing = false
       show(current)
@@ -331,7 +420,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
       }
     })
   el('#add-item').onclick = () => {
-    const selected = select.selectedOptions[0]
+    const selected = choices.find((o) => o.value === select.value)
     if (!selected) {
       announce(t('Belum ada contoh yang tersedia.', 'No examples are available.'), true)
       return
@@ -361,9 +450,10 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
       const board = current
         ? await api<Board>(path(), 'PUT', { ...value, version: current.version })
         : await api<Board>('boards', 'POST', value)
-      if (pending && items.some((i) => i.id === pending.id && i.engine === pending.engine)) {
+      const initial = pending
+      if (initial && items.some((i) => i.id === initial.id && i.engine === initial.engine)) {
         el('#return-choice').hidden = true
-        history.replaceState(null, '', location.pathname)
+        history.replaceState(null, '', location.pathname + '#boards')
       }
       await openBoard(board)
       announce(t('Papan disimpan.', 'Board saved.'))
@@ -468,5 +558,13 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     change()
     draw()
   }
-  return { load, clear, pending, discard, suspend, recover }
+  return {
+    load,
+    loadPicker,
+    clear,
+    pending: add && impl ? { id: add, engine: impl } : null,
+    discard,
+    suspend,
+    recover,
+  }
 }

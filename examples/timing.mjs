@@ -3,7 +3,7 @@ import { range } from './helpers.mjs'
 const markers = `<div class="line"><i></i></div>`
 const timerCSS =
   centered +
-  `body{background:#172334;color:#eff8ff}button{background:white;color:#132239}.line{width:min(80%,340px);height:4px;background:#8496b0;border-radius:10px;position:relative;margin:60px 0}.line i{display:block;position:absolute;width:42px;height:42px;left:0;top:-19px;background:#ffa654;border-radius:11px}input{width:100%}`
+  `.line{width:min(80%,340px);height:4px;background:var(--line);border-radius:10px;position:relative;margin:60px 0}.line i{display:block;position:absolute;width:42px;height:42px;left:0;top:-19px;background:var(--ink);border-radius:11px}input{width:100%}`
 export const timing = [
   ...[
     [
@@ -83,7 +83,7 @@ go.onclick=()=>reduce.matches?tl.progress(tl.progress()===1?0:1):tl.progress()==
       html: `<main><div>${range(11, (i) => `<i style="height:${50 + (5 - Math.abs(i - 5)) * 19}px"></i>`)}</div>${button(t)}</main>`,
       css:
         centered +
-        `body{background:#eeecfe}div{display:flex;width:100%;align-items:center;gap:8px}i{display:block;flex:1;background:#5840b1;border-radius:20px}`,
+        `div{display:flex;width:100%;align-items:center;gap:8px}i{display:block;flex:1;background:var(--ink);border-radius:20px}`,
       ...gsapCode(
         `const anim=gsap.from('i',{scaleY:.1,opacity:.2,stagger:{amount:.7,from:"edges"},paused:true,immediateRender:false});setupPlayback(()=>reduce.matches?anim.progress(1):anim.restart())`,
       ),
@@ -102,7 +102,7 @@ go.onclick=()=>reduce.matches?tl.progress(tl.progress()===1?0:1):tl.progress()==
       html: `<main><div><i></i></div>${button(t, '350° / 10°')}</main>`,
       css:
         centered +
-        `div{width:150px;height:150px;border:2px solid #2975c2;border-radius:50%;display:grid;place-items:center}i{height:112px;width:18px;background:linear-gradient(#ff5339 50%,#1b416b 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}`,
+        `div{width:150px;height:150px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}i{height:112px;width:18px;background:linear-gradient(var(--line) 50%,var(--ink) 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}`,
       ...gsapCode(`gsap.set("i",{rotation:350})
    let east=false,tween;setupPlayback(()=>{east=!east;tween?.kill();return tween=gsap.to("i",{rotation:east?"10_short":"350_short",duration:reduce.matches?0:.55})},true)
    return ()=>tween?.kill()`),
@@ -119,7 +119,7 @@ go.onclick=()=>reduce.matches?tl.progress(tl.progress()===1?0:1):tl.progress()==
     'Susun teks secara vertikal.|Stack text vertically.',
     (t) => ({
       html: `<main>${[t('Bentuk', 'Shape'), t('Warna', 'Color'), t('Gerak', 'Motion')].map((s) => `<h1>${s}</h1>`).join('')}</main>`,
-      css: `body{display:block;background:#e1eefd}main{display:grid;place-items:center;height:100svh;margin:auto}h1{font-size:14vw;margin:0}@media(prefers-reduced-motion:no-preference){h1{grid-area:1/1}}`,
+      css: `body{display:block}.pin-spacer{max-inline-size:100%;overflow:clip}main{display:grid;place-items:center;width:100%;height:100svh;margin:0}h1{font-size:14vw;margin:0}@media(prefers-reduced-motion:no-preference){h1{grid-area:1/1}}`,
       ...scrollScene(
         `const [a,b,c]=document.querySelectorAll("h1")
    gsap.set([b,c],{autoAlpha:0})

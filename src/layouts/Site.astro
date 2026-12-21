@@ -47,7 +47,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
  <meta name="application-name" content={siteName}/>
  <noscript><link rel="stylesheet" href="/no-script.css"/></noscript>
  <title>{title}</title><meta name="description" content={text}/>
- <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+ <link rel="preload" href="/fonts/hoverli-lipat.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
  <SiteIcons/>
  {noindex||!indexable?<meta name="robots" content="noindex, nofollow"/>:null}
  <link rel="canonical" href={url}/>
@@ -55,9 +55,12 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
  <link rel="alternate" hreflang={other(lang)} href={new URL(altUrl,Astro.site)}/>
  <meta property="og:type" content="website"/><meta property="og:url" content={url}/>
  <meta property="og:site_name" content={siteName}/>
+ <meta property="og:locale" content={t('id_ID','en_US')}/>
+ <meta property="og:locale:alternate" content={t('en_US','id_ID')}/>
+ <meta name="twitter:card" content="summary_large_image"/>
  <meta property="og:title" content={title}/><meta property="og:description" content={text}/>
  <meta property="og:image" content={shareImage.href}/>
- {!image&&<meta property="og:image:alt" content={siteName}/>}
+ <meta property="og:image:alt" content={image?subject:siteName}/>
  {!noindex&&<script is:inline type="application/ld+json" set:html={JSON.stringify(metadata).replaceAll('<','\\u003c')}/>}
  <slot name="head"/>
 </head>
@@ -79,6 +82,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      {(['id','en'] as const).map(l=>l===lang?<span aria-current="true">{l==='id'?'Bahasa Indonesia':'English'}<Icon name="check" size={16}/></span>:<a href={altUrl} lang={l} data-lang>{l==='id'?'Bahasa Indonesia':'English'}</a>)}
     </div>
    </details>
+   <slot name="header-action"/>
    <a class="icon-btn find" href={search} data-focus-search aria-label={searchLabel} title={searchLabel}><Icon name="search" size={20}/></a>
    <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>
    <details class="dropdown mobile-nav"><summary class="icon-btn" aria-label="Menu" title="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
@@ -91,7 +95,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      <a href={search} data-focus-search><Icon name="search"/>{searchLabel}</a>
      <a href={u.login} data-identity><Icon name="user"/><span>{accountLabel}</span></a>
      <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
-     <a href={u.account}><Icon name="board"/>{t('Papan saya','My boards')}</a>
+     <a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>
      <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
      <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
     </nav>
@@ -141,12 +145,13 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
    function updateIdentity(){
      const signed=document.cookie.split('; ').includes('guide_active=1')
      const paths=routes(lang)
+     const staff=document.querySelector('#staff-workspace:not([hidden])')
      for(const a of document.querySelectorAll<HTMLAnchorElement>('[data-identity]')){
-       a.href=signed?paths.account:paths.login
+       a.href=staff?paths.admin:signed?paths.account:paths.login
        const label=a.querySelector('span')
-       if(label)label.textContent=signed?(lang==='id'?'Akun':'Account'):(lang==='id'?'Masuk':'Sign in')
+       if(label)label.textContent=staff?(lang==='id'?'Ruang staf':'Staff workspace'):signed?(lang==='id'?'Akun':'Account'):(lang==='id'?'Masuk':'Sign in')
      }
-     for(const a of document.querySelectorAll<HTMLElement>('[data-session]'))a.hidden=(a.dataset.session==='in')!==signed
+     for(const a of document.querySelectorAll<HTMLElement>('[data-session]'))a.hidden=!!staff||(a.dataset.session==='in')!==signed
    }
    window.addEventListener('pageshow',updateIdentity)
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateIdentity()})

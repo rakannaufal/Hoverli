@@ -21,7 +21,7 @@ export const editorial = [
     aliases: 'video mask text clip footage filmstrip',
     make: (t) => ({
       html: `<main class="stack"><h1>${t('LAUT', 'SEA')}</h1><p>${t('Perahu layar saat senja', 'Sailboat at sunset')}</p><button id="go">${t('Putar adegan', 'Play scene')}</button></main>`,
-      css: `body{background:#faf1e1}main{text-align:center;container-type:inline-size}h1{font:1000 31cqw/.94 system-ui;letter-spacing:-.06em;margin:0;color:#123c50}button{justify-self:center}@supports(background-clip:text){h1{background:#143f54 url("shore.webp") center 100%/100% 2400% no-repeat;background-clip:text;color:transparent;-webkit-text-stroke:1px #174459}}@media(forced-colors:active){h1{color:CanvasText;background:none}}`,
+      css: `main{text-align:center;container-type:inline-size}h1{font:800 31cqw/.94 var(--display);letter-spacing:-.04em;margin:0;color:var(--ink)}button{justify-self:center}@supports(background-clip:text){h1{background:var(--ink) url("shore.webp") center 100%/100% 2400% no-repeat;background-clip:text;color:transparent;-webkit-text-stroke:1px var(--ink)}}@media(forced-colors:active){h1{color:CanvasText;background:none}}`,
       assets: ['shore.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -52,7 +52,7 @@ go.onclick=()=>{
     aliases: 'diff revision inline redline text',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Taman', 'The park')} <span>${t('dibuka', 'opens')}</span> <ins hidden>${t('ditutup', 'closes')}</ins> ${t('pukul enam.', 'at six.')}</p><button id="go" aria-pressed="false">${t('Perlihatkan revisi', 'Show revision')}</button><small role="status">${t('Versi awal', 'Original')}</small></main>`,
-      css: `p{font:1.65rem/1.6 Georgia,serif}del{color:#842719;background:#ffe5d9}ins{color:#005a40;background:#ceeddc;display:inline-block}`,
+      css: `p{font:500 1.65rem/1.6 var(--display)}del{color:var(--ink);background:var(--canvas)}ins{color:var(--ink);background:var(--line);display:inline-block}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -91,7 +91,7 @@ go.onclick=()=>{
     aliases: 'Intl.NumberFormat angka locale decimal',
     make: (t) => ({
       html: `<main class="panel stack"><label for="language">${t('Format angka', 'Number format')}</label><select id="language"><option value="id-ID">Indonesia</option><option value="en-US">English (US)</option></select><output></output></main>`,
-      css: `output{font:bold clamp(1.3rem,6vw,2.3rem) system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}output span{display:inline-block}output .decimal,output .group{color:#9b3913;background:#ffecd8}`,
+      css: `output{font:bold clamp(1.3rem,6vw,2.3rem) var(--display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}output span{display:inline-block}output .decimal,output .group{color:var(--ink);background:var(--canvas)}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const locale=one("select"),amount=1234567.89
@@ -132,7 +132,7 @@ format()`,
     aliases: 'splittext autosplit gsap line wrapping',
     make: (t) => ({
       html: `<main class="stack"><button id="go" aria-pressed="false">${t('Kolom sempit', 'Narrow column')}</button><article><h1>${t('Di ujung jalan ini, laut dan kota berbagi cakrawala.', 'At the end of this road, the city and the sea share a skyline.')}</h1></article></main>`,
-      css: `main{min-height:18rem;align-content:start}h1{font:italic clamp(1.45rem,5vw,2rem)/1.25 Georgia,serif;overflow-wrap:anywhere}article.narrow{width:65%}button{justify-self:start}`,
+      css: `main{min-height:18rem;align-content:start}h1{font:650 clamp(1.45rem,5vw,2rem)/1.25 var(--display);overflow-wrap:anywhere}article.narrow{width:65%}button{justify-self:start}`,
       engine: 'gsap',
       plugins: ['SplitText'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -174,7 +174,7 @@ window.onpagehide=()=>split?.revert()`,
     aliases: 'gsap text fill scrolltrigger reading paragraph',
     make: (t) => ({
       html: `<main><h1>${t('Di tepian', 'At the edge')}</h1><p>${t('Jembatan itu mengikuti lekuk sungai. Di pagi hari, bayangan pepohonan memanjang sampai ke anak tangga terakhir. Air tenang memantulkan warna langit. Di seberang, perahu pertama mulai bergerak.', 'The bridge follows the river bend. In the morning, shadows reach the last step. Calm water reflects the sky. On the opposite bank, the first boat begins to move.')}</p><footer>${t('Akhir catatan', 'End of note')}</footer></main>`,
-      css: `body{display:block;background:#fff}h1{padding-top:14svh}p{margin-block:28svh 60svh;font:clamp(1.6rem,5vw,2.35rem)/1.48 Georgia,serif;color:#41566d}@supports(background-clip:text){@media(prefers-reduced-motion:no-preference){p{background:linear-gradient(#163da6 0 var(--read,0%),#515965 var(--read,0%));background-clip:text;color:transparent}}}@media(forced-colors:active){p{color:CanvasText;background:none}}`,
+      css: `body{display:block}h1{padding-top:14svh}p{margin-block:28svh 60svh;font:650 clamp(1.6rem,5vw,2.35rem)/1.48 var(--display);color:var(--ink)}@supports(background-clip:text){@media(prefers-reduced-motion:no-preference){p{background:linear-gradient(var(--ink) 0 var(--read,0%),var(--ink) var(--read,0%));background-clip:text;color:transparent}}}@media(forced-colors:active){p{color:CanvasText;background:none}}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `const one = selector => document.querySelector(selector);

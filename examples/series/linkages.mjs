@@ -69,10 +69,10 @@ function point([x,y],r,c){
  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()
 }
 function bone(a,b,i){
- ctx.strokeStyle=['#98ddff','#8aefcd','#ffa67d'][i]
+ ctx.strokeStyle=['#71bcff','#a8e6ff','#89aaff'][i]
  ctx.lineWidth=15;ctx.lineCap='round'
  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()
- for(const joint of [a,b])point(joint,3.9,'#132332')
+ for(const joint of [a,b])point(joint,3.9,'#132033')
 }
 function offset([x,y],r,a){return [x+r*cos(a),y+r*sin(a)]}
 function solve([x,y],side,a=87,b=79,base=[0,0]){
@@ -98,8 +98,8 @@ function render(p){
  for(let i=0;i<=44;i++)point(path(i/44),1.7,'#6995b2')
  const target=path(p)
  ${code}
- point(target,9,'#ffdb78')
- point(target,4,'#132332')
+ point(target,9,'#e3f1fa')
+ point(target,4,'#132033')
 }
 `,
     { component: 'path', topic: 'motion' },

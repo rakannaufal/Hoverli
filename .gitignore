@@ -16,6 +16,7 @@ playwright-report/
 .impeccable/
 # Local design references, editorial exports, business plans and QA records.
 /references/
+/output/
 /outputs/
 /*.[mM][dD]
 !/README.md
@@ -25,5 +26,11 @@ playwright-report/
 *.pfx
 *.sqlite*
 *.dump
+*.dump.age
+*.agekey
+.release-evidence.json
+client_secret_*.json
+.pgpass
+.pg_service.conf
 *.log
 .DS_Store

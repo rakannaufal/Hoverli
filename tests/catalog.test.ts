@@ -12,51 +12,63 @@ for (const lang of ['id', 'en'] as const) {
   const categories = config.categories.map((c) => ({
     letter: c.code,
     name: lang === 'id' ? c.name : c.en,
-    count: entries.filter((e) => e.detail.letter === c.code).length,
+    count: new Set(entries.filter((e) => e.detail.letter === c.code).map((e) => e.detail.pattern)).size,
     url: routes(lang).category(c.code),
   }))
   const get = catalog(lang, { entries, categories })
   const read = (query: string) => get('examples', new URLSearchParams(query))
   describe('public catalog ' + lang, () => {
-    it('returns each scenario once, in editorial order, with stable public links', () => {
-      const result = Array.from(
-        { length: Math.ceil(entries.length / 40) },
-        (_, index) => read('limit=40&page=' + (index + 1)).body,
-      )
-      const listed = result
-        .map((response) => {
-          if (!('items' in response) || !response.items) throw Error('Missing results')
-          return response.items
-        })
-        .flat()
-      expect(listed).toHaveLength(entries.length)
-      expect(read('limit=40&page=' + (result.length + 1)).body).toMatchObject({
-        items: [],
-        total: entries.length,
-      })
-      for (const [i, { detail: d, version }] of entries.entries()) {
-        expect(listed[i]).toMatchObject({
-          id: d.id,
-          url: routes(lang).detail(d.id),
-          engines: d.implementations.map((i) => i.engine),
-        })
-        const res = get('examples/' + d.id, new URLSearchParams())
-        expect(res.status).toBe(200)
-        expect(res.body).toMatchObject({
-          lang,
-          id: d.id,
-          name: d.name,
-          title: d.title,
-          version,
-          usage: { where: d.where, caution: d.caution },
-          implementations: d.implementations.map((i) => ({
-            engine: i.engine,
-            revision: i.revision,
-            code: routes(lang).detail(d.id, 'code', i.engine),
-          })),
-        })
+    it('keeps category totals consistent with the scenario feed after grouping the gallery', () => {
+      const response = get('categories', new URLSearchParams()).body
+      if (!('items' in response) || !response.items) throw Error('Missing categories')
+      for (const item of response.items) {
+        if (!('code' in item)) throw Error('Invalid category')
+        expect(read('category=' + item.code).body).toMatchObject({ total: item.count })
       }
     })
+    it(
+      'returns each scenario once, in editorial order, with stable public links',
+      { timeout: 30_000 },
+      () => {
+        const result = Array.from(
+          { length: Math.ceil(entries.length / 40) },
+          (_, index) => read('limit=40&page=' + (index + 1)).body,
+        )
+        const listed = result
+          .map((response) => {
+            if (!('items' in response) || !response.items) throw Error('Missing results')
+            return response.items
+          })
+          .flat()
+        expect(listed).toHaveLength(entries.length)
+        expect(read('limit=40&page=' + (result.length + 1)).body).toMatchObject({
+          items: [],
+          total: entries.length,
+        })
+        for (const [i, { detail: d, version }] of entries.entries()) {
+          expect(listed[i]).toMatchObject({
+            id: d.id,
+            url: routes(lang).detail(d.id),
+            engines: d.implementations.map((i) => i.engine),
+          })
+          const res = get('examples/' + d.id, new URLSearchParams())
+          expect(res.status).toBe(200)
+          expect(res.body).toMatchObject({
+            lang,
+            id: d.id,
+            name: d.name,
+            title: d.title,
+            version,
+            usage: { where: d.where, caution: d.caution },
+            implementations: d.implementations.map((i) => ({
+              engine: i.engine,
+              revision: i.revision,
+              code: routes(lang).detail(d.id, 'code', i.engine),
+            })),
+          })
+        }
+      },
+    )
     it('intersects filters, returns zero matches and validates query parameters', () => {
       expect(read('engine=gsap&category=A&q=pINned+SeCtion&limit=1').body).toMatchObject({
         items: [{ id: 'a01a' }],

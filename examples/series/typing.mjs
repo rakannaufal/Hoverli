@@ -1,7 +1,6 @@
 import { specimen, limits, palette, pick, replay } from './studio.mjs'
 const text = '<span id="typed"></span>'
-const code =
-  '.stage{background:var(--navy);color:var(--aqua)}article{font-family:ui-monospace,monospace}'
+const code = '.stage{background:var(--navy);color:var(--aqua)}'
 const search =
   'article{font-size:1.35rem;min-width:min(100%,18rem)}section{padding:.7rem .9rem;background:var(--soft);border-radius:var(--field)}aside{font-size:.96rem;margin-top:.8rem;color:var(--sea)}'
 function typed(id, title, where, why, strings, markup, style, update = '', component = 'text') {
@@ -147,7 +146,7 @@ export const typing = [
     ['A   B   C\n01  02  03\n04  05  06|A   B   C\n01  02  03\n04  05  06'],
     () => `<pre>${text}</pre>`,
     code +
-      'pre{margin:0;font-size:1.25rem;padding:1rem;border:1px dashed var(--sky);border-radius:var(--field)}',
+      'pre{font-family:var(--display);margin:0;font-size:1.25rem;padding:1rem;border:1px dashed var(--sky);border-radius:var(--field)}',
   ),
   typed(
     'd86a',
@@ -156,7 +155,7 @@ export const typing = [
     'Perintah terpisah secara visual dari kalimat pengantar.|The command is visually distinct from the surrounding sentence.',
     ['npm run dev|npm run dev'],
     (t) => `${t('Jalankan', 'Run')} <code>${text}</code>`,
-    'article{font-size:1.12rem}code{display:inline-block;background:var(--soft);color:var(--sea);padding:.25rem .6rem;border-radius:.4rem}',
+    'article{font-size:1.12rem}code{font-family:var(--display);display:inline-block;background:var(--soft);color:var(--sea);padding:.25rem .6rem;border-radius:.4rem}',
   ),
   typed(
     'd94a',
@@ -207,7 +206,7 @@ export const typing = [
     'Pemisah tetap terlihat saat angka mengisi kolom.|Separators stay in place as digits fill the field.',
     ['17082026|17082026'],
     field('Tanggal|Date'),
-    search + 'section{display:none}article aside{font:600 1.8rem monospace}',
+    search + 'section{display:none}article aside{font:600 1.8rem var(--display)}',
     'aside.textContent=value.padEnd(8,"_").replace(/(..)(..)(....)/,"$1 / $2 / $3")',
     'field',
   ),
@@ -219,7 +218,7 @@ export const typing = [
     ['Ban^430dung|Ban^430dung'],
     (t) =>
       `<small>${t('Tujuan', 'Destination')}</small><section>${text}<span class="suffix"></span></section>`,
-    search + '.suffix{color:#59697b}section{display:flex}',
+    search + '.suffix{color:var(--ink)}section{display:flex}',
     'document.querySelector(".suffix").textContent="Bandung".slice(value.length)',
     'search',
   ),
@@ -253,7 +252,7 @@ export const typing = [
     ['#|#', '#1|#1', '#13|#13'],
     field('Warna|Color'),
     search + 'aside{display:flex;gap:6px;align-items:center}i{width:22px;height:22px;border-radius:50%}',
-    'const hits=["#132332","#0967a5","#135dae","#ff936f","#14532d"].filter(code=>code.startsWith(value));aside.textContent=hits.length+" / 5";for(const code of hits){const swatch=document.createElement("i");swatch.style.background=code;aside.append(swatch)}',
+    'const hits=["#132033","#095f92","#135dae","#89aaff","#14532d"].filter(code=>code.startsWith(value));aside.textContent=hits.length+" / 5";for(const code of hits){const swatch=document.createElement("i");swatch.style.background=code;aside.append(swatch)}',
     'search',
   ),
   typed(

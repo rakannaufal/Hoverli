@@ -16,7 +16,13 @@ try {
     '/id',
   ]) {
     const res = await page.goto(route)
-    assert.equal(res.status(), 200, route)
+    const redirected = { '/id/kamus': '/id/galeri', '/en/glossary': '/en/gallery' }[route]
+    if (redirected) {
+      assert.equal(new URL(page.url()).pathname, redirected)
+      assert.ok([200, 304].includes(res.status()), route)
+      assert.equal(await page.getAttribute('html', 'lang'), route.split('/')[1])
+      await page.locator('#results a.result').first().waitFor()
+    } else assert.equal(res.status(), 200, route)
     assert.equal(
       await page.evaluate(() => {
         const ids = [...document.querySelectorAll('[id]')].map((el) => el.id)
@@ -30,6 +36,38 @@ try {
       assert.equal(await page.locator('iframe').count(), 1)
       assert.equal(await page.locator('#start').count(), 0)
     } else assert.equal(await page.locator('iframe').count(), 0)
+    if (route === '/id/galeri') {
+      await page.click('.language summary')
+      await page.hover('.language [data-lang]')
+      assert.equal(
+        await page
+          .locator('.language [aria-current]')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+        'rgba(0, 0, 0, 0)',
+      )
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('.language summary:focus')
+      if (
+        await page.locator('#sort').evaluate((el) => getComputedStyle(el).appearance === 'base-select')
+      ) {
+        await page.click('#sort')
+        const options = page.locator('#sort option')
+        await options.nth(1).hover()
+        const rows = await options.evaluateAll((items) =>
+          items.map((el) => ({
+            selected: el.selected,
+            highlighted: getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)',
+            top: el.getBoundingClientRect().top,
+            bottom: el.getBoundingClientRect().bottom,
+          })),
+        )
+        assert.ok(rows[0].selected && rows[1].highlighted)
+        assert.equal(rows.filter((row) => row.highlighted).length, 1)
+        assert.ok(rows.slice(1).every((row, i) => row.top - rows[i].bottom >= 4))
+        await page.keyboard.press('Escape')
+        assert.equal(await page.inputValue('#sort'), 'rank')
+      }
+    }
   }
   assert.equal((await page.request.get('/id/contoh/xx98')).status(), 404)
   console.log('Pages and 404 OK')

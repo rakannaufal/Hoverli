@@ -21,7 +21,7 @@ export const adaptiveViews = [
     aliases: 'split card metric budget breakdown rincian kartu',
     make: (t) => ({
       html: `<main class="stack"><header><span>${t('Biaya studio', 'Studio costs')} · USD</span><strong></strong><button id="go" aria-expanded="false" aria-controls="breakdown">${t('Rincian', 'Breakdown')}</button></header><div id="breakdown" hidden><article>${t('Sewa', 'Rent')}<b></b></article><article>${t('Alat', 'Tools')}<b></b></article><article>${t('Bahan', 'Materials')}<b></b></article></div></main>`,
-      css: `header,article{padding:1rem;border-radius:.8rem;background:white}header{background:#143453;color:white}strong,b{display:block;font-variant-numeric:tabular-nums;margin:.3rem 0}strong{font-size:2.3rem}button{background:#eaf5ff;color:#143453;border-radius:2rem}#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.55rem}b{font-size:1.35rem}`,
+      css: `header,article{padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:white}header{background:var(--ink);color:white}strong,b{display:block;font-variant-numeric:tabular-nums;margin:.3rem 0}strong{font-size:2.3rem}button{background:var(--canvas);color:var(--ink);border-radius:2rem}#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.55rem}b{font-size:1.35rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -66,7 +66,7 @@ go.onclick=()=>{
     aliases: 'calendar week flip month agenda kalender',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Februari', 'February')} 2027</h1><section aria-label="${t('Minggu dalam bulan', 'Weeks in month')}"></section><div id="agenda" hidden><h2></h2><p>09.00 · ${t('Sketsa poster', 'Poster sketch')}</p><p>15.30 · ${t('Tinjauan tim', 'Team review')}</p></div><span class="muted">${t('Pilih minggu untuk membuka atau menutup agenda.', 'Select a week to open or close the agenda.')}</span></main>`,
-      css: `h1{font-size:1.42rem;margin:0}h2{font-size:1.16rem}section{display:grid;gap:.42rem;min-width:0}button{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.45rem .2rem;align-items:center;font-variant-numeric:tabular-nums;background:#eaf3fe;color:#19385c}button[aria-expanded=true]{color:white;background:#154f98}#agenda{border-left:3px solid #2872b7;padding-left:.9rem}`,
+      css: `h1{font-size:1.42rem;margin:0}h2{font-size:1.16rem}section{display:grid;gap:.42rem;min-width:0}button{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.45rem .2rem;align-items:center;font-variant-numeric:tabular-nums;background:var(--canvas);color:var(--ink)}button[aria-expanded=true]{color:white;background:var(--ink)}#agenda{border-left:3px solid var(--ink);padding-left:.9rem}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -124,7 +124,7 @@ window.onpagehide=()=>tween?.kill()`,
     aliases: 'tree breadcrumb path folder direktori jalur lokasi',
     make: (t) => ({
       html: `<main class="panel stack"><nav aria-label="${t('Lokasi folder', 'Folder location')}"><span>${t('Studio', 'Studio')}</span><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 2V30Q3 35 9 35H40" pathLength="1"/></svg><button id="go" aria-controls="files" aria-expanded="false">${t('Proyek', 'Projects')}</button></nav><ul id="files" hidden><li>${t('Sampul', 'Cover')}.svg</li><li>${t('Isi', 'Pages')}.pdf</li></ul><p>${t('Pilih folder proyek.', 'Choose the projects folder.')}</p></main>`,
-      css: `nav{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6rem;width:max-content;max-width:100%}nav span{grid-column:1/-1;font-size:1.25rem}svg{width:40px;margin:-1.4rem 0 0 .6rem;fill:none;stroke:#315676;stroke-width:2;stroke-dasharray:1}button{padding-inline:.65rem}.compact{display:flex;flex-wrap:wrap;gap:.4rem}.compact svg{width:22px;rotate:-36deg;margin:0}.compact path{stroke-dashoffset:-.55;transition:stroke-dashoffset .3s}ul{margin:0;padding:0;list-style:none}li{padding:.75rem;border-top:1px solid var(--line)}`,
+      css: `nav{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6rem;width:max-content;max-width:100%}nav span{grid-column:1/-1;font-size:1.25rem}svg{width:40px;margin:-1.4rem 0 0 .6rem;fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1}button{padding-inline:.65rem}.compact{display:flex;flex-wrap:wrap;gap:.4rem}.compact svg{width:22px;rotate:-36deg;margin:0}.compact path{stroke-dashoffset:-.55;transition:stroke-dashoffset .3s}ul{margin:0;padding:0;list-style:none}li{padding:.75rem;border-top:1px solid var(--line)}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -162,7 +162,7 @@ go.onclick=()=>{
     aliases: 'responsive inspector sheet sidebar breakpoint container query panel bawah',
     make: (t) => ({
       html: `<main class="stack"><div class="stage narrow"><section><i aria-hidden="true"></i></section><aside><label for="size">${t('Ukuran', 'Size')} · <output>60</output></label><input type="range" id="size" min="20" max="100" value="60"></aside></div><label for="width">${t('Lebar ruang kerja', 'Workspace width')}</label><input type="range" id="width" min="180" max="512" value="510"></main>`,
-      css: `.stage{width:min(100%,var(--w,510px));min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 10rem;align-items:stretch}section{min-height:10rem;display:grid;place-items:center;background:#cfe3f6;border-radius:.6rem}i{width:var(--size,60px);aspect-ratio:1;background:#235693;border-radius:22%}aside{min-width:0;padding:1rem;background:#fff;border-radius:.7rem;display:grid;align-content:center;box-shadow:0 5px 16px #2a4a6114}input{width:100%;margin:0}.narrow{grid-template-columns:minmax(0,1fr)}.narrow aside{border-radius:1rem 1rem .4rem .4rem;margin-top:-.75rem}`,
+      css: `.stage{width:min(100%,var(--w,510px));min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 10rem;align-items:stretch}section{min-height:10rem;display:grid;place-items:center;background:var(--line);border-radius:.6rem}i{width:var(--size,60px);aspect-ratio:1;background:var(--ink);border-radius:22%}aside{min-width:0;padding:1rem;background:#fff;border-radius:.7rem;display:grid;align-content:center;box-shadow:0 5px 16px #10121414}input{width:100%;margin:0}.narrow{grid-template-columns:minmax(0,1fr)}.narrow aside{border-radius:1rem 1rem .4rem .4rem;margin-top:-.75rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
@@ -207,7 +207,7 @@ layout.observe(stage)`,
     aliases: 'validation error inline form space shift validasi pesan galat',
     make: (t) => ({
       html: `<main class="panel stack"><div><label for="name">${t('Nama tampilan', 'Display name')}</label><input id="name" aria-describedby="hint" required maxlength="35"><div id="error"><p id="hint" class="error"></p></div></div><div><label for="city">${t('Kota (opsional)', 'City (optional)')}</label><input id="city" maxlength="50"></div><button id="go">${t('Periksa', 'Check fields')}</button><p role="status"></p></main>`,
-      css: `#error{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s}#error p{overflow:hidden;margin:0}input[aria-invalid=true]{outline:2px solid #902732;outline-offset:2px}input[aria-invalid=true]+#error{grid-template-rows:1fr}input{margin-top:.4rem;scroll-margin:2.5rem}`,
+      css: `#error{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s}#error p{overflow:hidden;margin:0}input[aria-invalid=true]{outline:2px solid var(--ink);outline-offset:2px}input[aria-invalid=true]+#error{grid-template-rows:1fr}input{margin-top:.4rem;scroll-margin:2.5rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

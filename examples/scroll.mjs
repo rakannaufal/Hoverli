@@ -1,14 +1,36 @@
 import { range } from './helpers.mjs'
 import { guide, scrollScene, stepNames, track, art } from './recipes.mjs'
 const root = `body{display:block}main{margin:0;width:100%}section{min-height:100svh;display:grid;align-content:center;padding:8%}h1{font-size:clamp(2rem,8vw,5rem)}`
-const sections = (t, numbered = false) =>
-  stepNames(t)
-    .map(
-      (name, i) =>
-        `<section id="part${i}">${numbered ? `<p>${t('Bab', 'Chapter')} ${i + 1} / 3</p>` : ''}<h1>${name}</h1><p>${t('Jarak', 'Distance')} · ${[0, 7, 29][i]} km</p></section>`,
-    )
+const illustrations = [...art, 'coast.webp']
+const sections = (t, mode = '') => {
+  const actions = [
+    t('Ke lembah', 'To the valley'),
+    t('Ke muara', 'To the estuary'),
+    t('Kembali ke awal', 'Back to the start'),
+  ]
+  return stepNames(t)
+    .map((name, i) => {
+      const next =
+        mode === 'snap'
+          ? `<a href="#part${(i + 1) % 3}">${actions[i]}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2v15m-6-6 6 6 6-6" transform="rotate(${i === 2 ? 180 : 0} 10 10)"/></svg></a>`
+          : ''
+      const chapter =
+        mode === 'reading' ? `<p class="chapter">${t('Bab', 'Chapter')} ${i + 1} / 3</p>` : ''
+      const strip =
+        mode === 'panorama'
+          ? `<span class="panorama" role="img" aria-label="${t(`Panorama ${i + 1} dari 3`, `Panorama ${i + 1} of 3`)}">${range(3, (n) => `<span${n === i ? ' class="current"' : ''}></span>`)}</span>`
+          : ''
+      return `<section id="part${i}">${chapter}<h1>${name}</h1><p>${t('Jarak', 'Distance')} · ${[0, 7, 29][i]} km</p>${strip}${next}</section>`
+    })
     .join('')
-const river = `section:nth-of-type(1){background:#dcecf9}section:nth-of-type(2){background:#145271;color:white}section:nth-of-type(3){background:#bee7da}`
+}
+const river = `section{color:white;justify-items:start;overflow-wrap:anywhere;background:linear-gradient(90deg,#101214db,#101214ab 48%,#10121488 74%,#10121433),var(--scene) center/cover,var(--ink)}
+ section h1{font-size:clamp(2.3rem,8.5vw,5.35rem);line-height:1.1;letter-spacing:-.035em;font-weight:720;margin:0}
+ section p{font-size:clamp(1rem,2.5vw,1.4rem);margin:.8rem 0}
+ section a{display:inline-flex;align-items:center;gap:.75rem;font-size:.9375rem;min-height:44px;max-width:100%;padding:.55rem 1.125rem;border-radius:var(--button-radius);border:1px solid white;color:white;margin-top:1rem}
+ section a:hover{background:white;color:var(--ink)}section a:focus-visible{outline-color:white;box-shadow:none}
+ @media(max-width:540px){section{background-image:linear-gradient(90deg,#101214d9,#101214ad 70%,#10121466),var(--scene)}}
+ ${illustrations.map((asset, i) => `#part${i}{--scene:url(${asset})}`).join('')}`
 export const scroll = [
   guide(
     'A02',
@@ -20,8 +42,8 @@ export const scroll = [
     'Hindari kepala terlalu tinggi pada layar pendek.|Avoid tall headers on short screens.',
     'Gunakan label per baris untuk tabel sempit.|Use row labels on narrow tables.',
     (t) => ({
-      html: `<main><table><thead><tr><th>${t('Warna', 'Color')}</th><th>${t('Jumlah', 'Count')}</th></tr></thead><tbody>${range(24, (i) => `<tr><td><i style="background:hsl(${i * 15} 70% 52%)"></i>H${i * 15}°</td><td>${3 + i * 4}</td></tr>`)}</tbody></table></main>`,
-      css: `table{width:100%;border-spacing:0;background:white;text-align:left}td,th{padding:1rem 1.5rem;border-bottom:1px solid #d2e4f8}th{background:#203b65;color:white;position:sticky;top:0}i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:middle}`,
+      html: `<main class="panel"><table aria-label="${t('Daftar stok per sudut warna', 'Inventory by hue angle')}"><thead><tr><th scope="col">${t('Warna', 'Color')}</th><th scope="col">${t('Jumlah', 'Count')}</th></tr></thead><tbody>${range(24, (i) => `<tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path transform="rotate(${i * 15} 12 12)" d="M12 12V2.5A9.5 9.5 0 0 1 18.72 5.28Z" fill="currentColor"/></svg>H${i * 15}°</span></td><td>${3 + i * 4}</td></tr>`)}</tbody></table></main>`,
+      css: `body{display:block}.panel{padding:clamp(14px,4vw,22px);margin-block:clamp(16px,6svh,30px)}table{table-layout:fixed;border-collapse:separate}th{position:sticky;top:0;z-index:1}th:first-child{width:64%}span{display:flex;gap:12px;align-items:center}`,
     }),
   ),
   guide(
@@ -36,7 +58,7 @@ export const scroll = [
     (t) => ({
       aliases: 'garis jalan saat scroll line draws as you scroll',
       html: `<main><div><h1>${t('Jalur pesisir', 'Coastal trail')}</h1>${track(t)}<p>0 km · 12 km</p></div></main>`,
-      css: `body{background:#123249;color:#9ff4dc;display:block}main{height:230svh;margin:0 auto}main>div{position:sticky;top:0;height:100svh;display:grid;align-content:center}svg{max-height:55svh}`,
+      css: `body{display:block}main{height:230svh;margin:0 auto}main>div{position:sticky;top:0;height:100svh;display:grid;align-content:center}svg{max-height:55svh}`,
       ...scrollScene(
         `const path=document.querySelector("path"),len=path.getTotalLength()
     gsap.fromTo(path,{strokeDasharray:len,strokeDashoffset:len*.94},{strokeDashoffset:0,ease:"none",scrollTrigger:{trigger:"main",start:"top top",end:"bottom bottom",scrub:true}})`,
@@ -56,7 +78,7 @@ export const scroll = [
       html: `<main><section><h1>${t('Tujuh hari', 'Seven days')}</h1>${t('Gulir untuk melihat data ilustrasi', 'Scroll for illustrative data')}</section><section id="chart">${[14, 56, 32, 61, 37, 73, 49].map((n) => `<div>${n}<i style="height:${n * 0.8}vh"></i></div>`).join('')}</section></main>`,
       css:
         root +
-        `#chart{display:flex;align-items:end;justify-content:space-between;gap:2%;background:white}#chart div{flex:1;text-align:center}i{display:block;background:#286ccf;border-radius:6px 6px 0 0;transform-origin:bottom}`,
+        `#chart{display:flex;align-items:end;justify-content:space-between;gap:2%;background:white}#chart div{flex:1;text-align:center}i{display:block;background:var(--ink);border-radius:6px 6px 0 0;transform-origin:bottom}`,
       ...scrollScene(
         `gsap.from("i",{scaleY:0,stagger:.075,duration:.52,scrollTrigger:{trigger:"#chart",start:"top 65%",toggleActions:"play none none reverse"}})`,
       ),
@@ -76,7 +98,7 @@ export const scroll = [
         'parallax layers kedalaman lapisan scroll background latar belakang bergerak saat scroll background moves on scroll',
       assets: [art[0]],
       html: `<main><section><img alt="" src="valley.webp"><h1>${t('Lembah', 'Valley')}</h1><div></div></section></main>`,
-      css: `body{display:block}main{margin:0;width:100%;height:220svh}section{height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;display:grid;place-items:center}img{position:absolute;width:100%;height:120%;object-fit:cover;z-index:-2;bottom:0}h1{font:italic 14vw/1 Georgia,serif;color:white;text-shadow:0 3px 18px #11406399}section div{position:absolute;bottom:-65%;height:90%;width:165%;background:#10394d;border-radius:50% 90%;transform:rotate(-12deg)}`,
+      css: `body{display:block}main{margin:0;width:100%;height:220svh}section{height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;display:grid;place-items:center}img{position:absolute;width:100%;height:120%;object-fit:cover;z-index:-2;bottom:0}section::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#10121480,#1012148c 62%,#10121440)}h1{font:700 14vw/1 var(--display);color:white}section div{position:absolute;bottom:-65%;height:90%;width:165%;background:var(--ink);border-radius:50% 90%;transform:rotate(-12deg)}`,
       ...scrollScene(
         `gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:"main",start:"top top",end:"bottom bottom",scrub:.3}}).to("img",{yPercent:14}).to("h1",{y:"-26vh"},0).to("section div",{y:"-50vh"},0)`,
       ),
@@ -92,11 +114,14 @@ export const scroll = [
     'Jangan paksa penempelan pada paragraf yang panjang.|Avoid mandatory snapping on long paragraphs.',
     'Gunakan gulir bebas dan tautan bab.|Allow free scrolling with chapter links.',
     (t) => ({
-      html: `<main>${sections(t)}</main>`,
+      assets: illustrations,
+      html: `<main>${sections(t, 'snap')}</main>`,
       css:
         root +
         river +
-        `html{scroll-snap-type:y proximity}section{scroll-snap-align:start}@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}}`,
+        `html{scroll-snap-type:y proximity;scroll-behavior:smooth}section{scroll-snap-align:start}
+         section a{background:var(--signal);color:var(--ink);border-color:transparent;font-weight:700}
+         @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none;scroll-behavior:auto}}`,
     }),
   ),
   guide(
@@ -110,13 +135,14 @@ export const scroll = [
     'Gunakan daftar tautan di awal artikel.|List section links at the top of the article.',
     (t) => ({
       aliases: 'menu aktif saat scroll active menu follows scroll',
+      assets: illustrations,
       html: `<nav>${stepNames(t)
         .map((name, i) => `<a href="#part${i}">${name}</a>`)
         .join('')}</nav><main>${sections(t)}</main>`,
       css:
         root +
         river +
-        `nav{position:sticky;top:0;display:flex;justify-content:center;background:white;flex-wrap:wrap}a{display:flex;align-items:center;justify-content:center;padding:.75rem;min-height:44px;text-decoration:none}a[aria-current]{background:#12487a;color:white;font-weight:700}`,
+        `nav{position:sticky;top:0;z-index:1;display:flex;justify-content:center;background:white;flex-wrap:wrap;border-bottom:1px solid var(--line)}nav a{display:flex;align-items:center;justify-content:center;padding:.5rem .875rem;min-height:44px;text-decoration:none;border-bottom:2px solid transparent}nav a[aria-current]{border-color:currentColor;font-weight:700}section{scroll-margin-top:46px}`,
       js: `const parts=[...document.querySelectorAll('section')]
     const watcher=new IntersectionObserver(changes=>{
       for(const entry of changes)if(entry.isIntersecting){
@@ -137,11 +163,15 @@ export const scroll = [
     'Hindari jika panjang berubah terus, misalnya umpan tanpa akhir.|Avoid changing lengths such as endless feeds.',
     'Beri nomor bagian dan total bab.|Use chapter numbers and totals.',
     (t) => ({
-      html: `<div class="rail" aria-hidden="true"><div class="bar"></div></div><main>${sections(t, true)}</main>`,
+      assets: illustrations,
+      html: `<div class="rail" aria-hidden="true"><div class="bar"></div></div><main>${sections(t, 'reading')}</main>`,
       css:
         root +
         river +
-        `.rail{position:fixed;top:0;height:8px;width:100%;background:#a6c3d6}.bar{height:100%;transform-origin:left;background:#a34019}@media(prefers-reduced-motion:reduce){.rail{display:none}}`,
+        `.rail{position:fixed;top:0;height:8px;width:100%;background:var(--stage);z-index:1}
+         .bar{height:100%;transform-origin:left;background:var(--signal)}
+         .chapter{border-inline-start:.25rem solid var(--signal);padding-inline-start:.65rem;font-weight:700;font-variant-numeric:tabular-nums}
+         @media(prefers-reduced-motion:reduce){.rail{display:none}}`,
       ...scrollScene(
         `gsap.from(".bar",{scaleX:0,ease:"none",scrollTrigger:{trigger:"main",start:"top top",end:"bottom bottom",scrub:true}})`,
       ),
@@ -158,11 +188,15 @@ export const scroll = [
     'Susun panorama secara vertikal.|Stack the panoramas vertically.',
     (t) => ({
       aliases: 'gulir ke bawah gambar geser ke samping scroll down to move sideways',
-      html: `<main><div>${sections(t)}</div></main>`,
-      assets: art,
+      html: `<main><div>${sections(t, 'panorama')}</div></main>`,
+      assets: illustrations,
       css:
         root +
-        `main{overflow:clip}section{min-width:100%;background:linear-gradient(90deg,#102f4abb,transparent),url(valley.webp) center/cover;color:white}section:nth-child(2){background-image:linear-gradient(90deg,#103a58b8,transparent),url(ridge.webp)}section:nth-child(3){filter:grayscale(1)}`,
+        river +
+        `.pin-spacer,main{max-width:100vw;overflow:clip}section{min-width:100%}
+        .panorama{display:flex;align-items:center;gap:.5rem;margin-top:1rem}
+        .panorama span{width:1.5rem;height:.25rem;background:white}
+        .panorama .current{width:3.5rem;height:.5rem;background:var(--signal)}`,
       ...scrollScene(
         `gsap.set('main div',{display:'flex'});gsap.to('section',{xPercent:-200,ease:'none',scrollTrigger:{trigger:'main',pin:true,start:'top top',end:()=>'+='+2*innerWidth,invalidateOnRefresh:true,scrub:true}})`,
       ),

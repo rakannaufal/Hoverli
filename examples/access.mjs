@@ -1,5 +1,5 @@
 import { guide, button, start, centered, gsapCode, stepNames } from './recipes.mjs'
-const pad = `main{display:grid;place-items:center;gap:1rem}main>button{position:relative;isolation:isolate;width:100%;height:clamp(138px,48svh,240px);overflow:hidden;background:#163259;font-size:1.5rem}main>button:enabled:hover{filter:none}i{pointer-events:none;position:absolute;left:0;top:0}`
+const pad = `main{display:grid;place-items:center;gap:1rem}main>button{position:relative;isolation:isolate;border-radius:var(--radius);width:100%;height:clamp(138px,48svh,240px);overflow:hidden;background:var(--ink);font-size:1.5rem;color:white}main>button:enabled:hover{filter:none}i{pointer-events:none;position:absolute;left:0;top:0}`
 const xy = `function point(e){const r=go.getBoundingClientRect()
  const keyboard=e.type==="click"&&!e.detail
  return [keyboard?r.width/2:e.clientX-r.left,keyboard?r.height/2:e.clientY-r.top]}`
@@ -15,7 +15,7 @@ export const pointers = [
     'Gunakan sorotan tetap saat fokus.|Use a static focus highlight.',
     (t) => ({
       html: `<main><button id="go">${t('Jelajahi', 'Explore')}<i></i></button></main>`,
-      css: pad + `i{width:62px;height:62px;border:3px solid #69e9ca;border-radius:50%;margin:-31px}`,
+      css: pad + `i{width:62px;height:62px;border:3px solid var(--line);border-radius:50%;margin:-31px}`,
       ...gsapCode(`${start}${xy}
  const circle=document.querySelector("i")
  gsap.set(circle,{x:go.clientWidth*.7,y:go.clientHeight*.32})
@@ -39,7 +39,7 @@ export const pointers = [
       html: `<main><button id="go" aria-label="${t('Lihat judul', 'View title')}"><i aria-hidden="true">${t('Lihat', 'View')}</i></button><output>${t('Lihat judul', 'View title')}</output></main>`,
       css:
         pad +
-        `main>button{background:url(ridge.webp) center/cover}i{position:absolute;padding:.4rem 1rem;font-size:1rem;background:white;color:#162b47;border-radius:20px;font-style:normal;left:15%;top:30%}`,
+        `main>button{background:url(ridge.webp) center/cover}i{position:absolute;padding:.4rem 1rem;font-size:1rem;background:white;color:var(--ink);border-radius:20px;font-style:normal;left:15%;top:30%}`,
       js: `${start}${xy}
  const tag=document.querySelector("i")
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)go.onpointermove=e=>{const [x,y]=point(e);tag.style.left=Math.min(x+10,go.clientWidth-tag.offsetWidth)+"px";tag.style.top=Math.min(y+8,go.clientHeight-tag.offsetHeight)+"px"}
@@ -59,7 +59,7 @@ export const pointers = [
       html: `<main><button id="go">${t('Ketuk', 'Tap')}<i></i></button><output>0</output></main>`,
       css:
         pad +
-        `main>button{background:#186754}i{z-index:-1;width:64px;height:64px;border-radius:50%;border:3px solid #c3faed;margin:-32px;opacity:0}`,
+        `main>button{background:var(--ink);color:white}i{z-index:-1;width:64px;height:64px;border-radius:50%;border:3px solid var(--canvas);margin:-32px;opacity:0}`,
       js: `${start}${xy}
  const ring=document.querySelector("i"),count=document.querySelector("output")
  let animation
@@ -83,7 +83,7 @@ export const pointers = [
       html: `<main><button id="go" aria-label="${t('Pilih koordinat', 'Choose coordinates')}"><i></i></button><output>X 50 · Y 50</output></main>`,
       css:
         pad +
-        `main>button{background:radial-gradient(#8dadd1 1px,transparent 1px) 0 0 / 12px 12px #f4fcff;cursor:crosshair;border:1px solid #768ba2}i{width:100%;height:100%;background:linear-gradient(#ad1b22,#ad1b22) var(--x,50%) 0 / 2px 100% no-repeat,linear-gradient(#ad1b22,#ad1b22) 0 var(--y,50%) / 100% 2px no-repeat}`,
+        `main>button{background:var(--canvas);cursor:crosshair;border:1px solid var(--line)}i{width:100%;height:100%;background:linear-gradient(var(--ink),var(--ink)) var(--x,50%) 0 / 2px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 0 var(--y,50%) / 100% 2px no-repeat,radial-gradient(var(--line) 1px,transparent 1px) 0 0 / 12px 12px}`,
       js: `${start}${xy}
  let x=50,y=50
  const fit=n=>Math.max(0,Math.min(100,Math.round(n)))
@@ -111,7 +111,7 @@ export const access = [
         .join('')}</div><output>${t('Tekan Tab', 'Press Tab')}</output></main>`,
       css:
         centered +
-        `.row{gap:1.2rem;justify-content:center}button:nth-child(2){background:#036658}button:focus-visible{outline:4px solid #153ca0;outline-offset:5px;box-shadow:0 0 0 6px white}`,
+        `.row{gap:1.2rem;justify-content:center}button:nth-child(2){background:var(--ink);color:white}button:focus-visible{outline:4px solid var(--ink);outline-offset:5px;box-shadow:0 0 0 6px white}`,
       js: `for(const button of document.querySelectorAll("button"))button.onclick=()=>document.querySelector("output").textContent=button.textContent`,
     }),
   ),
@@ -126,7 +126,7 @@ export const access = [
     'Tambahkan legenda pada setiap kelompok.|Label groups with legends.',
     (t) => ({
       html: `<main><fieldset class="stack"><legend>${t('Rute', 'Route')}</legend>${fields(t)}</fieldset></main>`,
-      css: `fieldset{padding:1.25rem;min-width:0;border:2px solid #657b97;border-radius:16px}fieldset:focus-within{background:white;border-color:#0044bf}fieldset:focus-within legend{font-weight:bold;color:#0044bf}`,
+      css: `fieldset{padding:1.25rem;min-width:0;background:white;border:1px solid var(--line);border-radius:16px}fieldset:focus-within{background:white;border-color:var(--ink)}fieldset:focus-within legend{font-weight:bold;color:var(--ink)}`,
     }),
   ),
   guide(
@@ -145,7 +145,7 @@ export const access = [
             `<div class="row">${n}<button class="soft" aria-label="${t('Hapus', 'Delete')} ${n}">${t('Hapus', 'Delete')}</button></div>`,
         )
         .join('')}</div><output>3</output>${button(t, t('Pulihkan tugas', 'Restore tasks'))}</main>`,
-      css: `.row{justify-content:space-between}.row button:focus{outline:3px solid #1452af;outline-offset:2px}`,
+      css: `.row{justify-content:space-between}.row button:focus{outline:3px solid var(--ink);outline-offset:2px}`,
       js: `${start}const list=document.querySelector("main>div"),rows=[...list.children],total=document.querySelector("output")
  for(const row of rows)row.querySelector("button").onclick=()=>{const target=row.nextElementSibling||row.previousElementSibling;row.remove();total.textContent=list.children.length;(target?.querySelector("button")||go).focus()}
  go.onclick=()=>{list.replaceChildren(...rows);total.textContent=rows.length;list.querySelector("button").focus()}`,
@@ -162,7 +162,7 @@ export const access = [
     'Tawarkan menu pindah ke kolom.|Offer a move-to-column menu.',
     (t) => ({
       html: `<main><section><h2>${t('Baru', 'New')}</h2><div class="stack"><strong>${t('Logo', 'Logo')}</strong>${button(t, t('Pindah', 'Move'))}</div></section><section><h2>${t('Selesai', 'Done')}</h2></section><output></output></main>`,
-      css: `main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}section{min-height:185px;padding:.7rem;background:white;border-radius:.7rem}h2{font-size:1.1rem;overflow-wrap:anywhere}div{background:#c8e8de;padding:.5rem;border-radius:.5rem}button{padding:.4rem;overflow-wrap:anywhere}output{grid-column:1/-1}`,
+      css: `main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}section{min-height:185px;padding:.7rem;background:white;border-radius:.7rem}h2{font-size:1.1rem;overflow-wrap:anywhere}div{background:var(--line);padding:.5rem;border-radius:.5rem}button{padding:.4rem;overflow-wrap:anywhere}output{grid-column:1/-1}`,
       js: `${start}const task=go.parentElement,[a,b]=document.querySelectorAll("section")
  go.onclick=()=>{const dest=task.parentElement===a?b:a;dest.append(task);document.querySelector("output").textContent="Logo · "+dest.querySelector("h2").textContent;go.focus()}`,
     }),
@@ -180,7 +180,7 @@ export const access = [
       html: `<main><div><i></i></div><label class="row"><input type="checkbox">${t('Minim gerak', 'Reduced motion')}</label>${button(t, t('Pindah titik', 'Move dot'))}<output>1 / 2</output></main>`,
       css:
         centered +
-        `main>div{width:90%;height:44px;border-radius:30px;background:#c5d8e9}i{display:block;width:44px;height:44px;background:#04575d;border-radius:50%}`,
+        `main>div{width:90%;height:44px;border-radius:30px;background:var(--line)}i{display:block;width:44px;height:44px;background:var(--ink);border-radius:50%}`,
       ...gsapCode(`${start}const input=document.querySelector("input"),dot=document.querySelector("i"),system=reduce
  let end=false,tween
  function preference(){input.checked=system.matches;input.disabled=system.matches;if(input.checked)tween?.progress(1)}

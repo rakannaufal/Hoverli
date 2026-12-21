@@ -21,7 +21,7 @@ export const inlineText = [
     aliases: 'decimal places precision harga digit tambahan',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Biaya per permintaan', 'Cost per request')} · USD</p><output aria-live="polite"></output><button aria-expanded="false" id="go">${t('Tampilkan enam desimal', 'Show six decimals')}</button></main>`,
-      css: `output{display:block;white-space:nowrap;justify-self:center;font:700 clamp(1.55rem,7vw,2.75rem)/1.4 system-ui;letter-spacing:-.035em;font-variant-numeric:tabular-nums}output span{display:inline-block;color:var(--blue);min-width:4ch;letter-spacing:0;clip-path:inset(0 100% 0 0);transition:clip-path .35s steps(4)}.open span{clip-path:inset(0)}`,
+      css: `output{display:block;white-space:nowrap;justify-self:center;font:700 clamp(1.55rem,7vw,2.75rem)/1.4 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}output span{display:inline-block;color:var(--blue);min-width:4ch;letter-spacing:0;clip-path:inset(0 100% 0 0);transition:clip-path .35s steps(4)}.open span{clip-path:inset(0)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const format=digits=>new Intl.NumberFormat("${t('id-ID', 'en-US')}",{minimumFractionDigits:digits,maximumFractionDigits:digits}).formatToParts(0.023147).map(p=>p.value).join("")
@@ -63,7 +63,7 @@ show()`,
     aliases: 'acronym disclosure expand inline singkatan',
     make: (t) => ({
       html: `<main class="panel"><div>${t('Periksa rasio kontras sesuai pedoman', 'Check contrast ratios using')} <details><summary>WCAG</summary><span lang="en">Web Content Accessibility Guidelines</span></details> ${t('sebelum memilih warna tautan.', 'before choosing a link color.')}</div></main>`,
-      css: `main{font:1.36rem/1.75 Georgia,serif}details{display:inline-grid;max-width:100%;vertical-align:top;grid-template-columns:minmax(0,1fr);border-radius:.35rem;background:#e1f0fb}summary{color:#0a478a;font:700 1.05rem/44px system-ui;cursor:pointer;padding-inline:.65rem;min-height:44px}span{display:block;overflow-wrap:anywhere;padding:0 .65rem .65rem;font:1.02rem/1.5 system-ui}details[open] span{animation:open .22s ease-out}@keyframes open{from{transform:translateY(-.3em);opacity:.35}}`,
+      css: `main{font:500 1.36rem/1.75 var(--display)}details{display:inline-grid;max-width:100%;vertical-align:top;grid-template-columns:minmax(0,1fr);border-radius:.35rem;background:var(--canvas)}summary{color:var(--ink);font:700 1.05rem/44px var(--display);cursor:pointer;padding-inline:.65rem;min-height:44px}span{display:block;overflow-wrap:anywhere;padding:0 .65rem .65rem;font:1.02rem/1.5 var(--display)}details[open] span{animation:open .22s ease-out}@keyframes open{from{transform:translateY(-.3em);opacity:.35}}`,
     }),
   }),
   // TX38
@@ -86,7 +86,7 @@ show()`,
     aliases: 'in article search find in page highlight pencarian sorot',
     make: (t) => ({
       html: `<main class="panel stack"><label for="q">${t('Cari di teks', 'Find in text')}</label><input type="search" id="q" value="${t('laut', 'sea')}" maxlength="50"><p>${t('Di tepi laut kami mendengar burung laut. Ketika laut mulai tenang, perahu melintas ke timur.', 'By the sea we heard a seabird. When the sea grew calm, a boat crossed eastward.')}</p><div class="row"><button id="go">${t('Berikutnya', 'Next match')}</button><output></output></div></main>`,
-      css: `p{font:1.3rem/1.65 Georgia,serif;margin:0}mark{background:#fae5ab;color:var(--ink)}mark.active{color:white;background:#0c4788;text-decoration:underline}::highlight(found){color:#112b45;background-color:#fae5ab}::highlight(current){color:white;background-color:#0c4788;text-decoration:underline}`,
+      css: `p{font:500 1.3rem/1.65 var(--display);margin:0}mark{background:var(--line);color:var(--ink)}mark.active{color:white;background:var(--ink);text-decoration:underline}::highlight(found){color:var(--ink);background-color:var(--paper)}::highlight(current){color:white;background-color:var(--ink);text-decoration:underline}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const field=one("input"),body=one("p"),source=body.textContent
@@ -150,8 +150,7 @@ paint()`,
     aliases: 'font weight axis variable ketebalan huruf wght',
     make: (t) => ({
       html: `<main class="panel stack"><h1 aria-label="${t('SENJA', 'DUSKY')}"><span aria-hidden="true">${t('SENJA', 'DUSKY')}</span></h1><label for="point">${t('Pusat lensa', 'Lens center')}</label><input id="point" type="range" value="50"></main>`,
-      variableFont: true,
-      css: `h1{margin:1.5rem 0 2rem;font:clamp(2rem,12vw,4.8rem)/1 "Plus Jakarta Sans",system-ui}span{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}b{font-weight:var(--weight);transition:font-weight .12s}input{margin:0;width:100%}`,
+      css: `h1{margin:1.5rem 0 2rem;font:clamp(2rem,12vw,4.8rem)/1 var(--display)}span{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}b{font-weight:var(--weight);transition:font-weight .12s}input{margin:0;width:100%}`,
       js: `const one = selector => document.querySelector(selector);
 const field=one("input"),word=one("span")
 const letters=Array.from(word.textContent.trim(),letter=>{
@@ -191,7 +190,7 @@ render()`,
     aliases: 'code wrap continuation indent gutter baris kode',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><i aria-hidden="true"></i><code>const colors = palette.filter(color =&gt; color.lightness &gt; 70).map(color =&gt; color.name)</code></div><label for="width">${t('Lebar kolom', 'Column width')}</label><input id="width" type="range" min="65" max="100" value="87"></main>`,
-      css: `.stage{position:relative;width:87%;padding:1.1rem .8rem 1.1rem 2.25rem;background:#192f43;color:#e4f2fc;border-radius:.6rem;overflow-wrap:anywhere;font: .96rem/1.8 monospace}code{white-space:pre-wrap}i{position:absolute;inset:0;pointer-events:none}b{width:.85rem;height:.6rem;position:absolute;left:.72rem;border:solid #99dcf6;border-width:0 0 2px 2px;border-bottom-left-radius:4px;animation:enter .16s ease-out}b:after{content:"";position:absolute;right:0;bottom:-4px;rotate:-45deg;width:.35rem;height:.35rem;border:solid #99dcf6;border-width:0 2px 2px 0}input{width:100%;margin:0}@keyframes enter{from{translate:-.2rem 0}}`,
+      css: `.stage{position:relative;width:87%;padding:1.1rem .8rem 1.1rem 2.25rem;background:var(--ink);color:var(--paper);border-radius:.6rem;overflow-wrap:anywhere;font: 1rem/1.8 var(--display)}code{font-family:inherit;white-space:pre-wrap}i{position:absolute;inset:0;pointer-events:none}b{width:.85rem;height:.6rem;position:absolute;left:.72rem;border:solid var(--line);border-width:0 0 2px 2px;border-bottom-left-radius:4px;animation:enter .16s ease-out}b:after{content:"";position:absolute;right:0;bottom:-4px;rotate:-45deg;width:.35rem;height:.35rem;border:solid var(--line);border-width:0 2px 2px 0}input{width:100%;margin:0}@keyframes enter{from{translate:-.2rem 0}}`,
       js: `const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
 const field=one("input"),text=one("code"),gutter=one("i")

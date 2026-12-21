@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { launch, context } from './browser.mjs'
+import { capture } from './capture.mjs'
 import { exerciseControls } from './controls.mjs'
 import { checkOutcome } from './outcomes.mjs'
+import { curated } from '../examples/v8/release.mjs'
+import { actionKey, interact as exerciseCurated } from './curated-actions.mjs'
+const curatedKeys = new Map(curated.map((example) => [example.id, actionKey(example)]))
 const queue = JSON.parse(readFileSync('.generated/examples.json'))
   .flatMap(({ detail }) =>
     detail.implementations.map((impl) => ({
@@ -111,11 +115,14 @@ async function interact(frame, id, engine, page) {
         [width - 4, height / 2, 'inset(0 0 0 100%)'],
         [width / 2, height - 4, 'inset(100% 0 0)'],
         [2, height / 2, 'inset(0 100% 0 0)'],
-        [12, 2, 'inset(0 0 100%)'],
-        [width - 4, height - 14, 'inset(0 0 0 100%)'],
+        // Stay on the curved ends of the pill. The outer corners of
+        // its bounding box hit the background in both translations.
+        [height * 0.35, height * 0.15, 'inset(0 0 100%)'],
+        [width - height * 0.15, height * 0.65, 'inset(0 0 0 100%)'],
       ]) {
         await one('h1').hover()
         await button.hover({ position: { x, y } })
+        assert.ok(await button.evaluate((el) => el.matches(':hover') && el.classList.contains('inside')))
         assert.equal(await button.evaluate((el) => el.style.getPropertyValue('--edge')), edge)
       }
       await one('button').click()
@@ -470,6 +477,39 @@ async function interact(frame, id, engine, page) {
       }
       break
     }
+    case 'p09a': {
+      const marker = one('#go')
+      await marker.click({ position: { x: 20, y: 35 } })
+      const moved = await read('output')
+      assert.notEqual(moved, 'X 50 · Y 50')
+      await marker.press('ArrowRight')
+      assert.notEqual(await read('output'), moved)
+      await marker.press('ArrowLeft')
+      assert.equal(await read('output'), moved)
+      await marker.press('Enter')
+      assert.equal(await read('output'), 'X 50 · Y 50')
+      break
+    }
+    case 'a09a':
+    case 'a29a': {
+      for (const index of [1, 2, 0]) {
+        await frame.evaluate((i) => {
+          scrollTo(0, ((document.documentElement.scrollHeight - innerHeight) * i) / 2)
+        }, index)
+        await frame.waitForFunction(
+          ({ id, index }) => {
+            const section = document.querySelectorAll('section')[index]
+            const rect = section.getBoundingClientRect()
+            if (id === 'a29a') return Math.abs(rect.left) <= 2 && Math.abs(rect.top) <= 2
+            const bar = document.querySelector('.bar')
+            const ratio = bar.getBoundingClientRect().width / bar.parentElement.clientWidth
+            return Math.abs(rect.top) <= 2 && Math.abs(ratio - index / 2) < 0.01
+          },
+          { id, index },
+        )
+      }
+      break
+    }
     case 'a01a': {
       assert.ok(
         await frame.evaluate(
@@ -537,6 +577,10 @@ async function interact(frame, id, engine, page) {
       await frame.waitForFunction(() =>
         [...document.querySelectorAll('i')].every((e) => +getComputedStyle(e).opacity === 1),
       )
+      const swatches = await frame
+        .locator('i')
+        .evaluateAll((bars) => bars.map((bar) => getComputedStyle(bar).backgroundColor))
+      assert.equal(new Set(swatches).size, 7, 'Staggered bars must retain all seven ink levels')
       break
     }
     case 't24a': {
@@ -686,7 +730,40 @@ async function interact(frame, id, engine, page) {
       assert.equal(await frame.evaluate(() => document.activeElement.id), 'go')
     }
   }
-  if (engine === 'observer') {
+  if (engine === 'observer' && ['e300a', 'e301a', 'e302a', 'e306a'].includes(id)) {
+    // These examples observe the panel, not the outer document.
+    const panel = one('.photos')
+    const tiles = panel.locator('.photo')
+    assert.equal(await tiles.count(), 3)
+    await panel.locator('.photo:first-child[data-ready]').waitFor()
+    assert.equal(await tiles.last().getAttribute('data-ready'), null)
+    const axis = id === 'e306a' ? 'scrollLeft' : 'scrollTop'
+    let position = 0
+    for (let i = 1; i <= 3; i++) {
+      await one('#go').click()
+      await panel.locator('.photo:nth-child(' + ((i % 3) + 1) + ')[data-ready]').waitFor()
+      const next = await panel.evaluate((node, axis) => node[axis], axis)
+      assert.ok(i < 3 ? next > position : next === 0, id + ' panel movement ' + i)
+      position = next
+    }
+    assert.equal((await read('output')).trim(), '3 / 3')
+    assert.equal(
+      await tiles.evaluateAll(async (elements) => {
+        for (const tile of elements) {
+          let image = tile.querySelector('img')
+          if (!image) {
+            if (!tile.style.backgroundImage.includes(tile.dataset.src)) return false
+            image = new Image()
+            image.src = tile.dataset.src
+          }
+          await image.decode()
+          if (!image.naturalWidth) return false
+        }
+        return true
+      }),
+      true,
+    )
+  } else if (engine === 'observer') {
     for (const index of ['3', '0']) {
       await frame.evaluate(
         (bottom) => scrollTo(0, bottom ? document.documentElement.scrollHeight : 0),
@@ -823,13 +900,13 @@ async function interact(frame, id, engine, page) {
   if (engine === 'glsl') {
     assert.equal(await one('canvas').isVisible(), true, id + ' WebGL shader failed to initialize')
     const slider = one('#strength')
-    const intermediate = await one('canvas').screenshot()
+    const intermediate = await capture(one('canvas'))
     await slider.press('Home')
     await frame.waitForFunction(() => document.querySelector('output').value === '0%')
-    const before = await one('canvas').screenshot()
+    const before = await capture(one('canvas'))
     await slider.press('End')
     await frame.waitForFunction(() => document.querySelector('output').value === '100%')
-    const after = await one('canvas').screenshot()
+    const after = await capture(one('canvas'))
     // Hue rotation makes one complete turn, so its endpoints must match.
     assert.notDeepEqual(before, intermediate, id + ' shader did not respond to Home')
     assert.notDeepEqual(intermediate, after, id + ' shader did not respond to End')
@@ -844,16 +921,51 @@ async function interact(frame, id, engine, page) {
     assert.ok(await slider.isHidden())
   }
   if (engine === 'scrollcss') {
-    const time = await frame.evaluate(async () => {
+    const samples = await frame.evaluate(async () => {
       if (!CSS.supports('animation-timeline:scroll(root block)')) return null
-      const animation = document.getAnimations().find((item) => item.timeline instanceof ScrollTimeline)
-      const before = animation.currentTime.value
-      window.scrollTo(0, document.documentElement.scrollHeight)
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return [before, animation.currentTime.value]
+      // The root timeline spans 100%. Staggered SVG layers each run over
+      // only 43% of that timeline, with their own offset and fill state.
+      const layers = document.getAnimations().filter((a) => a.timeline instanceof ScrollTimeline)
+      const capture = () =>
+        layers.map((a) => {
+          const timing = a.effect.getComputedTiming()
+          return {
+            scroll: a.timeline.currentTime?.value,
+            progress: timing.direction === 'reverse' ? 1 - timing.progress : timing.progress,
+          }
+        })
+      const results = [capture()]
+      for (const fraction of [0.5, 1, 0]) {
+        window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * fraction)
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        results.push(capture())
+      }
+      return results
     })
-    if (engineName === 'chromium' || time) assert.ok(time[0] < 1 && time[1] > 99, id)
+    if (engineName === 'chromium' || samples) {
+      const [start, middle, end, back] = samples
+      assert.ok(start.length > 0, id)
+      for (const layer of start) assert.ok(layer.scroll < 1 && layer.progress === 0, id)
+      for (const layer of middle) assert.ok(Math.abs(layer.scroll - 50) < 1, id)
+      for (const layer of end) assert.ok(layer.scroll > 99 && layer.progress === 1, id)
+      assert.deepEqual(back, start, id)
+      if (/^a(?:35|40|60|61)[b-m]$/.test(id)) {
+        assert.equal(middle.length, 4, id)
+        const [first, second, third, last] = middle.map((layer) => layer.progress)
+        assert.ok(first === 1 && second < 1 && second > third && third > 0 && last === 0, id)
+      }
+    }
   }
+}
+async function settleContainer(page) {
+  // Bounding boxes in Playwright include transforms of the surrounding dialog.
+  await page.locator('#frame iframe').evaluate(async (frame) => {
+    const effects = document.getAnimations().filter((effect) => {
+      const target = effect.effect?.target
+      return target?.contains(frame) && Number.isFinite(effect.effect.getComputedTiming().endTime)
+    })
+    await Promise.allSettled(effects.map((effect) => effect.finished))
+  })
 }
 async function check(page, job) {
   const { locale, id, engine, revision, title } = job
@@ -879,16 +991,22 @@ async function check(page, job) {
   assert.match(csp, /default-src 'none'/)
   assert.match(csp, /sandbox allow-scripts/)
   assert.doesNotMatch(csp, /allow-same-origin|unsafe-eval/)
+  const font = new URL('plus-jakarta-sans-latin.woff2', demo)
+  assert.ok(csp.includes('font-src ' + font.href + ';'))
   if (id === 'd03a' || id === 'd03b') {
-    const font = new URL('plus-jakarta-sans-latin.woff2', demo)
-    assert.ok(csp.includes('font-src ' + font.href + ';'))
     const response = await page.request.get(font.href)
     assert.equal(response.status(), 200)
     assert.equal(response.headers()['content-type'], 'font/woff2')
     assert.equal(response.headers()['access-control-allow-origin'], '*')
     assert.equal(response.headers()['access-control-allow-credentials'], undefined)
     await response.dispose()
-  } else assert.doesNotMatch(csp, /font-src/)
+    for (const path of ['other.woff2', '/runtime/plus-jakarta-sans-latin.woff2']) {
+      const denied = await page.request.get(new URL(path, demo).href)
+      assert.equal(denied.status(), 404)
+      assert.equal(denied.headers()['access-control-allow-origin'], undefined)
+      await denied.dispose()
+    }
+  }
   assert.equal(response.headers()['access-control-allow-origin'], undefined)
   assert.equal(response.headers()['referrer-policy'], 'no-referrer')
   assert.equal(await page.getAttribute('#stage', 'data-mode'), job.mode)
@@ -910,14 +1028,24 @@ async function check(page, job) {
   assert.equal(await frame.locator('html').getAttribute('lang'), locale)
   assert.equal(await frame.evaluate(() => globalThis.origin), 'null')
   assert.equal(await frame.locator('main').count(), 1)
+  assert.ok(
+    await frame.evaluate(async () => {
+      const face = await document.fonts.load('600 16px "Plus Jakarta Sans"')
+      return face.length > 0 && getComputedStyle(document.body).fontFamily.includes('Plus Jakarta Sans')
+    }),
+    demo,
+  )
   // The ready message releases CSS visibility. Wait for the embedded document to
   // get a paint opportunity before sending a physical pointer into the new frame.
-  if (job.mode === 'interactive')
+  if (job.mode === 'interactive') {
+    await settleContainer(page)
     await frame.evaluate(
       () =>
         new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
     )
-  await interact(frame, id, engine, page)
+  }
+  if (curatedKeys.has(id)) await exerciseCurated(frame, curatedKeys.get(id))
+  else await interact(frame, id, engine, page)
   await checkOutcome(frame, id)
   const reloads = []
   const observe = (res) => {
@@ -961,6 +1089,7 @@ async function check(page, job) {
   assert.equal(await restarted.evaluate(() => globalThis.origin), 'null')
   assert.equal(await restarted.locator('html').getAttribute('lang'), locale)
   assert.equal(await restarted.locator('main').count(), 1)
+  if (job.mode === 'interactive') await settleContainer(page)
   const coverage = await exerciseControls(restarted, job)
   await page.click('#tab-usage')
   assert.equal(await page.locator('iframe').count(), 0)

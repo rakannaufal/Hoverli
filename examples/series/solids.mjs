@@ -172,6 +172,24 @@ const views = [
   ],
 ]
 
+// Symmetric turntables need a painted meridian to make the change in yaw
+// visible. Keep the pigment in model space and the light in world space.
+const blue = "'hsl('+(218-d*18)+' 68% '+(22+d*54)+'%)'"
+function finish(id) {
+  if (!['o05b', 'o05c', 'o05i', 'o05j'].includes(id)) return { pigment: '', fill: blue }
+  return {
+    pigment: `
+    let x=0,z=0
+    for(let j=i;j<i+3;j++){
+      const index=indices?indices.getX(j):j
+      x+=positions.getX(index)
+      z+=positions.getZ(index)
+    }
+    const stripe=Math.abs(z)>1.8*Math.abs(x)`,
+    fill: "stripe?'hsl(34 92% '+(31+d*44)+'%)':" + blue,
+  }
+}
+
 // Project real Three.js mesh triangles onto a small 2D canvas. No GPU context or render loop while idle.
 export const solidsLab = lab(
   views,
@@ -239,7 +257,7 @@ export const solidsLab = lab(
   if(points){
     for(const v of vertices){
       const [x,y]=project(v)
-      ctx.fillStyle=v.z>0?'#ffda79':'#69bdec'
+      ctx.fillStyle=v.z>0?'#e3f1fa':'#69bdec'
       ctx.beginPath();ctx.arc(x,y,2.6+.68*v.z,0,Math.PI*2);ctx.fill()
     }
     return
@@ -255,13 +273,13 @@ export const solidsLab = lab(
     const d=.5+.5*n.dot(light)
     const path=new Path2D()
     poly.forEach(([x,y])=>path.lineTo(x,y))
-    path.closePath()
-    faces.push({path,z:poly.reduce((s,v)=>s+v[2],0)/poly.length,fill:'hsl('+(213-d*44)+' 68% '+(22+d*54)+'%)'})
+    path.closePath()${finish(id).pigment}
+    faces.push({path,z:poly.reduce((s,v)=>s+v[2],0)/poly.length,fill:${finish(id).fill}})
   }
   faces.sort((a,b)=>b.z-a.z)
   ctx.lineJoin='round'
   if(halo){
-    ctx.strokeStyle='#ffda79'
+    ctx.strokeStyle='#e3f1fa'
     ctx.lineWidth=halo
     for(const f of faces)ctx.stroke(f.path)
   }

@@ -3,8 +3,8 @@ import { once } from 'node:events'
 import { createHash, randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { enabled, services } from '../src/server/local.mjs'
-assert.ok(enabled, 'Only run against the loopback database')
+import { sandbox, services, origin } from '../src/server/local.mjs'
+assert.ok(sandbox && new URL(origin).hostname === 'localhost', 'Only run against the loopback database')
 const { pool } = services()
 const alias = 'rollback-' + randomUUID().slice(0, 24) + '@example.test'
 let target
@@ -17,14 +17,14 @@ const pass = (label) => {
 // Isolate traffic from the normal browser. Wait for this process to bind before sending anything.
 async function withServer(orders, run) {
   // Astro's standalone handler pins the build port. Run this test with preview stopped.
-  const origin = 'http://localhost:4321'
+  const port = new URL(origin).port
   const child = spawn(process.execPath, ['scripts/serve.mjs'], {
     stdio: ['ignore', 'pipe', 'inherit'],
     env: {
       ...process.env,
       GUIDE_ORDERS: orders,
       HOST: 'localhost',
-      PORT: '4321',
+      PORT: port,
       PUBLIC_SITE_URL: origin,
     },
   })
@@ -32,7 +32,7 @@ async function withServer(orders, run) {
   const timeout = setTimeout(() => child.kill(), 12000)
   try {
     const [ready] = await Promise.race([once(child.stdout, 'data'), exit])
-    assert.match(String(ready), /Hoverli listening on localhost 4321/)
+    assert.equal(String(ready).trim(), 'Hoverli listening on localhost ' + port)
     clearTimeout(timeout)
     async function send(path, body, expected = 200) {
       const r = await fetch(origin + '/api/' + path, {

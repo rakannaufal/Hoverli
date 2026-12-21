@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import { engines, routes, other, zipFor } from '../src/lib/shared.ts'
-import { context, launch } from './browser.mjs'
+import { checkBatch, checkLocales, context, launch } from './browser.mjs'
 
 const catalog = JSON.parse(readFileSync('.generated/examples.json'))
 const browser = await launch()
@@ -67,90 +67,92 @@ async function checkCode(page, detail, impl) {
 
 // Alternate the starting tab. Each result must support switching in both directions
 // without loading the player or showing an edition from the preceding row.
-async function runBatch(lang, jobs, offset, total) {
+async function runBatch(page, lang, jobs, offset, total) {
   const u = routes(lang)
   const alternate = routes(other(lang))
-  const { ctx, page, errors } = await context(browser, 1440, 900)
+  const rows = []
   const previews = []
   page.setDefaultTimeout(10000)
   page.on('request', (r) => {
     if (r.isNavigationRequest() && r.frame() !== page.mainFrame()) previews.push(r.url())
   })
-  try {
-    let tab = 'usage'
-    // Data saver keeps the live demo dormant while we inspect the code and usage tabs.
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'connection', {
-        value: Object.assign(new EventTarget(), { saveData: true }),
-      }),
-    )
-    await page.goto(u.gallery)
-    for (const [i, { detail, impl }] of jobs.entries()) {
-      const { id } = detail
-      const edition = impl === detail.implementations[0] ? '' : impl.engine
-      const label = id + ' ' + searches[impl.engine]
-      try {
-        await page.fill('#search', label)
-        await page.waitForFunction((id) => {
-          const results = document.querySelectorAll('a.result')
-          return results.length === 1 && results[0].dataset.id === id
-        }, id)
-        await page.locator('a.result').press('Enter')
-        await page.waitForSelector('#detail:visible')
-        await page.click('#tab-' + tab)
-        assert.equal(await page.textContent('#pattern-name'), detail.name)
-        assert.equal(await page.textContent('#scenario'), detail.title)
-        assert.equal(await page.inputValue('#implementation'), impl.engine)
-        assert.equal(await page.getAttribute('a.result[aria-current=true]', 'data-id'), id)
-        let sample
-        for (let pass = 0; pass < 2; pass++) {
-          const path = u.detail(id, tab, edition)
-          assert.equal(page.url(), new URL(path, page.url()).href)
-          assert.equal(
-            await page.getAttribute('[data-lang]', 'href'),
-            alternate.detail(id, tab, edition),
-          )
-          assert.equal(await page.getAttribute('a.result', 'href'), u.detail(id, 'preview', edition))
-          assert.equal(await page.getAttribute('#tab-' + tab, 'aria-selected'), 'true')
-          assert.equal(await page.locator('iframe').count(), 0)
-          if (tab === 'usage') await checkUsage(page, detail)
-          else sample = await checkCode(page, detail, impl)
-          if (pass === 0) {
-            tab = tab === 'usage' ? 'code' : 'usage'
-            await page.click('#tab-' + tab)
-          }
+  let tab = 'usage'
+  // Data saver keeps the live demo dormant while we inspect the code and usage tabs.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', {
+      value: Object.assign(new EventTarget(), { saveData: true }),
+    }),
+  )
+  await page.goto(u.gallery)
+  for (const [i, { detail, impl }] of jobs.entries()) {
+    const { id } = detail
+    const edition = impl === detail.implementations[0] ? '' : impl.engine
+    const label = id + ' ' + searches[impl.engine]
+    try {
+      await page.fill('#search', label)
+      await page.waitForFunction((id) => {
+        const results = document.querySelectorAll('a.result')
+        return results.length === 1 && results[0].dataset.id === id
+      }, id)
+      await page.locator('a.result').press('Enter')
+      await page.waitForSelector('#detail:visible')
+      await page.click('#tab-' + tab)
+      assert.equal(await page.textContent('#pattern-name'), detail.name)
+      assert.equal(await page.textContent('#scenario'), detail.title)
+      assert.equal(await page.inputValue('#implementation'), impl.engine)
+      assert.equal(await page.getAttribute('a.result[aria-current=true]', 'data-id'), id)
+      let sample
+      for (let pass = 0; pass < 2; pass++) {
+        const path = u.detail(id, tab, edition)
+        assert.equal(page.url(), new URL(path, page.url()).href)
+        assert.equal(await page.getAttribute('[data-lang]', 'href'), alternate.detail(id, tab, edition))
+        assert.equal(await page.getAttribute('a.result', 'href'), u.detail(id, 'preview', edition))
+        assert.equal(await page.getAttribute('#tab-' + tab, 'aria-selected'), 'true')
+        assert.equal(await page.locator('iframe').count(), 0)
+        if (tab === 'usage') await checkUsage(page, detail)
+        else sample = await checkCode(page, detail, impl)
+        if (pass === 0) {
+          tab = tab === 'usage' ? 'code' : 'usage'
+          await page.click('#tab-' + tab)
         }
-        assert.ok(sample)
-        report.examples.push({ lang, id, engine: impl.engine, revision: impl.revision, ...sample })
-        report.files += sample.files
-        report.bytes += sample.bytes
-        await page.click('#back')
-        await page.waitForSelector('a.result:focus')
-      } catch (error) {
-        console.error('Problem with', lang, label, 'on', tab, page.url())
-        throw error
       }
-      if ((offset + i + 1) % 50 === 0 || offset + i + 1 === total)
-        console.log(lang, offset + i + 1, 'of', total, 'code and usage checked')
+      assert.ok(sample)
+      rows.push({ lang, id, engine: impl.engine, revision: impl.revision, ...sample })
+      await page.click('#back')
+      await page.waitForSelector('a.result:focus')
+    } catch (error) {
+      console.error('Problem with', lang, label, 'on', tab, page.url())
+      throw error
     }
-    assert.deepEqual(previews, [])
-    assert.deepEqual(errors, [])
-  } finally {
-    await ctx.close()
+    if ((offset + i + 1) % 50 === 0 || offset + i + 1 === total)
+      console.log(lang, offset + i + 1, 'of', total, 'code and usage checked')
   }
+  assert.deepEqual(previews, [])
+  return rows
 }
 try {
-  for (const lang of ['id', 'en']) {
+  await checkLocales(browser, async (lang) => {
     const jobs = catalog
       .filter((r) => r.detail.locale === lang && (!subset || subset.test(r.detail.id)))
       .flatMap(({ detail }) => detail.implementations.map((impl) => ({ detail, impl })))
     assert.ok(jobs.length > 0)
     // Each case navigates to a new detail, switches tabs and preserves back history.
     // Bound WebKit sessions below 100 history writes per 10 seconds at test speed.
-    const batch = engine === 'webkit' ? 16 : jobs.length
-    for (let i = 0; i < jobs.length; i += batch)
-      await runBatch(lang, jobs.slice(i, i + batch), i, jobs.length)
-  }
+    // Close old pages and release the download cache throughout a full catalog pass.
+    const batch = engine === 'webkit' ? 16 : 100
+    for (let i = 0; i < jobs.length; i += batch) {
+      const rows = await checkBatch(
+        lang + ' library ' + i,
+        () => context(browser, 1440, 900),
+        (page) => runBatch(page, lang, jobs.slice(i, i + batch), i, jobs.length),
+      )
+      for (const row of rows) {
+        report.examples.push(row)
+        report.files += row.files
+        report.bytes += row.bytes
+      }
+    }
+  })
   if (!subset)
     assert.equal(
       report.examples.length,
@@ -166,6 +168,7 @@ try {
   )
 } finally {
   await browser.close()
+  report.examples.sort((a, b) => Number(a.lang === 'en') - Number(b.lang === 'en'))
   mkdirSync('test-results', { recursive: true })
   writeFileSync(
     'test-results/library-' + engine + (subset ? '-subset' : '') + '.json',

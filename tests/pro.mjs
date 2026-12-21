@@ -133,7 +133,7 @@ async function payment(id) {
       customer_id: 'test_' + digest(row.owner_id),
       scheduled_timestamp: row.due_at.toISOString(),
       currency: 'IDR',
-      amount: 69000,
+      amount: 19000,
       status: 'SUCCEEDED',
       attempt_details: [{ payment_id: 'test_' + randomUUID(), status: 'SUCCEEDED' }],
     },
@@ -220,8 +220,12 @@ try {
   console.log('Concurrent checkout, forged, duplicate and late callbacks, one renewal OK')
   const other = await sim(b, await start(b), 'success')
   const request = { title: 'Test project', items: [item('a01a'), item('b01a', 'en')] }
-  const board = await a('boards', 'POST', request),
+  const createRequest = { ...request, requestKey: randomUUID() }
+  const [board, repeated] = await Promise.all([1, 2].map(() => a('boards', 'POST', createRequest))),
     path = 'boards/' + board.id
+  assert.equal(board.id, repeated.id)
+  assert.equal((await a('boards', 'POST', createRequest)).id, board.id)
+  await a('boards', 'POST', { ...createRequest, title: 'Different intent' }, 409)
   await call('', path + '/brief', 'POST', { version: 1, locale: 'id' }, 401)
   await a(path + '/brief', 'POST', { version: 1, locale: 'de' }, 400)
   await a(path + '/brief', 'POST', { version: 1, locale: 'id', includePrivate: true }, 400)
@@ -254,6 +258,38 @@ try {
   assert.equal(items.length, 30)
   await a('boards', 'POST', { title: 'Too many', items: [...items, item('a01b')] }, 400)
   const mixed = await a('boards', 'POST', { title: 'Mixed', items })
+  const largeRequest = {
+    title: 'Multibyte',
+    items: items.map((row) => ({ ...row, note: '漢'.repeat(1500), reason: '🌊'.repeat(250) })),
+    requestKey: randomUUID(),
+  }
+  assert.ok(Buffer.byteLength(JSON.stringify(largeRequest)) > 128 * 1024)
+  const largeBoard = await a('boards', 'POST', largeRequest)
+  assert.deepEqual(largeBoard.items, largeRequest.items)
+  const largePath = 'boards/' + largeBoard.id
+  let version = largeBoard.version
+  for (const bytes of [79999, 80000, 80001]) {
+    const update = {
+      version,
+      title: 'Boundary',
+      items: items.map((row) => ({ ...row, note: 'a'.repeat(1500), reason: '"'.repeat(500) })),
+    }
+    let extra = bytes - Buffer.byteLength(JSON.stringify(update))
+    for (const row of update.items) {
+      const add = Math.min(extra, 1500)
+      row.note = 'é'.repeat(add) + 'a'.repeat(1500 - add)
+      extra -= add
+    }
+    assert.equal(Buffer.byteLength(JSON.stringify(update)), bytes)
+    const saved = await a(largePath, 'PUT', update)
+    assert.equal(saved.version, ++version)
+    assert.deepEqual(saved.items, update.items)
+  }
+  await a(largePath, 'PUT', { version, title: 'Bad\0text', items: [] }, 400)
+  await a(largePath, 'PUT', { version, title: 'Bad\ud800text', items: [] }, 400)
+  assert.equal((await a(largePath)).version, version)
+  await a(largePath, 'DELETE', { version })
+  await a('boards', 'POST', largeRequest, 404)
   const exportPath = 'boards/' + mixed.id + '/brief'
   for (const locale of ['id', 'en']) {
     const { text } = await a(exportPath, 'POST', { version: 1, locale })
@@ -307,12 +343,17 @@ try {
   assert.equal(edited.items[0].id, 'b01a')
   await a(path + '/brief', 'POST', { version: 1, locale: 'id' }, 409)
   await a(path, 'PUT', { ...request, version: board.version }, 409)
-  const copy = await a(path + '/duplicate', 'POST', { version: edited.version, title: 'A duplicate' })
+  const copyRequest = { version: edited.version, title: 'A duplicate', requestKey: randomUUID() }
+  const copy = await a(path + '/duplicate', 'POST', copyRequest)
+  assert.equal((await a(path + '/duplicate', 'POST', copyRequest)).id, copy.id)
   assert.deepEqual(copy.items, edited.items)
   const download = await a('downloads/' + board.id)
   assert.equal(download.items[0].note, request.items[1].note)
   const grant = () => a(path + '/shares', 'POST', { version: edited.version, positions: [1] })
-  const link = await grant()
+  const linkRequest = { version: edited.version, positions: [1], requestKey: randomUUID() }
+  const link = await a(path + '/shares', 'POST', linkRequest)
+  assert.deepEqual(await a(path + '/shares', 'POST', linkRequest), link)
+  await a(path + '/shares', 'POST', { ...linkRequest, positions: [0] }, 409)
   const html = await share(link.token)
   assert.ok(
     html.includes('A test reason') &&
@@ -332,6 +373,7 @@ try {
     await b(url, verb, body, 404)
   assert.deepEqual(await b('boards'), [])
   await a(path + '/shares/' + link.id, 'DELETE', {})
+  await a(path + '/shares', 'POST', linkRequest, 409)
   await share(link.token, 404)
   await share(randomUUID(), 404)
   const old = await grant()
@@ -390,6 +432,13 @@ try {
         renewal,
         months === 6 ? 'flex' : manual ? 'single' : 'recurring',
       )
+      assert.equal(plan.version, 4)
+      await user(
+        'billing/checkout',
+        'POST',
+        { ...plan, version: 3, offer: 'pro-' + months + 'm-v3' },
+        400,
+      )
       await user('billing/checkout', 'POST', { ...plan, renewalConsent: !plan.renewalConsent }, 400)
       await user('billing/checkout', 'POST', { ...plan, method: manual ? 'recurring' : 'single' }, 400)
       await user('billing/checkout', 'POST', { ...plan, validUntil: Date.now() - 1 }, 409)
@@ -398,7 +447,7 @@ try {
       assert.equal(one.orderId, two.orderId)
       assert.equal(one.pendingOrder, one.orderId)
       assert.equal(one.next === null, manual)
-      assert.equal(one.amount, { 1: 69000, 6: 372000, 12: 690000 }[months])
+      assert.equal(one.amount, { 1: 19000, 6: 102000, 12: 192000 }[months])
       await user('billing/checkout', 'POST', { ...plan, locale: 'en' }, 409)
       await user('billing/checkout', 'POST', { ...plan, requestKey: randomUUID() }, 409)
       await b('billing/orders/' + one.orderId, 'GET', null, 401)

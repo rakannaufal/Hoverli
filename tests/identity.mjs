@@ -4,7 +4,7 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { services, origin, enabled } from '../src/server/local.mjs'
 
 assert.ok(enabled && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))
-const { pool, auth, sendCode } = services()
+const { pool, auth } = services()
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 const emails = new Set()
 const tests = []
@@ -205,8 +205,9 @@ try {
   const key = randomBytes(32).toString('base64url')
   const legacyEmail = digest(key).slice(0, 52) + '@example.test'
   emails.add(legacyEmail)
-  const otp = await sendCode(legacyEmail, '123456')
-  await auth.api.signInEmailOTP({ body: { email: legacyEmail, otp }, headers: new Headers({ origin }) })
+  await (
+    await auth.$context
+  ).internalAdapter.createUser({ name: '', email: legacyEmail, emailVerified: true })
   const legacy = await init()
   await legacy.send('auth/code', { purpose: 'legacy', key })
   await legacy.verify()

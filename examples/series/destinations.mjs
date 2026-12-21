@@ -21,7 +21,7 @@ export const destinations = [
     aliases: 'priority plus overflow menu more responsive navigation',
     make: (t) => ({
       html: `<main class="stack"><label for="size">${t('Lebar menu', 'Menu width')}</label><input type="range" id="size" min="44" max="100" value="100"><nav><div class="row"><button aria-current="page">${t('Arsip', 'Archive')}</button><button>${t('Foto', 'Photos')}</button><button>${t('Catatan', 'Notes')}</button><button>${t('Setelan', 'Settings')}</button></div><button id="go" aria-expanded="false" aria-controls="more">${t('Lainnya', 'More')}</button><div class="row" hidden id="more"></div></nav><h1>${t('Arsip', 'Archive')}</h1></main>`,
-      css: `input{width:100%;margin:0}nav{display:flex;flex-wrap:wrap;align-items:start;gap:.4rem;min-width:min(100%,12rem)}button{background:white;color:#132640;font-size:.9rem;padding:.5rem .65rem;white-space:nowrap}button[aria-current]{background:#133e9e;color:white}.row{gap:.4rem}#more{flex-basis:100%}#go{border:1px solid #527394}h1{font-size:1.4rem}`,
+      css: `input{width:100%;margin:0}nav{display:flex;flex-wrap:wrap;align-items:start;gap:.4rem;min-width:min(100%,12rem)}button{background:white;color:var(--ink);font-size:.9rem;padding:.5rem .65rem;white-space:nowrap}button[aria-current]{background:var(--ink);color:white}.row{gap:.4rem}#more{flex-basis:100%}#go{border:1px solid var(--ink)}h1{font-size:1.4rem}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -91,7 +91,7 @@ fit()`,
     aliases: 'gsap radial menu fan circle',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><button id="go" aria-expanded="false" aria-controls="tools">${t('Alat', 'Tools')}</button><div id="tools" hidden><button>${t('Pena', 'Pen')}</button><button>${t('Isi', 'Fill')}</button><button>${t('Pilih', 'Select')}</button></div></div><p role="status">${t('Pilih alat', 'Choose a tool')}</p></main>`,
-      css: `main{text-align:center}.stage{position:relative;min-height:15rem}button{position:absolute;top:50%;left:50%;translate:-50% -50%;border-radius:50%;width:4rem;min-height:4rem;padding:.25rem;font-size:.9rem}#go{z-index:1}#tools button{background:#154dc0;color:white}`,
+      css: `main{text-align:center}.stage{position:relative;min-height:15rem}button{position:absolute;top:50%;left:50%;translate:-50% -50%;border-radius:50%;width:4rem;min-height:4rem;padding:.25rem;font-size:.9rem}#go{z-index:1}#tools button{background:var(--ink);color:white}`,
       engine: 'gsap',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -134,7 +134,7 @@ reduce.onchange=()=>animation?.progress(1)`,
     aliases: 'breadcrumb overflow disclosure',
     make: (t) => ({
       html: `<main class="panel stack"><nav aria-label="${t('Lokasi', 'Location')}"><a href="#home">${t('Awal', 'Home')}</a><details><summary>${t('Jalur', 'Path')}</summary><div><a href="#art">${t('Seni', 'Art')}</a><a href="#print">${t('Cetak', 'Print')}</a></div></details><a href="#tool" aria-current="page">${t('Sablon', 'Screen print')}</a></nav><section id="home">${t('Semua kategori', 'All categories')}</section><section id="art">${t('Seni · Ilustrasi dan cetak', 'Art · Illustration and print')}</section><section id="print">${t('Cetak · Teknik cetak', 'Print · Printing techniques')}</section><section id="tool">${t('Sablon · Tinta di atas kain', 'Screen print · Ink on cloth')}</section></main>`,
-      css: `nav,details div{display:flex;align-items:flex-start;gap:.55rem;flex-wrap:wrap}summary,a{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;padding:.4rem .6rem;background:var(--wash);border-radius:.5rem;font-size:.94rem}summary:before{content:"+";margin-right:.4rem}details[open] summary:before{content:"−"}a[aria-current]{font-weight:700}details[open] div{animation:open .26s ease-out}section{padding:.65rem 0}section:not(:target){display:none}main:not(:has(:target)) #tool{display:block}@keyframes open{from{translate:0 -.4rem;opacity:.3}}`,
+      css: `nav,details div{display:flex;align-items:flex-start;gap:.55rem;flex-wrap:wrap}summary,a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;cursor:pointer;padding:.4rem .6rem;border:1px solid;border-radius:var(--button-radius);font-size:.94rem}summary:before{content:"+";margin-right:.4rem}details[open] summary:before{content:"−"}a[aria-current]{font-weight:700}details[open] div{animation:open .26s ease-out}section{padding:.65rem 0}section:not(:target){display:none}main:not(:has(:target)) #tool{display:block}@keyframes open{from{translate:0 -.4rem;opacity:.3}}`,
     }),
   }),
   // NV05
@@ -157,7 +157,7 @@ reduce.onchange=()=>animation?.progress(1)`,
     aliases: 'bottom sheet drag snap spring motion',
     make: (t) => ({
       html: `<main><div class="map" aria-hidden="true"></div><section><button id="go" aria-controls="description" aria-expanded="false">${t('Detail lokasi', 'Place details')}</button><h1>${t('Taman kota', 'City park')}</h1><p id="description" hidden>${t('Gerbang utara · Buka pukul 06.00 hingga 18.00.', 'North gate · Open from 06:00 to 18:00.')}</p></section></main>`,
-      css: `main{height:20rem;position:relative;overflow:hidden;border-radius:1rem;background:#d4e6dc}.map{position:absolute;inset:0;background:repeating-linear-gradient(25deg,transparent 0 56px,white 57px 65px),linear-gradient(118deg,transparent 45%,#93c5e5 45% 56%,transparent 56%)}section{background:white;border-radius:1.2rem 1.2rem 0 0;position:absolute;top:3rem;bottom:0;inset-inline:0;padding:.7rem 1rem;transform:translateY(148px);overflow:auto}button{width:100%;background:#dce9fb;color:#183650;touch-action:none;cursor:grab;user-select:none}h1{font-size:1.25rem;margin:.6rem 0}`,
+      css: `main{height:20rem;position:relative;overflow:hidden;border-radius:1rem;background:var(--line)}.map{position:absolute;inset:0;background:repeating-linear-gradient(25deg,transparent 0 56px,white 57px 65px),linear-gradient(118deg,transparent 45%,var(--line) 45% 56%,transparent 56%)}section{background:white;border-radius:1.2rem 1.2rem 0 0;position:absolute;top:3rem;bottom:0;inset-inline:0;padding:.7rem 1rem;transform:translateY(148px);overflow:auto}button{width:100%;background:var(--canvas);color:var(--ink);touch-action:none;cursor:grab;user-select:none}h1{font-size:1.25rem;margin:.6rem 0}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

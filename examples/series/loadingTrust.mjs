@@ -21,7 +21,7 @@ export const loadingTrust = [
     aliases: 'map tiles center progressive loading peta petak',
     make: (t) => ({
       html: `<main class="panel stack"><h1></h1><svg viewBox="0 0 300 210" aria-hidden="true"><rect width="300" height="210" fill="#deeadb"/><g id="map"><path fill="none" stroke="#8abbd5" stroke-width="24" d="M-10 76Q70 30 120 135T315 179"/><path fill="none" stroke="#fff" stroke-width="13" d="M-5 101L305 111M101 -5L125 220M236 -4L195 215"/><path fill="#b4835c" d="M17 9h62v25H17zM30 146h44v40H30zM138 28h56v30h-56zM249 37h43v44h-43zM241 125h29v26h-29zM121 166h46v26h-46z"/></g><circle cx="150" cy="105" r="13" stroke="white" stroke-width="5" fill="#144d8b"/><g id="cover"></g></svg><div class="row"><button id="go">${t('Muat peta', 'Load map')}</button><button class="soft" id="switch">${t('Ganti kampus', 'Switch campus')}</button></div><p role="status">${t('Peta simulasi', 'Simulated map')}</p></main>`,
-      css: `svg{width:100%;border-radius:.7rem}h1{font-size:1.3rem;margin:0}#cover rect{fill:#deE7f2;stroke:#fff;stroke-width:2;transition:opacity .18s}#cover .ready{opacity:0}button{font-size:.93rem;padding:.6rem .75rem}`,
+      css: `svg{width:100%;border-radius:.7rem}h1{font-size:1.3rem;margin:0}#cover rect{fill:var(--line);stroke:#fff;stroke-width:2;transition:opacity .18s}#cover .ready{opacity:0}button{font-size:.93rem;padding:.6rem .75rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -75,7 +75,7 @@ window.onpagehide=()=>clearTimeout(timer)`,
     aliases: 'deduplication upload meter dedupe salinan duplikat',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Impor aset simulasi', 'Simulated asset import')}</h1><ul><li>logo.svg · 8 KB</li><li>logo-2.svg · 8 KB</li><li>cover.svg · 16 KB</li></ul><progress value="0" max="24" aria-label="${t('Data unik', 'Unique data')}"></progress><p role="status"></p><div class="row"><button id="go">${t('Impor', 'Import')}</button><button id="copy" class="soft" aria-pressed="true">${t('Sertakan salinan', 'Include copy')}</button></div></main>`,
-      css: `h1{font-size:1.32rem}p,h1,ul{margin:0}ul{padding-inline-start:1.35rem}li{padding:.26rem 0}progress{width:100%;accent-color:var(--blue)}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #215791;text-decoration:underline;text-underline-offset:.2em}`,
+      css: `h1{font-size:1.32rem}p,h1,ul{margin:0}ul{padding-inline-start:1.35rem}li{padding:.26rem 0}progress{width:100%;accent-color:var(--blue)}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);text-decoration:underline;text-underline-offset:.2em}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -137,7 +137,7 @@ window.onpagehide=()=>clearTimeout(timer)`,
     aliases: 'estimated time ETA rolling range waktu tersisa',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Ekspor simulasi', 'Simulated export')} · 120 MB</p><strong>0 / 120 MB</strong><progress aria-label="${t('Ekspor', 'Export')}" max="120" value="0"></progress><output>${t('Belum ada sampel', 'No samples yet')}</output><div class="row"><button id="go">${t('Mulai', 'Start')}</button><button class="soft" id="freeze" disabled>${t('Bekukan', 'Freeze')}</button></div></main>`,
-      css: `strong{font-size:1.4rem;font-variant-numeric:tabular-nums}p{margin:0}progress{width:100%;accent-color:#19569e}output{min-height:3rem;font-variant-numeric:tabular-nums}`,
+      css: `strong{font-size:1.4rem;font-variant-numeric:tabular-nums}p{margin:0}progress{width:100%;accent-color:var(--ink)}output{min-height:3rem;font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const meter=one("progress"),toggle=one("#freeze"),estimate=one("output")
@@ -198,7 +198,7 @@ window.onpagehide=()=>{clearTimeout(timer);clearTimeout(stale)}`,
     aliases: 'dirty field pending change refresh update conflict stok konflik',
     make: (t) => ({
       html: `<main class="panel stack"><p class="muted">${t('Stok simulasi · Kertas', 'Simulated stock · Paper')}</p><label for="qty">${t('Jumlah draf', 'Draft quantity')}</label><input id="qty" type="text" inputmode="numeric" value="18" maxlength="5"><button id="go">${t('Segarkan data', 'Refresh stock')}</button><div id="conflict" hidden><p></p><div class="row"><button id="take">${t('Pakai versi baru', 'Use new value')}</button><button class="soft" id="keep">${t('Pertahankan draf', 'Keep draft')}</button></div></div><p role="status"></p></main>`,
-      css: `p{margin:0}#conflict{background:#f9edd9;padding:.9rem;border-radius:.65rem;animation:reveal .22s ease-out}#conflict p{margin-bottom:.8rem}@keyframes reveal{from{translate:0 -.45rem}}`,
+      css: `p{margin:0}#conflict{background:var(--canvas);padding:.9rem;border-radius:.65rem;animation:reveal .22s ease-out}#conflict p{margin-bottom:.8rem}@keyframes reveal{from{translate:0 -.45rem}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -247,7 +247,7 @@ one("#keep").onclick=()=>apply(false)`,
     aliases: 'checksum sha256 receipt integrity verification progress cek berkas',
     make: (t) => ({
       html: `<main class="panel stack"><label class="row"><input type="checkbox">${t('Simulasikan satu byte rusak', 'Simulate one damaged byte')}</label><progress aria-label="${t('Transfer lokal', 'Local transfer')}" value="0" max="4"></progress><button id="go">${t('Uji transfer', 'Test transfer')}</button><p role="status">${t('Sampel lokal · 4 byte', 'Local sample · 4 bytes')}</p><code hidden></code></main>`,
-      css: `progress{width:100%;accent-color:#145fd0}input{width:1.25rem;margin:0}code{background:#e0f4eb;padding:.8rem;overflow-wrap:anywhere;color:#164c40;border-radius:.5rem}p{margin:0}`,
+      css: `progress{width:100%;accent-color:var(--ink)}input{width:1.25rem;margin:0}code{font-family:var(--display);background:var(--canvas);padding:.8rem;overflow-wrap:anywhere;color:var(--ink);border-radius:.5rem}p{margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

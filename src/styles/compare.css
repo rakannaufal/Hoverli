@@ -1,12 +1,12 @@
 #suggested,
-#finder {
+:where(#finder) {
   padding-block: 1.4rem 1.65rem;
   border-bottom: 1px solid var(--line);
   container-type: inline-size;
 }
 #suggested h2,
-#finder h2,
-#finder h3 {
+:where(#finder) h2,
+:where(#finder) h3 {
   font-size: clamp(1.15rem, 2vw, 1.42rem);
   line-height: 1.32;
   letter-spacing: -0.028em;
@@ -20,7 +20,8 @@
   margin: 1rem 0 0;
   padding: 0;
 }
-.compare-list li {
+/* Finder and suggestion styles can arrive in either order. */
+:where(.compare-list) li {
   display: flex;
   align-items: start;
   flex-direction: column;

@@ -16,11 +16,11 @@ export const progressive = [
     risk: 'Jangan sengaja menunda gambar utama halaman nyata.|Avoid deliberately delaying a real page’s primary image.',
     alternative: 'Sediakan warna dasar dan keterangan teks.|Reserve a solid placeholder and caption.',
     result:
-      'Ilustrasi menggantikan bidang biru tanpa mendorong paragraf.|The illustration replaces a blue placeholder without moving the paragraph.',
+      'Ilustrasi menggantikan bidang awal tanpa mendorong paragraf.|The illustration replaces the placeholder without moving the paragraph.',
     aliases: 'progressive loading content first image placeholder',
     make: (t) => ({
       html: `<main class="stack"><h1>${t('Pagi di danau', 'Morning by the lake')}</h1><figure><img src="valley.webp" alt="${t('Lembah berwarna biru', 'Blue valley')}"></figure><p>${t('Matahari baru saja melewati bukit.', 'The sun has just cleared the ridge.')}</p><button id="go">${t('Ulangi', 'Repeat')}</button></main>`,
-      css: `h1{font:italic clamp(1.7rem,6vw,2.4rem) Georgia,serif;margin:0}figure{margin:0;background:#accde1;aspect-ratio:2.25;overflow:hidden;border-radius:.5rem}img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}button{justify-self:start}`,
+      css: `h1{font:650 clamp(1.7rem,6vw,2.4rem) var(--display);margin:0}figure{margin:0;background:var(--line);aspect-ratio:2.25;overflow:hidden;border-radius:.5rem}img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}button{justify-self:start}`,
       assets: ['valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -57,7 +57,7 @@ setupPlayback(async()=>{
     aliases: 'blocking loader modal dialog abort loading',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Impor simulasi', 'Import simulation')}</h1><strong>3 ${t('baris', 'rows')}</strong><button id="go">${t('Impor dua baris', 'Import two rows')}</button><p role="status">${t('Siap', 'Ready')}</p><dialog aria-labelledby="name"><h2 id="name">${t('Memeriksa data…', 'Checking data…')}</h2><progress aria-label="${t('Impor', 'Import')}"></progress><button>${t('Batalkan', 'Cancel')}</button></dialog></main>`,
-      css: `dialog{padding:1.35rem;border:0;border-radius:1rem;color:inherit;max-width:calc(100% - 2rem)}dialog::backdrop{background:#14205185}progress{display:block;width:100%;margin:1rem 0}h2{font-size:1.2rem}`,
+      css: `dialog{padding:1.35rem;background:white;border:1px solid var(--line);border-radius:1rem;color:inherit;max-width:calc(100% - 2rem)}dialog::backdrop{background:#10121485}progress{display:block;width:100%;margin:1rem 0}h2{font-size:1.2rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -150,7 +150,7 @@ go.onclick=async()=>{
     aliases: 'loading bentuk tabel table skeleton shimmer memuat placeholder loading table tabel memuat',
     make: (t) => ({
       html: `<main class="panel stack"><table><caption>${t('Transaksi simulasi', 'Sample transactions')}</caption><thead><tr><th scope="col">${t('Item', 'Item')}</th><th scope="col">${t('Nilai', 'Amount')}</th></tr></thead><tbody><tr><td>${t('Kertas', 'Paper')}</td><td>Rp42.000</td></tr><tr><td>${t('Tinta', 'Ink')}</td><td>Rp19.500</td></tr><tr><td>${t('Kuas', 'Brush')}</td><td>Rp8.000</td></tr></tbody></table><p role="status">${t('Tiga baris', 'Three rows')}</p><button id="go">${t('Ulangi', 'Replay')}</button></main>`,
-      css: `table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(.84rem,3vw,1rem);font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:700;margin-bottom:1rem}td,th{padding:.8rem .12rem;border-bottom:1px solid var(--line);text-align:left}td+td,th+th{text-align:right}td{position:relative;overflow:hidden}.busy td{color:transparent}.busy td:before,.busy td:after{content:"";position:absolute;inset:33% 22% 33% 0;background:#d4dfec;border-radius:3px}.busy td+td:before,.busy td+td:after{inset:33% 0 33% 22%}.busy td:after{background:linear-gradient(100deg,transparent,#fff9,transparent) no-repeat;background-size:60% 100%;animation:sweep 1.05s both}@keyframes sweep{from{background-position:-150%}to{background-position:250%}}p{font-size:.85rem}`,
+      css: `table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1rem}caption{text-align:left;font-weight:700;margin-bottom:1rem}td,th{padding:.75rem .25rem;border-bottom:1px solid var(--line);text-align:left}td+td,th+th{text-align:right}td{position:relative;overflow:hidden}.busy td{color:transparent}.busy td:before,.busy td:after{content:"";position:absolute;inset:33% 22% 33% 0;background:var(--line);border-radius:3px}.busy td+td:before,.busy td+td:after{inset:33% 0 33% 22%}.busy td:after{background:linear-gradient(100deg,transparent,#fff9,transparent) no-repeat;background-size:60% 100%;animation:sweep 1.05s both}@keyframes sweep{from{background-position:-150%}to{background-position:250%}}p{font-size:.85rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const statusLine = document.querySelector("[role=status]");

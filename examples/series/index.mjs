@@ -83,6 +83,7 @@ import { scrollCharts } from './scrollCharts.mjs'
 import { assembly } from './assembly.mjs'
 import { materialsLab } from './materials.mjs'
 import { mechanics } from './mechanics.mjs'
+import { expansion } from '../expansion/index.mjs'
 
 export const series = [
   ...first,
@@ -170,4 +171,5 @@ export const series = [
   ...prints,
   ...titles,
   ...ribbons,
+  ...expansion,
 ]

@@ -1,5 +1,6 @@
-import { el, all, t, lang, node, copyText } from './dom'
-import { routes, other } from '../lib/shared'
+import { retired } from '../../.generated/config.json'
+import { el, all, t, lang, node, copyText, plainClick } from './dom'
+import { routes, other, getSaved } from '../lib/shared'
 import {
   date,
   moment,
@@ -9,8 +10,10 @@ import {
   type Payment,
   type AuthStatus,
 } from '../lib/pro'
-import { api, message, destination, withIntent, onSessionChange } from './service'
+import { api as request, message, destination, withIntent, onSessionChange } from './service'
+import { focusPanel } from './workspace'
 import { editor } from './editor'
+import { refundControls, refundStatus, type Refunds } from './account-refunds'
 const u = routes(lang),
   alt = routes(other(lang)),
   intent = destination()
@@ -27,6 +30,13 @@ let sub: Membership | undefined,
   identity: AuthStatus | undefined,
   busy = false
 let focusAfter: HTMLElement | undefined
+let sessionVersion = 0
+async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
+  const version = sessionVersion
+  const result = await request<T>(path, method, data)
+  if (version !== sessionVersion) throw Error('changed')
+  return result
+}
 function afterTask(control: HTMLElement) {
   focusAfter = control
 }
@@ -60,6 +70,7 @@ export async function task(action: () => Promise<void>) {
     }
     announce(message(err), true)
   } finally {
+    el('#account-loading').hidden = true
     for (const control of controls) control.inert = false
     host.removeAttribute('aria-busy')
     busy = false
@@ -106,22 +117,94 @@ export async function copy(field: HTMLInputElement) {
   }
 }
 const projects = editor({ task, api, announce, ask, copy, afterTask })
+const refunds = refundControls({ task, api, announce, ask, afterTask, update: showRefunds, openPanel })
+const jump = el<HTMLSelectElement>('#jump')
+const sections = all<HTMLAnchorElement>('.account-links a')
+const profileName = el<HTMLInputElement>('#profile-name')
+const saveName = el<HTMLButtonElement>('#save-name')
+const profileNote = el('#profile-note')
+type PrivacyState = { pending: { id: string; dueAt: string } | null }
+let payments: Payment[] | undefined, privacy: PrivacyState | undefined
+let currentName = ''
+function savedCount() {
+  if (!workspace.hidden) el('#saved-count').textContent = String(getSaved(retired).length)
+}
+addEventListener('storage', (event) => {
+  if (!event.key || event.key === 'saved') savedCount()
+})
 let draft: ReturnType<typeof projects.suspend> = null,
   previousOwner: string | undefined
 const pending = projects.pending ? { add: projects.pending.id, impl: projects.pending.engine } : {}
 const access = { ...pending, section: intent.section }
 signin.href = withIntent(u.login, access)
 el<HTMLAnchorElement>('#new-register').href = withIntent(u.register, access)
-langLink.href =
-  withIntent(alt.account, pending) +
-  (['#subscription', '#methods', '#boards'].includes(location.hash) ? location.hash : '')
+const panels = all('.account-panels > section')
+function navigate(focus = false) {
+  const editing = location.hash === '#board-name'
+  const hash = editing ? '#boards' : location.hash
+  const selected = sections.find((item) => item.hash === hash)
+  const active = selected?.hash ?? (intent.add ? '#boards' : '#overview')
+  for (const item of sections) {
+    if (item.hash === active) item.setAttribute('aria-current', 'page')
+    else item.removeAttribute('aria-current')
+  }
+  for (const panel of panels) panel.hidden = '#' + panel.id !== active
+  jump.value = active.slice(1)
+  langLink.href = withIntent(alt.account, pending) + (selected?.hash ?? '')
+  if (!workspace.hidden && focus) {
+    const target = editing && !el('#editor').hidden ? el('#board-name') : el(active)
+    if (editing) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'start' })
+    } else focusPanel(target)
+  }
+}
+function openPanel(hash: string, focus = true) {
+  if (hash !== location.hash) history.pushState(null, '', hash)
+  navigate(focus)
+}
+workspace.addEventListener('click', (event) => {
+  if (!plainClick(event) || !(event.target instanceof Element)) return
+  const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+  if (!link || !(link.hash === '#board-name' || sections.some((item) => item.hash === link.hash))) return
+  event.preventDefault()
+  openPanel(link.hash)
+})
+el('#jump-go').onclick = () => openPanel('#' + jump.value)
+addEventListener('hashchange', () => navigate(true))
+navigate()
 if (projects.pending)
   el<HTMLAnchorElement>('#gallery-return').href = u.pattern(projects.pending.id, projects.pending.engine)
 function reset() {
+  sessionVersion++
   sub = identity = undefined
+  payments = privacy = undefined
+  currentName = profileName.value = ''
+  saveName.disabled = profileName.disabled = true
+  profileName.setCustomValidity('')
+  refunds.clear()
   projects.clear()
   el('#orders').replaceChildren()
-  for (const id of ['#email-status', '#google-status', '#plan-info', '#plan', '#plan-time'])
+  el('#account-alerts').replaceChildren()
+  el('#alerts').hidden = true
+  el('#order-link').removeAttribute('href')
+  for (const id of [
+    '#email-status',
+    '#google-status',
+    '#plan-info',
+    '#plan',
+    '#plan-time',
+    '#display-name',
+    '.account-initial',
+    '#saved-count',
+    '#account-email',
+    '#profile-email',
+    '#profile-note',
+    '#summary-plan',
+    '#summary-detail',
+    '#privacy-state',
+    '#orders-info',
+  ])
     el(id).textContent = ''
   for (const elem of [login, workspace, logout, el('#offline'), el('#session-note')]) elem.hidden = true
   signin.removeAttribute('target')
@@ -150,10 +233,62 @@ const labels = {
   expired: t('Kedaluwarsa', 'Expired'),
   review: t('Diperiksa', 'In review'),
 }
-function receiptList(data: Payment[]) {
-  el('#history').hidden = !data.length
+function showRefunds(data?: Refunds) {
+  refunds.render(data)
+  receiptList(data)
+  const news = el('#account-alerts')
+  news.replaceChildren()
+  const add = (text: string, href: string) => {
+    const item = node('li'),
+      link = node('a', text, 'text-link')
+    link.href = href
+    item.append(link)
+    news.append(item)
+  }
+  const deadline = el('#privacy-state')
+  deadline.hidden = !!privacy && !privacy.pending
+  deadline.textContent = !privacy
+    ? t('Status penghapusan belum tersedia. Periksa lagi.', 'Deletion status unavailable. Check again.')
+    : privacy.pending
+      ? t('Penghapusan papan dijadwalkan setelah ', 'Board deletion scheduled after ') +
+        moment(privacy.pending.dueAt, lang)
+      : ''
+  if (privacy?.pending) add(deadline.textContent, '#privacy-tools')
+  if (sub?.pendingOrder)
+    add(t('Periksa pesanan yang belum lunas', 'Check your unpaid order'), '#subscription')
+  if (sub?.review) add(t('Pembayaran sedang diperiksa', 'Your payment is being reviewed'), '#history')
+  if (sub?.canExtend)
+    add(t('Perpanjangan manual sudah tersedia', 'Manual renewal is available'), '#subscription')
+  if (sub?.state === 'expired' && sub.readable)
+    add(
+      t('Unduh papan sebelum masa baca berakhir', 'Download boards before read access ends'),
+      '#privacy-tools',
+    )
+  const latest = data?.requests[0]
+  if (latest)
+    add(
+      t('Pengembalian dana · ', 'Refund · ') +
+        money(latest.amount, lang) +
+        ' · ' +
+        refundStatus[latest.status],
+      '#refunds',
+    )
+  el('#alerts').hidden = !news.childElementCount
+}
+function receiptList(data?: Refunds) {
+  el('#orders-info').textContent = !payments
+    ? t(
+        'Gagal memuat riwayat. Periksa status langganan untuk mencoba lagi.',
+        'Could not load payment history. Check subscription status to retry.',
+      )
+    : payments.length
+      ? t(
+          'Maksimal 24 pesanan terbaru. Buka nomor pesanan untuk melihat detail dan bukti.',
+          'Up to 24 recent orders. Open an order for details and receipts.',
+        )
+      : t('Belum ada pesanan.', 'No orders yet.')
   el('#orders').replaceChildren(
-    ...data.map((p) => {
+    ...(payments ?? []).map((p) => {
       const row = node('li'),
         a = node('a')
       a.href = withIntent(u.status, { order: p.id, ...pending })
@@ -165,6 +300,8 @@ function receiptList(data: Payment[]) {
         node('span', labels[p.status]),
       )
       row.append(a)
+      const order = data?.orders.find((order) => order.orderId === p.id)
+      if (order && p.status === 'paid') refunds.append(row, order)
       return row
     }),
   )
@@ -172,6 +309,7 @@ function receiptList(data: Payment[]) {
 function render(data: Membership) {
   sub = data
   workspace.hidden = logout.hidden = false
+  savedCount()
   login.hidden = true
   const paid = moment(data.paidThrough, lang)
   const descriptions = {
@@ -195,7 +333,12 @@ function render(data: Membership) {
         '. ' +
         (data.pendingOrder
           ? t('Perpanjangan menunggu pembayaran.', 'Renewal payment pending.')
-          : t('Perpanjang pada tujuh hari terakhir.', 'Renew in the last seven days.')),
+          : data.discounted
+            ? t(
+                'Diskon berlaku satu periode. Beli lagi setelah akses berakhir.',
+                'The discount applies to one term. Buy again after access ends.',
+              )
+            : t('Perpanjang pada tujuh hari terakhir.', 'Renew in the last seven days.')),
     cancelled:
       t('Perpanjangan dihentikan. Pro aktif sampai ', 'Renewal off. Pro active until ') + paid + '.',
     retrying:
@@ -212,12 +355,36 @@ function render(data: Membership) {
   el('#plan-info').textContent =
     descriptions[data.state] +
     (data.review ? ' ' + t('Pembayaran dalam pemeriksaan.', 'Payment under review.') : '')
-  el('#plan-time').textContent = t('Waktu uji · ', 'Test time · ') + moment(data.currentTime, lang)
+  el('#summary-plan').textContent = data.active
+    ? 'Pro'
+    : data.state === 'expired'
+      ? t('Pro berakhir', 'Pro expired')
+      : t('Gratis', 'Free')
+  el('#summary-detail').textContent = data.active
+    ? data.state === 'retrying'
+      ? descriptions.retrying
+      : t('Paket ', 'Plan · ') +
+        duration(data.months, lang) +
+        t(', aktif hingga ', ', active until ') +
+        paid +
+        '.'
+    : data.state === 'free'
+      ? t(
+          'Cari contoh dan unduh kode dari galeri tanpa biaya.',
+          'Explore examples and download code from the gallery for free.',
+        )
+      : descriptions[data.state]
+  const local = identity?.mode === 'local'
+  el('#plan-time').textContent = local
+    ? t('Waktu uji · ', 'Test time · ') + moment(data.currentTime, lang)
+    : ''
+  el('#upgrade-plan').hidden = data.active || !!data.pendingOrder || data.review
+  el<HTMLAnchorElement>('#upgrade-plan').href = withIntent(u.pro, pending)
   el('#checkout-area').hidden = data.active
   el('#plans').hidden = !!data.pendingOrder || data.review
   el<HTMLAnchorElement>('#plans').href = withIntent(u.pro, pending)
   el('#projects').hidden = !data.readable
-  el('#clock-controls').hidden = !data.active || data.review
+  el('#clock-controls').hidden = !local || !data.active || data.review
   for (const btn of all('[data-operation]')) {
     const action = btn.dataset.operation
     btn.hidden =
@@ -233,12 +400,78 @@ function render(data: Membership) {
   order.hidden = !data.pendingOrder
   if (data.pendingOrder) order.href = withIntent(u.status, { ...pending, order: data.pendingOrder })
 }
+async function optional<T>(path: string) {
+  try {
+    return await api<T>(path)
+  } catch (error) {
+    if (error instanceof Error && ['session', 'changed'].includes(error.message)) throw error
+    return undefined
+  }
+}
+function showProfile(profile?: { name: string }) {
+  profileName.disabled = !profile
+  saveName.disabled = true
+  currentName = profileName.value = profile?.name ?? ''
+  el('#display-name').textContent = currentName || t('Profil saya', 'My profile')
+  el('.account-initial').textContent =
+    Array.from(currentName || identity?.email || '')[0]?.toUpperCase() || 'H'
+  profileNote.textContent = profile
+    ? t(
+        'Nama ini hanya tampil di akun Anda. Maksimal 80 karakter.',
+        'Only shown in your account. Up to 80 characters.',
+      )
+    : t(
+        'Gagal memuat nama. Pilih Periksa status untuk mencoba lagi.',
+        'Could not load your name. Select Check status to retry.',
+      )
+}
+profileName.oninput = () => {
+  profileName.setCustomValidity('')
+  saveName.disabled = profileName.value.trim() === currentName
+}
+el<HTMLFormElement>('#profile-form').onsubmit = (e) => {
+  e.preventDefault()
+  const name = profileName.value.trim()
+  if (!name || name.length > 80 || /[\p{Cc}\p{Cf}]/u.test(name) || !name.isWellFormed()) {
+    profileName.setCustomValidity(
+      t(
+        'Gunakan nama yang dapat dibaca, hingga 80 karakter.',
+        'Enter a readable name of up to 80 characters.',
+      ),
+    )
+    profileName.reportValidity()
+    return
+  }
+  if (saveName.disabled || !identity) return
+  void task(async () => {
+    showProfile(await api<{ name: string }>('me/profile', 'POST', { name }))
+    profileNote.textContent = t('Nama disimpan.', 'Name saved.')
+    afterTask(profileName)
+  })
+}
 async function refresh(data?: Membership) {
-  const current = data || (await api<Membership>('me/subscription'))
+  const version = sessionVersion
+  const [current, orders, requests, state, profile] = await Promise.all([
+    data ?? api<Membership>('me/subscription'),
+    optional<Payment[]>('billing/orders'),
+    optional<Refunds>('me/refunds'),
+    optional<PrivacyState>('me/privacy'),
+    data ? undefined : optional<{ name: string }>('me/profile'),
+  ])
+  if (version !== sessionVersion) throw Error('changed')
+  if (!data) showProfile(profile)
+  privacy = state
+  payments = orders
   render(current)
-  receiptList(await api<Payment[]>('billing/orders'))
-  await projects.load(current)
-  if (draft && previousOwner === identity?.owner && current.active) {
+  refunds.close()
+  showRefunds(requests)
+  await projects.load(state?.pending ? { ...current, active: false, readable: false } : current)
+  if (state?.pending) {
+    el('#projects').hidden = true
+    el('#checkout-area').hidden = true
+  }
+  el('#board-pause').hidden = !state?.pending
+  if (draft && previousOwner === identity?.owner && current.active && !state?.pending) {
     projects.recover(draft)
     announce(t('Draf dipulihkan. Periksa lalu simpan.', 'Draft restored. Review and save it.'))
   }
@@ -246,9 +479,19 @@ async function refresh(data?: Membership) {
   previousOwner = undefined
 }
 async function boot() {
+  el('#account-loading').hidden = false
   const info = await api<AuthStatus & { legacy?: boolean }>('auth/status')
   window.dispatchEvent(new Event('identitychange'))
-  if (info.mode !== 'local') {
+  const local = info.mode === 'local'
+  el('.test-notice').hidden = !local
+  if (!info.signedIn && projects.pending) {
+    try {
+      await projects.loadPicker()
+    } catch {
+      announce(message(new Error('offline')), true)
+    }
+  }
+  if (info.mode === 'disabled') {
     el('#offline').hidden = false
     return
   }
@@ -262,53 +505,135 @@ async function boot() {
     return
   }
   identity = info
+  el('#account-email').textContent = el('#profile-email').textContent = info.email ?? ''
   el('#email-status').textContent =
-    t('Email uji terverifikasi · ', 'Verified test email · ') + info.email
+    (local
+      ? t('Email uji terverifikasi · ', 'Verified test email · ')
+      : t('Email terverifikasi · ', 'Verified email · ')) + info.email
   el('#google-status').textContent = info.legacy
     ? t('Akun lama menggunakan kunci uji.', 'Legacy accounts use a test key.')
-    : info.google
-      ? t('Google simulasi tertaut.', 'Simulated Google is linked.')
-      : t('Google simulasi belum tertaut.', 'Simulated Google is not linked.')
-  el('#toggle-google').hidden = !!info.legacy
-  el('#toggle-google').textContent = info.google
+    : !local
+      ? info.google
+        ? t('Google tertaut.', 'Google is linked.')
+        : t('Google belum tertaut.', 'Google is not linked.')
+      : info.google
+        ? t('Google simulasi tertaut.', 'Simulated Google is linked.')
+        : t('Google simulasi belum tertaut.', 'Simulated Google is not linked.')
+  el('#toggle-google').hidden =
+    !!info.legacy ||
+    !!info.googleOnly ||
+    (import.meta.env.DEV && el('#toggle-google').hasAttribute('data-managed'))
+  el('#toggle-google span').textContent = info.google
     ? t('Lepas Google', 'Unlink Google')
     : t('Tautkan Google', 'Link Google')
   await refresh()
-  if (['#subscription', '#methods', '#boards'].includes(location.hash))
-    document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  if (new URLSearchParams(location.search).has('authError')) announce(message(new Error('google')), true)
+  navigate(!!location.hash)
+  if (location.hash && !workspace.hidden)
+    afterTask(
+      el(location.hash === '#board-name' && !el('#editor').hidden ? '#board-name' : '#' + jump.value),
+    )
 }
+el('#data-export').onclick = () =>
+  task(async () => {
+    const data = await api('me/privacy', 'POST', { action: 'export' })
+    const file = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = file
+    link.download = 'hoverli-boards.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(file), 15000)
+    announce(
+      t(
+        'Unduhan pribadi dimulai. Simpan berkas di tempat aman.',
+        'Private download started. Keep this file safe.',
+      ),
+    )
+  })
+el('#data-delete').onclick = () =>
+  task(async () => {
+    if (!identity || !(await projects.discard())) return
+    const { pending } = await api<PrivacyState>('me/privacy')
+    const ok = pending
+      ? await ask(
+          t('Batalkan penghapusan?', 'Cancel deletion?'),
+          t('Dijadwalkan setelah ', 'Scheduled after ') +
+            moment(pending.dueAt, lang) +
+            t('. Tautan lama tetap dicabut.', '. Previously revoked links stay revoked.'),
+        )
+      : await ask(
+          t('Hapus semua papan setelah 24 jam?', 'Delete all boards after 24 hours?'),
+          t(
+            'Semua tautan segera dicabut. Unduh data sebelum melanjutkan. Batalkan melalui menu ini sebelum tenggat. Langganan tetap berjalan.',
+            'All links will be revoked now. Download your data first. Return here to cancel before the deadline. Your subscription continues.',
+          ),
+        )
+    if (!ok) return
+    const result = await api<PrivacyState>(
+      'me/privacy',
+      'POST',
+      pending ? { action: 'cancel', id: pending.id } : { action: 'erase-boards', confirmed: true },
+    )
+    await refresh()
+    announce(
+      result.pending
+        ? t('Penghapusan dijadwalkan setelah ', 'Deletion scheduled after ') +
+            moment(result.pending.dueAt, lang)
+        : t('Penghapusan dibatalkan.', 'Deletion cancelled.'),
+    )
+  })
 el('#toggle-google').onclick = () =>
   task(async () => {
     if (!identity || !(await projects.discard())) return
     if (
       !(await ask(
         el('#toggle-google').textContent || '',
-        t(
-          'Konfirmasi melalui kode baru di kotak masuk uji. Metode email tetap aktif.',
-          'Confirm with a new code in the test inbox. Email stays active.',
-        ),
+        identity.mode === 'production'
+          ? t(
+              'Masukkan kode baru dari email Anda. Untuk menautkan Google, pilih akun dengan alamat email yang sama.',
+              'Enter a new code from your email. To link Google, choose an account with the same email address.',
+            )
+          : t(
+              'Konfirmasi melalui kode baru di kotak masuk uji. Metode email tetap aktif.',
+              'Confirm with a new code in the test inbox. Email stays active.',
+            ),
       ))
     )
       return
     await api('auth/code', 'POST', {
       alias: identity.email,
+      language: lang,
       purpose: identity.google ? 'unlink' : 'link',
       destination: { ...pending, section: 'methods' },
     })
     location.assign(u.verify)
   })
-logout.onclick = () =>
+function signOut(allDevices: boolean) {
   task(async () => {
     if (!(await projects.discard())) return
-    await api('auth/logout', 'POST', {})
+    if (
+      allDevices &&
+      !(await ask(
+        t('Keluar dari semua perangkat?', 'Sign out on all devices?'),
+        t(
+          'Anda perlu masuk lagi, termasuk di perangkat ini.',
+          'You will need to sign in again, including on this device.',
+        ),
+      ))
+    )
+      return
+    await api(allDevices ? 'auth/logout-all' : 'auth/logout', 'POST', {})
     reset()
     previousOwner = undefined
     draft = null
     window.dispatchEvent(new Event('identitychange'))
     login.hidden = false
-    announce(t('Sesi uji berakhir.', 'Signed out.'))
+    announce(t('Anda sudah keluar.', 'Signed out.'))
     afterTask(signin)
   })
+}
+logout.onclick = () => signOut(false)
+el('#logout-all').onclick = () => signOut(true)
 recovery.onclick = el('#refresh').onclick = () =>
   task(async () => {
     if (!(await projects.discard())) return

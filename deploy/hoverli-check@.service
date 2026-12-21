@@ -1,0 +1,21 @@
+[Unit]
+Description=Check Hoverli candidate %i before activation
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hoverli-serve
+Group=hoverli-serve
+WorkingDirectory=/srv/hoverli/releases/%i
+EnvironmentFile=/etc/hoverli/serve.env
+ExecStart=/usr/bin/node scripts/release.mjs
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077

@@ -73,6 +73,9 @@ const modes=[
  <section aria-labelledby="find">
   <h2 id="find" tabindex="-1">{headings.find}</h2>
   <p>{t('Pilih ','Choose ')}<strong>{t('Galeri','Gallery')}</strong>{t(' untuk contoh interaktif beserta kodenya. Buka ',' for working examples and source code. Switch to ')}<strong>{t('Kamus','Glossary')}</strong>{t(' untuk istilah yang baru memiliki panduan teks. Kata pencarianmu tetap ada saat berpindah.',' for terms with text guides only. Switching keeps your search in place.')}</p>
+  <p>{t('Setiap kartu membuka satu demo. Untuk membandingkan cara kerja efek yang sama, cari nama polanya lalu saring berdasarkan teknologi.','Each card opens one demo. To compare how an effect works, search by pattern name and filter by technology.')}</p>
+  <p class="js-only">{t('Ketik “V8” untuk membandingkan demo terbaru, seperti huruf yang dibalik atau foto yang bergerak mengikuti lengkungan.','Search for “V8” to compare recent demos, from flipping letters to photos moving along an arc.')}</p>
+  <a class="text-link js-only" href={u.gallery+'#v8'}>{t('Buka koleksi V8','Browse the V8 collection')}<Icon name="forward" size={16}/></a>
   <h3>{t('Kombinasi filter yang bisa kamu coba','Filter combinations to try')}</h3>
   <p>{t('Buka ','Open ')}<strong><Icon name="filter" size={16}/>{t('Semua filter','All filters')}</strong>{t(', gabungkan dua pilihan, lalu tampilkan hasilnya. Jika hasil kosong, hapus satu filter dengan tanda silang.',' and combine two filters, then show the results. If nothing matches, remove one filter using its close button.')}</p>
   <dl class="guide-rows">
@@ -87,11 +90,11 @@ const modes=[
   <h2 id="identify" tabindex="-1">{headings.identify}</h2>
   <p>{t('Jika hanya punya tangkapan layar, gunakan ','If you only have a screenshot, use ')}<strong>{t('Kenali pola','Identify patterns')}</strong>{t(' di Galeri. Warna, tepi, dan susunan bidang memberi petunjuk tentang gaya. Gambar diam saja tidak bisa memastikan gerakan atau pustaka yang dipakai situs asal.',' in the Gallery. Color, edges and layout suggest visual styles. A still image alone cannot tell you how the original site moves or which library it uses.')}</p>
   <ol class="steps">
-   <li>{t('Samarkan informasi pribadi. Di tab Gambar, konfirmasi izin lalu pilih PNG, JPEG, atau WebP statis hingga 8 MiB dan 16 megapiksel.','Hide personal details. In Image, confirm you have permission and choose a static PNG, JPEG or WebP up to 8 MiB and 16 megapixels.')}</li>
+   <li>{t('Gunakan gambar yang boleh kamu pakai dan samarkan data pribadi. Di tab Gambar, pilih atau seret PNG, JPEG, atau WebP statis hingga 8 MiB dan 16 megapiksel.','Use an image you have permission to use and hide personal details. In the Image tab, choose or drop a static PNG, JPEG or WebP up to 8 MiB and 16 megapixels.')}</li>
    <li>{t('Tandai satu area, misalnya panel transparan di atas foto. Tekan Periksa area. Gambar tetap di perangkatmu.','Mark one area, such as a translucent panel over a photo. Select Inspect area. The image stays on your device.')}</li>
    <li>{t('Buka saran terdekat dan bandingkan dengan referensimu. Jika geraknya yang penting, gunakan Pilih ciri dan tentukan pemicunya.','Open the closest suggestion and compare it to your reference. If motion matters, use Choose a clue and select the relevant behavior.')}</li>
   </ol>
-  <p>{t('Satu gambar dan satu area bisa diperiksa gratis. Beberapa area dan analisis rekaman pendek tersedia dalam simulasi Pro.','Inspect one area of one image for free. Multiple areas and short recording analysis are part of the Pro simulation.')}</p>
+  <p>{t('Satu gambar dan satu area bisa diperiksa gratis. Jika Pro aktif, kamu bisa memeriksa beberapa area dan rekaman pendek.','Inspect one area of one image for free. With active Pro access, you can inspect multiple areas and short recordings.')}</p>
   <div class="group">
    <a class="action" href={u.gallery+'#identify'}><Icon name="image" size={17}/>{t('Coba Kenali pola','Try pattern matching')}</a>
    <a class="text-link" href={u.privacy+'#references'}>{t('Privasi gambar dan rekaman','Image and recording privacy')}</a>
@@ -100,6 +103,7 @@ const modes=[
  <section aria-labelledby="preview">
   <h2 id="preview" tabindex="-1">{headings.preview}</h2>
   <p>{t('Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan tanpa suara. Klik, ketuk, atau tekan Enter untuk membuka tab ','Hover over a card or focus it with Tab for a muted preview. Click, tap or press Enter to open the ')}<strong>{t('Contoh','Preview')}</strong>{t('. Ikuti petunjuk di bawah demo.',' tab. Follow the instructions below the demo.')}</p>
+  <p>{t('Contohnya, cari “A32” untuk membandingkan roda yang berputar dengan bagian kapal yang berputar berlawanan arah. Setiap demo punya tautan, kode, dan ZIP sendiri.','For example, search for “A32” to compare a spinning wheel with parts of a boat rotating in opposite directions. Each demo has its own link, code and ZIP.')}</p>
   <dl class="guide-rows">
    {modes.map(([label,id])=>{
     const d=example(id)
@@ -163,7 +167,7 @@ const modes=[
    <div><dt><Icon name="link" size={18}/>{t('Salin tautan','Copy link')}</dt><dd>{t('Bagikan contoh dengan bahasa, implementasi, dan tab yang sedang dibuka.','Share the example with your current language, implementation and tab.')}</dd></div>
    <div><dt><Icon name="pages" size={18}/>{t('Salin brief singkat','Copy short brief')}</dt><dd>{t('Di tab Penggunaan, salin nama, ciri, konteks, dan tautan satu pola untuk tim. Cukup butuh istilahnya? Pilih Salin nama.','In Usage, copy a pattern’s name, behavior, use case and link for your team. For just the term, choose Copy name.')}</dd></div>
   </dl>
-  <p>{t('Semua langkah di atas bisa dilakukan tanpa akun. Dalam simulasi Pro, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','All three actions work without an account. In the Pro simulation, a project board can hold up to 30 selections and instructions for your team.')}</p>
+  <p>{t('Semua langkah di atas bisa dilakukan tanpa akun. Jika Pro aktif, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','All three actions work without an account. With active Pro access, a project board can hold up to 30 selections and instructions for your team.')}</p>
   <div class="group"><a class="text-link" href={u.pro+'#sample'}>{t('Lihat contoh papan Pro','See a sample Pro board')}<Icon name="forward" size={16}/></a><a class="text-link" href={u.faq}>{t('Pertanyaan umum','FAQ')}</a></div>
  </section>
 </Reference>

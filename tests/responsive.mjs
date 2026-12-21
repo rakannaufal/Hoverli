@@ -29,6 +29,27 @@ const dims = [
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 async function scan(page, tag, axe = false) {
   await page.evaluate(() => document.fonts.ready)
+  if (tag.endsWith(':home')) {
+    // The rotating artwork can temporarily expand scrollWidth. Check its painted
+    // bounds and the fixed hit target, then measure control clipping at rest.
+    await page.locator('.hero .float:visible').evaluateAll(async (links) => {
+      const moving = links.filter((link) => link.scrollWidth > link.clientWidth)
+      await Promise.all(
+        moving.map(async (link) => {
+          const image = link.querySelector('img')
+          const drift = image.getAnimations().find((a) => a.animationName === 'drift')
+          if (!drift) return
+          const rect = image.getBoundingClientRect()
+          const before = link.getBoundingClientRect()
+          if (rect.left < 0 || rect.right > innerWidth || getComputedStyle(link).overflow !== 'visible')
+            throw Error('Clipped shortcut during drift')
+          await drift.finished
+          const after = link.getBoundingClientRect()
+          if (before.x !== after.x || before.y !== after.y) throw Error('Moving shortcut target')
+        }),
+      )
+    })
+  }
   const info = await page.evaluate(() => {
     const doc = document.documentElement,
       scope = document.querySelector('dialog[open]') || document
@@ -396,7 +417,12 @@ try {
       assert.equal(res.status(), path.endsWith('missing') ? 404 : 200)
       if (path.includes('/masuk') || path.includes('/register'))
         await p.waitForSelector('#access:visible,#access-error:visible')
-      if (path === '/id/faq') await p.locator('summary').filter({ hasText: 'mencari efek' }).click()
+      if (path === '/id/faq') {
+        const question = p.locator('summary').filter({ hasText: 'mencari efek' })
+        await question.click()
+        // The gallery link is partially clipped during the accordion's height transition.
+        await p.locator('.question[open]:not([data-folding])').filter({ has: question }).waitFor()
+      }
       await scan(p, prefix + path, audit)
       if (path.endsWith('/docs')) {
         await checkNavigation()

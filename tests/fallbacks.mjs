@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { context, launch } from './browser.mjs'
+import { centerResult, context, launch } from './browser.mjs'
 import { PAGE_SIZE, routes } from '../src/lib/shared.ts'
 const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
-const ordered = unpackIndex(JSON.parse(readFileSync('public' + config.indexFiles.en)), 'en').sort(
-  (a, b) => a.letter.localeCompare(b.letter),
+import { readIndex } from '../scripts/read-index.mjs'
+const ordered = unpackIndex(readIndex(config.indexFiles.en), 'en').sort((a, b) =>
+  a.letter.localeCompare(b.letter),
 )
 const morphPage = 1 + Math.floor(ordered.findIndex((row) => row.id === 'b01a') / PAGE_SIZE)
 const browser = await launch()
@@ -17,9 +18,9 @@ try {
   await p.waitForFunction(() => document.activeElement.id === 'search')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'search')
   await p.fill('#search', 'pinned section')
-  // Sticky Section Number also contains both keywords. Keep the exact matches
-  // first, then the rest of category A before the pinned timeline in T.
-  const pinned = ['a01a', 'a01b', 'a21a', 'a21b', 'a21c', 'a21d', 'a21e', 't01a']
+  // The seven pinned-window interactions have different scroll timelines.
+  const windows = Array.from({ length: 7 }, (_, index) => 'a' + (657 + index) + 'a')
+  const pinned = ['a01a', 'a01b', 'a21a', 'a603a', ...windows, 't01a']
   await p.waitForFunction((n) => document.querySelectorAll('a.result').length === n, pinned.length)
   assert.deepEqual(
     await p.locator('a.result').evaluateAll((rows) => rows.map((row) => row.dataset.id)),
@@ -110,7 +111,7 @@ try {
     resume()
   }
   await p.waitForFunction(() => document.querySelector('#pattern-name').textContent === 'SVG Path Morph')
-  assert.equal(await p.getAttribute('#viewer', 'aria-labelledby'), 'pattern-name')
+  assert.equal(await p.getAttribute('#viewer', 'aria-labelledby'), 'pattern-name scenario')
   await p.unroute(pendingDemo)
   await p.waitForSelector('#stage[data-state=ready]')
   // A failed language check can finish before the detail request. Keep its retry and focus.
@@ -314,7 +315,7 @@ try {
   )
   assert.equal(await m.locator('a.reading-card').count(), 0)
   const row = m.locator('a.result').nth(25)
-  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await centerResult(row)
   const offset = await m.evaluate(() => scrollY)
   const id = await row.getAttribute('data-id')
   await row.tap()

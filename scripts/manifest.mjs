@@ -8,14 +8,27 @@ import { transformSync } from 'esbuild'
 import { lessonRuntime } from './bundles.mjs'
 import assert from 'node:assert/strict'
 import { modes, playbackCue, playback } from '../examples/playback.mjs'
-import { baseStyle } from '../examples/helpers.mjs'
 import { engines as labels } from '../examples/engines.mjs'
 import { steps, inclusive } from '../examples/reading.mjs'
 import { application } from '../examples/contexts.mjs'
 import { siteName } from '../src/lib/brand.mjs'
+import { additions } from '../examples/expansion/index.mjs'
+import { colorStyles, paletteFor } from '../examples/colors.mjs'
+import { releaseTerms } from '../examples/v8/release.mjs'
+
+// Ship the same design tokens in the gallery and in every standalone lesson.
+const font = 'plus-jakarta-sans-latin.woff2'
+const typeface = readFileSync('public/fonts/' + font)
+const fontLicense = readFileSync('public/fonts/OFL.txt', 'utf8')
+const baseStyle =
+  readFileSync('src/styles/foundation.css', 'utf8').replace('/fonts/' + font, font) +
+  readFileSync('examples/theme.css', 'utf8').replace(/\/\* biome-ignore .*?\*\/\n/g, '')
 
 const catalogPath = 'examples/catalog.json'
-export const { items, categories } = JSON.parse(readFileSync(catalogPath, 'utf8'))
+export const { items: v7Terms, categories } = JSON.parse(readFileSync(catalogPath, 'utf8'))
+v7Terms.push(...additions)
+export const items = releaseTerms(v7Terms, categories)
+for (const row of categories) row.n = items.filter((item) => item.id[0] === row.code).length
 const terms = new Map(items.map((term) => [term.id, term]))
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages
 export const runtimeFiles = {
@@ -76,6 +89,8 @@ function autoAnimateScript() {
   return standaloneAnimate
 }
 function tidy(code, parser) {
+  // Keep shared templates hot without retaining thousands of one-off sources.
+  if (cache.size >= 512 && !cache.has(code)) cache.delete(cache.keys().next().value)
   if (!cache.has(code))
     cache.set(
       code,
@@ -128,6 +143,8 @@ function packages(name, engine) {
 }
 
 export function validate(examples) {
+  const sources = [new Map(), new Map()]
+  const titles = [new Map(), new Map()]
   assert.equal(new Set(examples.map((item) => item.id)).size, examples.length, 'Duplicate example ID')
   assert.equal(terms.size, items.length, 'Duplicate term')
   for (const item of examples) {
@@ -160,16 +177,34 @@ export function validate(examples) {
         )
       }
       if (data.variant) assert.notEqual(data.variant.engine, data.engine)
+      // Ignore accessibility labels, formatting and palette-only edits. The
+      // rendered interaction is checked separately against decoded video.
+      const key = sha(
+        [data.html.replace(/\saria-label="[^"]*"/g, ''), data.css, data.js]
+          .join('\n')
+          .replace(/#[0-9a-f]{6}\b/gi, '#color')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      )
+      const previous = sources[i].get(key)
+      assert.ok(!previous, 'Duplicate demo source: ' + previous + ' and ' + item.id)
+      sources[i].set(key, item.id)
+      const title = data.title.trim()
+      assert.ok(!titles[i].has(title), 'Ambiguous scenario title: ' + title)
+      titles[i].set(title, item.id)
     }
   }
   assert.equal(modes.size, examples.length, 'Every demo needs one playback mode')
 }
 
-export function localize(item, locale) {
+export function localize(item, locale, edition = 'published') {
   const t = (id, en) => (locale === 'id' ? id : en)
-  const term = terms.get(item.pattern),
-    data = item.render(t)
-  const previewMode = modes.get(item.id)
+  if (item.draftTerm && edition !== 'v8') throw Error('Study-only draft: ' + item.id)
+  const term = item.draftTerm ?? terms.get(item.pattern)
+  const colors =
+    edition !== 'classic' ? paletteFor(item, term.name, item.render((_, en) => en).title) : undefined
+  const data = item.render(t, colors)
+  const previewMode = item.draftTerm ? item.mode : modes.get(item.id)
   if (previewMode === 'auto') {
     if (!item.mode) data.instruction = playbackCue(item.id, t)
     data.access = t(
@@ -215,7 +250,13 @@ export function localize(item, locale) {
     ...(data.plugins || []),
     ...(data.variant?.plugins || []),
   ].join(' ')
-  return { summary, alternatives, aliases: data.aliases || '', tags, t }
+  if (colors) {
+    for (const example of alternatives) {
+      const css = example.css || ''
+      example.css = css + '\n' + colorStyles(item.id, colors, css, example.html)
+    }
+  }
+  return { summary, alternatives, aliases: data.aliases || '', tags, t, colors }
 }
 
 export async function buildPackage(summary, data, t, locale) {
@@ -235,13 +276,7 @@ export async function buildPackage(summary, data, t, locale) {
     assert.match(file, /^[a-z0-9-]+\.(webp|avif|svg)$/)
     assets[file] = readFileSync('examples/art/' + file)
   }
-  let typeface = ''
-  if (data.variableFont) {
-    assert.equal(summary.pattern, 'D03')
-    const filename = 'plus-jakarta-sans-latin.woff2'
-    assets[filename] = readFileSync('public/fonts/' + filename)
-    typeface = `@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;font-display:swap;src:url("${filename}") format("woff2")}\n`
-  }
+  assets[font] = typeface
   const scripts = module
     ? '<script defer src="vendor.js"></script>'
     : bundled
@@ -295,10 +330,10 @@ export async function buildPackage(summary, data, t, locale) {
     (module
       ? '\n' + spec + ' · ' + module.license + ' · https://www.npmjs.com/package/' + module.name
       : '') +
-    (data.variableFont ? '\nPlus Jakarta Sans · SIL Open Font License 1.1 · OFL.txt' : '')
+    '\nPlus Jakarta Sans · SIL Open Font License 1.1 · OFL.txt'
   const files = {
     'index.html': await tidy(html, 'html'),
-    'styles.css': await tidy(typeface + baseStyle + '\n' + (data.css || ''), 'css'),
+    'styles.css': await tidy(baseStyle + '\n' + (data.css || ''), 'css'),
   }
   if (data.js) {
     const auto = summary.previewMode === 'auto'
@@ -333,7 +368,7 @@ export async function buildPackage(summary, data, t, locale) {
         : 'LICENSE'
     files['LICENSE.txt'] += '\n' + readFileSync('node_modules/' + dependency + '/' + name, 'utf8')
   }
-  if (data.variableFont) files['OFL.txt'] = readFileSync('public/fonts/OFL.txt', 'utf8')
+  files['OFL.txt'] = fontLicense
   const dataFiles = Object.fromEntries(
     Object.entries(files).map(([file, content]) => [file, strToU8(content)]),
   )
@@ -341,7 +376,10 @@ export async function buildPackage(summary, data, t, locale) {
   const hashes = Object.fromEntries(Object.entries(contents).map(([file, bytes]) => [file, sha(bytes)]))
   const revision = sha(json(hashes)).slice(0, 12)
   const source = { id: summary.id, locale, engine, revision, files, hashes }
-  const archive = zipSync(contents, { level: 8, mtime: new Date('2024-01-01T12:00:00') })
+  const archive = zipSync(
+    { ...contents, [font]: [typeface, { level: 0 }] },
+    { level: 8, mtime: new Date('2024-01-01T12:00:00') },
+  )
   const meta = {
     engine,
     label: labels[engine],

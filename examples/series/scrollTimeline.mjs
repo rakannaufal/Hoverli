@@ -34,8 +34,8 @@ export function scroll(id, title, where, result, art, css, frames, component = '
         html: `<main><div role="img" aria-label="${pick(t, result)}" class="stage">${html}</div><small>${pick(t, title)}</small></main>`,
         css:
           palette +
-          `body{display:block;min-height:240svh}main{position:sticky;top:max(.5rem,50svh - 145px);margin:0 auto;gap:12px}
- .stage{height:clamp(176px,58vw,238px);background:var(--navy);color:white;padding:0}
+          `body{display:block;min-height:240svh}main{position:sticky;top:max(.5rem,50svh - var(--scene-height)/2 - 26px);margin:0 auto;gap:12px}
+ .stage{height:var(--scene-height);background:var(--navy);color:white;padding:0}
  .stage>img{position:absolute;inset:0;border-radius:0}
  .stage>svg{width:86%}
  main>small{font-weight:600}
@@ -60,7 +60,7 @@ export const scrollTimeline = [
     'Judul besar menyusut dan menyisakan ruang untuk artikel.|The large heading shrinks to make room for the article.',
     (t) =>
       `<header class="item">${t('Pesisir', 'Coast')}</header><section>${range(6, () => '<div class="stripe"></div>')}</section>`,
-    '.stage{display:block;background:white}header{height:55px;padding:12px 7%;background:var(--navy);font-weight:700}section{display:grid;gap:13px;padding:6%}section div:last-child{width:60%}',
+    '.stage{display:block;background:white;justify-items:stretch}header{width:100%;height:55px;padding:12px 7%;background:var(--navy);font-weight:700}section{width:100%;display:grid;gap:13px;padding:6%}section div:last-child{width:60%}',
     'from{height:60%;font-size:2.4rem;padding-top:1.6rem}to{height:55px;font-size:1.2rem}',
     'navigation',
   ),
@@ -120,15 +120,15 @@ export const scrollTimeline = [
     'Perubahan waktu|Time of day',
     'Warna langit bergeser dari siang ke malam.|The sky shifts from daylight to night.',
     '<div class="item">' + disc.replace('item ', '') + '</div>',
-    '.item{position:absolute;inset:0;background:#163667;display:grid;place-items:center}.disc{background:var(--butter);width:25%}.stage:after{content:"";position:absolute;inset:62% 0 0;background:var(--navy);clip-path:polygon(0 30%,35% 0,52% 50%,85% 5%,100% 20%,100% 100%,0 100%)}',
-    'from{background:#9cdcfc}55%{background:#f09b78}to{background:#163667}',
+    '.item{position:absolute;inset:0;background:#101214d9;display:grid;place-items:center}.disc{background:var(--butter);width:25%}.stage:after{content:"";position:absolute;inset:62% 0 0;background:var(--navy);clip-path:polygon(0 30%,35% 0,52% 50%,85% 5%,100% 20%,100% 100%,0 100%)}',
+    'from{background:#dbe4eb}55%{background:#10121477}to{background:#101214d9}',
   ),
   scroll(
     'a36',
     'Bukaan diagonal|Diagonal aperture',
     'Peralihan lanskap|Landscape transition',
     'Bidang miring bergeser hingga pantai terlihat utuh.|A sloping edge reveals the full shoreline.',
-    picture('ridge', 'back') + picture('shore'),
+    picture('ridge', 'back') + picture('coast'),
     '',
     'from{clip-path:polygon(0 0,12% 0,0 100%,0 100%)}to{clip-path:polygon(0 0,128% 0,100% 100%,0 100%)}',
   ),
@@ -146,7 +146,7 @@ export const scrollTimeline = [
     'Fokus garis pantai|Shoreline focus',
     'Sampul perjalanan|Travel cover',
     'Detail pantai berangsur tajam.|The shoreline comes into focus.',
-    picture('shore'),
+    picture('coast'),
     '.item{transform:scale(1.12)}',
     'from{filter:blur(10px)}to{filter:blur(0)}',
   ),
@@ -195,7 +195,7 @@ export const scrollTimeline = [
     'Arah berlawanan|Opposite directions',
     'Perbandingan dua tempat|Location comparison',
     'Dua foto bergerak berlawanan arah di dalam bingkai tetap.|Two images move in opposite directions within a fixed frame.',
-    picture('valley') + picture('shore'),
+    picture('valley') + picture('coast'),
     '.stage img{width:50%;height:154%;--start:0%;--end:-35%}.stage img+img{left:50%;--start:-35%;--end:0%}',
     'from{transform:translateY(var(--start))}to{transform:translateY(var(--end))}',
   ),
@@ -206,7 +206,7 @@ export const scrollTimeline = [
     'Punggung bukit terdekat bergerak lebih cepat daripada lereng jauh.|The nearest ridge moves faster than the distant peaks.',
     disc.replace('item ', '') + '<i class="item"></i><i class="item"></i><i class="item"></i>',
     circle +
-      '.stage{background:var(--sky)}i{position:absolute;inset:20% 0 -10%;background:var(--sea);clip-path:polygon(0 40%,38% 0,65% 48%,84% 30%,100% 33%,100% 100%,0 100%);--shift:12%}i+i{top:40%;background:#194b69;--shift:30%;scale:-1 1}i+i+i{top:61%;background:var(--navy);--shift:58%;scale:1}',
+      '.stage{background:var(--sky)}i{position:absolute;inset:20% 0 -10%;background:var(--sea);clip-path:polygon(0 40%,38% 0,65% 48%,84% 30%,100% 33%,100% 100%,0 100%);--shift:12%}i+i{top:40%;background:#10121480;--shift:30%;scale:-1 1}i+i+i{top:61%;background:var(--navy);--shift:58%;scale:1}',
     'from{transform:translateY(var(--shift))}to{transform:none}',
     'section',
   ),
@@ -225,7 +225,7 @@ export const scrollTimeline = [
     'Dari hulu ke laut|From source to sea',
     'Cerita aliran sungai|River narrative',
     'Peta perjalanan berganti dari gunung ke lembah lalu pantai.|A journey moves from the hills to the valley and finally to the shore.',
-    picture('ridge', 'back') + picture('valley') + picture('shore'),
+    picture('ridge', 'back') + picture('valley') + picture('coast'),
     '.item{opacity:1}.item:last-child{--track:last}@keyframes last{0%,65%{opacity:0}85%,100%{opacity:1}}',
     '0%,15%{opacity:0}40%,100%{opacity:1}',
     'section',
@@ -255,7 +255,7 @@ export const scrollTimeline = [
     'Sorot sampul tengah|Center cover',
     'Rak album|Album shelf',
     'Sampul tengah membesar hanya di bagian tengah guliran.|The middle cover grows only halfway through the scroll.',
-    '<section>' + picture('valley', 'side') + ridge + picture('shore', 'side') + '</section>',
+    '<section>' + picture('valley', 'side') + ridge + picture('coast', 'side') + '</section>',
     'section{width:90%;display:flex;gap:4%;justify-content:center}section img{width:29%!important;aspect-ratio:1;height:auto!important;object-fit:cover}.item{z-index:1}',
     '0%,100%{transform:scale(.85)}50%{transform:scale(1.38)}',
     'card',

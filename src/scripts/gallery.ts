@@ -1,3 +1,4 @@
+import { compareControl } from './compare-control'
 import {
   routes,
   other,
@@ -16,21 +17,10 @@ import {
   type Tab,
   type Implementation,
 } from '../lib/shared'
-import {
-  matches,
-  matchesReading,
-  facetCounts,
-  prepareReadings,
-  searchReadings,
-  prepare,
-  queryEngine,
-  search,
-  suggestion,
-  type Filters,
-  type Facet,
-} from '../lib/search'
-import { organize, sections, type Listing } from '../lib/gallery-list'
-import { unpackIndex } from '../lib/search-index.mjs'
+import type { Facet, Filters, prepare, prepareReadings } from '../lib/search'
+import { patternKey, organize, sections, type Listing } from '../lib/gallery-list'
+import { unpackIndex, loadIndex, loadVersion, hasRevisions } from '../lib/search-index.mjs'
+import { setPreviewImage } from './preview-image'
 import {
   all,
   el,
@@ -49,9 +39,9 @@ import { dispose, renderPreview, syncPreview } from './preview'
 import { cardPreview } from './card-preview'
 import { revealResults } from './interaction'
 import { source, cancelCode, hash } from './source'
-import { describedPatterns } from '../lib/cues'
 import { patternId, shortBrief } from '../lib/recognition'
 import { simpleText } from '../lib/shared'
+import finderCSS from '../styles/finder.css?url'
 
 const urls = routes(lang),
   alternate = routes(other(lang)),
@@ -59,7 +49,8 @@ const urls = routes(lang),
 const list = el('#results'),
   pages = el('#pages'),
   viewer = el<HTMLDialogElement>('#viewer')
-const stopClip = cardPreview(list)
+// Finder comparisons and gallery results share a single preview player.
+const stopClip = cardPreview(el('.list-area'))
 const panel = el('#detail'),
   switching = el('#switching'),
   pendingTitle = el('#pending-title'),
@@ -121,8 +112,12 @@ let filters: Filters = preset ? { letter: [preset] } : {}
 let page = firstPage
 let rows: Row[] = [],
   records: ReturnType<typeof prepare> = []
+let versionFiles: string[] = []
 let listing: Listing<Row | Reading> = { items: [], groups: [] }
 const loading: Partial<Record<Format, Promise<void>>> = {}
+// The initial page and individual examples work without the search dictionary.
+// Fetch the ranking code alongside the first index, sharing it across both formats.
+let lookup: typeof import('../lib/search')
 const counts: Record<string, number> = JSON.parse(dataAttr(box, 'counts'))
 const hasIndex = (kind: Format) => (kind === 'demo' ? records.length > 0 : guides.length > 0)
 let request: AbortController | undefined
@@ -132,6 +127,16 @@ let active = current.id
 let pendingEngine = ''
 let fromList = false
 let saved = getSaved()
+const bookmarksReady = saved.length
+  ? import('../lib/demo-ids')
+      .then(({ redirects }) => {
+        saved = getSaved(redirects)
+        if (isDetail()) marks()
+      })
+      .catch(() => {
+        // Keep stored IDs intact if the visitor opens a cached detail offline.
+      })
+  : undefined
 let version = dataAttr(box, 'version')
 const isDetail = () => box.classList.contains('is-detail')
 const index = (kind: Format = format) => {
@@ -149,8 +154,13 @@ const index = (kind: Format = format) => {
       if (!response.ok) throw Error()
       return response.json()
     }
-    loading[kind] = fetchIndex(kind === 'demo' ? 'index' : 'terms')
-      .then((fields) => {
+    loading[kind] = Promise.all([
+      import('../lib/search'),
+      kind === 'demo' ? loadIndex(dataAttr(box, 'index')) : fetchIndex('terms'),
+      bookmarksReady,
+    ])
+      .then(([module, fields]) => {
+        lookup = module
         const terms: TermEntry[] = kind === 'text' ? fields : fields?.facts
         if (
           !Array.isArray(terms) ||
@@ -165,7 +175,7 @@ const index = (kind: Format = format) => {
         )
           throw Error()
         if (kind === 'text') {
-          guides = prepareReadings(terms, (letter) => label('letter', letter))
+          guides = lookup.prepareReadings(terms, (letter) => label('letter', letter))
           return
         }
         const data: Row[] = unpackIndex(fields, lang)
@@ -175,17 +185,17 @@ const index = (kind: Format = format) => {
           !data.every(
             (r) =>
               safeID(r.id) &&
-              r.copy[lang].version &&
-              r.copy[lang].revisions.length === r.engines.length &&
-              r.copy[lang].revisions.every((revision: string) => /^[0-9a-f]{12}$/.test(revision)) &&
+              Array.isArray(fields.versions) &&
+              hasRevisions(r.copy[lang].revisions, r.engines.length) &&
               labels.has('component:' + r.component) &&
               labels.has('topic:' + r.topic),
           )
         )
           throw Error()
         rows = data
-        records = prepare(rows, terms)
-        quickGuides = prepareReadings(terms, (letter) => label('letter', letter))
+        versionFiles = fields.versions
+        records = lookup.prepare(rows, terms)
+        quickGuides = lookup.prepareReadings(terms, (letter) => label('letter', letter))
       })
       .catch((error) => {
         delete loading[kind]
@@ -231,13 +241,18 @@ function state() {
 }
 type SavedView = ReturnType<typeof state>
 let saveTimer = 0
+// Commit ordinary navigation synchronously so a reload opens the visible page.
+// Throttle only sustained bursts, leaving history capacity for opening details.
+const historyInterval = 420
+const historyBurst = 12
+let nextListWrite = 0
 function cancelSave() {
   window.clearTimeout(saveTimer)
   saveTimer = 0
 }
 function stash() {
   cancelSave()
-  history.replaceState(state(), '')
+  history.replaceState(state(), '', isDetail() ? undefined : listTarget())
 }
 // Keep filtering synchronously, but group edits that stay on the same URL.
 // WebKit limits history operations even when they only replace the current entry.
@@ -253,6 +268,7 @@ const href = (route = urls) =>
     ? route.term(readingDetail.id)
     : route.detail(current.id, tab, impl === current.implementations[0] ? '' : impl.engine)
 function pageURL(n: number, route = urls) {
+  if (viewingV8()) return route.list(n) + '#v8'
   const letter = filters.letter?.length === 1 && filters.letter[0]
   // Keep existing static URLs while numbering each format from one.
   if (format === 'text') {
@@ -260,6 +276,30 @@ function pageURL(n: number, route = urls) {
     n += Math.ceil(demos / PAGE_SIZE)
   }
   return letter ? route.category(letter, n) : route.list(n)
+}
+// Only the public collection gets a shareable URL. Keep arbitrary queries and
+// personal filters out of links and server logs.
+function viewingV8() {
+  return (
+    format === 'demo' &&
+    input.value.trim().toLowerCase() === 'v8' &&
+    !Object.values(filters).some((values) => values?.length)
+  )
+}
+function listTarget() {
+  if (viewingV8()) return pageURL(page)
+  if (
+    location.hash === '#saved' &&
+    filters.saved?.length &&
+    !input.value &&
+    page === 1 &&
+    Object.values(filters).filter((values) => values?.length).length === 1
+  )
+    return pageURL(1) + '#saved'
+  return (
+    pageURL(page) +
+    (filters.letter?.length !== 1 && page === 1 && location.hash === '#search' ? '#search' : '')
+  )
 }
 function listLinks(updateHistory = true) {
   const letter = filters.letter?.length === 1 ? filters.letter[0] : undefined
@@ -278,10 +318,19 @@ function listLinks(updateHistory = true) {
   const translated = pageURL(page, alternate)
   if (translation.getAttribute('href') !== translated) translation.href = translated
   if (!updateHistory) return
-  const target = pageURL(page) + (!letter && page === 1 && location.hash === '#search' ? '#search' : '')
+  const target = listTarget()
   if (location.pathname + location.search + location.hash === target) return saveSoon()
   cancelSave()
-  history.replaceState(state(), '', target)
+  // Burst pagination can exceed WebKit's history budget. Keep the latest view and
+  // always flush it before pushing a detail entry, even during fast filtering.
+  const commit = () => {
+    saveTimer = 0
+    nextListWrite = Math.max(nextListWrite, performance.now()) + historyInterval
+    history.replaceState(state(), '', target)
+  }
+  const remaining = nextListWrite - (historyBurst - 1) * historyInterval - performance.now()
+  if (remaining <= 0) commit()
+  else saveTimer = window.setTimeout(commit, remaining)
 }
 function link() {
   if (!isDetail()) {
@@ -366,16 +415,20 @@ function updateStep() {
   if (!active) return
   const visible = listing.items
   // Before the index is needed, the server-rendered page is the only list in memory.
+  const local = all('a.result', list).findIndex((r) => r.dataset.id === active)
   const pos = visible.length
     ? visible.findIndex((r) => r.id === active)
-    : (page - 1) * PAGE_SIZE + all('a.result', list).findIndex((r) => r.dataset.id === active)
+    : local < 0
+      ? -1
+      : (page - 1) * PAGE_SIZE + local
   const length = visible.length || Number(box.dataset.listSize)
   for (const btn of all<HTMLButtonElement>('[data-step]')) {
     const target = pos + Number(btn.dataset.step)
     btn.disabled = pos < 0 || target < 0 || target >= length
   }
   const back = el<HTMLAnchorElement>('#back')
-  back.href = fromList ? pageURL(page) : urls.category(active.charAt(0).toUpperCase())
+  const parent = safeID(active) ? patternKey(active) : active
+  back.href = fromList ? pageURL(page) : urls.category(parent.charAt(0).toUpperCase())
   back.title = fromList
     ? t('Tutup dan kembali ke hasil', 'Close and return to results')
     : t('Kembali ke kategori', 'Back to category')
@@ -417,6 +470,23 @@ function showMeaning(item: Reading | Detail) {
   el('#term-application').textContent = item.application
   el('#term-technique').textContent = item.technique
 }
+function recordUsage(event: string) {
+  if (
+    import.meta.env.PUBLIC_USAGE_METRICS !== '1' ||
+    navigator.doNotTrack === '1' ||
+    ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)
+  )
+    return
+  void fetch('/api/usage', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-guide': '1' },
+    body: JSON.stringify({ event }),
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    redirect: 'error',
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => {})
+}
 function show(detail: Detail, engine: string) {
   readingDetail = undefined
   viewer.classList.remove('reading')
@@ -428,7 +498,7 @@ function show(detail: Detail, engine: string) {
   impl = match || primary(current)
   panel.hidden = false
   switching.hidden = true
-  viewer.setAttribute('aria-labelledby', 'pattern-name')
+  viewer.setAttribute('aria-labelledby', 'pattern-name scenario')
   el('#pattern-name').textContent = current.name
   el('#scenario').textContent = current.title
   showMeaning(current)
@@ -465,8 +535,8 @@ type Options = {
 }
 async function select(id: string, revision: string, opts: Options = {}) {
   const guide = isTerm(id) ? availableGuides().find((g) => g.term.id === id)?.term : undefined
-  if (!guide && (!safeID(id) || !/^[0-9a-f]{12}$/.test(revision))) return
-  const row = listing.items.find((r) => r.id === id)
+  if (!guide && (!safeID(id) || (revision && !/^[0-9a-f]{12}$/.test(revision)))) return
+  const row = listing.items.find((r) => r.id === id) ?? rows.find((r) => r.id === id)
   const versions = row && 'engines' in row ? row.engines : undefined
   const engine = opts.engine ?? preferredEngine(versions) ?? ''
   const choice = engine === versions?.[0] ? '' : engine
@@ -477,7 +547,7 @@ async function select(id: string, revision: string, opts: Options = {}) {
     if (!document.activeElement?.closest('[data-candidate]')) anchor?.focus({ preventScroll: true })
     stopClip()
     cancelSave()
-    history.replaceState({ ...state(), focus: id }, '')
+    history.replaceState({ ...state(), focus: anchor?.dataset.id ?? id }, '', listTarget())
     fromList = true
     history.pushState(
       { ...state(), id, version: revision, detail: true, engine },
@@ -534,11 +604,19 @@ async function select(id: string, revision: string, opts: Options = {}) {
   if (opts.focus) focusDetail(pending)
   request = new AbortController()
   try {
+    if (!revision) {
+      const position = rows.findIndex((item) => item.id === id)
+      revision = await loadVersion(versionFiles, position, request.signal)
+      if (sequence !== generation) return
+      version = revision
+    }
     if (isDetail() && !opts.restoring && !opts.push)
       history.replaceState(state(), '', urls.detail(id, tab, choice))
     let detail = ready
     if (id !== ready.id || version !== box.dataset.version) {
-      const res = await fetch(`/library/${lang}/${id}/${version}.json`, { signal: request.signal })
+      const res = await fetch(`/library/${lang}/${id}/${version}.json`, {
+        signal: request.signal,
+      })
       if (!res.ok) throw Error()
       const text = await res.text()
       if ((await hash(text)).slice(0, 12) !== revision) throw Error()
@@ -553,6 +631,7 @@ async function select(id: string, revision: string, opts: Options = {}) {
       throw Error()
     const moveFocus = opts.focus && document.activeElement === pending
     show(detail, engine)
+    if (opts.push && !opts.restoring) recordUsage('demo:' + id)
     if (!opts.restoring) link()
     if (moveFocus) focusDetail()
     else if (!opts.restoring && isDetail()) {
@@ -574,69 +653,155 @@ function matchingEngines(row: Row) {
   return selected?.length ? row.engines.filter((engine) => selected.includes(engine)) : row.engines
 }
 const finder = el('#finder')
+const finderSlot = el('.finder-slot')
 const identify = el<HTMLButtonElement>('#identify')
 const suggested = el('#suggested')
 let discover: ReturnType<typeof import('./finder').startFinder> | undefined
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let fold: Animation | undefined
+let finderStyles: Promise<void> | undefined
+
+// Astro hoists static CSS imports from the lazy module into every gallery page.
+function loadFinderStyles() {
+  finderStyles ??= new Promise<void>((resolve, reject) => {
+    const link = node('link')
+    link.rel = 'stylesheet'
+    link.href = finderCSS
+    link.onload = () => resolve()
+    link.onerror = () => {
+      link.remove()
+      finderStyles = undefined
+      reject(new Error('Finder stylesheet unavailable'))
+    }
+    document.head.append(link)
+  })
+  return finderStyles
+}
+
+function settleFinder() {
+  fold?.cancel()
+  fold = undefined
+  delete finderSlot.dataset.folding
+  if (finder.inert) {
+    finder.hidden = true
+    finder.replaceChildren()
+  }
+}
+
+// Retarget from the painted height, including when loading finishes mid-transition.
+function resizeFinder(change: () => void, instant = false) {
+  const animate = !instant && !reduceMotion.matches && !document.hidden
+  const from = animate ? finderSlot.getBoundingClientRect().height : 0
+  const opacity = from ? getComputedStyle(finderSlot).opacity : '0'
+  fold?.cancel()
+  change()
+  const to = animate && !finder.inert ? finder.getBoundingClientRect().height : 0
+  if (Math.abs(to - from) < 1) return settleFinder()
+  finderSlot.dataset.folding = ''
+  const motion = finderSlot.animate(
+    [
+      { height: from + 'px', opacity },
+      { height: to + 'px', opacity: to ? 1 : 0 },
+    ],
+    {
+      duration: to ? 320 : 235,
+      easing: 'cubic-bezier(0.34, 0.06, 0.16, 1)',
+      fill: 'both',
+    },
+  )
+  fold = motion
+  motion.onfinish = () => {
+    if (fold === motion) settleFinder()
+  }
+}
+reduceMotion.addEventListener('change', () => {
+  settleFinder()
+  for (const marker of finder.querySelectorAll('.finder-marker'))
+    for (const animation of marker.getAnimations()) animation.cancel()
+})
+window.addEventListener('resize', settleFinder)
+
 function inspect(item: Row | Reading) {
   discover?.pause()
   void select(item.id, 'copy' in item ? item.copy[lang].version : '', {
     push: true,
     focus: true,
-    engine: 'copy' in item && finder.hidden ? preferredEngine(item.engines) : '',
+    engine: 'copy' in item && finder.inert ? preferredEngine(item.engines) : '',
   })
 }
 function setFinderOpen(open: boolean) {
-  finder.hidden = !open
+  finder.inert = !open
+  if (open) finder.hidden = false
+  identify.setAttribute('aria-checked', String(open))
   identify.setAttribute('aria-expanded', String(open))
 }
-function closeFinder(leaving = false) {
-  setFinderOpen(false)
-  discover?.close()
-  discover = undefined
-  finder.replaceChildren()
+function closeFinder(leaving = false, instant = leaving) {
+  stopClip()
+  if (!leaving && location.hash === '#identify')
+    history.replaceState(history.state, '', location.pathname + location.search)
+  resizeFinder(() => {
+    setFinderOpen(false)
+    discover?.close()
+    discover = undefined
+  }, instant)
   if (leaving) return
   identify.focus()
-  if (location.hash === '#identify')
-    history.replaceState(history.state, '', location.pathname + location.search)
   void suggestPatterns()
 }
 async function openFinder() {
   stopClip()
   suggested.hidden = true
-  setFinderOpen(true)
+  const direct = location.hash === '#identify'
   const request = node('p', t('Menyiapkan pembanding…', 'Preparing comparisons…'))
   request.tabIndex = -1
   request.role = 'status'
-  finder.setAttribute('aria-labelledby', 'identify')
-  finder.replaceChildren(request)
+  resizeFinder(() => {
+    setFinderOpen(true)
+    finder.setAttribute('aria-labelledby', 'identify')
+    finder.replaceChildren(request)
+  }, direct)
   try {
-    const [module] = await Promise.all([import('./finder'), index('demo')])
-    if (!request.isConnected) return
-    discover = module.startFinder(finder, records, quickGuides, inspect, closeFinder, async () => {
-      await index('text')
-      return guides
-    })
+    const [module] = await Promise.all([import('./finder'), index('demo'), loadFinderStyles()])
+    if (!request.isConnected || finder.inert) return
+    resizeFinder(() => {
+      discover = module.startFinder(
+        finder,
+        records,
+        quickGuides,
+        inspect,
+        closeFinder,
+        resizeFinder,
+        async () => {
+          await index('text')
+          return guides
+        },
+      )
+    }, direct)
     finder.setAttribute('aria-labelledby', 'finder-title')
-    el('#finder-title', finder).focus({ preventScroll: true })
-    finder.scrollIntoView({ block: 'start' })
+    const heading = el('#finder-title', finder)
+    heading.focus({ preventScroll: true })
+    // Keep the switch in view when possible. Direct links start at the comparison.
+    if (direct) finder.scrollIntoView({ block: 'start' })
+    else heading.scrollIntoView({ block: 'nearest' })
   } catch {
-    if (!request.isConnected) return
+    if (!request.isConnected || finder.inert) return
     request.textContent = t('Pembanding gagal dimuat.', 'Comparison unavailable.')
     const retry = node('button', t('Coba lagi', 'Try again'), 'text-link')
     retry.onclick = openFinder
-    finder.append(retry)
+    resizeFinder(() => finder.append(retry))
     retry.focus()
   }
 }
-identify.onclick = () => (finder.hidden ? openFinder() : closeFinder())
+identify.onclick = () => (finder.inert ? openFinder() : closeFinder())
 let suggestionTicket = 0
 async function suggestPatterns() {
   const ticket = ++suggestionTicket
   suggested.hidden = true
   const query = simpleText(input.value)
-  if (!finder.hidden || page > 1 || query.length < 3 || isTerm(query.toUpperCase()) || safeID(query))
+  if (!finder.inert || page > 1 || query.length < 3 || isTerm(query.toUpperCase()) || safeID(query))
     return
-  const ids = describedPatterns(query)
+  if (!lookup) return
+  const ids = lookup.describedPatterns(query)
   const first = listing.items[0]
   const restricted = !!typedEngine || Object.values(filters).some((values) => values?.length)
   const known = availableGuides()
@@ -648,12 +813,19 @@ async function suggestPatterns() {
   if (!ids.length) return
   try {
     const { compare, catalogOf } = await import('./compare')
-    if (ticket !== suggestionTicket || !finder.hidden) return
+    if (ticket !== suggestionTicket || !finder.inert) return
     const pool =
       restricted || format === 'text'
         ? listing.items
         : [...listing.items, ...rows, ...known.map(({ term }) => term)]
-    compare(suggested, catalogOf(pool), ids, inspect, (row) => preferredEngine(row.engines))
+    compare(
+      suggested,
+      catalogOf(pool),
+      ids,
+      inspect,
+      (row) => preferredEngine(row.engines),
+      first && patternId(first),
+    )
     if (!first && !suggested.hidden) {
       el('#empty').hidden = true
       el('#total').textContent = t('Lihat saran pola', 'See suggested patterns')
@@ -663,6 +835,7 @@ async function suggestPatterns() {
   }
 }
 function collectResults() {
+  const { queryEngine, searchReadings, search } = lookup
   typedEngine = queryEngine(input.value)
   const mode = sort.value
   const alphabetical = mode === 'az' || mode === 'za'
@@ -679,7 +852,7 @@ function collectResults() {
   listing = organize(
     found,
     (row) => {
-      if (alphabetical) return ''
+      if (alphabetical || (mode === 'rank' && viewingV8())) return ''
       if (mode === 'topic') return row.topic
       if (mode === 'component') return row.component
       if (mode === 'trigger') return row.trigger
@@ -720,6 +893,7 @@ function resultRow(r: Row | Reading) {
     const anchor = el('a', previous)
     if (isDetail() && r.id === active) anchor.setAttribute('aria-current', 'true')
     else anchor.removeAttribute('aria-current')
+    compareControl(previous, r.id, r.name)
     return previous
   }
   const a = template.cloneNode(true) as HTMLAnchorElement
@@ -727,18 +901,11 @@ function resultRow(r: Row | Reading) {
   a.href = resultHref(r.id, r.engines)
   a.dataset.id = r.id
   a.dataset.version = copy.version
-  a.dataset.pattern = r.id.slice(0, -1).toUpperCase()
+  a.dataset.pattern = patternKey(r.id).toUpperCase()
   const image = el<HTMLImageElement>('.card-media img', a)
   image.loading = 'lazy'
   el('.card-media', a).dataset.engine = preferred || r.engines[0]
-  image.src =
-    '/library/' +
-    lang +
-    '/' +
-    r.id +
-    '/' +
-    copy.revisions[preferred ? r.engines.indexOf(preferred) : 0] +
-    '/card.webp'
+  setPreviewImage(image, r, lang, preferred ? r.engines.indexOf(preferred) : 0)
   el('strong', a).textContent = r.name
   el('.result-scenario', a).textContent = copy.title
   el('.result-tech', a).textContent = '· ' + engineNames(technologies)
@@ -752,6 +919,7 @@ function resultRow(r: Row | Reading) {
   else a.removeAttribute('aria-current')
   const li = node('li')
   li.append(a)
+  compareControl(li, r.id, r.name, preferred || r.engines[0])
   recentCards.set(key, li)
   if (recentCards.size > 2 * PAGE_SIZE) {
     const oldest = recentCards.keys().next().value
@@ -760,6 +928,7 @@ function resultRow(r: Row | Reading) {
   return li
 }
 function results() {
+  const { search, searchReadings, suggestion } = lookup
   stopClip()
   const count = listing.items.length,
     total = Math.max(1, Math.ceil(count / PAGE_SIZE))
@@ -790,6 +959,31 @@ function results() {
     }),
   )
   el('#empty').hidden = count > 0
+  const related = lookup.referenceTarget(input.value)
+  const hasGuide =
+    format === 'demo' &&
+    related &&
+    isTerm(related) &&
+    !Object.values(filters).some((values) => values?.length)
+  if (!count) {
+    const noBookmarks = !!filters.saved?.length && saved.length === 0
+    el('#empty h3').textContent = noBookmarks
+      ? t('Belum ada contoh tersimpan', 'No bookmarks yet')
+      : hasGuide
+        ? t('Ada panduan di Kamus', 'There’s a glossary guide')
+        : t('Belum ada hasil', 'No results yet')
+    el('#empty p').textContent = noBookmarks
+      ? t(
+          'Buka contoh di galeri lalu pilih ikon penanda untuk menyimpannya di perangkat ini.',
+          'Open an example and select the bookmark icon to save it on this device.',
+        )
+      : hasGuide
+        ? t(
+            'Baca cara kerjanya dan kapan pola ini cocok digunakan.',
+            'Read how the pattern works and when to use it.',
+          )
+        : t('Coba istilah lain atau hapus satu filter.', 'Try another term or remove a filter.')
+  }
   const suggest = el('#suggestion')
   const other = el<HTMLButtonElement>('#other-format')
   const query = input.value.trim()
@@ -803,23 +997,26 @@ function results() {
   const pendingSearch = !count && !!query && !hasIndex(alternateFormat)
   other.hidden = !otherCount && !pendingSearch
   if (pendingSearch || otherCount) {
-    other.textContent = pendingSearch
-      ? format === 'demo'
-        ? t('Cari di Kamus', 'Search glossary')
-        : t('Cari di Galeri', 'Search gallery')
-      : (format === 'demo'
-          ? t('Lihat di Kamus', 'View in Glossary')
-          : t('Lihat di Galeri', 'View in Gallery')) +
-        ' (' +
-        otherCount +
-        ')'
+    other.textContent = hasGuide
+      ? t('Lihat di Kamus', 'View in Glossary')
+      : pendingSearch
+        ? format === 'demo'
+          ? t('Cari di Kamus', 'Search glossary')
+          : t('Cari di Galeri', 'Search gallery')
+        : (format === 'demo'
+            ? t('Lihat di Kamus', 'View in Glossary')
+            : t('Lihat di Galeri', 'View in Gallery')) +
+          ' (' +
+          otherCount +
+          ')'
     other.onclick = () => {
       const target = format === 'demo' ? 'text' : 'demo'
       el('[data-format=' + target + ']').focus()
       switchFormat(target)
     }
   }
-  const word = count === 0 && !otherCount && format === 'demo' ? suggestion(records, input.value) : ''
+  const word =
+    count === 0 && !otherCount && !hasGuide && format === 'demo' ? suggestion(records, input.value) : ''
   suggest.hidden = !word
   if (word) {
     suggest.textContent = t('Maksudmu ', 'Did you mean ') + word + '?'
@@ -829,7 +1026,14 @@ function results() {
       void find()
     }
   }
-  el('#total').textContent = count + ' ' + t('hasil', count === 1 ? 'result' : 'results')
+  const head = listing.items[0]
+  const comparison = head && head.id === related && simpleText(head.name) !== simpleText(query)
+  el('#total').textContent =
+    count +
+    ' ' +
+    (comparison
+      ? t('hasil terkait', count === 1 ? 'related result' : 'related results')
+      : t('hasil', count === 1 ? 'result' : 'results'))
   pages.hidden = total <= 1
   el('#skip-list').hidden = pages.hidden
   for (const step of all<HTMLAnchorElement>('a[rel]', pages)) {
@@ -927,11 +1131,15 @@ async function find(action: 'change' | 'typing' | 'restore' = 'change') {
   cancelSave()
   // Read the sticky search position before replacing up to 40 cards. Measuring
   // the gallery afterwards would synchronously lay out every new result.
-  if (action === 'typing' && finder.hidden && box.getBoundingClientRect().top < 0)
+  if (action === 'typing' && finder.inert && box.getBoundingClientRect().top < 0)
     box.scrollIntoView({ block: 'start' })
   if (!queryStatus.hidden) queryStatus.hidden = true
   if (action !== 'restore') page = 1
   collectResults()
+  if (action === 'typing' && input.value.trim())
+    window.setTimeout(() => {
+      if (searchID === ticket) recordUsage(listing.items.length ? 'search_found' : 'search_empty')
+    }, 1000)
   paintPicks()
   const comparisons = results()
   if (action === 'change') revealResults(list)
@@ -949,14 +1157,16 @@ function readPicks() {
   return draft
 }
 function countPicks() {
+  const { queryEngine, search, searchReadings, matches, matchesReading, facetCounts } = lookup
   const picks = readPicks()
+  const bookmarks = new Set(saved)
   const options = format === 'text' ? [] : search(records, input.value, {}, saved)
   const readings = format === 'demo' ? [] : searchReadings(guides, input.value, {})
   const engine = queryEngine(input.value)
   const countMatches = (candidate: Filters) =>
     engine && candidate.engines?.length && !candidate.engines.includes(engine)
       ? 0
-      : options.filter((r) => matches(r, candidate, saved)).length +
+      : options.filter((r) => matches(r, candidate, bookmarks)).length +
         readings.filter((r) => matchesReading(r, candidate)).length
   const counts = new Map<Facet, Map<string, number>>()
   for (const check of pickers) {
@@ -964,7 +1174,7 @@ function countPicks() {
     const key = check.name as Facet
     let totals = counts.get(key)
     if (!totals && format === 'demo') {
-      totals = facetCounts(options, picks, saved, key, engine)
+      totals = facetCounts(options, picks, bookmarks, key, engine)
       counts.set(key, totals)
     }
     const count = totals
@@ -983,7 +1193,10 @@ async function openFilters(opener = filterButton) {
     const intent = new AbortController()
     const cancel = () => intent.abort()
     for (const event of ['click', 'input', 'keydown', 'focusin', 'popstate'])
-      window.addEventListener(event, cancel, { capture: true, signal: intent.signal })
+      window.addEventListener(event, cancel, {
+        capture: true,
+        signal: intent.signal,
+      })
     try {
       await index()
       if (intent.signal.aborted) return
@@ -1051,6 +1264,50 @@ input.addEventListener('input', (e) => {
   if (!(e as InputEvent).isComposing) void find('typing')
 })
 input.addEventListener('compositionend', () => find('typing'))
+for (const card of all('a.result[data-version]', list)) {
+  if (card.parentElement)
+    compareControl(
+      card.parentElement,
+      dataAttr(card, 'id'),
+      el('strong', card).textContent || '',
+      el('.card-media', card).dataset.engine,
+    )
+}
+let comparison: Promise<(control: HTMLElement) => void> | undefined
+el('.list-area').addEventListener('click', async (event) => {
+  const control = (event.target as Element).closest<HTMLElement>('[data-compare]')
+  if (!control) return
+  try {
+    comparison ??= import('./demo-comparison').then(({ setup }) =>
+      setup({
+        load: async () => {
+          await index('demo')
+          return rows
+        },
+        inspect: (row, engine) => {
+          void select(row.id, row.copy[lang].version, {
+            push: true,
+            focus: true,
+            engine,
+          })
+        },
+        pause: () => {
+          stopClip()
+          discover?.pause()
+        },
+        label,
+      }),
+    )
+    const toggle = await comparison
+    toggle(control)
+  } catch {
+    comparison = undefined
+    el('#announcement').textContent = t(
+      'Perbandingan gagal dimuat. Coba lagi.',
+      'Comparison unavailable. Please retry.',
+    )
+  }
+})
 list.onclick = async (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>('[data-id]')
   if (!a || !plainClick(e)) return
@@ -1099,7 +1356,12 @@ for (const btn of tabs) {
   btn.onkeydown = (e) => {
     const i = tabs.indexOf(btn)
     const target = (
-      { ArrowLeft: (i + 2) % 3, ArrowRight: (i + 1) % 3, Home: 0, End: 2 } as Record<string, number>
+      {
+        ArrowLeft: (i + 2) % 3,
+        ArrowRight: (i + 1) % 3,
+        Home: 0,
+        End: 2,
+      } as Record<string, number>
     )[e.key]
     if (target != null) {
       e.preventDefault()
@@ -1120,7 +1382,8 @@ selector.onchange = () => {
   marks()
   link()
 }
-bookmark.onclick = () => {
+bookmark.onclick = async () => {
+  await bookmarksReady
   const next = saved.includes(current.id)
     ? saved.filter((id) => id !== current.id)
     : [current.id, ...saved]
@@ -1275,7 +1538,7 @@ for (const btn of all<HTMLAnchorElement>('.mast [data-gallery]'))
   btn.onclick = (e) => {
     if (!plainClick(e) || preset || format === 'text' || (firstPage > 1 && !isDetail())) return
     e.preventDefault()
-    if (!finder.hidden) closeFinder()
+    if (!finder.inert) closeFinder(false, true)
     openList(true)
   }
 document.addEventListener('keydown', (e) => {
@@ -1315,7 +1578,9 @@ for (const btn of all<HTMLButtonElement>('[data-step]')) {
     if (!next) return
     page = Math.floor(pos / PAGE_SIZE) + 1
     results()
-    await select(next.id, 'copy' in next ? next.copy[lang].version : '', { focus: true })
+    await select(next.id, 'copy' in next ? next.copy[lang].version : '', {
+      focus: true,
+    })
   }
 }
 el('#back').onclick = (e) => {
@@ -1355,7 +1620,11 @@ async function restore(s: SavedView) {
     const row = rows.find((r) => r.id === s.id)
     const revision =
       row?.copy[lang].version ?? (s.id === ready.id ? dataAttr(box, 'version') : s.version)
-    await select(s.id, revision, { engine: s.engine, restoring: true, focus: true })
+    await select(s.id, revision, {
+      engine: s.engine,
+      restoring: true,
+      focus: true,
+    })
     if (!isDetail() || active !== s.id) return
   } else if (s.focus && (safeID(s.focus) || isTerm(s.focus))) {
     const card = list.querySelector<HTMLElement>(`[data-id="${s.focus}"]`)
@@ -1369,10 +1638,22 @@ async function restore(s: SavedView) {
   window.scrollTo(0, s.scroll)
   link()
 }
+function openV8(initial = false) {
+  if (isDetail()) clearDetail()
+  input.value = 'V8'
+  format = 'demo'
+  sort.value = 'rank'
+  filters = {}
+  // A direct collection link already opens at the list. Preserve normal page focus.
+  if (!initial) openList()
+  if (initial) page = firstPage
+  void find(initial ? 'restore' : 'change')
+}
 addEventListener('popstate', (e) => {
   cancelSave()
   const term = location.hash.slice(1).toUpperCase()
   if (e.state?.guides) void restore(e.state)
+  else if (term === 'V8') openV8()
   else if (isTerm(term)) {
     if (isDetail()) clearDetail()
     void openTerm(term)
@@ -1437,10 +1718,13 @@ async function openTerm(id: string) {
   input.value = id
   await find()
   if (searchID !== ticket + 1) return
-  const item = listing.items.find((item) => item.id === id || item.id.slice(0, -1).toUpperCase() === id)
+  const item = listing.items.find((item) => item.id === id || patternKey(item.id).toUpperCase() === id)
   if (!item) return
   if ('copy' in item) tab = 'usage'
-  await select(item.id, 'copy' in item ? item.copy[lang].version : '', { push: true, focus: true })
+  await select(item.id, 'copy' in item ? item.copy[lang].version : '', {
+    push: true,
+    focus: true,
+  })
 }
 history.scrollRestoration = 'manual'
 if (
@@ -1458,8 +1742,15 @@ else {
     link()
   }
   if (location.hash === '#search') openList(true)
+  if (location.hash === '#saved' && !isDetail()) {
+    format = 'demo'
+    filters = { saved: ['yes'] }
+    openList()
+    void find()
+  }
   if (location.hash === '#identify' && !isDetail()) void openFinder()
   if (location.hash === '#galeri' || location.hash === '#gallery') openList()
   const term = location.hash.slice(1).toUpperCase()
+  if (!isDetail() && term === 'V8') openV8(true)
   if (!isDetail() && isTerm(term)) void openTerm(term)
 }

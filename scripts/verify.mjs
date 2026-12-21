@@ -1,3 +1,4 @@
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -9,6 +10,7 @@ import { routes, PAGE_SIZE, zipFor, imageFor } from '../src/lib/shared.ts'
 
 import { expected } from '../tests/catalog-release.mjs'
 import { unpackIndex } from '../src/lib/search-index.mjs'
+import { readIndex, searchBudget } from './read-index.mjs'
 import { noticeDocument, termsFor } from './credits.mjs'
 import { runtimeFiles } from './manifest.mjs'
 import { marks as technologyMarks } from '../src/lib/technology-marks.ts'
@@ -27,7 +29,7 @@ const indexable =
   process.env.PUBLIC_INDEXABLE === '1' &&
   site.protocol === 'https:' &&
   !['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)
-const { termFiles, indexFiles, total, readings } = json('.generated/config.json')
+const { termFiles, indexFiles, total, readings, retired } = json('.generated/config.json')
 const entries = json('.generated/examples.json')
 const noticeURL = '/guide/third-party-notices.txt'
 const notices = read(out + noticeURL)
@@ -82,14 +84,21 @@ for (const [engine, path] of Object.entries(runtimeFiles)) {
 }
 const locales = ['id', 'en']
 const indexes = Object.fromEntries(
-  locales.map((lang) => [lang, unpackIndex(json(out + indexFiles[lang]), lang)]),
+  locales.map((lang) => [lang, unpackIndex(readIndex(indexFiles[lang], out), lang)]),
 )
 const data = indexes.id
-const byCategory = data.toSorted((a, b) => a.letter.localeCompare(b.letter))
+const byCategory = [...data].sort((a, b) => a.letter.localeCompare(b.letter))
 const positions = new Map(byCategory.map((row, index) => [row.id, index]))
+const inventory = Object.values(expected).flat()
+assert.equal(new Set(inventory).size, inventory.length)
+assert.deepEqual([...positions.keys(), ...Object.keys(retired)].sort(), inventory.sort())
+for (const [id, target] of Object.entries(retired)) {
+  assert.ok(!positions.has(id) && positions.has(target), id)
+  assert.equal(patternKey(id), patternKey(target), id)
+}
 const record = {
   examples: data.length,
-  patterns: new Set(data.map((row) => row.id.slice(0, -1))).size,
+  patterns: new Set(data.map((row) => patternKey(row.id))).size,
   categories: new Set(data.map((row) => row.letter)).size,
   terms: total,
   implementations: {},
@@ -118,24 +127,40 @@ const assets = new Set([
   '/brand/hoverli-social.png',
   '/chevron-down.svg',
   '/no-script.css',
+  '/access-navigation.css',
   '/technology-marks.txt',
   '/robots.txt',
   '/sitemap.xml',
   '/art/controls.webp',
   '/art/controls.webp.json',
+  '/art/google-g.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
+  '/fonts/hoverli-lipat.woff2',
   '/fonts/OFL.txt',
 ])
-const valley = read(out + html(routes('id').about)).match(/src="(\/_astro\/valley\.[\w-]+\.webp)"/)?.[1]
-assert.ok(valley, 'Expected the Pinned Section illustration on About')
-assert.deepEqual(bytes(out + valley), bytes('examples/art/valley.webp'))
-assets.add(valley)
+for (const lang of ['id', 'en']) {
+  const about = read(out + html(routes(lang).about))
+  for (const name of ['valley', 'ridge']) {
+    const path = about.match(new RegExp(`src="(/_astro/${name}\\.[\\w-]+\\.webp)"`))?.[1]
+    assert.ok(path, 'Missing About illustration: ' + name)
+    assert.deepEqual(bytes(out + path), bytes('examples/art/' + name + '.webp'))
+    assets.add(path)
+  }
+}
 const asset = out + '/art/controls.webp'
+assert.equal(
+  sha(bytes(out + '/art/google-g.png')),
+  'd1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a',
+  'Expected the Google Identity G icon',
+)
 const sprite = await sharp(asset).metadata()
 assert.equal(sprite.width, 6 * sprite.height)
 assert.ok(sprite.hasAlpha && sprite.width === 1248)
 assert.ok(bytes(asset).length <= 36 * 1024)
 assert.match(json(asset + '.json').prompt, /scripts\/art\/controls\.py/)
+const uiFont = bytes(out + '/fonts/hoverli-lipat.woff2')
+assert.ok(uiFont.length <= 28 * 1024)
+assert.equal(sha(uiFont), '72b8d12ffd55d8a7a988dff6d15bde2badecc3ac5a1f221166407c91bf310f12')
 assert.equal(
   sha(bytes(out + '/fonts/plus-jakarta-sans-latin.woff2')),
   '153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79',
@@ -152,9 +177,12 @@ const headers = new Map(
 )
 const titles = new Set()
 const supportRoutes = new Set()
+const accessRoutes = new Set()
+const accountRoutes = new Set()
+const googleRoutes = new Set()
 const allFiles = new Set()
 const secretPattern =
-  /-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|rk_live_|xox[baprs]-|AKIA[A-Z0-9]{8})[a-zA-Z0-9_-]{12,}|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/
+  /-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|rk_live_|xox[baprs]-|AKIA[A-Z0-9]{8}|GOCSPX-|sb_secret_|AGE-SECRET-KEY-1)[a-zA-Z0-9_-]{12,}|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/
 const listFiles = (dir) =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => !entry.isDirectory())
@@ -176,6 +204,9 @@ for (const lang of locales) {
   const u = routes(lang)
   assert.ok(read(out + html(u.license)).includes('href="' + noticeURL + '"'))
   for (const path of [u.faq, u.contact, u.privacy, u.terms, u.license, u.help]) supportRoutes.add(path)
+  for (const path of [u.login, u.register, u.verify]) accessRoutes.add(path)
+  accountRoutes.add(u.account)
+  for (const path of [u.login, u.register, u.account]) googleRoutes.add(path)
   const indexFile = indexFiles[lang]
   assert.ok(indexFile.includes(revision(bytes(out + indexFile))))
   const localized = indexes[lang]
@@ -207,15 +238,18 @@ for (const lang of locales) {
   )
   assert.ok(termFiles[lang].includes(revision(bytes(out + termFiles[lang]))))
   assert.deepEqual(
-    json(out + indexFile).facts,
-    terms.filter(([id]) => patterns.has(id) || ['G36', 'N51', 'A24'].includes(id)),
+    readIndex(indexFile, out).facts.sort(),
+    terms.filter(([id]) => patterns.has(id) || ['G36', 'N51', 'A24'].includes(id)).sort(),
   )
-  for (const path of [indexFile, termFiles[lang]]) {
+  const index = json(out + indexFile)
+  searchBudget(bytes(out + indexFile), (path) => bytes(out + path))
+  for (const path of [indexFile, termFiles[lang], ...index.parts, ...index.versions, ...index.media]) {
+    assert.ok(path.includes(revision(bytes(out + path))))
     assert.ok(gzipSync(bytes(out + path), { level: 9 }).length <= 160 * 1024, path)
   }
   for (const letter of new Set(data.map((row) => row.letter))) {
     const count =
-      Math.ceil(data.filter((row) => row.letter === letter).length / PAGE_SIZE) +
+      Math.ceil(byCategory.filter((row) => row.letter === letter).length / PAGE_SIZE) +
       Math.ceil(textOnly.filter(([id]) => id[0] === letter).length / PAGE_SIZE)
     for (let page = 2; page <= count; page++) approved.push(u.category(letter, page))
   }
@@ -234,13 +268,22 @@ for (const lang of locales) {
     ...[...new Set(data.map((row) => row.letter))].map((letter) => u.category(letter)),
     ...data.map((row) => u.detail(row.id)),
   )
-  for (const path of [u.account, u.login, u.register, u.verify, u.checkout, u.status]) {
+  for (const path of [
+    u.account,
+    u.login,
+    u.register,
+    u.verify,
+    u.checkout,
+    u.status,
+    u.admin,
+    u.staffLogin,
+  ]) {
     approved.push(path)
     privateRoutes.add(path)
   }
   for (
     let page = 2;
-    page <= Math.ceil(data.length / PAGE_SIZE) + Math.ceil(readings / PAGE_SIZE);
+    page <= Math.ceil(byCategory.length / PAGE_SIZE) + Math.ceil(readings / PAGE_SIZE);
     page++
   )
     approved.push(u.list(page))
@@ -259,7 +302,11 @@ for (const lang of locales) {
       .filter((e) => e.detail.previewMode === mode)
       .map((e) => e.detail.id)
       .sort()
-    assert.deepEqual(actual, ids, lang + ' ' + mode + ' playback inventory')
+    assert.deepEqual(
+      actual,
+      ids.filter((id) => !Object.hasOwn(retired, id)),
+      lang + ' ' + mode + ' playback inventory',
+    )
   }
   assert.equal(
     Object.values(modes).reduce((sum, count) => sum + count, 0),
@@ -267,7 +314,7 @@ for (const lang of locales) {
   )
   record.playback = modes
 }
-assert.equal(privateRoutes.size, 12)
+assert.equal(privateRoutes.size, 16)
 assert.equal(new Set(entries.map((e) => e.id)).size, entries.length)
 assert.equal(new Set(required).size, required.length)
 assert.deepEqual([...map].sort(), [...required].sort(), 'Sitemap must match the bilingual catalog')
@@ -288,20 +335,31 @@ for (const file of listFiles(out)) {
     const body = read(file)
     scan(file, body)
     assert.ok(
-      !/\/Users\/|\.local\/sandbox\.json|cluster-key|\/outputs\/|\/references\/|\.env\.local|guide_init|guide_test|GUIDE_SANDBOX|XENDIT_SECRET_KEY|BETTER_AUTH_SECRET/.test(
+      !/\/Users\/|\.local\/sandbox\.json|cluster-key|\/outputs\/|\/references\/|\.env\.local|guide_init|guide_test|GUIDE_SANDBOX|XENDIT_SECRET_KEY|DOKU_SECRET_KEY|GOOGLE_CLIENT_SECRET|RESEND_API_KEY|GUIDE_PUBLIC_DATABASE_URL|BETTER_AUTH_SECRET/.test(
         body,
       ),
       'Review private content in ' + file,
     )
   }
 }
-for (const dir of ['scripts', 'src', 'examples', 'tests', 'dist/server', '.preview']) {
+for (const dir of [
+  'scripts',
+  'src',
+  'examples',
+  'tests',
+  'dist/server',
+  '.preview',
+  'deploy',
+  '.github/workflows',
+]) {
   for (const file of listFiles(dir))
-    if (/\.(?:ts|mjs|js|astro|html|sql|py|css)$/.test(file)) scan(file, read(file))
+    if (/\.(?:ts|mjs|js|astro|html|sql|py|css|ya?ml|sh|example|service|timer|conf)$/.test(file))
+      scan(file, read(file))
 }
 for (const asset of assets) assert.ok(allFiles.has(asset), asset)
 for (const path of approved) {
   const body = read(out + html(path))
+  assert.ok(gzipSync(body, { level: 9 }).length <= 40 * 1024, 'HTML exceeds 40 KiB: ' + path)
   record.html++
   assert.equal((body.match(/<header class="mast">/g) || []).length, 1, path)
   assert.equal((body.match(/src="\/brand\/hoverli\.svg" alt="Hoverli"/g) || []).length, 2, path)
@@ -319,7 +377,20 @@ for (const path of approved) {
   assert.doesNotMatch(body, /href="\/(?:id\/kamus|en\/glossary|(?:id|en)\/api\b)/)
   const home = path === '/' || path === '/id' || path === '/en'
   const support = supportRoutes.has(path)
-  assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, home ? 6 : support ? 4 : 0, path)
+  const register = path === routes('id').register || path === routes('en').register
+  assert.equal(
+    body.includes('href="/access-navigation.css"'),
+    accessRoutes.has(path) && googleRoutes.has(path),
+    path,
+  )
+  const sprites =
+    home || register ? 6 : support ? 4 : accessRoutes.has(path) ? 3 : accountRoutes.has(path) ? 1 : 0
+  assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, sprites, path)
+  assert.equal(
+    (body.match(/src="\/art\/google-g\.png"/g) || []).length,
+    googleRoutes.has(path) ? 1 : 0,
+    path,
+  )
   if (support) {
     const art = body.match(/<div class="support-art" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1]
     assert.ok(art, path)
@@ -327,12 +398,13 @@ for (const path of approved) {
     assert.doesNotMatch(art, /<(a|button)\b/)
   }
   assert.doesNotMatch(body, /\b2[.,]?000\s+(?:istilah|(?:design and animation )?terms)\b/i, path)
-  assert.equal((body.match(/href="\/fonts\/plus-jakarta-sans-latin\.woff2"/g) || []).length, 1, path)
+  assert.equal((body.match(/href="\/fonts\/hoverli-lipat\.woff2"/g) || []).length, 1, path)
+  assert.doesNotMatch(body, /href="\/fonts\/plus-jakarta-sans-latin\.woff2"/, path)
   if (home) {
     assert.match(body, /class="weave"/)
     assert.equal((body.match(/class="float"/g) || []).length, 6)
     assert.ok(
-      body.includes('href="/fonts/plus-jakarta-sans-latin.woff2"') && body.includes('position: sticky'),
+      body.includes('href="/fonts/hoverli-lipat.woff2"') && body.includes('position: sticky'),
     )
   }
   const primary = path === '/' ? '/id' : path
@@ -359,7 +431,8 @@ for (const path of approved) {
     assert.ok(title, path)
     if (path !== '/') {
       assert.ok(!titles.has(title), 'Duplicate title for ' + path)
-      titles.add(title)
+      // A V8 substring can retain the entire HTML page for the lifetime of the set.
+      titles.add(Buffer.from(title).toString())
     }
     const ld = JSON.parse(
       body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || 'null',
@@ -418,6 +491,8 @@ for (const { version, detail, exampleId } of entries) {
     ),
   )
   const position = positions.get(id)
+  assert.ok(!Object.hasOwn(detail, 'scenarios'))
+  assert.doesNotMatch(body, /scenario-choice|scenario-picker|scenario-count/)
   assert.ok(position >= 0)
   const start = Math.floor(position / PAGE_SIZE) * PAGE_SIZE
   assert.deepEqual(
@@ -475,12 +550,25 @@ for (const { version, detail, exampleId } of entries) {
       )
     }
     assert.deepEqual(Object.keys(files).sort(), Object.keys(source.hashes).sort())
-    if (detail.pattern === 'D03') {
-      for (const file of ['plus-jakarta-sans-latin.woff2', 'OFL.txt'])
-        assert.equal(sha(files[file]), sha(bytes(out + '/fonts/' + file)))
-    }
+    for (const file of ['plus-jakarta-sans-latin.woff2', 'OFL.txt'])
+      assert.equal(sha(files[file]), sha(bytes(out + '/fonts/' + file)), folder)
+    assert.ok(license.includes('SIL Open Font License 1.1'), folder)
+    const styles = source.files['styles.css']
+    assert.ok(styles.includes('url("plus-jakarta-sans-latin.woff2")'), folder)
+    assert.ok(styles.includes('background: var(--canvas);'), folder)
+    assert.doesNotMatch(styles, /\bGeorgia\b|\bTimes New Roman\b/i, folder)
+    assert.equal(
+      sha(bytes('.preview/' + [locale, id, impl.revision, 'styles.css'].join('/'))),
+      source.hashes['styles.css'],
+      folder,
+    )
+    assert.match(
+      source.files['styles.css'],
+      /@font-face\s*\{\s*font-family: "Plus Jakarta Sans"/,
+      folder,
+    )
     for (const [file, contents] of Object.entries(files)) {
-      if (file === 'plus-jakarta-sans-latin.woff2') assert.equal(detail.pattern, 'D03')
+      if (file === 'plus-jakarta-sans-latin.woff2') assert.ok(impl.assets.includes(file))
       else assert.match(file, /^[a-z0-9_-]+\.[a-z]+$/i)
       assert.equal(sha(contents), source.hashes[file])
       if (!impl.assets.includes(file)) {

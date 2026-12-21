@@ -1,7 +1,8 @@
+import { patternKey } from './pattern-key.mjs'
 import { choose, routes, type Detail, type Locale, type Reading, type Row } from './shared'
 
 export const patternId = (item: Row | Reading) =>
-  'copy' in item ? item.id.slice(0, -1).toUpperCase() : item.id
+  'copy' in item ? patternKey(item.id).toUpperCase() : item.id
 
 // Observations distinguish similar patterns. Technique names describe possible implementations.
 export function comparisons(lang: Locale): { question: string; options: Record<string, string> }[] {
@@ -57,15 +58,15 @@ export function comparisons(lang: Locale): { question: string; options: Record<s
       },
     },
     {
-      question: t('Seperti apa tepi dan bayangannya?', 'What do the edges and shadows look like?'),
+      question: t('Bagaimana warna dipadukan?', 'How are the colors combined?'),
       options: {
-        N03: t(
-          'Dua bayangan lembut membuat tombol sewarna latar terlihat timbul.',
-          'Two soft shadows lift a button out of a matching background.',
+        N07: t(
+          'Satu warna tampil dalam berbagai tingkat kecerahan.',
+          'One color appears in several lighter and darker shades.',
         ),
-        N06: t(
-          'Garis tebal dan bayangan tajam memberi kontras pada bidang warna cerah.',
-          'Thick outlines and hard shadows contrast with bright fills.',
+        E09: t(
+          'Bagian gelap dan terang pada gambar memakai dua warna berbeda.',
+          'Two colors map to the light and dark areas of an image.',
         ),
         N08: t(
           'Beberapa warna berbaur bebas tanpa garis batas yang jelas.',
@@ -148,6 +149,20 @@ export function comparisons(lang: Locale): { question: string; options: Record<s
         E11: t(
           'Seluruh foto berpindah ke foto berikutnya.',
           'The entire photo slides away to reveal the next one.',
+        ),
+      },
+    },
+    // Keep shadow comparisons available to descriptive searches and image matches.
+    {
+      question: t('Seperti apa tepi dan bayangannya?', 'What do the edges and shadows look like?'),
+      options: {
+        N03: t(
+          'Dua bayangan lembut membuat tombol sewarna latar terlihat timbul.',
+          'Two soft shadows lift a button out of a matching background.',
+        ),
+        N06: t(
+          'Garis tebal dan bayangan tajam memberi kontras pada bidang warna cerah.',
+          'Thick outlines and hard shadows contrast with bright fills.',
         ),
       },
     },

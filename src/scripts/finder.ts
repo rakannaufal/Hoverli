@@ -1,14 +1,15 @@
 import { engines, routes, type Locale } from '../lib/shared'
+import { resolveRevisions } from '../lib/search-index.mjs'
+import { setPreviewImage, pendingPreview } from './preview-image'
 import { distinction, patternId } from '../lib/recognition'
 import { search, searchReadings, type SearchRecord, type prepareReadings } from '../lib/search'
 import { type AuthStatus, type Board, type BoardItem, type Membership, plans, money } from '../lib/pro'
-import { el, lang, node, t, copyText } from './dom'
+import { actionIcon, el, lang, node, t, copyText } from './dom'
 import { hash } from './source'
-import { catalogOf, choices, questions, type Candidate, type Inspect } from './compare'
+import { catalogOf, choices, galleryIcon, questions, type Candidate, type Inspect } from './compare'
 import { api, message, onSessionChange, withIntent } from './service'
 import { downloadBrief } from './brief'
 import { mediaPanel } from './reference-panel'
-import '../styles/finder.css'
 
 const u = routes(lang)
 function button(label: string, action: () => void, style = '') {
@@ -23,21 +24,90 @@ function link(label: string, href: string) {
   return a
 }
 const subjects = [
-  t('Gulir', 'Scrolling'),
-  t('Susunan kartu', 'Card layout'),
-  t('Efek kaca', 'Glass'),
-  t('Bayangan dan warna', 'Shadows and colors'),
-  t('Kursor', 'Pointer'),
-  t('Memuat', 'Loading'),
-  t('Teks', 'Text'),
-  t('Ikon', 'Icons'),
-  t('Foto', 'Photos'),
-]
+  ['scroll', t('Gulir', 'Scrolling')],
+  ['grid', t('Susunan kartu', 'Card layout')],
+  ['layers', t('Efek kaca', 'Glass')],
+  ['palette', t('Warna', 'Color')],
+  ['pointer', t('Kursor', 'Pointer')],
+  ['loader', t('Memuat', 'Loading')],
+  ['type', t('Teks', 'Text')],
+  ['vector', t('Ikon', 'Icons')],
+  ['image', t('Foto', 'Photos')],
+] as const
+
+function recordingSample(item: Candidate, inspect: Inspect) {
+  const figure = node('figure', '', 'recording-sample')
+  if (!('copy' in item)) return figure
+  const poster = node('img')
+  poster.alt = ''
+  setPreviewImage(poster, item, lang, 0, true)
+  const frame = node('div', '', 'sample-frame')
+  const play = button(t('Putar contoh', 'Play sample'), async () => {
+    await pendingPreview(poster)
+    if (!poster.src) return demo.click()
+    const video = node('video')
+    video.muted = video.playsInline = video.controls = true
+    video.ariaLabel = t('Contoh gerak paralaks', 'Sample of parallax motion')
+    video.poster = poster.src
+    video.src = new URL('preview.mp4', poster.src).href
+    frame.replaceChildren(video)
+    video.focus({ preventScroll: true })
+    const fallback = () => {
+      if (!video.isConnected) return
+      frame.replaceChildren(poster, play)
+      play.textContent = t('Buka demo', 'Open demo')
+      play.onclick = () => demo.click()
+      play.focus({ preventScroll: true })
+    }
+    video.onerror = fallback
+    void video.play().catch((error) => {
+      if (error.name !== 'AbortError') fallback()
+    })
+  })
+  play.prepend(galleryIcon('play', 16))
+  frame.append(poster, play)
+  const caption = node('figcaption')
+  const demo = button(
+    t('Coba demo', 'Try demo'),
+    () => {
+      demo.focus({ preventScroll: true })
+      inspect(item)
+    },
+    'text-link',
+  )
+  demo.dataset.candidate = item.id
+  demo.setAttribute('aria-haspopup', 'dialog')
+  demo.append(galleryIcon('forward', 16))
+  caption.append(node('strong', item.name), demo)
+  figure.append(frame, caption)
+  return figure
+}
+
+// Reuse the selected button's background so labels and hit targets never move.
+function markOption(group: HTMLElement, selected: Element | null) {
+  if (group.querySelector('[aria-pressed=true]') === selected) return
+  const marker = group.querySelector('.finder-marker') ?? node('i', '', 'finder-marker')
+  const from = selected && marker.isConnected ? marker.getBoundingClientRect() : null
+  for (const control of group.querySelectorAll('button'))
+    control.ariaPressed = String(control === selected)
+  if (!selected) return marker.remove()
+  for (const animation of marker.getAnimations()) animation.cancel()
+  selected.append(marker)
+  if (!from?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const to = marker.getBoundingClientRect()
+  if (!to.width || !to.height) return
+  const transform = `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`
+  marker.animate([{ transform }, { transform: 'none' }], {
+    duration: 260,
+    easing: 'cubic-bezier(0.22, 0.8, 0.25, 1)',
+  })
+}
+
 type Pick = { item: Candidate; reason: string; engine: string }
 async function boardItem({ item, reason, engine }: Pick): Promise<BoardItem> {
   const revision =
     'copy' in item
-      ? item.copy[lang].revisions[item.engines.indexOf(engine)]
+      ? (await resolveRevisions(item.copy[lang].revisions))[item.engines.indexOf(engine)]
       : (await hash(JSON.stringify(item))).slice(0, 12)
   if (!revision) throw Error('revision')
   return { id: item.id, engine, locale: lang, revision, reason, note: '' }
@@ -55,37 +125,58 @@ export function startFinder(
   quickGuides: ReturnType<typeof prepareReadings>,
   inspect: Inspect,
   close: (leaving?: boolean) => void,
+  resize: (change: () => void) => void,
   loadGuides: () => Promise<ReturnType<typeof prepareReadings>>,
 ) {
   const catalog = catalogOf([...records.map(({ row }) => row), ...quickGuides.map(({ term }) => term)])
-  const title = node('h2', t('Apa yang kamu lihat?', 'What did you see?'))
+  const title = node('h2', t('Kenali ', 'Identify '))
+  title.append(node('em', t('pola', 'patterns')))
   title.tabIndex = -1
   title.id = 'finder-title'
-  const head = node('div', '', 'line')
-  head.append(
-    title,
-    button(t('Tutup', 'Close'), () => close(), 'text-link'),
-  )
-  const modes = node('div', '', 'group finder-modes')
+  const head = node('header', '', 'finder-head')
+  const intro = node('div')
+  const hint = node('p')
+  intro.append(title, hint)
+  const exit = button('', () => close(), 'icon-btn')
+  exit.ariaLabel = exit.title = t('Tutup pembanding', 'Close comparison')
+  exit.append(actionIcon('close'))
+  const line = node('div', '', 'line')
+  line.append(intro, exit)
+  const modes = node('div', '', 'finder-modes')
+  modes.role = 'group'
+  modes.ariaLabel = t('Cara mengenali pola', 'Identification method')
+  head.append(line, modes)
+  const body = node('div', '', 'finder-body')
   const workspace = node('div', '', 'finder-input')
+  const comparison = node('div', '', 'finder-comparison')
   const answer = node('div', '', 'finder-answer')
+  answer.id = 'finder-results'
+  const announcement = node('span', '', 'sr')
+  announcement.role = 'status'
   const correction = node('input')
   correction.type = 'search'
+  correction.setAttribute('aria-controls', answer.id)
   correction.maxLength = 160
   correction.autocomplete = 'off'
-  correction.placeholder = t('“Ikon menu jadi silang”', '“Menu icon turns into an X”')
-  const refine = node(
-    'label',
-    t(
-      'Belum cocok? Cari ciri lain di seluruh katalog.',
-      'No match? Search the full catalog by description.',
-    ),
-    'refine',
+  correction.placeholder = t('“Ikon jadi silang”', '“Icon turns into an X”')
+  const refine = node('label', '', 'refine')
+  refine.append(
+    node('span', t('Cari pola dari ciri lain', 'Find a pattern by description'), 'sr'),
+    galleryIcon('search', 18),
+    correction,
   )
-  refine.append(correction)
+  const alternative = node(
+    'p',
+    t('Atau cari dari cirinya', 'Or describe the effect'),
+    'finder-alternative',
+  )
+  comparison.append(alternative, refine, answer, announcement)
+  body.append(workspace, comparison)
   const selection = node('section', '', 'confirmed')
   const access = node('div', '', 'finder-status')
   access.setAttribute('role', 'status')
+  const preview = node('div', '', 'recording-preview')
+  preview.hidden = true
   const boardName = node('input')
   boardName.maxLength = 90
   boardName.required = true
@@ -96,25 +187,64 @@ export function startFinder(
     saving = false,
     ended = false
   let mode = 'cues'
+  let currentCue = 0
+  let original = { question: '', ids: [] as string[] }
   let intent = 0
   let downloadsVisible = false
   let area = ''
   const references = { image: 0, video: 0 }
   let cleanup: ReturnType<typeof mediaPanel> | undefined
   const picks: Pick[] = []
-  const open: Inspect = (item) => {
+  const pause = () => {
+    preview.querySelector('video')?.pause()
     cleanup?.pause()
+  }
+  const open: Inspect = (item) => {
+    pause()
     inspect(item)
   }
-  function present(question: string, ids: string[], source = '', matches = catalog) {
-    area = source
-    if (matches === catalog) correction.value = ''
+  function markChoices() {
+    for (const control of answer.querySelectorAll<HTMLButtonElement>('button[data-choice]')) {
+      const chosen = picks.some(({ item }) => item.id === control.dataset.choice)
+      control.toggleAttribute('data-chosen', chosen)
+      const label = el('span', control)
+      label.replaceChildren(
+        galleryIcon(chosen ? 'check' : 'plus', 16),
+        chosen ? t('Dipilih', 'Selected') : t('Pilih pola', 'Choose'),
+      )
+    }
+  }
+  function render(question: string, ids: string[], matches = catalog) {
     const heading = node('h3', question)
     heading.tabIndex = -1
     answer.replaceChildren()
-    if (!question) return
+    if (!question) {
+      announcement.textContent = ''
+      return
+    }
     answer.append(heading)
-    if (ids.length) answer.append(choices(matches, ids, open, confirm))
+    if (ids.length) {
+      answer.append(choices(matches, ids, open, confirm))
+      markChoices()
+    } else if (matches !== catalog) {
+      const clear = button(t('Hapus pencarian', 'Clear search'), () => {
+        correction.value = ''
+        correction.focus()
+        void refineSearch()
+      })
+      clear.prepend(galleryIcon('again', 17))
+      answer.append(clear)
+    }
+    announcement.textContent = [
+      question,
+      ...Array.from(answer.querySelectorAll('strong'), (name) => name.textContent),
+    ].join(' ')
+  }
+  function present(question: string, ids: string[], source = '') {
+    area = source
+    original = { question, ids }
+    correction.value = ''
+    render(question, ids)
   }
   function confirm(item: Candidate) {
     if (saving) return
@@ -151,7 +281,7 @@ export function startFinder(
     const choice = picks[0]
     return choice && !pro ? withIntent(path, { add: choice.item.id, impl: choice.engine }) : path
   }
-  async function unlock(after: () => void) {
+  async function unlock(after: () => void, target = access) {
     if (pro) {
       after()
       return
@@ -159,31 +289,26 @@ export function startFinder(
     if (checking) return
     checking = true
     const ticket = ++intent
-    access.textContent = t('Memeriksa akses Pro…', 'Checking Pro access…')
+    target.textContent = t('Memeriksa akses Pro…', 'Checking Pro access…')
     try {
       const info = await api<AuthStatus>('auth/status')
       if (ended || ticket !== intent) return
       const sub = info.signedIn ? await api<Membership>('me/subscription') : null
       if (ended || ticket !== intent) return
       if (!sub?.active) {
-        access.replaceChildren(
-          node(
-            'p',
-            info.mode === 'disabled'
-              ? t(
-                  'Simulasi Pro sedang nonaktif. Gambar dan pilihan ciri tetap gratis.',
-                  'The Pro simulation is offline. Image and cue matching are still free.',
-                )
-              : t(
-                  'Rekaman dan brief gabungan memerlukan Pro aktif.',
-                  'Recordings and combined briefs require active Pro.',
-                ),
-          ),
-          link(t('Lihat contoh dan harga Pro', 'View Pro sample and pricing'), choiceLink(u.pro)),
-        )
+        const offer = link(t('Lihat paket Pro', 'View Pro plans'), choiceLink(u.pro))
+        if (target === access) {
+          target.replaceChildren(
+            node('p', t('Fitur ini memerlukan Pro aktif.', 'This feature requires Pro access.')),
+            offer,
+          )
+        } else {
+          offer.className = 'action primary'
+          target.replaceChildren(offer)
+        }
         if (info.mode !== 'disabled' && !info.signedIn)
-          access.append(link(t('Masuk akun uji', 'Sign in to a test account'), choiceLink(u.login)))
-        access.scrollIntoView({ block: 'nearest' })
+          target.append(link(t('Masuk akun uji', 'Sign in to a test account'), choiceLink(u.login)))
+        if (target === access) access.scrollIntoView({ block: 'nearest' })
         return
       }
       pro = true
@@ -194,7 +319,12 @@ export function startFinder(
       drawSelection()
       after()
     } catch (error) {
-      if (ticket === intent && !ended) access.textContent = message(error)
+      if (ticket === intent && !ended) {
+        target.replaceChildren(
+          node('p', message(error)),
+          button(t('Coba lagi', 'Retry'), () => unlock(after, target)),
+        )
+      }
     } finally {
       if (ticket === intent) checking = false
     }
@@ -258,6 +388,7 @@ export function startFinder(
     }
   }
   function drawSelection() {
+    markChoices()
     selection.replaceChildren()
     actions.replaceChildren()
     details.href = choiceLink(u.pro) + '#compare'
@@ -268,6 +399,7 @@ export function startFinder(
       pro ? t('Pilihan untuk proyek', 'Project selections') : t('Pola pilihanmu', 'Your chosen pattern'),
     )
     heading.tabIndex = -1
+    heading.prepend(galleryIcon('check', 22))
     selection.append(heading)
     for (const [index, pick] of picks.entries()) {
       const { item } = pick
@@ -285,6 +417,7 @@ export function startFinder(
         'text-link',
       )
       remove.ariaLabel = remove.textContent + ' · ' + item.name
+      remove.prepend(galleryIcon('trash', 17))
       const top = node('div', '', 'line')
       top.append(name, remove)
       row.append(top)
@@ -313,7 +446,9 @@ export function startFinder(
         }
       } else {
         const summary = [pick.reason, noteFor(item)].filter(Boolean).join(' · ')
-        row.append(node('p', summary), node('p', detail))
+        const usage = node('p', detail)
+        usage.prepend(node('strong', t('Contoh penggunaan', 'Where to use it')))
+        row.append(node('p', summary), usage)
         const value = [
           item.name,
           summary,
@@ -340,6 +475,8 @@ export function startFinder(
               area.select()
             }
           })
+          if (!buttons.childElementCount) copy.className = 'action primary'
+          copy.prepend(galleryIcon('copy', 17))
           buttons.append(copy)
         }
         row.append(buttons, status)
@@ -378,8 +515,9 @@ export function startFinder(
   async function refineSearch() {
     const version = ++searchVersion
     const text = correction.value.trim()
+    markCue()
     if (!text) {
-      answer.replaceChildren()
+      render(original.question, original.ids)
       return
     }
     const current = () => !ended && version === searchVersion && text === correction.value.trim()
@@ -407,84 +545,177 @@ export function startFinder(
         Number(found.get(b)?.name.toLowerCase() === text.toLowerCase()) -
         Number(found.get(a)?.name.toLowerCase() === text.toLowerCase()),
     )
-    present(
+    render(
       ids.length
         ? t('Cocok dengan yang ini?', 'Does one of these fit?')
         : t('Belum ada yang cocok. Coba ciri yang lain.', 'No match yet. Try another clue.'),
       ids,
-      area,
       found,
     )
   }
   correction.oninput = refineSearch
+  const menu = node('div', '', 'finder-cues')
+  menu.role = 'group'
+  menu.ariaLabel = t('Ciri yang terlihat', 'Visible clues')
+  function markCue() {
+    markOption(menu, correction.value.trim() ? null : menu.children.item(currentCue))
+  }
+  function showCue(index: number) {
+    const group = questions[index]
+    if (!group) return
+    currentCue = index
+    present(group.question, Object.keys(group.options))
+    markCue()
+  }
+  for (const [i, [icon, subject]] of subjects.entries()) {
+    const cue = button(subject, () => showCue(i))
+    cue.setAttribute('aria-controls', answer.id)
+    cue.prepend(galleryIcon(icon))
+    menu.append(cue)
+  }
+  function mediaArtwork() {
+    const photos = node('div', '', 'media-photos')
+    photos.ariaHidden = 'true'
+    for (const id of ['E11', 'E09', 'A05']) {
+      const item = catalog.get(id)
+      if (!item || !('copy' in item)) continue
+      const image = node('img')
+      image.draggable = false
+      image.alt = ''
+      setPreviewImage(image, item, lang)
+      photos.append(image)
+    }
+    return photos
+  }
+  function showPreview() {
+    const sample = catalog.get('A05')
+    const copy = node('div', '', 'recording-copy')
+    const tag = node('strong', t('Pratinjau Pro', 'Pro preview'))
+    tag.prepend(galleryIcon('timeline', 19))
+    const offer = node('div', '', 'finder-status group')
+    offer.role = 'status'
+    copy.append(
+      tag,
+      node('h3', t('Kenali gerak dari rekaman layar', 'Identify motion in screen recordings')),
+      node(
+        'p',
+        t(
+          'Pilih bagian video, bandingkan gerakannya dengan demo, lalu simpan nama polanya ke brief proyek.',
+          'Pick a moment, compare its motion with demos and save the pattern name to your project brief.',
+        ),
+      ),
+      offer,
+      node(
+        'small',
+        t('Simulasi mulai ', 'Test plans from ') +
+          money(plans[0].amount, lang) +
+          t(' per bulan.', ' per month.'),
+      ),
+    )
+    preview.replaceChildren(copy)
+    if (sample) preview.prepend(recordingSample(sample, open))
+    preview.hidden = false
+    body.hidden = summary.hidden = pricing.hidden = true
+    void unlock(() => resize(() => switchMode('video')), offer)
+  }
   function switchMode(next: string) {
     intent++
     checking = false
     if (!saving && !downloadsVisible) access.replaceChildren()
+    markOption(modes, modes.querySelector(`button[value="${next}"]`))
+    hint.textContent =
+      next === 'cues'
+        ? t(
+            'Belum tahu nama efeknya? Pilih ciri dan bandingkan contohnya.',
+            'Know the effect but not its name? Choose a clue and compare examples.',
+          )
+        : next === 'image'
+          ? t(
+              'Pilih area gambar untuk mengenali gayanya. Area pertama gratis.',
+              'Select an area to identify its style. The first area is free.',
+            )
+          : t('Gunakan rekaman berdurasi hingga 15 detik.', 'Use a recording up to 15 seconds long.')
+    // Keep the local crop and the last comparison intact while previewing Pro.
+    if (next === 'video' && !pro) return showPreview()
+    pricing.hidden = next !== 'cues'
+    if (!preview.hidden) {
+      pause()
+      preview.replaceChildren()
+      preview.hidden = true
+      body.hidden = summary.hidden = false
+      if (next === mode) return
+    }
     cleanup?.close()
     cleanup = undefined
     mode = next
-    area = correction.value = ''
-    for (const control of modes.querySelectorAll('button'))
-      control.ariaPressed = String(control.value === mode)
+    body.dataset.mode = mode
     workspace.replaceChildren()
-    answer.replaceChildren()
     if (mode === 'cues') {
-      const menu = node('div', '', 'group finder-cues')
-      const show = (index: number) => {
-        const group = questions[index]
-        if (!group) return
-        for (const [i, child] of [...menu.children].entries())
-          child.setAttribute('aria-pressed', String(i === index))
-        correction.value = ''
-        present(group.question, Object.keys(group.options))
-      }
-      for (const [i, subject] of subjects.entries()) menu.append(button(subject, () => show(i)))
       workspace.append(menu)
-      show(0)
-    } else cleanup = mediaPanel(workspace, mode === 'video', present, () => pro, unlock, references)
+      showCue(currentCue)
+    } else {
+      present('', [])
+      cleanup = mediaPanel(
+        workspace,
+        mode === 'video',
+        present,
+        () => pro,
+        unlock,
+        references,
+        mediaArtwork(),
+      )
+    }
   }
-  for (const [key, label] of [
-    ['cues', t('Pilih ciri', 'Choose a clue')],
-    ['image', t('Gambar', 'Image')],
-    ['video', t('Rekaman · Pro', 'Recording · Pro')],
+  for (const [key, label, icon] of [
+    ['cues', t('Pilih ciri', 'Clues'), 'filter'],
+    ['image', t('Gambar', 'Image'), 'image'],
+    ['video', t('Rekaman', 'Recording'), 'play'],
   ] as const) {
     const control = button(label, () => {
-      if (key === mode) return
-      if (key === 'video') void unlock(() => switchMode(key))
-      else switchMode(key)
+      if (control.ariaPressed !== 'true') resize(() => switchMode(key))
     })
     control.value = key
+    control.prepend(galleryIcon(icon, 18))
+    if (key === 'video') control.append(node('span', 'Pro'))
     modes.append(control)
   }
   const pricing = node(
     'p',
     t(
-      'Satu gambar dan satu area gratis. Beberapa area, rekaman, serta brief proyek tersedia di simulasi Pro mulai ',
-      'One image area is free. Explore multiple areas, recordings and project briefs with simulated Pro from ',
+      'Gratis untuk satu area gambar. Simulasi Pro mencakup beberapa area, rekaman, dan brief proyek mulai ',
+      'One image area is free. Simulated Pro includes multiple areas, recordings and project briefs from ',
     ) +
       money(plans[0].amount, lang) +
       t(' per bulan.', ' per month.'),
     'notice',
   )
   const details = link(t('Rincian Pro', 'Pro details'), u.pro + '#compare')
+  pricing.prepend(galleryIcon('info', 17))
   pricing.append(' ', details)
-  host.replaceChildren(head, modes, workspace, answer, refine, selection, actions, access, pricing)
+  const summary = node('div', '', 'finder-summary')
+  summary.append(selection, actions)
+  host.replaceChildren(head, preview, body, summary, access, pricing)
   switchMode('cues')
   const stop = onSessionChange(() => close())
   const leave = () => close(true)
   const hide = () => {
-    if (document.hidden) cleanup?.pause()
+    if (document.hidden) pause()
   }
+  const onPlay = (event: Event) => {
+    if (event.target instanceof HTMLVideoElement && !host.contains(event.target)) pause()
+  }
+  document.addEventListener('play', onPlay, true)
   document.addEventListener('visibilitychange', hide)
   window.addEventListener('pagehide', leave)
   return {
-    pause: () => cleanup?.pause(),
+    pause,
     close: () => {
       ended = true
+      pause()
       cleanup?.close()
       picks.length = 0
       stop()
+      document.removeEventListener('play', onPlay, true)
       window.removeEventListener('pagehide', leave)
       document.removeEventListener('visibilitychange', hide)
     },

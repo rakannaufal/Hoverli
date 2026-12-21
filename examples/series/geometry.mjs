@@ -20,7 +20,7 @@ export const geometry = [
     aliases: 'morphsvg weather icon cloud sun gsap',
     make: (t) => ({
       html: `<main class="stack"><svg viewBox="0 0 260 170" aria-hidden="true"><g id="rays" stroke="#b55b1c" stroke-width="6" stroke-linecap="round"><path d="M100 12V25M100 120V133M39 73H52M148 73H161M57 30L67 40M133 106L143 116M57 116L67 106M133 40L143 30"/></g><circle cx="100" cy="73" r="35" fill="#ffc051"/><path id="cloud" fill="white" stroke="#1b4979" stroke-width="4" d="M136 143C110 143 110 110 138 109C142 78 189 73 197 109C225 108 229 143 202 143Z"/></svg><strong role="status">${t('Cerah', 'Sunny')}</strong><button id="go">${t('Ubah prakiraan', 'Change forecast')}</button></main>`,
-      css: `body{background:#dceeff}main{text-align:center;max-width:17rem}svg{width:100%}`,
+      css: `main{text-align:center;max-width:17rem}svg{width:100%}`,
       engine: 'gsap',
       plugins: ['MorphSVGPlugin'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -100,7 +100,7 @@ paint()`,
     aliases: 'metaballs gooey merge svg bezier',
     make: (t) => ({
       html: `<main class="panel stack"><svg viewBox="0 0 320 140" aria-hidden="true"><path/><circle cx="122" cy="70" r="28"/><circle cx="198" cy="70" r="28"/></svg><label for="gap">${t('Jarak pusat', 'Center distance')} · <output></output></label><input type="range" id="gap" min="0" max="230" value="76"></main>`,
-      css: `svg{width:100%;fill:#154abc}input{width:100%;margin:0}`,
+      css: `svg{width:100%;fill:var(--ink)}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const gap=one("input")

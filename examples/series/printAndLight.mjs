@@ -21,7 +21,7 @@ export const printAndLight = [
     aliases: 'svg path length drawing seam allowance trim stroke jahit',
     make: (t) => ({
       html: `<main class="panel stack"><svg viewBox="0 0 340 221" role="img" aria-label="${t('Garis potong luar dan garis jahit dalam', 'Cutting line outside and sewing line inside')}"><defs><path id="outer" d="M53 173V63Q54 21 95 21H253Q288 22 288 61V179L171 205Z"/><path id="inner" d="M68 161V63Q68 36 95 36H253Q273 36 273 61V167L171 190Z"/></defs><g stroke="#c4cbce" stroke-dasharray="3 5"><use href="#outer"/><use href="#inner"/></g><g id="trace"><use href="#outer" stroke="#93421f"/><use href="#inner" stroke="#135796"/></g><circle fill="#93421f" r="5"/><circle fill="#135796" r="5"/></svg><label for="distance">${t('Jarak tempuh', 'Travel distance')}</label><input type="range" id="distance"><output></output></main>`,
-      css: `svg{width:100%;background:#faf5ec;border-radius:.65rem}g{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}input{width:100%;margin:0}output{font-variant-numeric:tabular-nums}`,
+      css: `svg{width:100%;background:var(--canvas);border-radius:.65rem}g{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}input{width:100%;margin:0}output{font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const distance=one("input"),paths=all("path"),inks=all("#trace use"),points=all("circle")
@@ -63,7 +63,7 @@ plot()`,
     aliases: 'GSAP ScrollTrigger ribbon depth scroll svg pita gulir',
     make: (t) => ({
       html: `<main><div class="stage"><h1>${t('Lini waktu studio', 'Studio timeline')}</h1><svg viewBox="0 0 300 330" role="img" aria-label="${t('Pita melingkari tiang dari atas ke bawah', 'A ribbon wrapping a post from top to bottom')}"><g class="back"><path data-order="1" d="M239 87C282 133 18 101 61 158"/><path data-order="3" d="M239 224C280 267 20 260 61 306"/></g><rect x="122" y="9" width="56" height="312" rx="26" fill="#c1d7eb"/><rect x="135" y="15" width="8" height="295" rx="4" fill="#dcefff"/><g class="front"><path data-order="0" d="M61 18C16 72 282 40 239 87"/><path data-order="2" d="M61 158C20 203 280 180 239 224"/></g><text x="7" y="24">2024</text><text x="7" y="163">2025</text><text x="7" y="311">2026</text></svg></div></main>`,
-      css: `body{display:block;background:#122b42;color:#fff}main{height:265svh;margin-block:0}.stage{position:sticky;top:0;height:100svh;display:grid;place-items:center;align-content:center;gap:.6rem;padding:1rem 0}svg{height:min(73svh,23rem);width:100%}path{stroke-width:26;fill:none;stroke-linecap:round}.back{stroke:#ae5030}.front{stroke:#ffbb73}h1{font-size:1.35rem;margin:0}text{font:14px monospace;fill:#fff}`,
+      css: `body{display:block}main{height:265svh;margin-block:0}.stage{position:sticky;top:0;height:100svh;display:grid;place-items:center;align-content:center;gap:.6rem;padding:1rem 0}svg{height:min(73svh,23rem);width:100%}path{stroke-width:26;fill:none;stroke-linecap:round}.back{stroke:var(--stage)}.front{stroke:var(--line)}h1{font-size:1.35rem;margin:0}text{font:600 14px var(--display);fill:var(--ink)}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
@@ -150,7 +150,7 @@ reduce.onchange=()=>wave?.finish()`,
     aliases: 'alignment ghost blend archive overlay arsip dua lapis',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><img src="district.webp" alt="${t('Distrik ilustrasi dengan trem', 'Illustrated district with a tram')}"><img src="district-past.webp" alt="${t('Versi awal dengan taman tanpa trem', 'Earlier version with a garden and no tram')}"><i aria-hidden="true"></i><b aria-hidden="true"></b></div><label for="shift">${t('Geser lapisan lama', 'Shift older layer')} · <output></output></label><input type="range" id="shift" min="-42" max="42" value="18"></main>`,
-      css: `.stage{display:grid;position:relative;overflow:hidden;border-radius:.75rem;isolation:isolate}img{grid-area:1/1;width:100%;aspect-ratio:88/50}img+img{opacity:.55;mix-blend-mode:luminosity;translate:var(--x,18px) 0}i,b{position:absolute;top:53%;left:46%;width:24px;height:24px;translate:-50% -50%;border:2px solid white;border-radius:50%;box-shadow:0 0 0 2px #14263c}b{transform:translateX(var(--x,18px));border-radius:0;border-color:#feda5e}input{margin:0;width:100%}`,
+      css: `.stage{display:grid;position:relative;overflow:hidden;border-radius:.75rem;isolation:isolate}img{grid-area:1/1;width:100%;aspect-ratio:88/50}img+img{opacity:.55;mix-blend-mode:luminosity;translate:var(--x,18px) 0}i,b{position:absolute;top:53%;left:46%;width:24px;height:24px;translate:-50% -50%;border:2px solid white;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}b{transform:translateX(var(--x,18px));border-radius:0;border-color:var(--paper)}input{margin:0;width:100%}`,
       assets: ['district.webp', 'district-past.webp'],
       js: `const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
@@ -183,7 +183,7 @@ align()`,
     aliases: 'luma wipe luminance threshold lighting contour reveal cahaya',
     make: (t) => ({
       html: `<main class="stack"><canvas role="img" width="400" height="238" aria-label="${t('Bola dan bayangan dengan sorotan samping', 'Sphere and shadow lit from one side')}"></canvas><label for="level">${t('Bagian terbuka', 'Reveal level')} · <output></output></label><input id="level" type="range" value="64"><label class="row"><input id="invert" type="checkbox">${t('Bayangan lebih dulu', 'Shadows first')}</label></main>`,
-      css: `canvas{display:block;width:100%;background:#162536;border-radius:.8rem}input[type=range]{width:100%;margin:0}input[type=checkbox]{width:1.25rem;margin:0}`,
+      css: `canvas{display:block;width:100%;background:var(--ink);border-radius:.8rem}input[type=range]{width:100%;margin:0}input[type=checkbox]{width:1.25rem;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const canvas=one("canvas"),ctx=canvas.getContext("2d")
 const field=one("#level"),invert=one("#invert")

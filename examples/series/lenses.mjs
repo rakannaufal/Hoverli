@@ -20,7 +20,7 @@ export const lenses = [
     aliases: 'halftone raster dots svg print',
     make: (t) => ({
       html: `<main class="panel stack"><svg viewBox="0 0 320 176" role="img" aria-label="${t('Pola gelombang dari titik raster', 'Wave made of halftone dots')}"></svg><label for="level">${t('Intensitas tinta', 'Ink intensity')} · <output></output></label><input type="range" id="level" min="10" max="100" value="80"></main>`,
-      css: `svg{width:100%;background:#f8e6c7;fill:#1e3d57;border-radius:.35rem}input{width:100%;margin:0}`,
+      css: `svg{width:100%;background:var(--canvas);fill:var(--ink);border-radius:.35rem}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const graphic=one("svg"),field=one("input")
 const dots=Array.from({length:20*11},(_,i)=>{
@@ -60,7 +60,7 @@ ink()`,
     aliases: 'rgb split chromatic aberration lens',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage" aria-hidden="true"><strong>BIAS</strong><div class="lens"><b>BIAS</b><b>BIAS</b></div></div><label for="lens">${t('Posisi lensa', 'Lens position')}</label><input id="lens" type="range" value="50"></main>`,
-      css: `.stage{position:relative;background:#f9f2e5;isolation:isolate;display:grid;place-items:center;min-height:10rem;font:900 clamp(2.25rem,13vw,4.9rem) Georgia,serif;touch-action:none;cursor:ew-resize}strong,b{font-weight:900;color:#15273a}.lens{position:absolute;inset:0;clip-path:circle(3.5rem at var(--pos,50%) 50%);background:#eee4cd;display:grid;place-items:center;isolation:isolate}b{grid-area:1/1;color:#be234b;mix-blend-mode:multiply;transition:translate .19s}b+b{color:#087590}.split b{translate:-.055em 0}.split b+b{translate:.055em 0}input{width:100%;margin:0}`,
+      css: `.stage{position:relative;background:var(--canvas);isolation:isolate;display:grid;place-items:center;min-height:10rem;font:800 clamp(2.25rem,13vw,4.9rem) var(--display);touch-action:none;cursor:ew-resize}strong,b{font-weight:900;color:var(--ink)}.lens{position:absolute;inset:0;clip-path:circle(3.5rem at var(--pos,50%) 50%);background:var(--line);display:grid;place-items:center;isolation:isolate}b{grid-area:1/1;color:var(--ink);mix-blend-mode:multiply;transition:translate .19s}b+b{color:var(--ink)}.split b{translate:-.055em 0}.split b+b{translate:.055em 0}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
 const field=one("input")
@@ -98,7 +98,7 @@ field.oninput=split`,
     aliases: 'double exposure blend photo collage',
     make: (t) => ({
       html: `<main class="panel stack"><figure><img src="valley.webp" alt="${t('Danau', 'Lake')}"><img src="ridge.webp" alt="${t('Bukit', 'Ridge')}"></figure><label for="blend">${t('Intensitas bukit', 'Ridge intensity')} · <output>50%</output></label><input id="blend" type="range" value="50"></main>`,
-      css: `figure{width:min(100%,15rem);margin:auto;isolation:isolate;position:relative;aspect-ratio:1;clip-path:circle(49%);background:#1a3e57}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img+img{mix-blend-mode:screen;opacity:.5}input{width:100%;margin:0}`,
+      css: `figure{width:min(100%,15rem);margin:auto;isolation:isolate;position:relative;aspect-ratio:1;clip-path:circle(49%);background:var(--ink)}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img+img{mix-blend-mode:screen;opacity:.5}input{width:100%;margin:0}`,
       assets: ['ridge.webp', 'valley.webp'],
       js: `const one = selector => document.querySelector(selector);
 const field=one("input")
@@ -154,7 +154,7 @@ one("input").oninput=e=>one("pattern").setAttribute("patternTransform","translat
     aliases: 'kaleidoscope canvas mirror angle',
     make: (t) => ({
       html: `<main class="panel stack"><img hidden alt="" src="valley.webp"><canvas width="420" height="420" role="img" aria-label="${t('Kaleidoskop dua belas bagian', 'Twelve-slice kaleidoscope')}"></canvas><label for="angle">${t('Sudut', 'Angle')} · <output>0°</output></label><input type="range" id="angle" min="0" max="180" value="0"></main>`,
-      css: `canvas{width:min(100%,16rem);margin:auto;border-radius:50%;background:#e1eefb}input{width:100%;margin:0}`,
+      css: `canvas{width:min(100%,16rem);margin:auto;border-radius:50%;background:var(--canvas)}input{width:100%;margin:0}`,
       assets: ['valley.webp'],
       js: `const one = selector => document.querySelector(selector);
 const ctx=one("canvas").getContext("2d"),field=one("input"),source=one("img")

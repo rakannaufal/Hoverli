@@ -1,8 +1,21 @@
 import { lang, t, safeID } from './dom'
 import { engines, isTerm, routes, type Locale } from '../lib/shared'
 import { plans, type Destination } from '../lib/pro'
+import { boardRequest, boardAttempts, BOARD_BYTES } from '../lib/requests'
 
 const messages = {
+  suspended: t(
+    'Akses masuk ditangguhkan. Hubungi dukungan Hoverli untuk peninjauan.',
+    'Sign-in is suspended. Contact Hoverli support to request a review.',
+  ),
+  fresh: t(
+    'Keluar lalu masuk kembali untuk mengelola data pribadi.',
+    'Sign out and back in to manage private data.',
+  ),
+  erasing: t(
+    'Penghapusan papan terjadwal. Batalkan dahulu di Data proyek.',
+    'Board deletion is scheduled. Cancel it first in Project data.',
+  ),
   changed: t(
     'Akun di browser berubah. Periksa lagi sebelum melanjutkan.',
     'The account in this browser changed. Check again before continuing.',
@@ -10,6 +23,10 @@ const messages = {
   paused: t(
     'Pesanan baru sedang ditutup. Langganan aktif tetap bisa dikelola.',
     'New orders are paused. You can still manage an active subscription.',
+  ),
+  voucher: t(
+    'Voucher tidak berlaku untuk paket atau akun ini, sudah habis, atau sudah berakhir.',
+    'This voucher is unavailable for this plan or account, fully claimed, or expired.',
   ),
   quote: t(
     'Penawaran kedaluwarsa. Periksa harga terbaru sebelum melanjutkan.',
@@ -20,13 +37,18 @@ const messages = {
     'This code is no longer valid. Request a fresh code.',
   ),
   method: t('Periksa metode masuk yang masih tertaut di akun.', 'Check your linked sign-in methods.'),
+  tester: t('Gunakan alamat email penguji yang diizinkan.', 'Use the approved test email address.'),
   signed: t(
     'Sesi sudah aktif. Buka akun untuk melanjutkan.',
     'You are signed in. Open your account to continue.',
   ),
   signup: t(
-    'Akun ini belum tersedia di browser ini. Daftar untuk memulai.',
-    'This account is unavailable in this browser. Register to get started.',
+    'Akun belum tersedia. Daftar untuk memulai.',
+    'Account unavailable. Register to get started.',
+  ),
+  google: t(
+    'Verifikasi Google belum selesai. Coba lagi atau gunakan email.',
+    'Google verification did not finish. Retry or use email.',
   ),
   link: t(
     'Masuk lewat email, lalu tautkan Google di Metode masuk.',
@@ -74,8 +96,8 @@ const messages = {
     'This selection is unavailable. Refresh to update the list.',
   ),
   limit: t(
-    'Batas uji tercapai. Maksimal 24 papan, 30 contoh per papan, dan 5 tautan aktif per papan.',
-    'Test limits reached. Up to 24 boards, 30 examples per board and 5 active links per board.',
+    'Batas tercapai. Maksimal 24 papan, 30 contoh per papan, dan 5 tautan aktif per papan.',
+    'Limit reached. Up to 24 boards, 30 examples per board and 5 active links per board.',
   ),
   rate: t(
     'Terlalu banyak permintaan. Coba lagi dalam satu menit.',
@@ -87,29 +109,52 @@ const messages = {
   ),
 } satisfies Record<string, string>
 let owner: string | undefined
+const attempts = boardAttempts()
 const changes =
   typeof BroadcastChannel === 'function' ? new BroadcastChannel('guide-session') : undefined
+changes?.addEventListener('message', () => attempts.clear())
 export function onSessionChange(listener: () => void) {
   changes?.addEventListener('message', listener)
   return () => changes?.removeEventListener('message', listener)
 }
 export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  const headers = new Headers({ 'X-Guide': '1', 'Content-Type': 'application/json' })
+  const headers = new Headers({
+    'X-Guide': '1',
+    'Content-Type': 'application/json',
+  })
   if (owner && path !== 'auth/status') headers.set('X-Guide-Owner', owner)
+  const actor = owner ?? ''
+  let payload = data === undefined ? undefined : JSON.stringify(data)
+  let requestKey: string | undefined
+  if (payload && boardRequest(path, method)) {
+    requestKey = attempts.create(actor, path, payload)
+    payload = JSON.stringify({ ...(data as object), requestKey })
+  }
+  if (payload && path.startsWith('boards') && new TextEncoder().encode(payload).byteLength > BOARD_BYTES)
+    throw Error('size')
   const result = await fetch('/api/' + path, {
     method,
     headers,
     cache: 'no-store',
     redirect: 'error',
-    body: data === undefined ? undefined : JSON.stringify(data),
+    body: payload,
     signal: AbortSignal.timeout(10000),
   })
   const body = await result.json()
   if (!result.ok) throw Error(body.error || 'invalid')
-  if (path.split('?')[0] === 'auth/status') owner = body.owner
-  if (path === 'auth/logout') owner = undefined
-  if (['auth/google', 'auth/verify', 'auth/logout'].includes(path)) changes?.postMessage('session')
+  if (requestKey) attempts.finish(actor, path, requestKey)
+  if (path.split('?')[0] === 'auth/status') {
+    if (owner !== body.owner) attempts.clear()
+    owner = body.owner
+  }
+  if (path.startsWith('auth/logout')) attempts.clear()
+  if (path === 'auth/logout' || path === 'auth/logout-all') owner = undefined
+  if (!body.redirect && ['auth/google', 'auth/verify', 'auth/logout', 'auth/logout-all'].includes(path))
+    notifySession()
   return body
+}
+export function notifySession() {
+  changes?.postMessage('session')
 }
 
 export function message(err: unknown) {
@@ -148,7 +193,4 @@ export function nextPath(intent: Destination, locale: Locale = lang) {
     withIntent(u.account, { add: intent.add, impl: intent.impl }) +
     (intent.section ? '#' + intent.section : '')
   )
-}
-export function accountPath(dest: Destination) {
-  return nextPath({ add: dest.add, impl: dest.impl, section: dest.section })
 }

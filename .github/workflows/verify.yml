@@ -1,0 +1,110 @@
+name: Verify Hoverli
+on:
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: Promote the independently approved VPS release for this main commit
+        type: boolean
+        required: true
+        default: false
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      GUIDE_SANDBOX: '0'
+      PUBLIC_INDEXABLE: '0'
+      PUBLIC_SITE_URL: 'http://localhost:4321'
+      PUBLIC_PREVIEW_URL: 'http://127.0.0.1:4322'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm audit --audit-level=high
+      - run: npm run infra:prepare && npm run test:infra
+      - name: Check Linux proxy and encrypted restore on disposable fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age nginx
+          export PATH="$(pg_config --bindir):$PATH"
+          npm run test:nginx
+          npm run test:backup
+          docker compose -f deploy/uptime-kuma.compose.yml config --quiet
+          systemd-analyze verify deploy/hoverli*.service deploy/hoverli*.timer
+      - run: npm run infra:render
+      - run: npm run build
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:serve
+      - run: npm run rights
+      - name: Isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          trap 'npm run sandbox:stop' EXIT
+          npm run sandbox:start
+          npm run test:migrations
+          npm run test:operations
+          npm run test:operator-session
+          npm run test:retention
+          npm run test:supabase
+          npm run test:runtime
+          export GUIDE_SANDBOX=1 GUIDE_STAFF_PORTAL=sandbox GUIDE_SUPPORT=on
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" || true; wait "$server" || true; npm run sandbox:stop' EXIT
+          curl -fsS --retry-connrefused --retry 8 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          npm run test:refunds
+          npm run test:auth-ui
+          npm run test:payment-ui
+          npm run test:pricing
+          npm run test:discovery
+          npm run test:pro
+          npm run test:staff
+          npm run test:vouchers
+          npm run test:compare
+          npm run test:staff-controls
+      - name: Verify release stays disabled without evidence
+        run: |
+          if npm run release:check; then exit 1; fi
+  promote:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.promote
+    needs: local
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency: hoverli-production
+    permissions: {}
+    timeout-minutes: 40
+    steps:
+      - name: Ask the VPS to verify and activate a pre-staged release
+        env:
+          VPS: ${{ vars.HOVERLI_VPS }}
+          HOST_KEY: ${{ secrets.HOVERLI_HOST_KEY }}
+          DEPLOY_KEY: ${{ secrets.HOVERLI_DEPLOY_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $VPS =~ ^[a-z0-9][a-z0-9.-]+$ && -n "$HOST_KEY" && -n "$DEPLOY_KEY" ]]
+          keys=$(mktemp -d)
+          trap 'rm -f "$keys/id" "$keys/known_hosts"; rmdir "$keys"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$keys/id"
+          printf 'hoverli-vps %s\n' "$HOST_KEY" > "$keys/known_hosts"
+          unset HOST_KEY DEPLOY_KEY
+          printf '%s\n' "$GITHUB_SHA" | ssh -T -F /dev/null -i "$keys/id" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o UserKnownHostsFile="$keys/known_hosts" -o HostKeyAlias=hoverli-vps \
+            -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes \
+            "hoverli-deploy@$VPS" activate

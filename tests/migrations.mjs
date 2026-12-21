@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { services, enabled } from '../src/server/local.mjs'
+import { services, sandbox } from '../src/server/local.mjs'
+import { plans, priceVersion } from '../src/lib/pro.ts'
 import { engines } from '../examples/engines.mjs'
 
-assert.ok(enabled, 'Local test database required')
+assert.ok(sandbox, 'Local test database required')
 const { pool } = services()
 const db = await pool.connect()
 const report = []
@@ -15,6 +16,24 @@ const update = async () => {
   await db.query(read('002-plans.sql'))
   await db.query(read('003-payment-times.sql'))
   await db.query(read('004-board-engines.sql'))
+  for (const file of [
+    '005-identity.sql',
+    '006-billing-xendit.sql',
+    '007-boards-requests.sql',
+    '008-operations.sql',
+    '009-staff.sql',
+    '010-release.sql',
+    '011-staff-session.sql',
+    '012-refunds.sql',
+    '013-staff-dashboard.sql',
+    '014-doku.sql',
+    '015-pro.sql',
+    '016-customers.sql',
+    '017-workspaces.sql',
+    '018-pro-prices.sql',
+    '019-vouchers.sql',
+  ])
+    await db.query(read(file))
 }
 async function snapshot() {
   const result = {}
@@ -25,7 +44,7 @@ async function snapshot() {
     receipts: '*',
     boards: '*',
     board_items: '*',
-    shares: '*',
+    shares: 'id,board_id,subscription_id,token_hash,snapshot,expires_at,revoked_at,created_at',
   })) {
     result[name] = (await db.query('SELECT ' + fields + ' FROM ' + name + ' ORDER BY 1')).rows
   }
@@ -55,7 +74,8 @@ try {
         assert.equal((await db.query('SELECT current_schema() AS schema')).rows[0].schema, schema)
       } else
         await db.query(
-          'CREATE TABLE "user"(id text PRIMARY KEY,name text,email text,"emailVerified" boolean)',
+          `CREATE TABLE "user"(id text PRIMARY KEY,name text,email text,"emailVerified" boolean,"createdAt" timestamp);
+           CREATE TABLE "session"(id text PRIMARY KEY,"userId" text,"expiresAt" timestamp)`,
         )
       await db.query(old)
       if (kind !== 'empty') {
@@ -72,6 +92,16 @@ try {
       const before = await snapshot()
       await update()
       assert.deepEqual(await snapshot(), before)
+      const catalog = await db.query(
+        'SELECT offer,months,amount FROM price_catalog WHERE version=$1 ORDER BY months',
+        [priceVersion],
+      )
+      assert.deepEqual(catalog.rows, plans)
+      const previous = await db.query('SELECT amount FROM price_catalog WHERE version=3 ORDER BY months')
+      assert.deepEqual(
+        previous.rows.map((row) => row.amount),
+        [29000, 156000, 288000],
+      )
       const {
         rows: [engine],
       } = await db.query(`
@@ -104,6 +134,7 @@ try {
     assert.equal((await db.query('SELECT 1 FROM pg_namespace WHERE nspname=$1', [schema])).rowCount, 0)
   }
   console.log(report)
+  mkdirSync('test-results', { recursive: true })
   writeFileSync('test-results/migrations.json', JSON.stringify(report, null, 2) + '\n')
 } finally {
   db.release()

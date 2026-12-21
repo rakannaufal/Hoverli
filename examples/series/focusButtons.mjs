@@ -20,7 +20,7 @@ export const focusButtons = [
     aliases: 'floating action button fan fab gsap timeline',
     make: (t) => ({
       html: `<main class="panel"><h1>${t('Anotasi', 'Annotate')}</h1><p role="status">${t('Pilih alat', 'Choose a tool')}</p><button id="go" aria-expanded="false" aria-controls="tools">${t('Alat', 'Tools')}</button><div id="tools" hidden><button>${t('Teks', 'Text')}</button><button>${t('Garis', 'Line')}</button><button>${t('Titik', 'Dot')}</button></div></main>`,
-      css: `main{height:18rem;position:relative;max-width:23rem}button{position:absolute;bottom:1rem;right:1rem;padding:.5rem;width:3.6rem;height:3.6rem;border-radius:50%;font-size:.84rem}#go{z-index:2}div button{background:#164aaa}h1{font-size:1.4rem}`,
+      css: `main{height:18rem;position:relative;max-width:23rem}button{position:absolute;bottom:1rem;right:1rem;padding:.5rem;width:3.6rem;height:3.6rem;border-radius:50%;font-size:.84rem}#go{z-index:2}div button{background:var(--ink);color:white}h1{font-size:1.4rem}`,
       engine: 'gsap',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -73,7 +73,7 @@ reduce.onchange=()=>{
     aliases: 'tap touch target halo focus button',
     make: (t) => ({
       html: `<main><div class="row"><button aria-label="${t('Perkecil', 'Zoom out')}">−</button><output>100%</output><button aria-label="${t('Perbesar', 'Zoom in')}">+</button></div></main>`,
-      css: `main{display:grid;min-height:15rem;align-items:end;background:linear-gradient(36deg,transparent 40%,#bfd8ed 41% 54%,transparent 55%),repeating-linear-gradient(-30deg,white 0 5px,#daead0 5px 48px);background-size:var(--scale,100%) var(--scale,100%);border-radius:.8rem;padding:1.2rem}.row{justify-content:center;gap:1rem}button{position:relative;padding:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem}button:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid transparent;transition:inset .18s}button:focus:after{inset:-6px;border-color:var(--ink)}output{background:white;border-radius:.4rem;padding:.3rem;min-width:3.7rem;text-align:center}`,
+      css: `main{display:grid;min-height:15rem;align-items:end;background:linear-gradient(36deg,transparent 40%,var(--line) 41% 54%,transparent 55%),repeating-linear-gradient(-30deg,white 0 5px,var(--line) 5px 48px);background-size:var(--scale,100%) var(--scale,100%);border-radius:.8rem;padding:1.2rem}.row{justify-content:center;gap:1rem}button{position:relative;padding:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem}button:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid transparent;transition:inset .18s}button:focus:after{inset:-6px;border-color:var(--ink)}output{background:white;border-radius:.4rem;padding:.3rem;min-width:3.7rem;text-align:center}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 let scale=100
@@ -106,7 +106,7 @@ controls.forEach((btn,i)=>btn.onclick=()=>{
     aliases: 'recording pill button morph recorder',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Simulasi tanpa mikrofon', 'Microphone-free simulation')}</p><button id="go" aria-pressed="false" aria-label="${t('Rekam', 'Record')}"><span></span></button><strong role="status">${t('Siap', 'Ready')}</strong></main>`,
-      css: `main{text-align:center;justify-items:center}button{border-radius:3rem;display:grid;place-items:center;width:10rem;height:4rem;background:#13243b;padding:0}span{display:block;width:7.4rem;height:1.9rem;background:#dbeaff;border-radius:3rem;transition:width .36s,background .25s}[aria-pressed=true] span{width:1.9rem;background:#ff755f}`,
+      css: `main{text-align:center;justify-items:center}button{border-radius:3rem;display:grid;place-items:center;width:10rem;height:4rem;background:var(--ink);padding:0;color:white}span{display:block;width:7.4rem;height:1.9rem;background:var(--canvas);border-radius:3rem;transition:width .36s,background .25s}[aria-pressed=true] span{width:1.9rem;background:white}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 go.onclick=()=>{
@@ -136,7 +136,7 @@ go.onclick=()=>{
     aliases: 'sticky submit form button scroll',
     make: (t) => ({
       html: `<main><h1>${t('Draf perjalanan', 'Trip draft')}</h1><label>${t('Tujuan', 'Destination')}<input value="Bandung" maxlength="32"></label><label>${t('Catatan', 'Note')}<textarea>${t('Pagi hari', 'Early morning')}</textarea></label><footer><button id="go">${t('Simpan simulasi', 'Simulate save')}</button><p role="status"></p></footer><aside><span id="boundary"></span>${t('Data hanya ada di contoh ini.', 'The data stays in this example.')}</aside></main>`,
-      css: `body{display:block;--gap:.5rem}label{margin-bottom:44svh}input,textarea{display:block;margin-top:.4rem;scroll-margin-bottom:8rem}#boundary{position:absolute;top:var(--gap);left:0;width:1px;height:1px}footer{position:sticky;bottom:var(--gap);padding:.6rem;border:1px solid var(--line);background:white;border-radius:.9rem;box-shadow:0 -12px 30px #16305217}footer.settled{box-shadow:none}button{width:100%}p{overflow-wrap:anywhere;margin-top:.4rem;min-height:1lh}aside{position:relative;padding-block:1rem 40svh}@media(max-height:16rem){footer{position:static;box-shadow:none}}`,
+      css: `body{display:block;--gap:.5rem}label{margin-bottom:44svh}input,textarea{display:block;margin-top:.4rem;scroll-margin-bottom:8rem}#boundary{position:absolute;top:var(--gap);left:0;width:1px;height:1px}footer{position:sticky;bottom:var(--gap);padding:.6rem;border:1px solid var(--line);background:white;border-radius:.9rem;box-shadow:0 -12px 30px #10121417}footer.settled{box-shadow:none}button{width:100%}p{overflow-wrap:anywhere;margin-top:.4rem;min-height:1lh}aside{position:relative;padding-block:1rem 40svh}@media(max-height:16rem){footer{position:static;box-shadow:none}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -164,7 +164,7 @@ go.onclick=()=>statusLine.textContent="${t('Draf lokal', 'Local draft')} · "+(o
     aliases: 'inset focus outline button toolbar',
     make: (t) => ({
       html: `<main class="stack"><div><button>${t('Kecil', 'Small')}</button><button>${t('Sedang', 'Medium')}</button><button>${t('Besar', 'Large')}</button></div><p>${t('Ukuran huruf', 'Type size')}</p></main>`,
-      css: `div{border-radius:.6rem;display:flex;overflow:clip;flex-wrap:wrap}button{flex:1;min-height:50px;border-radius:0;padding:.6rem;font-size:.9rem}button:focus-visible{outline:3px solid #ffda72;outline-offset:-6px;box-shadow:none}button[aria-pressed=true]{background:#184eb5;text-decoration:underline}p{font-size:1.3rem;text-align:center}@media(forced-colors:active){button:focus-visible{outline-color:Highlight}}`,
+      css: `div{display:flex;gap:.35rem;overflow:clip;flex-wrap:wrap}button{flex:1;min-height:50px;padding:.6rem;font-size:.9rem}button:focus-visible{outline:3px solid currentColor;outline-offset:-6px;box-shadow:none}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}p{font-size:1.3rem;text-align:center}@media(forced-colors:active){button:focus-visible{outline-color:Highlight}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const buttons=all("button")

@@ -1,3 +1,4 @@
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import { launch, context } from './browser.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PAGE_SIZE } from '../src/lib/shared.ts'
@@ -5,7 +6,9 @@ import { topics } from '../examples/topics.mjs'
 import assert from 'node:assert/strict'
 const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
-const rows = unpackIndex(JSON.parse(readFileSync('public' + config.indexFiles.id)), 'id')
+import { readIndex } from '../scripts/read-index.mjs'
+const rows = unpackIndex(readIndex(config.indexFiles.id), 'id')
+const cards = rows
 const browser = await launch()
 // On macOS WebKit, Option+Tab includes buttons when Full Keyboard Access is off.
 const modifier = browser.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+' : ''
@@ -108,7 +111,7 @@ try {
         name + ':' + label,
       )
       await input.uncheck()
-      assert.equal(Number((await page.textContent('#apply')).match(/\d+/)[0]), rows.length)
+      assert.equal(Number((await page.textContent('#apply')).match(/\d+/)[0]), cards.length)
       checks.push({ lang, name, v, label, count })
     }
     for (const value of ['A', 'B', 'C', 'T']) await page.check('[name=letter][value=' + value + ']')
@@ -302,7 +305,7 @@ try {
     )
     const nojs = await context(browser, 390, 844, { javaScriptEnabled: false })
     const all = []
-    for (let n = 1; n <= Math.ceil(rows.length / PAGE_SIZE); n++) {
+    for (let n = 1; n <= Math.ceil(cards.length / PAGE_SIZE); n++) {
       if (n === 1) await nojs.page.goto(url)
       else if (n === 2) await nojs.page.click('#pages [rel=next]')
       else await nojs.page.click('#pages [data-page="' + n + '"]')
@@ -332,14 +335,11 @@ try {
         if (glyph) assert.ok(visible, 'Missing row icon ' + id)
       }
       for (const group of data) {
-        assert.ok(
-          group.entries.every(
-            (id) =>
-              config.categories.find((c) => c.code === id[0].toUpperCase())[
-                lang === 'id' ? 'name' : 'en'
-              ] === group.name,
-          ),
-        )
+        for (const id of group.entries) {
+          const letter = patternKey(id)[0].toUpperCase()
+          const category = config.categories.find((c) => c.code === letter)
+          assert.equal(group.name, category[lang === 'id' ? 'name' : 'en'], lang + ' ' + id)
+        }
         assert.ok(group.hasLabels)
         all.push(...group.entries)
       }
@@ -350,7 +350,7 @@ try {
     }
     assert.deepEqual(
       all,
-      rows.toSorted((a, b) => a.letter.localeCompare(b.letter)).map((r) => r.id),
+      cards.toSorted((a, b) => a.letter.localeCompare(b.letter)).map((r) => r.id),
     )
     checks.push({
       lang,

@@ -1,4 +1,5 @@
 import { cardViewport } from '../../examples/engines.mjs'
+import { pendingPreview } from './preview-image'
 
 // A card owns the only video until intent changes. The interactive player lives in the dialog.
 export function cardPreview(list: HTMLElement) {
@@ -36,13 +37,18 @@ export function cardPreview(list: HTMLElement) {
       return
     const media = card.querySelector<HTMLElement>('.card-media')
     const image = media?.querySelector('img')
-    if (!media || !image || !/\/(?:card|poster)\.webp$/.test(image.src)) return
+    if (!media || !image) return
     current = card
     observer.observe(card)
-    timer = window.setTimeout(() => {
+    timer = window.setTimeout(async () => {
+      await pendingPreview(image)
+      if (current !== card) return
+      if (!/\/(?:card|poster)\.webp$/.test(image.src)) return stop()
       if (!card.isConnected || current !== card) return stop()
       const clip = document.createElement('video')
-      const crop = cardViewport(media.dataset.engine)
+      const crop = card.matches('.result')
+        ? cardViewport(media.dataset.engine, card.dataset.id)
+        : undefined
       if (crop) {
         clip.style.transformOrigin = '50% ' + (100 * crop.top) / (480 - crop.height) + '%'
         clip.style.transform = 'scale(' + 900 / crop.width + ')'
@@ -85,6 +91,9 @@ export function cardPreview(list: HTMLElement) {
   document.addEventListener('visibilitychange', stop)
   window.addEventListener('pagehide', stop)
   reduced.addEventListener('change', stop)
-  connection?.addEventListener('change', stop)
+  // Connection changes include routine bandwidth and latency estimates.
+  connection?.addEventListener('change', () => {
+    if (connection.saveData) stop()
+  })
   return stop
 }

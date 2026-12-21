@@ -1,0 +1,11 @@
+---
+interface Props {lazy?: boolean}
+---
+<img class="google-mark" src="/art/google-g.png" width="20" height="20" alt="" loading={Astro.props.lazy ? 'lazy' : 'eager'}/>
+<style>
+  .google-mark {
+    flex: none;
+    object-fit: contain;
+    margin-inline-end: 0.2rem;
+  }
+</style>

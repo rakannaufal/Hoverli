@@ -207,22 +207,22 @@ export const characters = lab(
    ctx.translate(x,y)
    ctx.rotate(tilt*Math.PI/180)
    ctx.scale(sx,sy)
-   ctx.strokeStyle='#132332'
+   ctx.strokeStyle='#132033'
    ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round'
-   ctx.fillStyle='#ffb276';ctx.fill(head);ctx.stroke(head)
-   ctx.strokeStyle='#9b4d37';ctx.lineWidth=2;ctx.stroke(detail)
+   ctx.fillStyle='#71bcff';ctx.fill(head);ctx.stroke(head)
+   ctx.strokeStyle='#095f92';ctx.lineWidth=2;ctx.stroke(detail)
    for(const direction of [-1,1]){
      ctx.save()
      ctx.scale(direction,1)
      ctx.stroke(side)
-     oval(24,-6,13*eyes,16*eyes*eye,'#fff8ed')
+     oval(24,-6,13*eyes,16*eyes*eye,'#f6f9fb')
      oval(24+dx*direction,-6+dy*eye,7*eyes,9*eyes*eye,'#142738')
-     oval(36,14,7,4,'#f77e69')
+     oval(36,14,7,4,'#89aaff')
      ctx.translate(49,42);ctx.rotate((hands+(direction===1?wave:0))*-.017453)
-     oval(17,0,19,10,'#ffda79')
+     oval(17,0,19,10,'#e3f1fa')
      ctx.restore()
    }
-   oval(0,11,6,4,'#132332')
+   oval(0,11,6,4,'#132033')
    ctx.beginPath();ctx.moveTo(-11,26);ctx.quadraticCurveTo(0,26+smile,11,26);ctx.stroke()
  }
 `,

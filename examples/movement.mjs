@@ -16,7 +16,7 @@ export const movement = [
       engine: 'motion',
       aliases: 'pantul pegas spring physics toggle switch',
       html: `<main><button role="switch" aria-checked="false"><i></i><span>${t('Notifikasi', 'Notifications')}</span></button></main>`,
-      css: `body{background:#f5eccc}button{border-radius:50px;width:138px;height:72px;padding:6px;position:relative;color:#453e2c}button[aria-checked=true]{background:#157a55}button i{display:block;background:white;border-radius:100%;width:60px;height:60px;box-shadow:0 5px 12px #0002}button span{position:absolute;top:125%;left:0;width:100%}main{display:grid;place-items:center}`,
+      css: `button{border:1px solid var(--ink);background:var(--line);width:138px;height:72px;padding:5px;position:relative;color:var(--ink)}button[aria-checked=true]{background:var(--accent)}button i{display:block;background:white;border-radius:100%;width:60px;height:60px;border:1px solid var(--ink)}button span{position:absolute;top:125%;left:0;width:100%}main{display:grid;place-items:center}`,
       js: `const button=document.querySelector("button"),dot=button.querySelector("i")
  const reduced=matchMedia("(prefers-reduced-motion:reduce)")
  let motion,active=false
@@ -43,7 +43,7 @@ export const movement = [
     'Tampilkan jalur penuh dengan titik awal dan tujuan.|Show the full path with endpoints.',
     (t) => ({
       html: `<main>${track(t)}${button(t, t('Gambar', 'Draw'))}</main>`,
-      css: centered + `body{color:#7cf1d8;background:#152b38}button{background:white;color:#123}`,
+      css: centered + `.stage{color:var(--accent)}`,
       ...gsapCode(
         `const line=gsap.from("path",{drawSVG:"0%",paused:true,immediateRender:false,duration:1.8,ease:"power2.inOut"})
  setupPlayback(()=>reduce.matches?line.progress(1):line.restart())`,
@@ -62,7 +62,7 @@ export const movement = [
     'Beri label awal dan akhir pada rute.|Label the origin and destination.',
     (t) => ({
       html: `<main>${track(t).replace('</svg>', '<circle r="12" fill="#ed7041" cx="20" cy="158"/></svg>')}${button(t)}</main>`,
-      css: centered + `body{color:#96b6d2;background:#fcf5ec}`,
+      css: centered + `.stage{color:var(--accent)}`,
       ...gsapCode(
         `const path=document.querySelector("path")
  const tween=gsap.to("circle",{motionPath:{path,align:path,alignOrigin:[.5,.5]},duration:2,paused:true,ease:"power1.inOut"})
@@ -85,10 +85,9 @@ export const movement = [
       variant: gsapCode(`
  const reveal=gsap.from("i",{paused:true,immediateRender:false,opacity:0,y:40,duration:.62,ease:"expo.out",stagger:{each:.12,from:"center"}})
  setupPlayback(()=>reduce.matches?reveal.progress(1):reveal.restart())`),
-      html: `<main><div>${range(7, (i) => `<i style="background:hsl(${170 + i * 14} 68% ${68 - i * 5}%)"></i>`)}</div>${button(t)}</main>`,
+      html: `<main><div>${range(7, (i) => `<i style="background:rgb(16 18 20 / ${(i + 2) / 8})"></i>`)}</div>${button(t)}</main>`,
       css:
-        centered +
-        `main div{display:flex;width:100%;gap:6px}i{height:135px;flex:1;border-radius:10px}body{background:#fcf7f1}`,
+        centered + `main div{display:flex;width:100%;gap:6px}i{height:135px;flex:1;border-radius:10px}`,
       js: `let sequence
  setupPlayback(()=>{
    if(matchMedia("(prefers-reduced-motion:reduce)").matches)return
@@ -111,7 +110,7 @@ export const movement = [
       html: `<main><div class="grid">${range(4, (i) => `<b>0${i + 1}</b>`)}</div>${button(t, t('Ubah tampilan', 'Switch layout'))}</main>`,
       css:
         centered +
-        `.grid{position:relative;display:grid;width:90%;height:14rem;grid-template:repeat(2,1fr)/repeat(2,minmax(0,1fr));gap:.6rem}.grid.list{grid-template:repeat(4,1fr)/minmax(0,1fr)}b{display:grid;align-content:center;border-radius:10px;background:#d4432c;color:white;font-size:2rem;padding:.4rem 1rem}b:nth-child(2){background:#153f60}b:nth-child(3){background:#146559}b:nth-child(4){background:#5b45a2}.list b{padding:.4rem 1rem;font-size:1.3rem}`,
+        `.grid{position:relative;display:grid;width:90%;height:14rem;grid-template:repeat(2,1fr)/repeat(2,minmax(0,1fr));gap:.6rem}.grid.list{grid-template:repeat(4,1fr)/minmax(0,1fr)}b{display:grid;align-content:center;border-radius:10px;background:var(--ink);color:white;font-size:2rem;padding:.4rem 1rem}b:nth-child(2),b:nth-child(3){color:var(--ink);background:var(--line)}b:nth-child(4){background:white;color:var(--ink);border:1px solid var(--line)}.list b{padding:.4rem 1rem;font-size:1.3rem}`,
       ...gsapCode(
         `${start}const grid=document.querySelector(".grid");let transition
  go.onclick=()=>{transition?.progress(1);const state=Flip.getState("b")
@@ -185,7 +184,7 @@ export const movement = [
       html: `<main><div class="stage"><i></i></div>${button(t, t('Ubah bentuk', 'Change shape'))}</main>`,
       css:
         centered +
-        `body{background:#ffdedc}i{background:#e55642;width:145px;aspect-ratio:1;border-radius:50%;transition:border-radius .6s,transform .65s}.active i{border-radius:100% 3% 100% 3%;transform:rotate(45deg)}`,
+        `i{background:var(--blue);width:145px;aspect-ratio:1;border-radius:50%;transition:border-radius .6s,transform .65s}.active i{border-radius:100% 3% 100% 3%;transform:rotate(45deg)}`,
       js: autoChange,
     }),
   ),
@@ -207,7 +206,7 @@ export const movement = [
         html: `<main><div class="tracks"><p>${t('Sketsa', 'Sketch')} <small>${t('Mulai', 'Start')} · 0 ms</small></p><i></i><p>${t('Warna', 'Color')} <small>${t('Mulai', 'Start')} · ${parallel ? 0 : 850} ms</small></p><i></i></div>${button(t)}</main>`,
         css:
           centered +
-          `.tracks{width:100%}p{margin-top:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:.65rem}small{color:#375572;font-variant-numeric:tabular-nums}i{display:block;width:100%;height:22px;border-radius:20px;transform-origin:left;background:#3976d7}i:last-child{background:#078776}`,
+          `.tracks{width:100%}p{margin-top:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:.65rem}small{color:var(--ink);font-variant-numeric:tabular-nums}i{display:block;width:100%;height:22px;border-radius:20px;transform-origin:left;background:var(--ink)}i:last-child{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,var(--line) 3px 6px)}`,
         ...gsapCode(`const [one,two]=document.querySelectorAll('i')
  const tl=gsap.timeline({paused:true,defaults:{duration:.85,ease:"power2.inOut"}})
  .fromTo(one,{scaleX:.05},{scaleX:1})

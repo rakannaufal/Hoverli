@@ -1,0 +1,23 @@
+[Unit]
+Description=Check both Hoverli hosts and encrypted backup freshness
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hoverli-backup
+Group=hoverli-backup
+EnvironmentFile=/etc/hoverli/hosts.env
+EnvironmentFile=/etc/hoverli/monitor.env
+ExecStart=/usr/bin/node /usr/local/lib/hoverli/monitor.mjs
+TimeoutStartSec=20s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/etc/hoverli/backup
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077

@@ -1,12 +1,12 @@
 import type { Locale } from './shared'
 export const plans = [
-  { offer: 'local-1m-v2', months: 1, amount: 69000 },
-  { offer: 'local-6m-v2', months: 6, amount: 372000 },
-  { offer: 'local-12m-v2', months: 12, amount: 690000 },
+  { offer: 'pro-1m-v4', months: 1, amount: 19000 },
+  { offer: 'pro-6m-v4', months: 6, amount: 102000 },
+  { offer: 'pro-12m-v4', months: 12, amount: 192000 },
 ] as const
 export type Plan = (typeof plans)[number]
 export type Months = Plan['months']
-export const priceVersion = 2
+export const priceVersion = 4
 export const termsVersion = 'sandbox-v2'
 export type Renewal = 'manual' | 'automatic'
 export type Method = 'single' | 'recurring' | 'flex'
@@ -45,7 +45,11 @@ export const methodLabel = (method: Method, lang: Locale) =>
       flex: ['Metode fleksibel', 'Flexible payment'],
     }) as const
   )[method][lang === 'id' ? 0 : 1]
-export type Quote = Plan & {
+export type Quote = Omit<Plan, 'amount'> & {
+  amount: number
+  discount?: number
+  voucher?: string
+  provider: string
   version: number
   terms: string
   fee: number
@@ -59,6 +63,8 @@ export type Quote = Plan & {
   extending: boolean
 }
 export type Payment = {
+  discount?: number
+  provider: string
   id: string
   subscriptionId: string
   status: 'pending' | 'paid' | 'failed' | 'retrying' | 'cancelled' | 'expired' | 'review'
@@ -74,7 +80,11 @@ export type Payment = {
   end: string
 }
 export type AuthStatus = {
-  mode: 'local' | 'disabled'
+  googleOnly?: boolean
+  localPreview?: boolean
+  mode: 'local' | 'disabled' | 'production'
+  payments?: 'test' | 'live' | 'off'
+  terms?: string
   signedIn: boolean
   email?: string
   google?: boolean
@@ -105,6 +115,7 @@ export interface Membership {
   months: Months
   renewal: Renewal | null
   canExtend: boolean
+  discounted?: boolean
   pendingOrder: string | null
   lastOrder: string | null
   review: boolean
@@ -120,14 +131,27 @@ export type BoardItem = {
 export type PublicItem = Omit<BoardItem, 'note'>
 export type Presentation = { title: string; items: PublicItem[] }
 export type Share = { id: string; expires: string; count: number }
-export type Board = { id: string; version: number; title: string; items: BoardItem[]; shares: Share[] }
-export type CardData = { name: string; title: string; revision: string; engine: string; poster: string }
+export type Board = {
+  id: string
+  version: number
+  title: string
+  items: BoardItem[]
+  shares: Share[]
+}
+export type CardData = {
+  name: string
+  title: string
+  revision: string
+  engine: string
+  poster: string
+}
 export function money(n: number, lang: Locale) {
-  return new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-US', {
-    style: 'currency',
-    currency: 'IDR',
+  // Keep the currency attached to the amount across server and browser locale data.
+  const currency = lang === 'id' ? 'Rp' : 'IDR'
+  const amount = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-US', {
     maximumFractionDigits: 0,
-  }).format(n)
+  }).format(Math.abs(n))
+  return (n < 0 ? '-' : '') + currency + '\u00a0' + amount
 }
 export function date(value: string | null, lang: Locale) {
   return value

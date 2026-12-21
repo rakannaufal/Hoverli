@@ -21,7 +21,7 @@ export const readability = [
     aliases: 'karaoke highlight word sinkronisasi teks audio',
     make: (t) => ({
       html: `<main class="panel stack"><p class="muted">${t('Transkrip · Tanpa audio', 'Transcript · No audio')}</p><p class="stage"><span>${t('Cahaya', 'Light')}</span> <span>${t('pagi', 'slowly')}</span> <span>${t('menyentuh', 'touches')}</span> <span>${t('permukaan', 'the')}</span> <span>${t('danau.', 'lake.')}</span></p><label for="time">${t('Posisi', 'Position')} · <output>0.0 s</output></label><input id="time" type="range" min="0" max="6" step=".1" value="0"></main>`,
-      css: `.stage{font:clamp(1.55rem,6vw,2.2rem)/1.6 Georgia,serif}.stage [aria-current]{background:#ffecae;border-bottom:3px solid #945418}input{width:100%;margin:0}`,
+      css: `.stage{font:500 clamp(1.55rem,6vw,2.2rem)/1.6 var(--display)}.stage [aria-current]{background:var(--line);border-bottom:3px solid var(--ink)}input{width:100%;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const marks=[0,.7,1.9,3.1,4.5]
@@ -65,7 +65,7 @@ seek()`,
     aliases: 'motion expand card height auto kartu buka tutup accordion',
     make: (t) => ({
       html: `<main class="stack"><section><button id="go" aria-expanded="false" aria-controls="more">09.00 · ${t('Lokakarya cetak', 'Print workshop')}</button><div id="more" hidden><article><p>${t('Bawa satu sketsa. Kita akan mengubahnya menjadi cetakan dua warna di ruang B.', 'Bring a sketch. We will turn it into a two-color print in room B.')}</p><button class="soft">${t('Tutup rincian', 'Close details')}</button></article></div></section><strong>11.00 · ${t('Istirahat', 'Coffee break')}</strong></main>`,
-      css: `section,strong{background:white;border-radius:.8rem}strong,article{display:block;padding:1rem}#go{width:100%;text-align:left}#more{overflow:clip}#go[aria-expanded=true]{background:#104ab6}`,
+      css: `section,strong{background:white;border-radius:.8rem}strong,article{display:block;padding:1rem}#go{width:100%;text-align:left}#more{overflow:clip}#go[aria-expanded=true]{background:var(--ink);color:white}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -135,7 +135,7 @@ reduce.onchange=()=>reveal(go.getAttribute("aria-expanded")==="true")`,
     aliases: 'tinta menyebar liquid ink reveal svg mask image',
     make: (t) => ({
       html: `<main><figure><img src="valley.webp" alt="${t('Danau di antara perbukitan', 'Lake among rolling hills')}"><figcaption>01 · ${t('Lembah biru', 'Blue valley')}</figcaption></figure><svg width="0" height="0" aria-hidden="true"><defs><filter id="edge"><feTurbulence baseFrequency="8" numOctaves="2" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".06"/></filter><mask id="pool" maskContentUnits="objectBoundingBox"><g fill="white" filter="url(#edge)"><circle cx=".2" cy=".35" r="1"/><circle cx=".68" cy=".75" r="1"/><circle cx=".85" cy=".25" r="1"/></g></mask></defs></svg><button id="go">${t('Buka ulang', 'Reveal again')}</button></main>`,
-      css: `body{background:#f1eadd}figure{margin:0}img{width:100%;aspect-ratio:1.8;object-fit:cover;border-radius:.4rem}.ink{mask:url(#pool)}figcaption{font:italic 1.25rem Georgia,serif;margin:1rem 0}circle{transform-box:fill-box;transform-origin:center}`,
+      css: `figure{margin:0}img{width:100%;aspect-ratio:1.8;object-fit:cover;border-radius:.4rem}.ink{mask:url(#pool)}figcaption{font:650 1.25rem var(--display);margin:1rem 0}circle{transform-box:fill-box;transform-origin:center}`,
       assets: ['valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

@@ -127,9 +127,9 @@ export const curtains = lab(
     float light=1.,mask=1.;
     ${formula}
     float field=${pattern};
-    vec3 pigment=mix(vec3(.09,.35,.54),vec3(.49,.91,.83),smoothstep(-.14,.04,field));
-    pigment=mix(pigment,vec3(.99,.63,.37),smoothstep(.76,.81,field));
-    gl_FragColor=vec4(mix(vec3(.074,.137,.196),pigment*light,mask),1.);
+    vec3 pigment=mix(vec3(.035,.373,.573),vec3(.44,.74,1.),smoothstep(-.14,.04,field));
+    pigment=mix(pigment,vec3(.89,.945,.98),smoothstep(.76,.81,field));
+    gl_FragColor=vec4(mix(vec3(.0745,.1255,.2),pigment*light,mask),1.);
    }\`
  })
  plane.onError(unavailable)

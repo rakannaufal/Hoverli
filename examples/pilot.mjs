@@ -54,18 +54,18 @@ export const pilot = [
         <main id="steps"><figure>${wheel(t('Kincir air dengan 12 sudu', 'Water wheel with twelve paddles'))}</figure>
         <ol>${steps.map(([name, desc]) => `<li><h2>${name}</h2><p>${desc}</p></li>`).join('')}</ol></main>
         <footer><strong>${t('Tenaga air', 'Water power')}</strong><p>${t('Energi aliran kini menjadi gerak mekanis.', 'Flowing water now drives a machine.')}</p><a href="#">${t('Kembali ke awal', 'Back to top')} <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 18V3m-6 6 6-6 6 6"/></svg></a></footer>`,
-      css: `body{display:block;background:#eef6f9}header,footer{width:100%;padding:clamp(1.5rem,7svh,4rem) 8%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100svh}
-      header{color:white;background:linear-gradient(90deg,#041a30df,#041a30ac 45%,#041a3096 62%,#041a3012 91%),url(valley.webp) center/cover}
-      @media(max-width:620px){header{background-image:linear-gradient(90deg,#041a30db,#041a30a8 72%,#041a3066),url(valley.webp)}}
-      header h1{font:normal clamp(2.5rem,9.5vw,6rem)/1 Georgia,serif;letter-spacing:-.035em;margin-bottom:.16em}
-      header p{font-size:clamp(.95rem,2.5vw,1.4rem);text-shadow:0 2px 8px #062744}
-      header a{display:flex;align-items:center;gap:.6rem;color:white;min-height:44px;font-size:.9rem;margin-top:1rem;font-weight:600;text-decoration:none}
-      header a:hover,footer a:hover{color:#dfeeff}
-      main{display:grid;grid-template-columns:45% 1fr;gap:6%;width:min(92%,58rem);align-items:start}
-      figure{position:sticky;inset-block-start:calc(50svh - min(20vw,20svh));margin:0;align-self:start;color:#155687}
-      svg.wheel{width:min(40vw,40svh);margin:auto}
+      css: `body{display:block}header,footer{width:100%;padding:clamp(1.5rem,7svh,4rem) 8%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100svh}
+      header{color:white;background:linear-gradient(90deg,#101214df,#101214ac 45%,#10121496 62%,#10121412 91%),url(valley.webp) center/cover}
+      @media(max-width:620px){header{background-image:linear-gradient(90deg,#101214db,#101214a8 72%,#10121466),url(valley.webp)}}
+      header h1{font:720 clamp(2.5rem,8.5vw,5.35rem)/1.1 var(--display);letter-spacing:-.035em;margin-bottom:.16em}
+      header p{font-size:clamp(.95rem,2.5vw,1.4rem)}
+      header a{padding:.5rem 1.125rem;border:1px solid white;border-radius:var(--button-radius);display:flex;align-items:center;gap:.6rem;color:white;min-height:44px;font-size:.9rem;margin-top:1rem;font-weight:600;text-decoration:none}
+      header a:hover{color:var(--ink);background:white}footer a:hover{color:white;text-decoration:underline}header a:focus-visible,footer a:focus-visible{outline-color:white;box-shadow:none}
+      main{display:grid;grid-template-columns:45% minmax(0,1fr);gap:6%;width:min(92%,58rem);align-items:start}.pin-spacer{max-inline-size:100%}
+      figure{position:sticky;inset-block-start:calc(50svh - min(20vw,20svh));margin:0;align-self:start;color:var(--ink)}
+      svg.wheel{width:min(40vw,40svh);margin:auto}figure{max-width:min(40vw,40svh)}
       ol{padding:0;list-style-position:inside}li{min-height:80svh;display:grid;align-content:center;overflow-wrap:anywhere}
-      footer{background:#164a66;color:white}footer a{display:flex;align-items:center;gap:.5rem;min-height:44px;color:white;font-weight:600;text-decoration:none}footer strong{font:2.2rem Georgia,serif}
+      footer{background:var(--ink);color:white}footer a{display:flex;align-items:center;gap:.5rem;min-height:44px;color:white;font-weight:600;text-decoration:none}footer strong{font:650 2.2rem var(--display)}
       @media(max-height:240px),(prefers-reduced-motion:reduce){figure{position:static}main{display:block}li{min-height:8rem}}`,
       variant: {
         engine: 'gsap',
@@ -108,7 +108,7 @@ export const pilot = [
       t('Dua batang jeda', 'Pause bars'),
     ],
     html: `<main><button id="toggle"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M25 14L55 32L55 68L25 86Z"/><path d="M55 32L85 50L85 50L55 68Z"/></svg><span>${t('Putar', 'Play')}</span></button><progress value="0" max="6" aria-label="${t('Waktu', 'Time')}"></progress></main>`,
-    css: `body{background:linear-gradient(125deg,#20154c,#5031ac 54%,#8869ef);color:white}main{display:grid;justify-items:center;gap:1.6rem}button{display:grid;justify-items:center;gap:1rem;background:transparent}svg{fill:#312060;width:8rem;border-radius:50%;background:#fff;padding:1.25rem;box-shadow:0 10px 26px #10003445}progress{width:min(80%,20rem);height:.6rem;accent-color:#bcb2ff}`,
+    css: `main{display:grid;justify-items:center;gap:1rem}button{display:grid;justify-items:center;gap:1rem;color:var(--ink);background:transparent;border:0}button span{border:1px solid currentColor;border-radius:var(--button-radius);padding:.6rem 1.25rem;min-height:44px}svg{fill:white;width:7rem;border-radius:50%;background:var(--stage);padding:1.8rem;box-shadow:var(--shadow)}progress{width:min(80%,20rem);height:.625rem;accent-color:var(--accent)}`,
     js: `const button=document.querySelector("button"), paths=button.querySelectorAll("path")
     const track=document.querySelector("progress")
     const play=[[25,14,55,32,55,68,25,86],[55,32,85,50,85,50,55,68]]
@@ -174,7 +174,7 @@ export const pilot = [
     alt: t('Tampilkan urutan halte beserta jaraknya.', 'List stops in order with distances.'),
     html: `<main><svg viewBox="0 0 240 260" aria-label="${t('Peta ilustrasi', 'Illustrative map')}" role="img"><rect width="240" height="260" fill="#bce3fe"/><path fill="#bcdfc8" d="M0 0H160L210 56L154 142L86 146L52 215L0 230Z"/><path d="M48 42L143 98L65 179" stroke="#155bca" stroke-width="6" stroke-linejoin="round" fill="none"/><circle cx="48" cy="42" r="10"/><circle cx="143" cy="98" r="10"/><circle cx="65" cy="179" r="10"/></svg>
     <ol>${[t('Stasiun', 'Station'), t('Kebun raya', 'Botanic garden'), t('Dermaga', 'Pier')].map((stop, i) => `<li><strong>${stop}</strong><br>${[0, 4, 7][i]} km</li>`).join('')}</ol></main>`,
-    css: `body{background:#f9f7ee}main{display:grid;grid-template-columns:48% 1fr;gap:1rem;align-items:start}svg{position:sticky;top:20svh;max-height:60svh;border-radius:18px}ol{padding:0;list-style-position:inside}li{min-height:74svh;display:grid;align-content:center;overflow-wrap:anywhere}circle{stroke:white;stroke-width:4;fill:#173156}circle.active{fill:#df521e;r:17}li.active{color:#004ba4}@media(prefers-reduced-motion:reduce){svg{position:static}li{min-height:6rem}}`,
+    css: `main{display:grid;grid-template-columns:48% 1fr;gap:1rem;align-items:start}svg{position:sticky;top:20svh;max-height:60svh;border-radius:18px}ol{padding:0;list-style-position:inside}li{min-height:74svh;display:grid;align-content:center;overflow-wrap:anywhere}circle{stroke:white;stroke-width:4;fill:var(--ink)}circle.active{fill:var(--ink);r:17}li.active{color:var(--ink)}@media(prefers-reduced-motion:reduce){svg{position:static}li{min-height:6rem}}`,
     js: `const stops=[...document.querySelectorAll("li")],dots=document.querySelectorAll("circle")
     function sync(){const distances=stops.map(s=>Math.abs(s.getBoundingClientRect().top+s.offsetHeight/2-innerHeight/2))
     const current=distances.indexOf(Math.min(...distances))
@@ -200,7 +200,7 @@ export const pilot = [
     ),
     alt: t('Gunakan status teks Putar dan Jeda.', 'Use text labels for Play and Pause.'),
     html: `<main class="stack"><div class="wave" aria-hidden="true">${range(34, () => '<i></i>')}</div><div class="row"><button>${t('Putar', 'Play')}</button><label class="row"><input type="checkbox">${t('Bisu', 'Mute')}</label></div><output></output></main>`,
-    css: `body{background:#251e37;color:white}.wave{display:flex;gap:4px;height:140px;align-items:center}.wave i{flex:1;background:#d4a6ff;height:100%;border-radius:8px;transform:scaleY(.08);transition:transform .25s}button{background:#edddff;color:#251e37}`,
+    css: `.wave{display:flex;gap:4px;height:140px;align-items:center}.wave i{flex:1;background:var(--accent);height:100%;border-radius:8px;transform:scaleY(.08);transition:transform .25s}`,
     js: `let ctx,timer,active=false
     const btn=document.querySelector("button"),mute=document.querySelector("input"),out=document.querySelector("output")
     function stop(){active=false;clearTimeout(timer);ctx?.close();ctx=null;btn.textContent="${t('Putar', 'Play')}"; out.textContent="${t('Dijeda', 'Paused')}";document.querySelectorAll("i").forEach(e=>e.style.transform="scaleY(.08)")}
@@ -276,7 +276,7 @@ export const pilot = [
             ),
         assets: ['valley.webp', 'ridge.webp'],
         html: `<main><nav>${names.map((title, i) => `<a href="#item-${i}" data-id="${i}"><img alt="" src="${i ? 'valley' : 'ridge'}.webp"><b>${title}</b></a>`).join('')}</nav><article hidden tabindex="-1"><img alt="" src="ridge.webp"><h2></h2><p>${shop ? '30 × 40 cm' : t('Di bawah langit pucat, air memantulkan lapisan pegunungan.', 'Under a pale sky, the water mirrors the layers of mountains.')}</p><button>${t('Kembali', 'Back')}</button></article></main>`,
-        css: `main{display:${shop ? 'flex' : 'block'};align-items:center;gap:1rem}nav{display:${shop ? 'grid' : 'flex'};gap:.8rem}nav a{flex:1;min-width:0;text-decoration:none;color:inherit}img{width:100%;border-radius:1rem;margin-bottom:.6rem}article{flex:2;min-width:0}nav:has(+ article:not([hidden])){${shop ? 'width:28%' : 'display:none'}}article img{view-transition-name:cover}body{background:#f9f5ed}:root{view-transition-name:none}::view-transition{pointer-events:none}::view-transition-group(cover){animation-duration:.44s}@media(max-width:400px){main{display:block}nav:has(+ article:not([hidden])){display:none}}`,
+        css: `main{display:${shop ? 'flex' : 'block'};align-items:center;gap:1rem}nav{display:${shop ? 'grid' : 'flex'};gap:.8rem}nav a{flex:1;min-width:0;text-decoration:none;color:inherit}img{width:100%;border-radius:1rem;margin-bottom:.6rem}article{flex:2;min-width:0;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:1rem}nav:has(+ article:not([hidden])){${shop ? 'width:28%' : 'display:none'}}article img{view-transition-name:cover}:root{view-transition-name:none}::view-transition{pointer-events:none}::view-transition-group(cover){animation-duration:.44s}@media(max-width:400px){main{display:block}nav:has(+ article:not([hidden])){display:none}}`,
         js: `const article=document.querySelector("article"),links=[...document.querySelectorAll("a")];let origin
       function change(update){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(update);else update()}
       links.forEach(link=>link.onclick=e=>{e.preventDefault();origin=link;const img=link.querySelector("img")
@@ -326,7 +326,7 @@ export const pilot = [
         ),
         assets: inbox ? [] : ['valley.webp', 'ridge.webp'],
         html: `<main class="panel"><nav>${names.map((n, i) => `<a href="#item-${i}">${n}${inbox ? ' <small>' + t('Baru', 'New') + '</small>' : ''}</a>`).join('')}</nav><article>${names.map((n, i) => `<section id="item-${i}" ${i ? 'hidden' : ''}><h2>${n}</h2>${inbox ? messages[i] : `<img src="${i === 0 ? 'ridge' : 'valley'}.webp" alt="${n}" style="filter:${['saturate(.5)', 'none', 'grayscale(1)'][i]}">`}</section>`).join('')}</article></main>`,
-        css: `main{display:grid;grid-template-columns:2fr 3fr;gap:1rem;overflow-wrap:anywhere}nav a{display:block;padding:.7rem;color:inherit;min-height:44px;text-decoration:none;border-radius:8px}a[aria-current]{color:#144baa;background:#eaf3ff}small{color:#075d38}img{border-radius:9px}@media(max-width:440px){main{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap}}`,
+        css: `main{display:grid;grid-template-columns:2fr 3fr;gap:1rem;overflow-wrap:anywhere}nav{display:flex;flex-direction:column;gap:.5rem}nav a{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;padding:.5rem .75rem;color:inherit;min-height:44px;border:1px solid currentColor;border-radius:var(--button-radius)}a[aria-current]{font-weight:750;background:var(--line)}small{color:var(--ink)}img{border-radius:9px}@media(max-width:440px){main{grid-template-columns:1fr}nav{flex-direction:row;flex-wrap:wrap}}`,
         js: `function select(){const links=[...document.links],id=links.find(a=>a.hash===location.hash)?.hash||links[0].hash
       for(const a of links){const selected=a.hash===id
         document.querySelector(a.hash).hidden=!selected
@@ -370,7 +370,7 @@ export const pilot = [
         'For multiple errors, link a summary to each field.',
       ),
       html: `<main class="panel stack">${date ? `<label>${t('Berangkat', 'Departure')}<input type="date" required value="2027-03-19"></label><label>${t('Pulang', 'Return')}<input type="date" aria-describedby="note" required value="2027-03-21"></label>` : `<label>Email<input type="email" autocomplete="off" placeholder="reader@example.com" required aria-describedby="note"></label>`}<output id="note"></output><button>${t('Periksa', 'Check')}</button></main>`,
-      css: `input{margin-top:.5rem}output{color:#135d3a}input[aria-invalid=true]{border-color:#a42a26!important}`,
+      css: `input{margin-top:.5rem}output{color:var(--ink)}input[aria-invalid=true]{border-color:var(--ink)!important}`,
       js: `const fields=[...document.querySelectorAll("input")],note=document.querySelector("output")
     function check(){let invalid=fields.find(f=>!f.validity.valid)
       const backwards=${date ? '!invalid && fields[1].value<fields[0].value' : 'false'}
@@ -405,7 +405,7 @@ export const pilot = [
         'Review the consequences before saving irreversible changes.',
       ),
       html: `<main class="panel stack"><div class="columns"><section><h2>${board ? t('Rencana', 'Planned') : t('Catatan', 'Notes')}</h2>${[t('Sketsa', 'Sketch'), t('Riset', 'Research'), t('Warna', 'Color')].map((name) => `<div class="row"><span>${name}</span><button class="soft">${board ? t('Pindah', 'Move') : t('Arsipkan', 'Archive')}</button></div>`).join('')}</section><section ${board ? '' : 'hidden'}><h2>${t('Selesai', 'Done')}</h2></section></div><button id="undo" disabled>${t('Urungkan', 'Undo')}</button><output></output></main>`,
-      css: `.columns{display:grid;grid-template-columns:${board ? '1fr 1fr' : '1fr'};gap:1rem}.row{justify-content:space-between;padding:.4rem 0;border-top:1px solid #dce2ed}h2{font-size:1.1rem}@media(max-width:410px){.columns{grid-template-columns:1fr}}`,
+      css: `.columns{display:grid;grid-template-columns:${board ? '1fr 1fr' : '1fr'};gap:1rem}.row{justify-content:space-between;padding:.4rem 0;border-top:1px solid var(--line)}h2{font-size:1.1rem}@media(max-width:410px){.columns{grid-template-columns:1fr}}`,
       js: `const [left,right]=document.querySelectorAll("section"),undo=document.querySelector("#undo"),out=document.querySelector("output"),stack=[]
     left.onclick=e=>{if(!e.target.matches("button"))return
       const row=e.target.parentElement

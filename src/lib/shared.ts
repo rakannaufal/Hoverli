@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content'
 import { engines as engineLabels } from '../../examples/engines.mjs'
 import { siteName } from './brand.mjs'
+import { patternKey } from './pattern-key.mjs'
 export type Locale = 'id' | 'en'
 export type Detail = CollectionEntry<'examples'>['data']['detail']
 export type Implementation = Detail['implementations'][number]
@@ -115,6 +116,8 @@ export function routes(lang: Locale) {
     status: root + t('/pembayaran/status', '/checkout/status'),
     pro: root + '/pro',
     account: root + t('/akun', '/account'),
+    admin: root + '/admin',
+    staffLogin: root + t('/admin/masuk', '/admin/login'),
     category: (letter: string, page = 1) =>
       root +
       t('/kategori/', '/categories/') +
@@ -221,7 +224,7 @@ const patternShapes: Record<string, string> = {
   t39: 'trace',
 }
 export const shapeFor = (id: string) =>
-  patternShapes[id.slice(0, -1)] || categoryShapes[id.charAt(0)] || 'grid'
+  patternShapes[patternKey(id)] || categoryShapes[patternKey(id).charAt(0)] || 'grid'
 export function simpleText(value: string) {
   return value
     .normalize('NFKD')
@@ -249,12 +252,17 @@ export function relevance(query: string, name: string, aliases: string, title: s
                   ? 50
                   : 10
 }
-export function getSaved(): string[] {
+export function getSaved(redirects: Record<string, string> = {}): string[] {
   try {
     const parsed = JSON.parse(localStorage.getItem('saved') || '[]') as unknown
-    return Array.isArray(parsed)
-      ? parsed.filter((id) => typeof id === 'string' && /^[a-t]\d{2,3}[a-z]$/.test(id)).slice(0, 5000)
-      : []
+    if (!Array.isArray(parsed)) return []
+    const saved = new Set<string>()
+    for (const id of parsed) {
+      if (typeof id === 'string' && /^[a-t]\d{2,3}[a-z]$/.test(id)) saved.add(redirects[id] ?? id)
+      // Bound untrusted storage without dropping the tail of the current catalog.
+      if (saved.size === 10_000) break
+    }
+    return [...saved]
   } catch {
     return []
   }

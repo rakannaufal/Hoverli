@@ -359,9 +359,10 @@ try {
       await page.mouse.move(0, 0)
       await page.evaluate(async () => {
         await document.fonts.ready
-        await Promise.all(
-          [...document.images].filter((img) => img.getClientRects().length).map((img) => img.decode()),
-        )
+        // Offscreen lazy posters wait for scrolling, so decode() alone can hang the capture.
+        const images = [...document.images].filter((img) => img.getClientRects().length)
+        for (const image of images) if (image.loading === 'lazy') image.loading = 'eager'
+        await Promise.all(images.map((image) => image.decode()))
         window.scrollTo(0, 0)
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
       })

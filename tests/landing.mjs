@@ -46,24 +46,21 @@ async function inspect(lang, width) {
     const [heading, intro] =
       lang === 'id'
         ? [
-            'Setiap interaksi punya cerita di balik kode.',
+            'Kamu ingat gerakannya. Hoverli tahu namanya.',
             'Pernah lihat efeknya, tapi belum tahu namanya? Ceritakan cirinya, lalu cocokkan dengan contoh.',
           ]
         : [
-            'Every interaction tells a story in code.',
+            'You remember the motion. Hoverli knows its name.',
             'Seen an effect but can’t name it? Describe it and compare real examples.',
           ]
     const title = page.getByRole('heading', { level: 1, name: heading, exact: true })
     assert.equal(await title.count(), 1)
-    assert.equal(
-      (await title.innerText()).replace(/\s+/g, ' '),
-      heading.replace(/(kode|code)\.$/, '</>.'),
-    )
-    assert.equal(await title.locator('em').innerText(), lang === 'id' ? 'interaksi' : 'interaction')
+    assert.equal((await title.innerText()).replace(/\s+/g, ' '), heading)
+    assert.equal(await title.locator('em').innerText(), lang === 'id' ? 'gerakannya' : 'motion')
     assert.equal((await page.locator('.message p').innerText()).replace(/\s+/g, ' '), intro)
     assert.equal(await page.locator('.artwork .float:visible').count(), touch ? 4 : 6)
     assert.equal(await title.locator('.trace[aria-hidden=true]').count(), 1)
-    assert.equal(await title.locator('code').innerText(), '</>')
+    assert.equal(await title.locator('code').count(), 0)
     const examples = await page
       .locator('.pick,.try-more a')
       .evaluateAll((nodes) => nodes.map((n) => n.pathname))
@@ -76,6 +73,18 @@ async function inspect(lang, width) {
     )
     assert.equal(await page.locator('.hero .search-bar, .hero iframe').count(), 0)
     await page.evaluate(() => document.fonts.ready)
+    assert.deepEqual(
+      await title
+        .locator(':scope > span')
+        .evaluateAll((lines) =>
+          lines.map((line) =>
+            Math.round(
+              line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight),
+            ),
+          ),
+        ),
+      [1, 1],
+    )
     const layout = await page.evaluate(() => {
       const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
       return {
@@ -135,11 +144,14 @@ async function inspect(lang, width) {
     const start = await strip.evaluate((el) => el.scrollLeft)
     await strip.press('ArrowRight')
     await page.waitForFunction((x) => document.querySelector('.technologies').scrollLeft > x, start)
+    // The narrow grid puts the first preview directly after the strip in reading order.
+    // Leave towards the hero until the no-preview assertion has been checked.
+    const leaveStrip = touch ? 'Shift+Tab' : 'Tab'
     await strip.press('Space')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(leaveStrip)
     assert.equal(await strip.locator('ul').count(), 1)
     await strip.press('Space')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(leaveStrip)
     await page.evaluate(() => scrollTo(0, 0))
     await page.waitForSelector('.technologies[data-running]')
     record('technology strip', 'scroll, pause, resume, single accessible list')
@@ -147,7 +159,17 @@ async function inspect(lang, width) {
     assert.equal(await page.locator('main > .hero ~ section.featured .pick').count(), 3)
     assert.deepEqual(clips, [], 'No preview clip before a visitor selects an example')
     const picks = page.locator('.picks .pick')
-    if (!touch) {
+    if (touch) {
+      await strip.focus()
+      await page.keyboard.press('Tab')
+      if (await page.locator('.see-all:focus').count()) await page.keyboard.press('Tab')
+      await picks.first().locator('video.playing').waitFor()
+      assert.equal(await page.locator('.pick:focus-visible video').count(), 1)
+      await page.keyboard.press('Shift+Tab')
+      await page.locator('.pick video').waitFor({ state: 'detached' })
+      await page.evaluate(() => scrollTo(0, 0))
+      record('featured previews', 'keyboard focus starts and leaves the first mobile preview')
+    } else {
       await picks.first().hover()
       await page.waitForSelector('.pick video.playing')
       const clip = page.locator('.pick video')
@@ -303,8 +325,9 @@ async function inspect(lang, width) {
     assert.equal(await page.locator('.mast a[href$="#identify"]').count(), 0)
     assert.deepEqual(await targets('.mast nav [aria-current="page"]'), [urls.root, urls.root])
     assert.deepEqual(await targets('.references a'), [urls.gallery + '#identify', urls.docs])
+    assert.deepEqual(await targets('.directory-intro a'), [urls.gallery + '#v8'])
     assert.equal(await page.locator('a[href$="/api"]').count(), 0)
-    assert.equal(list.filter((link) => !link.social).length, touch ? 68 : 66)
+    assert.equal(list.filter((link) => !link.social).length, touch ? 69 : 67)
     for (const { index, group, label, href, skip, social } of list) {
       await open()
       const link = page.locator('a[href]').nth(index)
@@ -320,6 +343,7 @@ async function inspect(lang, width) {
       if (group) {
         const summary = link.locator('xpath=ancestor::details/summary')
         await activate(summary)
+        await link.waitFor({ state: 'visible' })
         assert.equal(await summary.evaluate((s) => s.parentElement.open), true)
       }
       if (skip) await link.focus()
@@ -331,6 +355,11 @@ async function inspect(lang, width) {
       if (expected.hash === '#search')
         await page.waitForFunction(() => document.activeElement.id === 'search')
       else if (expected.hash) await page.waitForURL(href)
+      if (expected.hash === '#v8') {
+        await page.waitForSelector('#results a.result[data-id="a601a"]')
+        assert.equal(await page.locator('#results a.result').count(), 40)
+        assert.equal(await page.inputValue('#search'), 'V8')
+      }
       if (expected.searchParams.get('tab') === 'code') {
         await page.waitForSelector('#zip:visible')
         assert.equal(await page.inputValue('#implementation'), expected.searchParams.get('impl'))

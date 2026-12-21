@@ -1,0 +1,112 @@
+---
+import Icon from './Icon.astro'
+import {choose, routes, type Locale} from '../lib/shared'
+import '../styles/forms.css'
+import '../styles/access.css'
+
+interface Props {lang: Locale; topic: 'login' | 'register' | 'verify'}
+const {lang, topic} = Astro.props
+const t = choose(lang)
+const stagger = topic === 'register'
+const curves = [
+  ['ease-in', 0.42, 1, t('Kursor mulai pelan, lalu makin cepat.', 'The cursor starts slowly and speeds up.')],
+  ['ease-in-out', 0.42, 0.58, t('Kursor bergerak paling cepat di tengah.', 'The cursor moves fastest in the middle.')],
+  ['ease-out', 0, 0.58, t('Kursor mulai cepat, lalu melambat.', 'The cursor starts quickly and slows down.')],
+] as const
+const start = 'ease-in-out'
+const delays = [0, 80, 160]
+const defaultDelay = 80
+const replay = t('Putar ulang animasi', 'Replay animation')
+---
+<main class="reader flow access" id="content" data-step={topic}>
+  <div class="access-form">
+    <slot/>
+    <a class="gallery-exit" href={routes(lang).gallery}><Icon name="back" size={16}/>{t('Buka galeri tanpa akun','Browse without an account')}</a>
+  </div>
+  <aside class="access-demo" aria-labelledby="demo-title">
+    <div class="line">
+      <h2 id="demo-title" lang="en">{stagger ? 'Staggered entrance' : 'CSS easing'}</h2>
+      <button class="icon-btn js-only" type="button" id="curve-replay" aria-label={replay} title={replay}><Icon name="again" size={20}/></button>
+    </div>
+    {stagger ? <>
+      <figure>
+        <p>{t('Pilih jeda agar ikon muncul bergiliran.', 'Choose how long to wait between icons.')}</p>
+        <div class="demo-stage stagger-grid" aria-hidden="true">
+          {Array.from({length: 6}, (_, i) =>
+            <div>
+              <img alt="" src="/art/controls.webp" width="208" height="208"/>
+              <span>{i * defaultDelay} ms</span>
+            </div>
+          )}
+        </div>
+        <figcaption id="delay-label">{t('Jeda antarikon', 'Delay between icons')}</figcaption>
+      </figure>
+      <div class="demo-options js-only" role="group" aria-labelledby="delay-label">
+        {delays.map(delay => <button type="button" aria-pressed={delay === defaultDelay} value={delay}>{delay} ms</button>)}
+      </div>
+    </> : <>
+    {curves.map(([name, a, b, description]) =>
+      <figure hidden={name !== start} data-curve={name}>
+        <p>{description}</p>
+        <div class="demo-stage curve-plot" aria-hidden="true">
+          <svg viewBox="0 0 300 210" fill="none" stroke="currentColor">
+            <path d="M0 0V210H300V0Z M0 42H300 M0 84H300 M0 126H300 M0 168H300 M60 0V210 M120 0V210 M180 0V210 M240 0V210" opacity=".15"/>
+            <path d="M0 210L300 0" stroke-dasharray="4 5" opacity=".36"/>
+            <path d={`M0 210H${a*300} M300 0H${b*300}`} stroke-width="2"/>
+            {a>0 && <circle cx={300*a} cy="210" r="6" stroke-width="2" fill="white"/>}
+            {b<1 && <circle cx={300*b} cy="0" r="6" stroke-width="2" fill="white"/>}
+            <path d={`M0 210C${a*300} 210 ${b*300} 0 300 0`} stroke-width="4.5" stroke-linecap="round"/>
+            <g fill="white" stroke-width="3"><rect x="-6" y="204" width="12" height="12" rx="2"/><rect x="294" y="-6" width="12" height="12" rx="2"/></g>
+          </svg>
+          <div class="curve-time"><div class="curve-distance"><img alt="" src="/art/controls.webp" width="92" height="92"/></div></div>
+        </div>
+        <figcaption><code>cubic-bezier({a}, 0, {b}, 1)</code></figcaption>
+      </figure>
+    )}
+    <div class="demo-options curve-options js-only" role="group" aria-label={t('Pilih kurva gerak', 'Choose an easing curve')}>
+      {curves.map(([name]) => <button type="button" aria-pressed={name === start} value={name}>{name}</button>)}
+    </div>
+    </>}
+  </aside>
+</main>
+<script>
+  import { el } from '../scripts/dom'
+  const demo = el('.access-demo')
+  const options = demo.querySelectorAll<HTMLButtonElement>('.demo-options button')
+  const tiles = demo.querySelectorAll<HTMLElement>('.stagger-grid > div')
+  function setDelay(step: number) {
+    tiles.forEach((tile, index) => {
+      const delay = index * step
+      el('img', tile).style.animationDelay = delay + 'ms'
+      el('span', tile).textContent = delay + ' ms'
+    })
+  }
+  function replay() {
+    demo.dataset.playing = ''
+    observer.disconnect()
+    for (const animation of demo.getAnimations({ subtree: true })) {
+      if (animation instanceof CSSAnimation) {
+        animation.currentTime = 0
+        animation.play()
+      }
+    }
+  }
+  if (tiles.length) setDelay(Number(el<HTMLButtonElement>('[aria-pressed="true"]', demo).value))
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry && entry.intersectionRatio >= 0.35) replay()
+  }, { threshold: 0.35 })
+  observer.observe(demo)
+  demo.querySelector('#curve-replay')?.addEventListener('click', replay)
+  for (const option of options) {
+    option.onclick = () => {
+      for (const button of options) button.ariaPressed = String(button === option)
+      if (tiles.length) setDelay(Number(option.value))
+      else {
+        for (const curve of demo.querySelectorAll<HTMLElement>('[data-curve]')) {
+          curve.hidden = curve.dataset.curve !== option.value
+        }
+      }
+      replay()
+    }
+  }
+</script>

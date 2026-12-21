@@ -20,7 +20,7 @@ export const lists = [
     aliases: 'inline answer accordion height grid rows',
     make: (t) => ({
       html: `<main class="panel"><button aria-controls="first" aria-expanded="false">${t('Kapan studio buka?', 'When is the studio open?')}</button><section id="first" inert><div><p>${t('Selasa sampai Sabtu, pukul sembilan pagi hingga empat sore.', 'Tuesday to Saturday, nine in the morning to four in the afternoon.')}</p></div></section><button aria-controls="second" aria-expanded="false">${t('Bawa apa?', 'What should I bring?')}</button><section id="second" inert><div><p>${t('Satu lembar sketsa.', 'One sketch.')}</p></div></section></main>`,
-      css: `button{background:white;color:#183958;text-align:left;width:100%;border-bottom:1px solid #b9cadb;border-radius:0;padding:.8rem 0}button:after{content:"+";float:right}button[aria-expanded=true]:after{content:"−"}section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}section>div{min-height:0;overflow:hidden}p{padding:.9rem 0}[aria-expanded=true]+section{grid-template-rows:1fr}`,
+      css: `button{background:white;color:var(--ink);text-align:left;width:100%;border-bottom:1px solid var(--line);border-radius:0;padding:.8rem 0}button:after{content:"+";float:right}button[aria-expanded=true]:after{content:"−"}section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}section>div{min-height:0;overflow:hidden}p{padding:.9rem 0}[aria-expanded=true]+section{grid-template-rows:1fr}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 all("button").forEach(btn=>btn.onclick=()=>{
  const panel=document.getElementById(btn.getAttribute("aria-controls"))
@@ -48,7 +48,7 @@ all("button").forEach(btn=>btn.onclick=()=>{
     aliases: 'collapse tree return focus folder keyboard',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go" aria-expanded="false" aria-controls="files">${t('Folder ilustrasi', 'Illustrations folder')}</button><section id="files" hidden><p>01.svg</p><p>02.svg</p><button class="soft">${t('Kembali ke folder', 'Back to folder')}</button></section></main>`,
-      css: `section{margin-left:1.1rem;padding-left:1rem;border-left:2px solid #9ab8d8}p{font-family:monospace}`,
+      css: `section{margin-left:1.1rem;padding-left:1rem;border-left:2px solid var(--line)}p{overflow-wrap:anywhere}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -191,7 +191,7 @@ go.onclick=()=>{
     aliases: 'new posts above fold prepend scroll position',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go">${t('Dua kiriman baru', 'Two new posts')}</button><ul tabindex="0" aria-label="${t('Kiriman', 'Posts')}"><li>04 · ${t('Pameran dibuka', 'Exhibition opens')}</li><li>03 · ${t('Poster dipasang', 'Posters hung')}</li><li>02 · ${t('Cetakan siap', 'Prints ready')}</li><li>01 · ${t('Sketsa lengkap', 'Sketches complete')}</li></ul></main>`,
-      css: `ul{list-style:none;margin:0;padding:0;overflow:auto;max-height:11rem;overflow-anchor:none}li{padding:1rem .5rem;border-bottom:1px solid var(--line)}.new{background:#d8ebff}`,
+      css: `ul{list-style:none;margin:0;padding:0;overflow:auto;max-height:11rem;overflow-anchor:none}li{padding:1rem .5rem;border-bottom:1px solid var(--line)}.new{background:var(--canvas)}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");

@@ -19,7 +19,7 @@ export const textEffects = [
     aliases: 'word trail echo drag typography',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><strong>${t('Arah', 'Flow')}</strong></div><label for="position">${t('Posisi', 'Position')}</label><input type="range" id="position" value="50"></main>`,
-      css: `.stage{position:relative;height:9rem;display:flex;align-items:center;touch-action:none;overflow:hidden;cursor:ew-resize;user-select:none}strong{position:absolute;font:italic clamp(2rem,9vw,3rem) Georgia,serif;z-index:2}strong[aria-hidden]{color:#1e52bb;z-index:1}input{width:100%;margin:0}`,
+      css: `.stage{position:relative;height:9rem;display:flex;align-items:center;touch-action:none;overflow:hidden;cursor:ew-resize;user-select:none}strong{position:absolute;font:650 clamp(2rem,9vw,3rem) var(--display);z-index:2}strong[aria-hidden]{color:var(--ink);z-index:1}input{width:100%;margin:0}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const stage = document.querySelector(".stage");
@@ -67,7 +67,7 @@ set()`,
     aliases: 'hanging letters anime stagger drop',
     make: (t) => ({
       html: `<main><h1 aria-label="Ruang"><span>R</span><span>u</span><span>a</span><span>n</span><span>g</span></h1><button id="go">${t('Ulangi', 'Replay')}</button></main>`,
-      css: `body{background:#f1e9d7}main{text-align:center}h1{display:flex;justify-content:center;margin:3rem 0 1rem;font:clamp(3rem,14vw,6rem) Georgia,serif;border-bottom:1px solid #876044}span{transform-origin:top}`,
+      css: `main{text-align:center}h1{display:flex;justify-content:center;margin:3rem 0 1rem;font:650 clamp(3rem,14vw,6rem) var(--display);border-bottom:1px solid var(--ink)}span{transform-origin:top}`,
       engine: 'animejs',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 let run
@@ -100,7 +100,7 @@ reduce.onchange=()=>run?.revert()`,
     aliases: 'sand dissolve text canvas particles',
     make: (t) => ({
       html: `<main class="stack"><canvas width="480" height="180" aria-hidden="true"></canvas><p role="status">${t('PASIR', 'SAND')}</p><button id="go">${t('Ganti judul', 'Change title')}</button></main>`,
-      css: `body{background:#f6ecde}canvas{width:100%}p{font:600 .95rem system-ui;text-align:center;letter-spacing:.18em}button{justify-self:center}`,
+      css: `canvas{width:100%}p{font:600 .95rem var(--display);text-align:center;letter-spacing:.18em}button{justify-self:center}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -109,9 +109,9 @@ const ctx=one("canvas").getContext("2d",{willReadFrequently:true})
 let frame,title=statusLine.textContent
 function show(){
  ctx.clearRect(0,0,480,180)
- ctx.font="bold 102px Georgia"
+ ctx.font='700 100px "Plus Jakarta Sans", sans-serif'
  ctx.textAlign="center"
- ctx.fillStyle="#673217"
+ ctx.fillStyle="#095f92"
  ctx.fillText(title,240,122)
 }
 go.onclick=()=>{
@@ -137,7 +137,8 @@ go.onclick=()=>{
  }
  frame=requestAnimationFrame(paint)
 }
-show()`,
+show()
+document.fonts.ready.then(show)`,
     }),
   }),
   // TX24
@@ -159,7 +160,7 @@ show()`,
     aliases: 'focus stress marker highlight text',
     make: (t) => ({
       html: `<main class="panel"><p>${t('Bagian kalimat', 'Sentence parts')}</p><details><summary>${t('Burung itu', 'The bird')}</summary><p>${t('Subjek', 'Subject')}</p></details><details><summary>${t('terbang', 'flies')}</summary><p>${t('Predikat', 'Predicate')}</p></details><details><summary>${t('ke utara.', 'north.')}</summary><p>${t('Keterangan arah', 'Direction')}</p></details></main>`,
-      css: `details{display:inline-grid;vertical-align:top;margin-right:.25rem;max-width:100%}summary{font:italic 1.5rem/2 Georgia,serif;cursor:pointer;list-style:none;background:linear-gradient(#154eba,#154eba) left bottom/0 3px no-repeat;transition:background-size .27s}details:focus-within summary{background-size:100% 3px}details p{margin-top:.75rem;font-size:.9rem}`,
+      css: `details{display:inline-grid;vertical-align:top;margin-right:.25rem;max-width:100%}summary{font:650 1.5rem/2 var(--display);cursor:pointer;list-style:none;background:linear-gradient(var(--ink),var(--ink)) left bottom/0 3px no-repeat;transition:background-size .27s}details:focus-within summary{background-size:100% 3px}details p{margin-top:.75rem;font-size:.9rem;overflow-wrap:anywhere}`,
     }),
   }),
   // TX25
@@ -181,7 +182,7 @@ show()`,
     aliases: 'svg highlight multiline marker stroke quotation',
     make: (t) => ({
       html: `<main class="stack"><blockquote><svg aria-hidden="true"></svg><span>${t('Setiap halaman menyisakan ruang untuk satu catatan lagi.', 'Every page leaves room for one more note in the margin.')}</span></blockquote><button id="go">${t('Tandai ulang', 'Mark again')}</button></main>`,
-      css: `body{background:#f9f5eb}blockquote{margin:0;position:relative;font:italic clamp(1.6rem,6vw,2.25rem)/1.5 Georgia,serif}svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:#ffdd74;stroke-width:15px;stroke-linecap:round}span{position:relative}button{justify-self:start}`,
+      css: `blockquote{margin:0;position:relative;font:650 clamp(1.6rem,6vw,2.25rem)/1.5 var(--display)}svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:var(--line);stroke-width:15px;stroke-linecap:round}span{position:relative}button{justify-self:start}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const ink=one("svg"),text=one("span")

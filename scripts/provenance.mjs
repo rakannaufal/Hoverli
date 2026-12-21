@@ -21,6 +21,8 @@ export function finish() {
         path.includes('..')
       )
         continue
+      // Archived studies still reference the original renders. Only prune deployable copies.
+      if (path.startsWith('examples/posters/')) continue
       if (!files.has(path) && existsSync(path)) unlinkSync(path)
     }
   }

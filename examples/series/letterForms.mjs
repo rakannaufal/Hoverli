@@ -20,7 +20,7 @@ export const letterForms = [
     aliases: 'odometer counter negative number rolling',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Suhu simulasi', 'Simulated temperature')}</p><div class="stage" aria-hidden="true"><span>−</span><b>3</b> °C</div><output>−3 °C</output><button id="go">${t('Ubah suhu', 'Change temperature')}</button></main>`,
-      css: `main{max-width:21rem;text-align:center}.stage{font:600 clamp(2.5rem,13vw,4rem)/1 ui-monospace,monospace;overflow:hidden}span,b{display:inline-block;min-width:1ch}output{font-variant-numeric:tabular-nums}`,
+      css: `main{max-width:21rem;text-align:center}.stage{font:600 clamp(2.5rem,13vw,4rem)/1 var(--display);overflow:hidden}span,b{display:inline-block;min-width:1ch}output{font-variant-numeric:tabular-nums}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -67,7 +67,7 @@ go.onclick=async()=>{
     aliases: 'anagram gsap flip letters shuffle',
     make: (t) => ({
       html: `<main class="stack"><div aria-hidden="true" class="stage"><b>M</b><b>A</b><b>T</b><b>A</b></div><output>MATA</output><button id="go">${t('Tukar susunan', 'Rearrange')}</button></main>`,
-      css: `main{text-align:center}div{display:flex;justify-content:center;gap:.45rem}b{display:grid;place-items:center;width:20%;max-width:5rem;aspect-ratio:1;font:italic clamp(1.8rem,9vw,3rem) Georgia,serif;background:#ffdea0;border-radius:.65rem}b:nth-child(even){background:#c5eced}button{justify-self:center}`,
+      css: `main{text-align:center}div{display:flex;justify-content:center;gap:.45rem}b{display:grid;place-items:center;width:20%;max-width:5rem;aspect-ratio:1;font:650 clamp(1.8rem,9vw,3rem) var(--display);background:var(--canvas);border-radius:.65rem}b:nth-child(even){background:var(--line)}button{justify-self:center}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -143,7 +143,7 @@ go.onclick=()=>go.setAttribute("aria-pressed",String(one("svg").classList.toggle
       'typewriter ketik mesin segmenter unicode tulisan seperti diketik huruf muncul satu per satu letters appear like typing typed text animasi teks mengetik typing animation',
     make: (t) => ({
       html: `<main class="stack"><section><small>LOCAL / 01</small><p aria-label="${t('Café siap.', 'Café ready.')}" role="img"><span aria-hidden="true">${t('Café siap.', 'Café ready.')}</span></p></section><button id="go">${t('Ketik ulang', 'Type again')}</button></main>`,
-      css: `section{background:#132628;color:#c3ffdb;padding:1.25rem;border-radius:1rem;font-family:monospace}p{font-size:clamp(1.3rem,5vw,2rem);margin:1rem 0;min-height:1.5em}span:after{content:"";display:inline-block;height:1em;width:.5em;background:currentColor;vertical-align:middle;margin-left:.18em}button{justify-self:start}`,
+      css: `section{background:var(--ink);color:var(--paper);padding:1.25rem;border-radius:1rem}p{font-size:clamp(1.3rem,5vw,2rem);margin:1rem 0;min-height:1.5em}span:after{content:"";display:inline-block;height:1em;width:.5em;background:currentColor;vertical-align:middle;margin-left:.18em}button{justify-self:start}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

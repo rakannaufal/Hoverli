@@ -9,7 +9,7 @@ const frames = [
     'Pembuka video perjalanan|Travel video intro',
     0,
     'grid-template-rows:1fr auto',
-    'font-size:2rem',
+    'font-size:clamp(1.15rem,4.8vw,1.65rem)',
   ],
   [
     'Takarir bawah|Lower third',
@@ -51,7 +51,7 @@ const frames = [
     'Penjelasan objek|Object labels',
     8,
     'grid-template-columns:62% 38%',
-    'padding:9px 16px;border-radius:28px;background:var(--butter);color:var(--navy)',
+    'padding:8px clamp(4px,2vw,12px);border-radius:var(--button-radius);overflow-wrap:anywhere;background:var(--butter);color:var(--navy)',
   ],
 ]
 const times = [
@@ -185,9 +185,9 @@ export const titles = lab(
         component: 'timeline',
         topic: 'type',
         css:
-          '.film{position:relative;width:95%;height:84%;display:grid;place-items:center;text-align:center;' +
+          '.film{position:relative;width:95%;height:78%;display:grid;place-items:center;text-align:center;margin-bottom:10px;' +
           layout +
-          '}.art{width:100%}.art svg{width:100%;max-height:151px;display:block}.film strong{font-size:clamp(1rem,4vw,1.45rem);' +
+          '}.art{width:100%}.art svg{width:100%;max-height:min(141px,var(--scene-height) * .52);display:block}.film strong{font-size:clamp(1rem,4vw,1.45rem);' +
           style +
           '}.ruler{height:4px;background:var(--coral);position:absolute;bottom:7px;left:4%;width:92%;transform-origin:left}',
       },

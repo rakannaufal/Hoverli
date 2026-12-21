@@ -21,7 +21,7 @@ export const response = [
     aliases: 'papan angka bolak balik flip digit flap airport',
     make: (t) => ({
       html: `<main class="stack"><section><header>${t('Gerbang', 'Gate')} · RA 207</header><div role="status"><b>B</b><b>1</b><b id="digit">2</b></div></section><button id="go">${t('Ganti gerbang', 'Change gate')}</button></main>`,
-      css: `body{background:#132128;color:white}main{justify-items:center}header{color:#ffe38a;margin-bottom:.6rem;font-weight:600}section div{display:flex;gap:.35rem;perspective:520px}b{display:grid;place-items:center;font:700 clamp(2.5rem,15vw,5.5rem) monospace;background:linear-gradient(#33444f 49%,#101821 49% 51%,#283943 51%);width:1.05em;height:1.35em;border-radius:.08em}button{background:#ffda79;color:#132128}#digit{color:#ffdf88}#digit.turn{animation:flap .32s ease-out}@keyframes flap{from{transform:rotateX(92deg)}75%{transform:rotateX(-9deg)}}`,
+      css: `main{justify-items:center}header{color:var(--accent);margin-bottom:.6rem;font-weight:600}section div{display:flex;gap:.35rem;perspective:520px}b{display:grid;color:white;place-items:center;font:700 clamp(2.5rem,15vw,5.5rem) var(--display);background:linear-gradient(var(--ink) 49%,var(--line) 49% 51%,var(--ink) 51%);width:1.05em;height:1.35em;border-radius:.08em}#digit{color:var(--paper)}#digit.turn{animation:flap .32s ease-out}@keyframes flap{from{transform:rotateX(92deg)}75%{transform:rotateX(-9deg)}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const digit=one("#digit")
@@ -53,7 +53,7 @@ go.onclick=()=>{
     aliases: 'hover arah masuk direction aware fill ink',
     make: (t) => ({
       html: `<main><p>${t('Seri poster', 'Poster series')}</p><h1 role="status">Langit</h1><button id="go"><span>${t('Karya berikutnya', 'Next artwork')}</span></button></main>`,
-      css: `body{background:#fff6df}main{text-align:center}h1{font:italic clamp(3rem,12vw,6rem) Georgia,serif;margin-bottom:.38em}button{background:#18233d;isolation:isolate;position:relative;overflow:hidden;border-radius:0;padding:1.2rem 1.6rem}button:before{content:"";position:absolute;inset:0;z-index:-1;background:#9f3725;clip-path:var(--edge,inset(0 0 100%));transition:clip-path .32s ease}button.inside:before,button:focus-visible:before{clip-path:inset(0)}button.entering:before,button:focus-visible:before{transition:none}`,
+      css: `main{text-align:center}h1{font:650 clamp(3rem,12vw,6rem) var(--display);margin-bottom:.38em}button{background:transparent;isolation:isolate;position:relative;overflow:hidden;border-radius:var(--button-radius);padding:1rem 1.6rem}button:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--line);clip-path:var(--edge,inset(0 0 100%));transition:clip-path .32s ease}button.inside:before,button:focus-visible:before{clip-path:inset(0)}button.entering:before,button:focus-visible:before{transition:none}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const masks=["inset(0 0 100%)","inset(0 0 0 100%)","inset(100% 0 0)","inset(0 100% 0 0)"]
@@ -93,7 +93,7 @@ go.onclick=()=>statusLine.textContent=statusLine.textContent==="Langit"?"Laut":"
     aliases: 'tombol ada riak button ripple touch wave animasi klik tombol ripple on click',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Pilih kursi', 'Pick a seat')}</strong><div><button aria-pressed="false">7A</button><button aria-pressed="false">7B</button><button aria-pressed="false">7C</button></div><p role="status">${t('Belum ada pilihan', 'None selected')}</p></main>`,
-      css: `main{max-width:23rem}main div{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}button{background:#d4e6ff;color:#10356e;position:relative;isolation:isolate;overflow:hidden;padding:1.25rem .2rem;border-bottom:5px solid #94b5e3}button[aria-pressed=true]{background:#124bb5;color:white;border-color:#122c5b}i{position:absolute;border-radius:50%;width:240%;aspect-ratio:1;background:currentColor;pointer-events:none;z-index:-1;translate:-50% -50%}`,
+      css: `main{max-width:23rem}main div{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}button{background:var(--line);color:var(--ink);position:relative;isolation:isolate;overflow:hidden;padding:1.25rem .2rem}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}i{position:absolute;border-radius:50%;width:240%;aspect-ratio:1;background:currentColor;pointer-events:none;z-index:-1;translate:-50% -50%}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
 const statusLine = document.querySelector("[role=status]");
@@ -133,7 +133,7 @@ for(const seat of all("button")){
     aliases: 'list to grid view transition daftar jadi kotak',
     make: (t) => ({
       html: `<main class="stack"><button id="go" aria-pressed="false">${t('Tampilan kisi', 'Grid view')}</button><section><button aria-pressed="true"><img src="ridge.webp" alt="">${t('Punggung bukit', 'Ridge')}</button><button aria-pressed="false"><img src="valley.webp" alt="">${t('Lembah', 'Valley')}</button></section></main>`,
-      css: `#go{justify-self:start}section{display:grid;gap:.8rem}section button{display:flex;align-items:center;gap:.6rem;padding:.45rem;background:white;color:var(--ink);border:2px solid transparent}section button[aria-pressed=true]{border-color:var(--blue);background:#d7eaff}section img{width:26%;height:clamp(48px,13vw,74px);object-fit:cover;border-radius:.4rem}button:first-child img{view-transition-name:ridge}button:last-child img{view-transition-name:valley}.grid{grid-template-columns:1fr 1fr}.grid button{display:grid;text-align:left;overflow-wrap:anywhere}.grid img{width:100%;height:clamp(70px,25vw,140px)}::view-transition-group(*){animation-duration:.36s}`,
+      css: `#go{justify-self:start}section{display:grid;gap:.8rem}section button{display:flex;align-items:center;gap:.6rem;padding:.45rem;background:white;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}section button[aria-pressed=true]{border-color:var(--blue);background:var(--line)}section img{width:26%;height:clamp(48px,13vw,74px);object-fit:cover;border-radius:.4rem}button:first-child img{view-transition-name:ridge}button:last-child img{view-transition-name:valley}.grid{grid-template-columns:1fr 1fr}.grid button{display:grid;text-align:left;overflow-wrap:anywhere}.grid img{width:100%;height:clamp(70px,25vw,140px)}::view-transition-group(*){animation-duration:.36s}`,
       assets: ['ridge.webp', 'valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -176,7 +176,7 @@ all("section button").forEach(item=>item.onclick=()=>{
     aliases: 'loading kalau internet lambat delayed spinner menunggu memuat sedang dimuat',
     make: (t) => ({
       html: `<main class="panel stack"><label for="city">${t('Cari kota', 'Find a city')}</label><div><input id="city" type="search" autocomplete="off" placeholder="Bandung"><i aria-hidden="true" hidden></i></div><p role="status">${t('Simulasi · Satu huruf lebih lambat.', 'Simulation · One letter takes longer.')}</p></main>`,
-      css: `main{max-width:23rem}main div{position:relative}#city{padding-right:3rem}i{position:absolute;top:50%;right:1rem;translate:0 -50%;width:20px;height:20px;border-radius:50%;border:3px solid #1a54bb;border-right-color:transparent;animation:turn .64s linear infinite}@keyframes turn{to{rotate:360deg}}p{min-height:3rem}`,
+      css: `main{max-width:23rem}main div{position:relative}#city{padding-right:3rem}i{position:absolute;top:50%;right:1rem;translate:0 -50%;width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);border-right-color:transparent;animation:turn .64s linear infinite}@keyframes turn{to{rotate:360deg}}p{min-height:3rem}`,
       js: `const one = selector => document.querySelector(selector);
 const statusLine = document.querySelector("[role=status]");
 const field=one("input"),spinner=one("i")
@@ -223,7 +223,7 @@ field.oninput=()=>{
     aliases: 'balapan respons hasil pencarian lama race condition stale results loading search',
     make: (t) => ({
       html: `<main class="panel stack"><label for="search">${t('Saran produk', 'Product suggestions')}</label><input type="search" id="search" placeholder="A / B"><strong role="status">${t('Simulasi · Coba A lalu B', 'Simulation · Try A then B')}</strong><span class="muted">${t('Diabaikan', 'Ignored')} · <b>0</b></span></main>`,
-      css: `main{max-width:24rem}strong{padding:1rem;border-left:3px solid #1649b7;background:#eef4fb;min-height:4rem}b{font-variant-numeric:tabular-nums}`,
+      css: `main{max-width:24rem}strong{padding:1rem;border-left:3px solid var(--ink);background:var(--canvas);min-height:4rem}b{font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const statusLine = document.querySelector("[role=status]");
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

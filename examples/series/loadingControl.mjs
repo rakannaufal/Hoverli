@@ -21,7 +21,7 @@ export const loadingControl = [
     aliases: 'shared request deduplicate spinner loading abort controller permintaan bersama',
     make: (t) => ({
       html: `<main class="stack"><section class="panel"><label class="row"><input type="checkbox">${t('Ringkasan', 'Summary')}</label><p></p></section><section class="panel"><label class="row"><input type="checkbox">${t('Rincian', 'Breakdown')}</label><p></p></section><p role="status"></p></main>`,
-      css: `input{width:1.3rem;margin:0}p{margin:0}section p{min-height:1.5rem}section[aria-busy=true] p:before{display:inline-block;content:"";width:12px;height:12px;margin-right:.7rem;vertical-align:-.1rem;border:3px solid #275c98;border-top-color:transparent;border-radius:50%;animation:spin .75s linear infinite}@keyframes spin{to{rotate:360deg}}`,
+      css: `input{width:1.3rem;margin:0}p{margin:0}section p{min-height:1.5rem}section[aria-busy=true] p:before{display:inline-block;content:"";width:12px;height:12px;margin-right:.7rem;vertical-align:-.1rem;border:3px solid var(--ink);border-top-color:transparent;border-radius:50%;animation:spin .75s linear infinite}@keyframes spin{to{rotate:360deg}}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const statusLine = document.querySelector("[role=status]");
 const boxes=all("input"),panes=all("section")
@@ -77,7 +77,7 @@ update()`,
     aliases: 'streaming table import header fixed loading baris tabel',
     make: (t) => ({
       html: `<main class="panel stack"><div class="row"><button id="go">${t('Mulai impor', 'Start import')}</button><button class="soft" id="stop" disabled>${t('Hentikan', 'Stop')}</button></div><div class="stage" role="region" tabindex="0" aria-label="${t('Data impor simulasi', 'Simulated import data')}"><table><thead><tr><th scope="col">${t('Kota', 'City')}</th><th scope="col">${t('Unit', 'Units')}</th></tr></thead><tbody></tbody></table></div><p role="status">${t('Sampel lokal', 'Local sample')}</p></main>`,
-      css: `.stage{max-height:12rem;overflow:auto;scrollbar-gutter:stable;min-height:8rem}table{width:100%;table-layout:fixed;text-align:left;border-spacing:0}th,td{padding:.6rem .35rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:#e5eef9}th:last-child,td:last-child{width:36%;text-align:right;font-variant-numeric:tabular-nums}button{padding-inline:.8rem}`,
+      css: `.stage{max-height:12rem;overflow:auto;scrollbar-gutter:stable;min-height:8rem}table{width:100%;table-layout:fixed;text-align:left;border-spacing:0}th,td{padding:.75rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--paper)}th:last-child,td:last-child{width:36%;text-align:right;font-variant-numeric:tabular-nums}button{padding-inline:.8rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -142,7 +142,7 @@ window.onpagehide=()=>active?.cancel()`,
     aliases: 'offline drafts sync confirmation local pending luring sinkronisasi',
     make: (t) => ({
       html: `<main class="panel stack"><label for="note">${t('Catatan lapangan', 'Field note')}</label><textarea id="note" maxlength="180" rows="2">${t('Hujan di pos tiga.', 'Rain at post three.')}</textarea><label class="row"><input type="checkbox">${t('Koneksi simulasi aktif', 'Simulated connection online')}</label><button id="go">${t('Simpan draf', 'Save draft')}</button><p role="status"></p><small>${t('Simulasi di memori. Data hilang saat ditutup.', 'Memory simulation. Closing discards the data.')}</small></main>`,
-      css: `input{margin:0;width:1.25rem}textarea{resize:vertical}p{margin:0;padding-inline-start:.6rem;border-inline-start:3px solid #956122}p.synced{border-color:#18705a}small{color:#425671}`,
+      css: `input{margin:0;width:1.25rem}textarea{resize:vertical}p{margin:0;padding-inline-start:.6rem;border-inline-start:3px solid var(--ink)}p.synced{border-color:var(--ink)}small{color:var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -195,7 +195,7 @@ status()`,
     aliases: 'skip optional step progress tracker bypass lewati langkah',
     make: (t) => ({
       html: `<main class="panel stack"><label class="row"><input type="checkbox">${t('Sertakan tur', 'Include tour')}</label><ol><li>${t('Profil', 'Profile')}<b></b></li><li>${t('Tur', 'Tour')}<b></b></li><li>${t('Preferensi', 'Preferences')}<b></b></li></ol><progress value="0" max="2" aria-label="${t('Pengaturan simulasi', 'Simulated setup')}"></progress><button id="go">${t('Jalankan simulasi', 'Run simulation')}</button><output></output></main>`,
-      css: `input{width:1.3rem;margin:0}progress{width:100%;accent-color:#165997}ol{margin:0;padding:0;list-style:none}li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding:.65rem 0;border-bottom:1px solid #cdddee}b{font-size:.88rem;color:#155e50}b.skipped{color:#55483e;font-weight:500}`,
+      css: `input{width:1.3rem;margin:0}progress{width:100%;accent-color:var(--ink)}ol{margin:0;padding:0;list-style:none}li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding:.65rem 0;border-bottom:1px solid var(--line)}b{font-size:.88rem;color:var(--ink)}b.skipped{color:var(--ink);font-weight:500}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");

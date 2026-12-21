@@ -1,4 +1,4 @@
-import { launch, context } from './browser.mjs'
+import { launch, context, preview } from './browser.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const browser = await launch()
@@ -226,7 +226,7 @@ try {
   )
   const requested = []
   data.page.on('request', (request) => {
-    if (request.url().includes(':4322/')) requested.push(request.url())
+    if (request.url().startsWith(preview + '/')) requested.push(request.url())
   })
   await data.page.goto('/en/examples/b09a')
   await data.page.waitForSelector('#load-demo:visible')

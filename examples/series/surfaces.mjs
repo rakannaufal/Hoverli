@@ -47,7 +47,7 @@ go.onclick=()=>statusLine.textContent=stage.classList.toggle("swap")?"${t('Bukit
     aliases: 'noise threshold dissolve grain canvas',
     make: (t) => ({
       html: `<main class="stack"><canvas width="480" height="270" role="img" aria-label="${t('Lembah', 'Valley')}"></canvas><img hidden src="valley.webp" alt=""><img hidden src="ridge.webp" alt=""><button id="go">${t('Ganti tekstur', 'Switch texture')}</button></main>`,
-      css: `canvas{width:100%;border-radius:.6rem;background:#b9d5e4}button{justify-self:start}`,
+      css: `canvas{width:100%;border-radius:.6rem;background:var(--line)}button{justify-self:start}`,
       assets: ['valley.webp', 'ridge.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -140,7 +140,7 @@ field.oninput=render`,
     aliases: 'liquid displacement svg packaging',
     make: (t) => ({
       html: `<main class="stack"><svg viewBox="0 0 400 236" role="img" aria-label="${t('Kemasan teh Rimba', 'Rimba tea package')}"><defs><filter id="wave" x="-30%" y="-50%" width="160%" height="200%"><feTurbulence baseFrequency=".026" numOctaves="2" result="field"/><feDisplacementMap in="SourceGraphic" in2="field" scale="40"/></filter><clipPath id="pack"><rect x="120" y="14" width="160" height="206" rx="12"/></clipPath></defs><g clip-path="url(#pack)"><rect width="400" height="236" fill="#1d514c"/><rect class="ink" width="400" height="275" y="260" fill="#912d18" filter="url(#wave)"/><path stroke="#fff7db" stroke-width="2" fill="none" d="M119 34H281M119 199H281M153 157Q176 113 227 127Q206 170 153 157Z"/></g><text x="200" y="103" text-anchor="middle" fill="#fff9e8">Rimba</text></svg><button id="go" aria-pressed="false">${t('Edisi merah', 'Red edition')}</button></main>`,
-      css: `body{background:#f6efdf}svg{width:100%;font:italic 42px Georgia,serif}.ink{transition:transform .95s ease-in-out}.red{transform:translateY(-290px)}button{justify-self:center}`,
+      css: `svg{width:100%;font:650 42px var(--display)}.ink{transition:transform .95s ease-in-out}.red{transform:translateY(-290px)}button{justify-self:center}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 go.onclick=()=>go.setAttribute("aria-pressed",String(one(".ink").classList.toggle("red")))`,

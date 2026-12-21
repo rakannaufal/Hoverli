@@ -36,14 +36,14 @@ export function scrubber(
           pick(t, why) +
           '" class="stage">' +
           content +
-          '</div><label for="amount">' +
+          '</div><div class="scrubber"><div><label for="amount">' +
           pick(t, control) +
-          '<output for="amount"></output><input type="range" id="amount" min="0" max="100" value="' +
+          '</label><output for="amount"></output></div><input type="range" id="amount" min="0" max="100" value="' +
           (options.start ?? 57) +
-          '"></label></main>',
+          '"></div></main>',
         css:
           palette +
-          '.stage{background:var(--navy);padding:0;height:252px;color:white}.stage>canvas,.stage>svg{width:100%;height:auto;max-height:100%;object-fit:contain}.stage>p{padding:16px}' +
+          '.stage{background:var(--navy);padding:0;height:var(--scene-height);color:white}.stage>canvas,.stage>svg{width:100%;height:auto;max-height:100%;object-fit:contain}.stage>p{padding:16px}' +
           (options.css || ''),
         js: `const slider=document.querySelector('#amount')
  const meter=document.querySelector('output')
@@ -61,7 +61,8 @@ export function scrubber(
  slider.addEventListener('input',schedule)
  media.addEventListener('change',schedule)
  addEventListener('pagehide',()=>{cancelAnimationFrame(raf);destroy()},{once:true})
- update()`,
+ update()
+ document.fonts.ready.then(schedule)`,
       }
     },
   })

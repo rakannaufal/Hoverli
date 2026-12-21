@@ -45,7 +45,6 @@ try {
         const nodes = [
           '.hero h1',
           '.hero h1 em',
-          '.hero h1 code',
           '.hero .message p',
           '.hero-buttons .watch',
           '.hero-buttons .primary',
@@ -114,7 +113,7 @@ try {
   mkdirSync('test-results', { recursive: true })
   writeFileSync('test-results/contrast.json', JSON.stringify(results, null, 2) + '\n')
 }
-for (const name of ['H1', 'EM', 'CODE', 'P', 'Primary', 'Secondary']) {
+for (const name of ['H1', 'EM', 'P', 'Primary', 'Secondary']) {
   const rows = results.filter(({ key }) => key === name)
   assert.equal(rows.length, 2 * dimensions.length)
   console.log(name, rows.length, 'minimum', Math.min(...rows.map((r) => r.ratio)))

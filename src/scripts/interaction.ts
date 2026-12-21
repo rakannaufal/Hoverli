@@ -92,7 +92,7 @@ if (document.referrer && nav && !reduceMotion.matches) {
 document.addEventListener('click', (event) => {
   if (reduceMotion.matches || !(event.target instanceof Element) || event.button !== 0) return
   const control = event.target.closest('a[href], button:enabled, summary')
-  if (!control || control.matches('.skip, [aria-disabled=true]')) return
+  if (!control || control.matches('.skip, .mast > .brand, [aria-disabled=true]')) return
 
   const details = control.parentElement
   if (
@@ -107,7 +107,8 @@ document.addEventListener('click', (event) => {
 
   const icons = control.querySelectorAll(':scope > [data-icon], :scope > img:only-child')
   for (const icon of icons) play(icon, { scale: 0.75 }, 210)
-  if (!icons.length) play(control, { boxShadow: 'inset 0 0 0 2px rgb(9 95 146 / 32%)' }, 210)
+  if (!icons.length && !control.matches('[role="switch"]'))
+    play(control, { boxShadow: 'inset 0 0 0 2px rgb(9 95 146 / 32%)' }, 210)
 
   if (!event.defaultPrevented && control.matches('a[href^="#"]')) {
     finishFolds()

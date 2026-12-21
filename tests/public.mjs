@@ -12,6 +12,16 @@ try {
   assert.deepEqual(await status.json(), { mode: 'disabled', signedIn: false })
   assert.match(status.headers()['cache-control'], /no-store/)
   assert.equal(status.headers()['content-encoding'], undefined)
+  const staff = await page.request.post('/api/staff', {
+    headers: { origin: site, 'x-guide': '1' },
+    data: { action: 'session' },
+  })
+  assert.equal(staff.status(), 503)
+  assert.match(staff.headers()['cache-control'], /no-store/)
+  await page.goto('/id/admin/masuk')
+  await page.waitForSelector('#staff-retry:visible')
+  assert.equal(await page.locator('#staff-code').isVisible(), false)
+  assert.match(await page.innerText('#staff-status'), /belum tersedia/)
   const compressed = await page.request.get('/id', { headers: { 'accept-encoding': 'gzip' } })
   const identity = await page.request.get('/id', { headers: { 'accept-encoding': 'identity' } })
   assert.equal(compressed.headers()['content-encoding'], 'gzip')
@@ -50,7 +60,19 @@ try {
   await page.waitForSelector('#sample')
   await page.waitForSelector('#pro-next[href="#sample"]:visible')
   assert.equal(await page.locator('.offer').count(), 3)
-  assert.equal(await page.locator('[data-months]:visible').count(), 0)
+  assert.equal(await page.locator('[data-months]:visible').count(), 3)
+  for (const [months, price] of [
+    [1, '19.000'],
+    [6, '102.000'],
+    [12, '192.000'],
+  ]) {
+    await page.click('[data-months="' + months + '"]')
+    await page.waitForSelector('#guard:visible #guard-title:not(:empty)')
+    assert.ok((await page.textContent('#guard-title')).includes(price))
+    assert.equal(await page.isVisible('#submit'), false)
+    await page.goBack()
+    await page.waitForSelector('#pro-next:visible')
+  }
   const split = page.getByRole('slider', { name: 'Persentase gambar berwarna' })
   await split.press('Home')
   const boundary = () =>

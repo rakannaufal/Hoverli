@@ -61,7 +61,7 @@ export const waitStates = [
     aliases: 'loading progress stages steps segmented',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Ekspor laporan · Simulasi', 'Report export · Simulation')}</strong><ol><li>${t('Baca', 'Read')}</li><li>${t('Susun', 'Layout')}</li><li>${t('Kemas', 'Pack')}</li></ol><button id="go">${t('Proses tahap', 'Process step')}</button><p role="status">0 / 3</p></main>`,
-      css: `ol{display:flex;gap:.45rem;list-style:none;padding:0;font-size:.9rem}li{flex:1;border-top:.5rem solid #d0ddea;padding-top:.5rem}li.done{border-color:#186155}li.done:after{content:" ✓"}[aria-current]{border-color:#2057bf;text-decoration:underline}`,
+      css: `ol{display:flex;gap:.45rem;list-style:none;padding:0;font-size:.9rem}li{flex:1;border-top:.5rem solid var(--line);padding-top:.5rem}li.done{border-color:var(--ink)}li.done:after{content:" ✓"}[aria-current]{border-color:var(--ink);text-decoration:underline}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -107,7 +107,7 @@ go.onclick=async()=>{
     aliases: 'weighted progress meter loading video',
     make: (t) => ({
       html: `<main class="panel stack"><strong>${t('Simulasi ekspor video', 'Video export simulation')}</strong><label for="render">Render · 8</label><progress id="render" max="8" value="0"></progress><label for="zip">${t('Kompresi', 'Compression')} · 2</label><progress id="zip" max="2" value="0"></progress><output>0%</output><button id="go">${t('Jalankan', 'Run')}</button></main>`,
-      css: `progress{height:1rem;width:100%;accent-color:#1746ad}#zip{accent-color:#267060;width:25%;min-width:3rem}output{font:600 2.5rem system-ui;font-variant-numeric:tabular-nums}`,
+      css: `progress{height:1rem;width:100%;accent-color:var(--ink)}#zip{accent-color:var(--ink);width:25%;min-width:3rem}output{font:600 2.5rem var(--display);font-variant-numeric:tabular-nums}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -150,7 +150,7 @@ go.onclick=async()=>{
     aliases: 'unstable ETA remaining time loading sinkronisasi',
     make: (t) => ({
       html: `<main class="panel stack"><p>${t('Simulasi sinkronisasi', 'Sync simulation')}</p><label for="bytes">0 / 100 MiB</label><progress id="bytes" value="0" max="100"></progress><strong role="status">${t('Belum ada perkiraan', 'No estimate yet')}</strong><button id="go">${t('Mulai', 'Start')}</button></main>`,
-      css: `progress{width:100%;accent-color:#154cc6}strong{font-size:1.3rem;min-height:3em}`,
+      css: `progress{width:100%;accent-color:var(--ink)}strong{font-size:1.3rem;min-height:3em}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

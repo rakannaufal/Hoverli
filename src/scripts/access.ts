@@ -1,7 +1,7 @@
 import { el, t, lang, all, plainClick } from './dom'
 import { routes, other } from '../lib/shared'
 import { duration, type Destination, type AuthStatus } from '../lib/pro'
-import { api, message, destination, nextPath, withIntent } from './service'
+import { api, message, destination, nextPath, withIntent, notifySession } from './service'
 const mode = el('#content').dataset.step as 'register' | 'verify' | 'login'
 const verify = mode === 'verify',
   register = mode === 'register'
@@ -16,29 +16,56 @@ const failure = el('#message'),
 const context = el('#purpose'),
   changeLang = el<HTMLAnchorElement>('[data-lang]')
 let intent = destination()
+let production = false,
+  googleOnly = false,
+  termsVersion: string | undefined
 let busy = false,
   clock = 0
 type Delivery = {
   purpose: string
   alias: string | null
   destination: Destination
-  code: string | null
+  code?: string | null
   seconds: number
   resendIn: number
   locked: boolean
 }
 function links() {
-  if (intent.months)
-    context.textContent = t('Melanjutkan Pro ', 'Continuing to Pro · ') + duration(intent.months, lang)
-  if (intent.order)
-    context.textContent = t('Masuk untuk memeriksa pesanan Anda.', 'Sign in to check your order.')
-  if (intent.add && !intent.months && !intent.order)
-    context.textContent = t(
-      'Masuk untuk membuka pilihan di papan.',
-      'Sign in to open your board selection.',
-    )
+  if (!verify) {
+    if (intent.months) {
+      const term = duration(intent.months, lang)
+      context.textContent = register
+        ? t(`Daftar untuk melanjutkan pembelian Pro ${term}.`, `Sign up to continue with Pro (${term}).`)
+        : t(`Masuk untuk melanjutkan pembelian Pro ${term}.`, `Sign in to continue with Pro (${term}).`)
+    } else if (intent.order)
+      context.textContent = register
+        ? t(
+            'Sudah memesan Pro? Masuk dengan email yang kamu gunakan saat memesan.',
+            'Already ordered Pro? Sign in with the email you used for the order.',
+          )
+        : t('Masuk untuk memeriksa pesananmu.', 'Sign in to check your order.')
+    else if (intent.add)
+      context.textContent = register
+        ? t(
+            'Daftar untuk melanjutkan dengan pola pilihanmu.',
+            'Sign up to continue with your selected pattern.',
+          )
+        : t(
+            'Masuk untuk melanjutkan dengan pola pilihanmu.',
+            'Sign in to continue with your selected pattern.',
+          )
+  }
   changeLang.href = verify ? alt.verify : withIntent(alt[mode], intent)
   swap.href = withIntent(register || verify ? u.login : u.register, intent)
+  const passwordLogin = document.querySelector<HTMLAnchorElement>('#password-login')
+  if (passwordLogin) passwordLogin.href = withIntent(u.login, intent)
+  if (passwordLogin || (register && new URLSearchParams(location.search).get('method') === 'code')) {
+    for (const link of [changeLang, swap]) {
+      const url = new URL(link.href)
+      url.searchParams.set('method', 'code')
+      link.href = url.href
+    }
+  }
   if (verify) el<HTMLAnchorElement>('#new-user').href = withIntent(u.register, intent)
 }
 function feedback(text: string) {
@@ -46,6 +73,14 @@ function feedback(text: string) {
   failure.textContent = text
   retry.hidden = true
   el('#account-link').hidden = true
+}
+function accessMessage(err: unknown) {
+  if (googleOnly && err instanceof Error && ['google', 'link'].includes(err.message))
+    return t(
+      'Verifikasi belum selesai. Coba lagi dengan akun Google yang diizinkan.',
+      'Verification did not finish. Try again with the approved Google account.',
+    )
+  return message(err)
 }
 async function work(callback: () => Promise<void>) {
   if (busy) return
@@ -59,7 +94,7 @@ async function work(callback: () => Promise<void>) {
     await callback()
   } catch (err) {
     const code = err instanceof Error ? err.message : 'offline'
-    feedback(message(err))
+    feedback(accessMessage(err))
     retry.hidden = !area.hidden && !['offline', 'TimeoutError', 'Failed to fetch'].includes(code)
     el('#account-link').hidden = code !== 'signed'
     if (code === 'expired' || code === 'signup') area.hidden = true
@@ -109,15 +144,15 @@ async function delivery() {
   if (value.purpose === 'link' || value.purpose === 'unlink') {
     context.textContent =
       value.purpose === 'link'
-        ? t('Tautkan Google simulasi ke akun ini.', 'Link simulated Google to this account.')
-        : t('Lepas Google simulasi dari akun ini.', 'Unlink simulated Google from this account.')
+        ? t('Tautkan Google ke akun ini.', 'Link Google to this account.')
+        : t('Lepas Google dari akun ini.', 'Unlink Google from this account.')
     swap.href = u.account + '#methods'
     swap.textContent = t('Kembali ke akun', 'Back to account')
     el('#new-user').hidden = true
   }
   el('#recipient').textContent = value.alias || t('Kunci akun uji lama', 'Legacy test account key')
-  el('#receipt').textContent = value.code || ''
-  el('.inbox').hidden = !value.code
+  el('#receipt').textContent = production ? '' : value.code || ''
+  el('.inbox').hidden = production || !value.code
   const otp = el<HTMLInputElement>('#otp')
   otp.value = ''
   area.hidden = false
@@ -131,24 +166,95 @@ async function delivery() {
 }
 async function boot() {
   const info = await api<AuthStatus>('auth/status?flow=access')
-  if (info.mode !== 'local') {
+  production = info.mode === 'production'
+  googleOnly = !!info.googleOnly
+  termsVersion = info.terms
+  el('.sandbox').hidden = info.mode !== 'local'
+  if (info.mode === 'disabled') {
     feedback(
       t(
-        'Akun uji belum terhubung. Galeri tetap gratis.',
-        'Test accounts are unavailable. The gallery stays free.',
+        'Layanan akun belum tersedia. Coba lagi nanti atau buka galeri gratis.',
+        'Accounts are unavailable. Try again later or browse the free gallery.',
       ),
     )
     retry.hidden = false
     return
   }
-  if (verify) return delivery()
+  if (verify) {
+    if (googleOnly) {
+      location.replace(withIntent(u.login, intent))
+      return
+    }
+    if (production)
+      context.textContent = t(
+        'Masukkan enam angka yang dikirim ke email Anda.',
+        'Enter the six digits sent to your email.',
+      )
+    return delivery()
+  }
   if (info.signedIn) {
+    if (new URLSearchParams(location.search).get('authResult') === 'google') notifySession()
     location.replace(nextPath(intent))
     return
   }
+  if (production) {
+    const email = el<HTMLInputElement>('#email')
+    email.maxLength = 254
+    email.autocomplete = 'email'
+    email.removeAttribute('placeholder')
+    el('#email-label').textContent = t('Alamat email', 'Email address')
+    el('#address-note').textContent = t(
+      'Kode 6 digit akan dikirim ke email ini dan berlaku selama 5 menit.',
+      'We’ll email you a 6-digit code that expires in 5 minutes.',
+    )
+    el('#code-label').textContent = register
+      ? t('Kirim kode pendaftaran', 'Send sign-up code')
+      : t('Kirim kode masuk', 'Send sign-in code')
+    el('#google').removeAttribute('aria-haspopup')
+    if (info.localPreview && !googleOnly)
+      context.textContent = t(
+        'Uji lokal. Gunakan akun Google atau alamat email penguji yang sama.',
+        'Local testing. Use the approved Google account or its email address.',
+      )
+    if (googleOnly) {
+      context.textContent = t(
+        'Uji lokal khusus akun Google yang diizinkan.',
+        'Local testing is limited to the approved Google account.',
+      )
+      email.disabled = true
+      el('#identify .rule').hidden = true
+      el('#identify label:has(#email)').hidden = true
+      el('#address-note').hidden = true
+      el('#request-code').hidden = true
+    }
+    if (!register) el('.legacy').hidden = true
+    const code = new URLSearchParams(location.search).get('authError')
+    if (code && ['signup', 'google', 'link', 'suspended'].includes(code))
+      feedback(accessMessage(new Error(code)))
+  }
   area.hidden = false
+  if (
+    info.mode === 'local' &&
+    document.querySelector('#password-login') &&
+    location.hash === '#google-choice'
+  ) {
+    history.replaceState(history.state, '', location.pathname + location.search)
+    openTestGoogle()
+  }
 }
-type Result = { ok: true; destination: Destination }
+function openTestGoogle() {
+  const field = el<HTMLInputElement>('#google-email')
+  field.value = el<HTMLInputElement>('#email').value || 'kincir@example.test'
+  field.setCustomValidity('')
+  el<HTMLDialogElement>('#google-choice').showModal()
+  field.select()
+}
+type Result = { ok: true; destination: Destination; redirect?: string }
+function googleRedirect(result: Result) {
+  const url = new URL(result.redirect || '')
+  if (url.origin !== 'https://accounts.google.com') throw Error('google')
+  location.assign(url.href)
+}
 if (verify) {
   for (const link of [swap, el<HTMLAnchorElement>('#new-user')]) {
     link.onclick = (event) => {
@@ -172,16 +278,17 @@ if (verify) {
     work(async () => {
       await api('auth/resend', 'POST', {})
       await delivery()
-      el<HTMLDetailsElement>('.inbox').open = true
+      if (!production) el<HTMLDetailsElement>('.inbox').open = true
     })
   el<HTMLFormElement>('#verify').onsubmit = (e) => {
     e.preventDefault()
     void work(async () => {
       try {
-        const result = await api<Result>('auth/verify', 'POST', { otp: otp.value })
+        const result = await api<Result>('auth/verify', 'POST', { otp: otp.value, language: lang })
         otp.value = ''
         el('#receipt').textContent = ''
-        location.replace(nextPath(result.destination))
+        if (result.redirect) googleRedirect(result)
+        else location.replace(nextPath(result.destination))
       } catch (err) {
         if (err instanceof Error && err.message === 'code') await delivery()
         throw err
@@ -198,7 +305,7 @@ if (verify) {
   function identify(field: HTMLInputElement, google = false) {
     if (terms && !terms.reportValidity()) return
     const alias = field.value.trim().toLowerCase()
-    if (!/^[a-z0-9][a-z0-9_-]{0,40}@example\.test$/.test(alias)) {
+    if (!production && !/^[a-z0-9][a-z0-9_-]{0,40}@example\.test$/.test(alias)) {
       field.setCustomValidity(
         t(
           'Gunakan nama rekaan, misalnya kincir@example.test.',
@@ -208,18 +315,21 @@ if (verify) {
       field.reportValidity()
       return
     }
-    if (google) {
+    if (google && !production) {
       dialog.close()
       email.value = alias
     }
     void work(async () => {
       const result = await api<Result>(google ? 'auth/google' : 'auth/code', 'POST', {
-        alias,
+        alias: google && production ? undefined : alias,
         purpose,
+        language: lang,
+        terms: register ? termsVersion : undefined,
         accepted: !!terms?.checked,
         destination: intent,
       })
-      location.assign(google ? nextPath(result.destination) : u.verify)
+      if (google && production) googleRedirect(result)
+      else location.assign(google ? nextPath(result.destination) : u.verify)
     })
   }
   el<HTMLFormElement>('#identify').onsubmit = (e) => {
@@ -228,11 +338,11 @@ if (verify) {
   }
   el('#google').onclick = () => {
     if (terms && !terms.reportValidity()) return
-    fake.value = email.value || 'kincir@example.test'
-    dialog.showModal()
-    fake.select()
+    if (production) return identify(email, true)
+    openTestGoogle()
   }
   el('#close-google').onclick = () => dialog.close()
+  dialog.onclose = () => el('#google').focus({ preventScroll: true })
   el<HTMLFormElement>('#google-form').onsubmit = (e) => {
     e.preventDefault()
     identify(fake, true)

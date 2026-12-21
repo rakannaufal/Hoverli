@@ -97,7 +97,7 @@ async function init(){
  if(disposed)return
  scene=await Studio.tsParticles.load({element:stage.querySelector('#particles'),id:'particles',options:{
    fullScreen:false,autoPlay:false,detectRetina:false,
-   particles:{number:{value:221,density:{enable:false}},paint:{color:{value:'#8aefcd'}},shape:{type:'circle'},size:{value:2.8},move:{enable:false}}
+   particles:{number:{value:221,density:{enable:false}},paint:{color:{value:'#a8e6ff'}},shape:{type:'circle'},size:{value:2.8},move:{enable:false}}
  }})
  if(disposed){scene.destroy();return}
  update()

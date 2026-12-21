@@ -25,6 +25,12 @@
 .reference .contents > div {
   margin-top: 1.6rem;
 }
+.reference .contents li + li {
+  margin-block-start: 0.25rem;
+}
+.reference .contents:has(a:not([aria-current]):hover) a[aria-current] {
+  background: transparent;
+}
 .reference .contents p {
   font-size: 0.85rem;
   font-weight: 700;
@@ -446,6 +452,7 @@
   margin: 0;
 }
 .reference .cross-links strong {
+  font-feature-settings: var(--lipat);
   font-size: 1.35rem;
   letter-spacing: -0.025em;
 }

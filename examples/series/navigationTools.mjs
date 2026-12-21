@@ -21,7 +21,7 @@ export const navigationTools = [
     aliases: 'popover flip anchor bounds placement date picker',
     make: (t) => ({
       html: `<main class="stack"><label for="offset">${t('Posisi tombol', 'Trigger position')}</label><input type="range" id="offset" value="18"><div class="stage"><button id="go" aria-expanded="false" aria-controls="picker">${t('Pilih tanggal', 'Select date')}</button><section id="picker" hidden><label>${t('Desember', 'December')}<select><option>14</option><option>15</option><option>16</option></select></label><button>${t('Pilih', 'Apply')}</button></section></div></main>`,
-      css: `main{max-width:24rem}input{width:100%;margin:0}.stage{position:relative;height:21rem;background:#dceafb;border-radius:.75rem}#go,section{position:absolute;left:50%;translate:-50% 0}#go{white-space:nowrap;max-width:98%}section{width:min(calc(100% - 1rem),14rem);display:flex;align-items:end;justify-content:space-between;gap:.6rem;padding:.8rem;border-radius:.5rem;background:white;box-shadow:0 6px 24px #162c5524;transform-origin:50% 0;animation:enter .2s ease-out}section.up{transform-origin:50% 100%}section:before{content:"";position:absolute;left:48%;top:-6px;width:12px;height:12px;background:white;rotate:45deg}section.up:before{top:auto;bottom:-6px}select{display:block;background:var(--wash);color:inherit;width:100%;padding:.3rem}section button{padding:.48rem}@keyframes enter{from{transform:scale(.92)}}`,
+      css: `main{max-width:24rem}input{width:100%;margin:0}.stage{position:relative;height:21rem;background:var(--canvas);border-radius:.75rem}#go,section{position:absolute;left:50%;translate:-50% 0}#go{white-space:nowrap;max-width:98%}section{width:min(calc(100% - 1rem),14rem);display:flex;align-items:end;justify-content:space-between;gap:.6rem;padding:.8rem;border-radius:.5rem;background:white;box-shadow:0 6px 24px #10121424;transform-origin:50% 0;animation:enter .2s ease-out}section.up{transform-origin:50% 100%}section:before{content:"";position:absolute;left:48%;top:-6px;width:12px;height:12px;background:white;rotate:45deg}section.up:before{top:auto;bottom:-6px}select{display:block;background:var(--wash);color:inherit;width:100%;padding:.3rem}section button{padding:.48rem}@keyframes enter{from{transform:scale(.92)}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const stage = document.querySelector(".stage");
@@ -70,7 +70,7 @@ place()`,
     aliases: 'compact toolbar collapsible icon labels',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go" aria-expanded="true" aria-controls="tools">${t('Label alat', 'Tool labels')}</button><div id="tools" class="row"><button aria-pressed="false" title="${t('Tebal', 'Bold')}"><b aria-hidden="true">B</b><span>${t('Tebal', 'Bold')}</span></button><button aria-pressed="false" title="${t('Miring', 'Italic')}"><i aria-hidden="true">I</i><span>${t('Miring', 'Italic')}</span></button></div><p>${t('Pagi di kebun', 'Morning in the garden')}</p></main>`,
-      css: `#tools button{background:#deebff;color:#122f53;display:flex;align-items:center;padding:.55rem;min-width:44px;justify-content:center}b,i{font:700 1.15rem Georgia,serif}i{font-style:italic}span{overflow:hidden;white-space:nowrap;max-width:7rem;margin-left:.5rem;transition:max-width .26s,margin .26s,opacity .15s}.compact span{max-width:0;margin-left:0;opacity:0}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #1347a6}p{font-size:1.5rem}`,
+      css: `#tools button{background:var(--canvas);color:var(--ink);display:flex;align-items:center;padding:.55rem;min-width:44px;justify-content:center}b,i{font:700 1.15rem var(--display)}i{font-style:italic}span{overflow:hidden;white-space:nowrap;max-width:7rem;margin-left:.5rem;transition:max-width .26s,margin .26s,opacity .15s}.compact span{max-width:0;margin-left:0;opacity:0}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}p{font-size:1.5rem}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -107,7 +107,7 @@ all("#tools button").forEach((button,i)=>button.onclick=()=>{
 </span><b>5 const ids = rows.map(
 6   row =&gt; row.id
 7 )</b></code></pre></main>`,
-      css: `pre{background:#122b42;color:white;height:11rem;overflow:auto;overflow-anchor:none;margin:0;padding:1rem;border-radius:.7rem;line-height:1.9;font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere}b{color:#ffe990}code:after{content:"";display:block;height:9rem}`,
+      css: `pre{font-family:var(--display);background:var(--ink);color:white;height:11rem;overflow:auto;overflow-anchor:none;margin:0;padding:1rem;border-radius:.7rem;line-height:1.9;font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere}b{color:var(--paper)}code{font-family:inherit}code:after{content:"";display:block;height:9rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -117,7 +117,7 @@ go.onclick=()=>{
  extra.hidden=!extra.hidden
  go.setAttribute("aria-expanded",String(!extra.hidden))
  pane.scrollTop+=anchor.getBoundingClientRect().top-before
- if(!reduce.matches)anchor.animate([{background:"#455b76"},{background:"transparent"}],{duration:500})
+ if(!reduce.matches)anchor.animate([{background:"var(--ink)"},{background:"transparent"}],{duration:500})
 }`,
     }),
   }),
@@ -140,7 +140,7 @@ go.onclick=()=>{
     aliases: 'order details disclosure inline expansion',
     make: (t) => ({
       html: `<main class="panel"><small>${t('Pesanan simulasi', 'Sample order')}</small><h1>ST-148</h1><button id="go" aria-controls="summary" aria-expanded="false">${t('Rincian cetak', 'Print details')}</button><div id="summary" inert><section><p>${t('Dua poster A3', 'Two A3 posters')}</p><p>${t('Kertas daur ulang · 210 g', 'Recycled paper · 210 g')}</p></section></div></main>`,
-      css: `main{max-width:22rem}h1{font-size:1.5rem;margin-top:.4rem}button{width:100%}#summary{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s;background:#e4edf8;border-radius:0 0 .7rem .7rem}section{overflow:hidden;min-height:0}button[aria-expanded=true]{border-radius:.7rem .7rem 0 0}button[aria-expanded=true]+div{grid-template-rows:1fr}p{margin:1rem!important;padding-left:.8rem;border-left:3px solid #154cb4}`,
+      css: `main{max-width:22rem}h1{font-size:1.5rem;margin-top:.4rem}button{width:100%}#summary{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s;background:var(--canvas);border-radius:0 0 .7rem .7rem}section{overflow:hidden;min-height:0}button[aria-expanded=true]{border-radius:.7rem .7rem 0 0}button[aria-expanded=true]+div{grid-template-rows:1fr}p{margin:1rem!important;padding-left:.8rem;border-left:3px solid var(--ink)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 go.onclick=()=>{
@@ -169,7 +169,7 @@ go.onclick=()=>{
     aliases: 'segmented control spring motion selected pill',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><i></i><button aria-pressed="true">${t('Hari', 'Day')}</button><button aria-pressed="false">${t('Pekan', 'Week')}</button><button aria-pressed="false">${t('Bulan', 'Month')}</button></div><p>${t('Kunjungan simulasi', 'Sample visits')} · <output>18</output></p></main>`,
-      css: `main{max-width:23rem;justify-items:center}.stage{display:flex;position:relative;background:#deebf8;border-radius:2rem;flex-wrap:wrap;isolation:isolate}button{font-size:.88rem;background:transparent;color:#142e52;padding:.5rem .68rem;border-radius:2rem}button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2rem}i{position:absolute;background:#abcffd;top:0;left:0;z-index:-1;border-radius:2rem;height:100%}p{font-weight:700}`,
+      css: `main{max-width:23rem;justify-items:center}.stage{display:flex;position:relative;background:var(--canvas);border-radius:2rem;flex-wrap:wrap;isolation:isolate}button{font-size:.88rem;background:transparent;color:var(--ink);padding:.5rem .68rem;border-radius:2rem}button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2rem}i{position:absolute;background:var(--line);top:0;left:0;z-index:-1;border-radius:2rem;height:100%}p{font-weight:700}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

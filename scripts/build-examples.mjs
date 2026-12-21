@@ -1,22 +1,51 @@
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
 import sharp from 'sharp'
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs'
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  existsSync,
+  constants,
+  copyFileSync,
+  mkdtempSync,
+  rmSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { validate, localize, buildPackage, items, categories, sha } from './manifest.mjs'
 import { examples } from '../examples/index.mjs'
+import { published, retired } from '../examples/selection.mjs'
+import { variations } from '../examples/v8/release.mjs'
 import { cardViewport } from '../examples/engines.mjs'
 import { topics, topicFor } from '../examples/topics.mjs'
-import { packIndex, unpackIndex } from '../src/lib/search-index.mjs'
+import {
+  packIndex,
+  unpackIndex,
+  compactIndex,
+  expandIndex,
+  versionBlock,
+  inlineMedia,
+} from '../src/lib/search-index.mjs'
+import { searchBudget } from './read-index.mjs'
+import { reading } from '../src/lib/shared.ts'
 import { glyphFor, rowIcons } from '../examples/row-icons.mjs'
 import { components } from '../examples/components.mjs'
 import { record, provenance, finish } from './provenance.mjs'
 import { creditedFile, noticeDocument } from './credits.mjs'
+import { formerPages } from './former-pages.mjs'
 
 const checking = process.argv.includes('--check')
+// Capture from the exact preview documents without replacing the live catalogue mid-render.
+const rerecord = process.argv[2] === '--rerecord'
+const capturing = rerecord || process.argv[2] === '--media'
+const selection = new Set(capturing ? process.argv.slice(3) : [])
+if (rerecord) assert.ok(selection.size, 'Specify the individual demos to record again')
+const previews = capturing ? mkdtempSync(join(tmpdir(), 'hoverli-media-')) : '.preview'
+if (capturing) process.on('exit', () => rmSync(previews, { recursive: true, force: true }))
 const refreshPosters = new Set(process.env.REFRESH_POSTERS?.split(','))
 const bridge = readFileSync('scripts/bridge.js')
 const compressed = (source) => gzipSync(source, { level: 9 }).length
@@ -27,12 +56,23 @@ const entries = []
 const list = []
 const sizeReport = []
 const engineFiles = new Set()
+const changedPosters = new Set()
+// Prefer independent copy-on-write files when the filesystem offers them.
+function publishMedia(source, destination, bytes) {
+  record(destination)
+  if (existsSync(destination) && readFileSync(destination).equals(bytes ?? readFileSync(source)))
+    return false
+  mkdirSync(join(destination, '..'), { recursive: true })
+  copyFileSync(source, destination, constants.COPYFILE_FICLONE)
+  return true
+}
 const save = (p, data) => {
   mkdirSync(join(p, '..'), { recursive: true })
   if (!existsSync(p) || !readFileSync(p).equals(Buffer.from(data))) writeFileSync(p, data)
   record(p)
 }
 validate(examples)
+const expansionMedia = new Set(variations.map((item) => item.id))
 const credits = noticeDocument()
 const subjects = new Map()
 const componentLabels = components.map(([key, id, en, ids]) => {
@@ -60,10 +100,12 @@ const order = [
   'n01a',
   't24a',
 ]
-const sorted = [...examples].sort(
+const sorted = [...published].sort(
   (a, b) => (order.indexOf(a.id) + 1 || 1000) - (order.indexOf(b.id) + 1 || 1000),
 )
 for (const [rank, item] of sorted.entries()) {
+  const separatelyRecorded = item.chapter || expansionMedia.has(item.id)
+  if (capturing && (separatelyRecorded || (selection.size && !selection.has(item.id)))) continue
   const component = subjects.get(item.id)
   assert.ok(component, 'Missing component: ' + item.id)
   const topic = topicFor(item, component.key)
@@ -85,7 +127,7 @@ for (const [rank, item] of sorted.entries()) {
       )
       const key = `${locale}/${item.id}/${meta.revision}`
       const output = `public/library/${key}`
-      const target = `.preview/${key}`
+      const target = join(previews, key)
       // Count the actual iframe document and bridge, including all declared artwork on a cold load.
       const entry = source.files['index.html']
         .replaceAll('src="node_modules/', 'src="../../../runtime/')
@@ -99,7 +141,7 @@ for (const [rank, item] of sorted.entries()) {
         else js += extra
         if (checking || engineFiles.has(path)) continue
         engineFiles.add(path)
-        save('.preview/runtime/' + path, bytes)
+        save(join(previews, 'runtime', path), bytes)
       }
       const bundled = contents['vendor.js']
         ? 'vendor.js'
@@ -115,19 +157,24 @@ for (const [rank, item] of sorted.entries()) {
       const total = js + css + compressed(entry) + compressed(contents['styles.css']) + assetBytes
       assert.ok(js <= 90 * 1024, key + ' preview JS: ' + js)
       assert.ok(total <= 250 * 1024, key + ' preview size: ' + total)
-      sizeReport.push({ key, js, total, zip: archive.length, engine: meta.engine })
+      const crop = cardViewport(meta.engine, item.id)
+      sizeReport.push({ key, js, total, zip: archive.length, engine: meta.engine, crop })
       implementations.push(meta)
       if (checking) continue
       for (const [file, buf] of Object.entries(contents)) {
         if (file === 'index.html') save(join(target, file), entry)
-        else if (/\.(js|css|webp|avif|svg|woff2)$/.test(file)) {
+        else if (file.endsWith('.woff2'))
+          publishMedia(join('public/fonts', file), join(target, file), buf)
+        else if (meta.assets.includes(file) && file !== 'vendor.js') {
+          publishMedia(join('examples/art', file), join(target, file), buf)
+          save(join(target, file + '.json'), readFileSync('examples/art/' + file + '.json'))
+        } else if (/\.(js|css)$/.test(file))
           save(join(target, file), file === bundled ? vendor.bytes : buf)
-          if (meta.assets.includes(file) && !file.endsWith('.woff2') && file !== 'vendor.js')
-            save(join(target, file + '.json'), readFileSync('examples/art/' + file + '.json'))
-        }
       }
-      save(output + '/source.json', JSON.stringify(source))
-      save(`${output}/${item.id}.zip`, archive)
+      if (!capturing) {
+        save(output + '/source.json', JSON.stringify(source))
+        save(`${output}/${item.id}.zip`, archive)
+      }
       mkdirSync('examples/posters', { recursive: true })
       for (const [suffix, width, height] of [
         ['', 900, 480],
@@ -135,14 +182,22 @@ for (const [rank, item] of sorted.entries()) {
       ]) {
         const poster = `examples/posters/${meta.revision}${suffix}.webp`
         const dest = output + '/poster' + suffix + '.webp'
-        record(dest)
         record(poster)
-        const prompt = `Original local browser rendering of UI/UX Guide ${item.id} (${locale}, ${meta.engine}), source revision ${meta.revision}. Captured at ${width} x ${height} by scripts/build-examples.mjs.`
-        provenance(dest, prompt)
+        const useCapture =
+          separatelyRecorded &&
+          existsSync(poster) &&
+          existsSync(poster + '.json') &&
+          !refreshPosters.has(meta.engine)
+        const prompt = useCapture
+          ? JSON.parse(readFileSync(poster + '.json', 'utf8')).prompt
+          : `Original local browser rendering of UI/UX Guide ${item.id} (${locale}, ${meta.engine}), source revision ${meta.revision}. Captured at ${width} x ${height} by scripts/build-examples.mjs.`
+        if (!capturing) provenance(dest, prompt)
         provenance(poster, prompt)
-        if (existsSync(poster) && !refreshPosters.has(meta.engine)) copyFileSync(poster, dest)
-        else
+        if (existsSync(poster) && !refreshPosters.has(meta.engine)) {
+          if (!capturing && publishMedia(poster, dest) && !suffix) changedPosters.add(dest)
+        } else
           jobs.push({
+            id: item.id,
             file: join(target, 'index.html'),
             engine: meta.engine,
             poster,
@@ -153,17 +208,13 @@ for (const [rank, item] of sorted.entries()) {
       }
     }
     const detail = { ...summary, topic, glyph, locale, implementations, rank }
-    const body = JSON.stringify(detail)
-    const version = sha(body).slice(0, 12)
-    if (!checking) save(`public/library/${locale}/${item.id}/${version}.json`, body)
-    assert.ok(gzipSync(body).length < 20 * 1024)
-    entries.push({ id: locale + '-' + item.id, exampleId: item.id, version, detail })
+    entries.push({ id: locale + '-' + item.id, exampleId: item.id, version: '', detail })
     pair.copy[locale] = {
       title: summary.title,
       alias: summary.alias,
       description: summary.description,
-      where: summary.where,
-      version,
+      where: summary.application,
+      version: '',
       revisions: implementations.map((impl) => impl.revision),
     }
     if (locale === 'id')
@@ -194,10 +245,49 @@ for (const [rank, item] of sorted.entries()) {
   }
   list.push(pair)
 }
+function renderClips() {
+  const queue = rerecord
+    ? entries
+    : entries.filter(({ detail }) =>
+        detail.implementations.some(
+          ({ revision }) => !existsSync('examples/clips/' + revision + '.mp4'),
+        ),
+      )
+  if (queue.length)
+    execFileSync(process.execPath, ['scripts/clips.mjs', ...(rerecord ? selection : [])], {
+      input: JSON.stringify(queue),
+      stdio: ['pipe', 'inherit', 'inherit'],
+      env: { ...process.env, CLIP_MANIFEST_STDIN: '1', CLIP_PREVIEWS: previews, CLIP_ENGINE: '' },
+    })
+}
+if (capturing) {
+  assert.ok(entries.length, 'No matching demos for capture')
+  for (const id of selection)
+    assert.ok(
+      entries.some((row) => row.exampleId === id),
+      id,
+    )
+  save(join(previews, 'bridge.js'), bridge)
+  console.log(entries.length, 'localized demos;', jobs.length, 'posters to render')
+  if (jobs.length) await buildPosters()
+  renderClips()
+  process.exit(0)
+}
+for (const entry of entries) {
+  const d = entry.detail
+  const body = JSON.stringify(d)
+  entry.version = sha(body).slice(0, 12)
+  list[d.rank].copy[d.locale].version = entry.version
+  assert.ok(gzipSync(body).length < 20 * 1024)
+  if (!checking) save(`public/library/${d.locale}/${d.id}/${entry.version}.json`, body)
+}
 // Keep both searchable titles, but only ship the active locale's detail and asset keys.
 const indexes = {}
+const chunks = {}
+const choiceFiles = {}
 const glossaries = {}
-const demonstrated = new Set(examples.map((item) => item.pattern))
+const termsByLocale = {}
+const demonstrated = new Set(published.map((item) => item.pattern))
 for (const locale of locales) {
   const other = locale === 'id' ? 'en' : 'id'
   const terms = items.map((r) => [
@@ -208,11 +298,34 @@ for (const locale of locales) {
     locale === 'id' ? r.use_case : r.use_case_en,
     locale === 'id' ? r.technique : r.technique_en,
   ])
+  termsByLocale[locale] = terms
   // Include the text-only comparisons and split-screen recording hint without a second index.
   const facts = terms.filter(([id]) => demonstrated.has(id) || ['G36', 'N51', 'A24'].includes(id))
-  indexes[locale] = JSON.stringify({ ...packIndex(list, locale), facts })
+  const packed = { ...packIndex(list, locale), facts }
+  function blocks(source) {
+    const versions = []
+    for (let start = 0; start < source.length; start += versionBlock * 8) {
+      const bytes = JSON.stringify(source.slice(start, start + versionBlock * 8))
+      const path = '/library/versions-' + sha(bytes).slice(0, 12) + '.json'
+      chunks[path] = bytes
+      versions.push(path)
+    }
+    return versions
+  }
+  const versions = blocks(packed.version)
+  const media = blocks(packed.revisions.slice(inlineMedia * 8))
+  const data = compactIndex(packed, versions)
+  data.revisions = packed.revisions.slice(0, inlineMedia * 8)
+  indexes[locale] = JSON.stringify({ ...data, media })
+  const { media: paths, ...unpacked } = expandIndex(JSON.parse(indexes[locale]))
+  unpacked.revisions += paths.map((path) => JSON.parse(chunks[path])).join('')
+  assert.equal(unpacked.revisions, packed.revisions)
+  assert.deepEqual(unpacked.facts.slice().sort(), facts.slice().sort())
   assert.deepEqual(
-    unpackIndex(JSON.parse(indexes[locale]), locale),
+    unpackIndex(
+      { ...unpacked, version: versions.map((path) => JSON.parse(chunks[path])).join('') },
+      locale,
+    ),
     list.map(({ copy, ...row }) => ({
       ...row,
       copy: {
@@ -222,25 +335,60 @@ for (const locale of locales) {
     })),
   )
   glossaries[locale] = JSON.stringify(terms)
-  const bytes = [compressed(indexes[locale]), compressed(glossaries[locale])]
-  console.log(locale, 'independent search indexes (gallery, glossary):', bytes, 'B gzip')
-  assert.ok(Math.max(...bytes) <= 160 * 1024, 'Search index exceeds budget')
+  const total = searchBudget(indexes[locale], (path) => chunks[path])
+  const glossary = compressed(glossaries[locale])
+  console.log(locale, 'search bytes gzip', { total, glossary })
+  assert.ok(glossary <= 160 * 1024, 'Glossary exceeds budget')
+}
+// Only requested by the editor after read access or by the optional report picker.
+for (const locale of locales) {
+  const other = locale === 'id' ? 'en' : 'id'
+  const choices = list.map(({ id, name, copy, engines }) => [
+    id,
+    name + ' · ' + copy[locale].title,
+    copy[locale].version,
+    engines,
+    copy[locale].revisions,
+    copy[other].revisions,
+  ])
+  const guideHash = (term) => sha(JSON.stringify(reading(term))).slice(0, 12)
+  for (const [i, term] of termsByLocale[locale].entries()) {
+    if (term.length !== 6) continue
+    choices.push([
+      term[0],
+      term[1],
+      '',
+      ['guide'],
+      [guideHash(term)],
+      [guideHash(termsByLocale[other][i])],
+    ])
+  }
+  const data = JSON.stringify(choices)
+  const path = '/library/choices-' + sha(data).slice(0, 12) + '.json'
+  choiceFiles[locale] = path
+  chunks[path] = data
 }
 const indexBytes = Math.max(...locales.map((lang) => compressed(indexes[lang])))
+if (checking) {
+  mkdirSync('test-results', { recursive: true })
+  writeFileSync('test-results/content-revisions.json', JSON.stringify(sizeReport))
+}
 console.log(
-  `${examples.length} examples, ${sizeReport.length} localized packages; index ${indexBytes} B gzip; peak preview JS ${Math.max(...sizeReport.map((s) => s.js))} B gzip; largest preview ${Math.max(...sizeReport.map((s) => s.total))} B.`,
+  `${published.length} examples, ${sizeReport.length} localized packages; index ${indexBytes} B gzip; peak preview JS ${Math.max(...sizeReport.map((s) => s.js))} B gzip; largest preview ${Math.max(...sizeReport.map((s) => s.total))} B.`,
 )
 
 async function buildPosters() {
   let browser
   try {
+    const workers = Number(process.env.POSTER_WORKERS || 4)
+    assert.ok(Number.isInteger(workers) && workers >= 1 && workers <= 4)
     browser = await chromium.launch(
       process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
         ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
         : { channel: 'chrome' },
     )
     await Promise.all(
-      Array.from({ length: Math.min(2, jobs.length) }, async () => {
+      Array.from({ length: Math.min(workers, jobs.length) }, async () => {
         const page = await browser.newPage({
           viewport: { width: 900, height: 480 },
           deviceScaleFactor: 1,
@@ -256,7 +404,11 @@ async function buildPosters() {
         while (jobs.length) {
           const job = jobs.shift()
           await page.setViewportSize({ width: job.width, height: job.height })
-          await page.goto(pathToFileURL(job.file).href + '#poster', { waitUntil: 'load' })
+          // Chromium keeps the previous document for an identical fragment URL.
+          // Mobile and desktop must start before any simulated interaction.
+          const url = pathToFileURL(job.file).href + '#poster'
+          const response = page.url() === url ? await page.reload() : await page.goto(url)
+          assert.ok(response?.ok(), 'Poster document did not load: ' + job.file)
           await page.evaluate(async () => {
             await document.fonts.ready
             await Promise.all(
@@ -289,7 +441,38 @@ async function buildPosters() {
               }
             })
           }
-          const sample = scrollSample || job.engine === 'barba' || job.engine === 'waapi'
+          // Show the state that teaches the pattern, even on a fast local drive.
+          if (job.id === 'c02a') {
+            await page.locator('#go').evaluate((button) => {
+              button.click()
+              const article = document.querySelector('article[aria-busy=true]')
+              const timer = article?.getAnimations()[0]
+              if (!timer) throw Error('Skeleton did not enter its loading state')
+              timer.pause()
+              timer.currentTime = 400
+            })
+          }
+          if (job.id === 'c609a' || job.id === 'c628a') {
+            await page.locator('#action').evaluate((button) => button.click())
+            if (job.id === 'c628a') {
+              await page.waitForSelector('li .failed', { timeout: 5000 })
+              assert.deepEqual(await page.locator('li small').allTextContents(), ['1×', '1×', '1×'])
+              await page.locator('#action').blur()
+            } else {
+              await page.locator('.busy').evaluate((node) => {
+                const [shine] = node.getAnimations()
+                shine.pause()
+                shine.currentTime = 360
+              })
+            }
+          }
+          if (job.id === 'e857a' || job.id === 'e624a') await page.evaluate(() => window.paint(0.66))
+          const sample =
+            scrollSample ||
+            job.id === 'c02a' ||
+            job.id === 'c609a' ||
+            job.engine === 'barba' ||
+            job.engine === 'waapi'
           const shot = await page.screenshot({ animations: sample ? 'allow' : 'disabled' })
           if (job.file.includes('/a01a/')) {
             assert.ok(
@@ -315,7 +498,8 @@ async function buildPosters() {
             bytes = await sharp(shot).webp({ quality: 18, effort: 6 }).toBuffer()
           assert.ok(bytes.length < 32 * 1024, job.file)
           save(job.poster, bytes)
-          copyFileSync(job.poster, job.dest)
+          if (!capturing && publishMedia(job.poster, job.dest)) changedPosters.add(job.dest)
+          if (jobs.length && jobs.length % 500 === 0) console.log(jobs.length, 'posters left')
         }
         await page.close()
       }),
@@ -333,25 +517,27 @@ if (!checking) {
   }
   // On opt-in media builds record only absent revisions. Feed the staged
   // manifest directly, before publishing it for Astro and the verifier.
-  if (process.env.RECORD_CLIPS === '1') {
-    const missing = entries.filter(({ detail }) =>
-      detail.implementations.some(({ revision }) => !existsSync('examples/clips/' + revision + '.mp4')),
-    )
-    if (missing.length)
-      execFileSync(process.execPath, ['scripts/clips.mjs'], {
-        input: JSON.stringify(missing),
-        stdio: ['pipe', 'inherit', 'inherit'],
-        env: { ...process.env, CLIP_MANIFEST_STDIN: '1', CLIP_ENGINE: '' },
-      })
-  }
+  if (process.env.RECORD_CLIPS === '1') renderClips()
+  // A crop is presentation metadata. It can change without changing the ZIP revision.
+  const previousCrops = new Map()
+  if (existsSync('.generated/sizes.json'))
+    for (const { key, crop } of JSON.parse(readFileSync('.generated/sizes.json')))
+      if (crop) previousCrops.set(key, JSON.stringify(crop))
   for (const { detail } of entries) {
     for (const { revision, engine } of detail.implementations) {
-      const output = 'public/library/' + detail.locale + '/' + detail.id + '/' + revision
+      const key = detail.locale + '/' + detail.id + '/' + revision
+      const output = 'public/library/' + key
+      const region = cardViewport(engine, detail.id)
       const thumb = output + '/card.webp'
       const clip = 'examples/clips/' + revision + '.mp4'
-      if (!existsSync(thumb) || refreshPosters.has(engine)) {
+      // A retake can change the still without changing the lesson revision.
+      if (
+        !existsSync(thumb) ||
+        previousCrops.get(key) !== JSON.stringify(region) ||
+        changedPosters.has(output + '/poster.webp') ||
+        refreshPosters.has(engine)
+      ) {
         const poster = sharp(output + '/poster.webp')
-        const region = cardViewport(engine)
         if (region) poster.extract(region)
         poster.resize(450, 240)
         let bytes = await poster.webp({ quality: 73 }).toBuffer()
@@ -362,11 +548,19 @@ if (!checking) {
         save(thumb, bytes)
       }
       record(thumb)
-      if (existsSync(clip)) save(output + '/preview.mp4', readFileSync(clip))
+      assert.ok(
+        existsSync(clip),
+        'Missing ' + clip + ' for ' + detail.id + '. Run npm run content:media.',
+      )
+      const bytes = readFileSync(clip)
+      assert.ok(bytes.length > 1000 && bytes.length <= 160 * 1024, clip)
+      assert.equal(bytes.toString('ascii', 4, 8), 'ftyp', clip)
+      publishMedia(clip, output + '/preview.mp4', bytes)
     }
   }
   const indexFiles = {}
   const termFiles = {}
+  for (const [path, data] of Object.entries(chunks)) save('public' + path, data)
   for (const locale of locales) {
     const index = indexes[locale]
     indexFiles[locale] = `/library/index-${sha(index).slice(0, 12)}.json`
@@ -384,7 +578,10 @@ if (!checking) {
       categories,
       components: componentLabels,
       indexFiles,
+      choiceFiles,
       termFiles,
+      retired,
+      movedPages: formerPages(list, termsByLocale.id),
       readings: items.length - demonstrated.size,
       total: items.length,
     }),

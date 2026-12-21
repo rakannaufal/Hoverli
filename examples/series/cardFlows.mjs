@@ -20,7 +20,7 @@ export const cardFlows = [
     aliases: 'motion spring deck fan stack cards',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage" aria-hidden="true"><b>A</b><b>B</b><b>C</b></div><label for="spread">${t('Jarak', 'Spread')}</label><input id="spread" type="range" value="80"><div class="row"><button aria-pressed="true">A</button><button aria-pressed="false">B</button><button aria-pressed="false">C</button></div></main>`,
-      css: `main{max-width:24rem}.stage{display:grid;place-items:center;height:9rem}b{grid-area:1/1;display:grid;place-items:center;width:5rem;aspect-ratio:.75;background:#ffd87d;border:1px solid #51606a;font:italic 2rem Georgia,serif;border-radius:.6rem;box-shadow:0 5px 12px #12375a1c}b:nth-child(2){background:#e9c5ba}b:last-child{background:#b4d7ff}input{width:100%;margin:0}.row{justify-content:center}[aria-pressed=true]{background:#104dbe;text-decoration:underline}`,
+      css: `main{max-width:24rem}.stage{display:grid;place-items:center;height:9rem}b{grid-area:1/1;display:grid;place-items:center;width:5rem;aspect-ratio:.75;background:var(--ink);color:white;border:1px solid var(--line);font:650 2rem var(--display);border-radius:var(--radius)}b:nth-child(2){background:var(--line);color:var(--ink)}b:last-child{background:white;color:var(--ink)}input{width:100%;margin:0}.row{justify-content:center}[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}`,
       engine: 'motion',
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
@@ -71,7 +71,7 @@ reduce.onchange=()=>position(false)`,
     aliases: 'gsap flip kanban drag placeholder',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><section><b>${t('Antrean', 'Queue')}</b><button id="go">${t('Logo', 'Logo')}</button></section><section><b>${t('Selesai', 'Done')}</b></section></div><p role="status">${t('Antrean', 'Queue')}</p></main>`,
-      css: `.stage{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;overflow:clip;padding:.25rem}section{min-height:12rem;background:#d9e7f6;padding:.6rem;border-radius:.6rem}b{display:block;margin-bottom:.8rem}button,.drop:after{display:grid;place-items:center;min-height:64px;width:100%;padding:.3rem;border-radius:.65rem;box-sizing:border-box}button{touch-action:none;cursor:grab;position:relative;user-select:none;z-index:1}.drop:after{content:"";background:white;border:2px dashed #1758b0}`,
+      css: `.stage{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;overflow:clip;padding:.25rem}section{min-height:12rem;background:var(--line);padding:.6rem;border-radius:.6rem}b{display:block;margin-bottom:.8rem}button,.drop:after{display:grid;place-items:center;min-height:64px;width:100%;padding:.3rem;border-radius:var(--radius);box-sizing:border-box}button{touch-action:none;cursor:grab;position:relative;user-select:none;z-index:1}.drop:after{content:"";background:white;border:2px dashed var(--ink)}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -127,7 +127,7 @@ reduce.onchange=()=>Flip.killFlipsOf(go)`,
     aliases: 'contextual action bar bulk select',
     make: (t) => ({
       html: `<main class="panel"><h1>${t('Berkas', 'Files')}</h1><label><input type="checkbox"> Aurora.svg</label><label><input type="checkbox"> Teja.webp</label><footer hidden><output>0</output><button id="go">${t('Bersihkan', 'Clear')}</button></footer></main>`,
-      css: `main{max-width:23rem;min-height:17rem}h1{font-size:1.35rem}label,footer{display:flex;align-items:center;gap:.55rem}label{border-bottom:1px solid var(--line)}input{width:1.15rem}footer{justify-content:space-between;position:sticky;bottom:.35rem;padding:.55rem;background:#d7eaff;border-radius:.7rem;margin-top:.6rem;animation:rise .27s ease-out}@keyframes rise{from{translate:0 .8rem;opacity:.15}}`,
+      css: `main{max-width:23rem;min-height:17rem}h1{font-size:1.35rem}label,footer{display:flex;align-items:center;gap:.55rem}label{border-bottom:1px solid var(--line)}input{width:1.15rem}footer{justify-content:space-between;position:sticky;bottom:.35rem;padding:.55rem;background:var(--line);border-radius:.7rem;margin-top:.6rem;animation:rise .27s ease-out}@keyframes rise{from{translate:0 .8rem;opacity:.15}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
@@ -165,7 +165,7 @@ go.onclick=()=>{
     aliases: 'cancel panel update customer detail',
     make: (t) => ({
       html: `<main class="stack"><div class="row"><button aria-pressed="true">Laras</button><button aria-pressed="false">Arif</button><button aria-pressed="false">Risa</button></div><section class="panel" aria-live="polite"><h1>Laras</h1><p>Solo · 03</p></section><small>${t('Data contoh', 'Sample data')}</small></main>`,
-      css: `section{min-height:10rem}button{padding:.6rem .8rem}button[aria-pressed=true]{background:#1650bd;text-decoration:underline}`,
+      css: `section{min-height:10rem}button{padding:.6rem .8rem}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));

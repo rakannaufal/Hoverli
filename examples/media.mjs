@@ -2,7 +2,7 @@ import { autoChange } from './playback.mjs'
 import { guide, button, art, gsapCode, stepNames } from './recipes.mjs'
 const lake = (t) => t('Danau di kaki gunung', 'Mountain lake')
 const image = (t) => `<img src="valley.webp" alt="${lake(t)}">`
-const photo = `.stage{position:relative;overflow:hidden;border-radius:14px;background:#193858}img{width:100%}input{width:100%;margin:0}`
+const photo = `.stage{position:relative;overflow:hidden;border-radius:14px;background:var(--ink)}img{width:100%}input{width:100%;margin:0}`
 const slider = (label, val = 50) => `<input type="range" aria-label="${label}" value="${val}">`
 export const media = [
   guide(
@@ -20,7 +20,7 @@ export const media = [
       html: `<main class="stack"><div class="stage">${image(t)}<img src="valley.webp" alt=""><i></i></div>${slider(t('Proporsi berwarna', 'Color proportion'))}<div class="row">${t('Berwarna', 'Color')}<output>50%</output></div></main>`,
       css:
         photo +
-        `.stage{--split:50%}img:first-child{filter:grayscale(1)}img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}i{position:absolute;left:var(--split);inset-block:0;border-left:2px solid white;box-shadow:0 0 5px #1e355a}.row{justify-content:space-between}`,
+        `.stage{--split:50%}img:first-child{filter:grayscale(1)}img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}i{position:absolute;left:var(--split);inset-block:0;border-left:2px solid white;box-shadow:0 0 5px var(--ink)}.row{justify-content:space-between}`,
       js: `const input=document.querySelector("input")
  input.oninput=()=>{const color=input.value+"%"
  document.querySelector(".stage").style.setProperty("--split",color)
@@ -46,7 +46,7 @@ export const media = [
       html: `<main class="stack"><div class="stage">${image(t)}</div>${button(t, t('Buka / Tutup', 'Open / Close'))}</main>`,
       css:
         photo +
-        `body{background:#153442}.stage{background:#153442}img{clip-path:inset(4% 32% round 50% 50% 0 0);transition:clip-path .7s cubic-bezier(.25,.9,.3,1)}.active img{clip-path:inset(0% 0% round 0% 0% 0 0)}button{color:#123;background:#ffeda6}`,
+        `.stage{background:var(--ink)}img{clip-path:inset(4% 32% round 50% 50% 0 0);transition:clip-path .7s cubic-bezier(.25,.9,.3,1)}.active img{clip-path:inset(0% 0% round 0% 0% 0 0)}`,
       js: autoChange,
     }),
   ),
@@ -87,7 +87,7 @@ export const media = [
         html: `<main class="stack"><div class="stage">${image(t)}${names.map((n, i) => `<button aria-label="${i + 1}. ${n}" aria-pressed="${i === 0}">${i + 1}</button>`).join('')}</div><output>1. ${names[0]}</output></main>`,
         css:
           photo +
-          `button{position:absolute;inset:24% auto auto 28%;border-radius:50%;border:2px solid white;width:44px;padding:0}button+button{top:63%;left:62%}[aria-pressed=true]{background:#ffdf87;color:#102341}`,
+          `button{position:absolute;inset:24% auto auto 28%;border-radius:50%;border:1px solid white;background:var(--ink);color:white;width:44px;padding:0}button+button{top:63%;left:62%}[aria-pressed=true]{background:var(--line);color:var(--ink)}`,
         js: `const markers=[...document.querySelectorAll("button")]
  for(const marker of markers)marker.onclick=()=>{for(const b of markers)b.setAttribute("aria-pressed",String(b===marker))
  document.querySelector("output").textContent=marker.getAttribute("aria-label")}`,
@@ -121,7 +121,7 @@ const commitDrag = `// A fast flick can end before the next animation frame pain
    if(d.isDragging)gsap.set(tile,{x:d.x,y:d.y})
  }
  document.addEventListener("pointerup",commitPosition,true)`
-const pad = `.pad{position:relative;height:208px;background:radial-gradient(#91adce 1px,transparent 1.4px) 0 0 / 16px 16px;border:1px solid #7995b2;border-radius:12px}.tile{display:grid;place-items:center;background:#065c56;color:white;min-height:62px;width:min(44%,116px);border-radius:10px;box-shadow:0 10px 20px #193a5b33;font-weight:600}`
+const pad = `.pad{position:relative;height:208px;background:radial-gradient(var(--line) 1px,transparent 1.4px) 0 0 / 16px 16px;border:1px solid var(--line);border-radius:12px}.tile{display:grid;place-items:center;background:var(--ink);color:white;min-height:62px;width:min(44%,116px);border-radius:var(--radius);border:1px solid var(--line);font-weight:600}`
 export const gestures = [
   guide(
     'F01',
@@ -212,7 +212,7 @@ export const gestures = [
       html: `<main class="stack"><div class="pad"><div class="tile">●</div></div><div class="row"><button>${t('Awal', 'Start')}</button><button>${t('Akhir', 'End')}</button></div></main>`,
       css:
         pad +
-        `.pad{height:88px;padding-block:12px}.tile{width:62px;border-radius:50%;background:#c34122}`,
+        `.pad{height:88px;padding-block:12px}.tile{width:62px;border-radius:50%;background:var(--ink)}`,
       ...gsapCode(
         `const tile=document.querySelector(".tile"),pad=tile.parentElement
  const [d]=Draggable.create(tile,{type:"x",bounds:pad,inertia:!reduce.matches,edgeResistance:1,throwResistance:1250})
@@ -237,7 +237,7 @@ export const gestures = [
     'Sediakan pilihan lebar tetap.|Offer fixed width choices.',
     (t) => ({
       html: `<main class="stack"><div><b>${t('Indeks', 'Index')}</b><b>${t('Artikel', 'Article')}</b></div><p><label for="width">${t('Lebar indeks', 'Index width')}</label> <output for="width" aria-live="off">40%</output><input id="width" type="range" min="32" max="64" value="40" aria-valuetext="40%"></p></main>`,
-      css: `main>div{display:grid;grid-template-columns:var(--width,40%) 1fr;background:white;border-radius:14px;overflow:hidden}b{padding:1rem .6rem;min-height:150px;overflow-wrap:anywhere}b:first-child{background:#245fbd;color:white}label{display:inline}output{font-weight:600}input{width:100%}`,
+      css: `main>div{display:grid;grid-template-columns:var(--width,40%) 1fr;background:white;border-radius:14px;overflow:hidden}b{padding:1rem .6rem;min-height:150px;overflow-wrap:anywhere}b:first-child{background:var(--ink);color:white}label{display:inline}output{font-weight:600}input{width:100%}`,
       js: `const range=document.querySelector("input")
 const output=document.querySelector("output")
 range.oninput=()=>{

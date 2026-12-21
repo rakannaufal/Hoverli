@@ -126,7 +126,7 @@ export const fields = lab(
    const [x,y,c,s]=data.subarray(i,i+4)
    ctx.save()
    ctx.translate(x,y);ctx.rotate(Math.atan2(s,c))
-   ctx.fillStyle='rgb('+Math.round(145+90*c)+' '+Math.round(201-18*s)+' '+Math.round(185-72*c)+')'
+   ctx.fillStyle='rgb('+Math.round(143+76*c)+' '+Math.round(199-34*s)+' '+Math.round(251-4*c)+')'
    ctx.beginPath()
    verts.forEach(([x,y])=>ctx.lineTo(x,y))
    ctx.fill()
@@ -160,7 +160,7 @@ export const fields = lab(
       let q=pose.xy+rot*triangle[index];
       var out:Vertex;
       out.point=vec4f(q/vec2f(210.,-112.)+vec2f(-1,1),0,1);
-      out.color=vec3f(145.+90.*pose.z,201.-18.*pose.w,185.-72.*pose.z)/255.;
+      out.color=vec3f(143.+76.*pose.z,199.-34.*pose.w,251.-4.*pose.z)/255.;
       return out;
     }
     @fragment fn fs(input:Vertex)->@location(0) vec4f{return vec4f(input.color,1);}
@@ -189,7 +189,7 @@ export const fields = lab(
  }
  const label=document.createElement('small')
  label.textContent='Canvas 2D'
- label.style.cssText='position:absolute;bottom:3px;right:12px;font-size:10px'
+ label.style.cssText='position:absolute;bottom:8px;right:10px;font-size:14px;line-height:20px;padding:2px 8px;background:var(--ink);color:white;border-radius:8px'
  stage.append(label)
  setup().catch(()=>{drawGPU=undefined;device?.destroy();software()})
  destroy=()=>{active=false;buffer?.destroy();device?.destroy()}

@@ -1,5 +1,6 @@
+import { patternKey } from '../src/lib/pattern-key.mjs'
 import { readFileSync } from 'node:fs'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   search,
   prepare,
@@ -11,28 +12,139 @@ import {
   searchReadings,
 } from '../src/lib/search'
 import { organize, sections } from '../src/lib/gallery-list'
-import { PAGE_SIZE, pageNumbers, simpleText, routes, exampleTitle, type Row } from '../src/lib/shared'
+import {
+  PAGE_SIZE,
+  pageNumbers,
+  simpleText,
+  routes,
+  exampleTitle,
+  getSaved,
+  type Row,
+} from '../src/lib/shared'
 import { publicItems } from '../src/lib/pro'
 import { boundary } from '../src/server/period'
 import { validate, localize, buildPackage } from '../scripts/manifest.mjs'
 import { examples } from '../examples/index.mjs'
+import { cardViewport } from '../examples/engines.mjs'
+import { studyAliases } from '../examples/v8/aliases.mjs'
+import { referenceLabels } from '../examples/v8/reference-labels.mjs'
+import { curated, collection } from '../examples/v8/release.mjs'
 import { topics } from '../examples/topics.mjs'
 import config from '../.generated/config.json'
-import { packIndex, unpackIndex } from '../src/lib/search-index.mjs'
-const rows: Row[] = unpackIndex(JSON.parse(readFileSync('public' + config.indexFiles.id, 'utf8')), 'id')
+import {
+  loadIndex,
+  loadVersion,
+  packIndex,
+  unpackIndex,
+  inlineMedia,
+  resolveRevisions,
+  hasRevisions,
+} from '../src/lib/search-index.mjs'
+import { readIndex, searchBudget } from '../scripts/read-index.mjs'
+import { randomBytes } from 'node:crypto'
+import { optionsFor } from '../src/scripts/choices'
+import { markInventory } from '../scripts/rights.mjs'
+
+it('reports outstanding mark evidence without granting distribution or display rights', () => {
+  const marks: Record<string, string>[] = markInventory()
+  expect(marks).toHaveLength(25)
+  expect(marks.filter((m) => m.copyrightReview !== 'license-documented')).toHaveLength(21)
+  expect(
+    marks
+      .filter((m) => m.copyrightReview === 'priority')
+      .map((m) => m.name)
+      .sort(),
+  ).toEqual(['Babylon.js', 'Facebook', 'LottieFiles', 'Pinterest', 'WebGL'])
+  for (const mark of marks) {
+    expect(mark.sha256).toMatch(/^[a-f0-9]{64}$/)
+    expect(mark.sourceSHA256).toMatch(/^[a-f0-9]{64}$/)
+    expect([mark.commercialDisplay, mark.svgRedistribution, mark.publicRepository]).toEqual([
+      'unverified',
+      'unverified',
+      'unverified',
+    ])
+  }
+})
+
+it('defers version blocks until selection, validates them and handles a block boundary', async () => {
+  const request = vi.fn(async (path: string) => new Response(readFileSync('public' + path, 'utf8')))
+  vi.stubGlobal('fetch', request)
+  try {
+    const index = await loadIndex(config.indexFiles.id)
+    const visible = unpackIndex(index, 'id')
+    expect(request).toHaveBeenCalledTimes(1)
+    const signal = new AbortController().signal
+    for (const i of [0, 511, 512, rows.length - 1]) {
+      expect(visible[i].copy.id.version).toBe('')
+      expect(await loadVersion(index.versions, i, signal)).toBe(rows[i]?.copy.id.version)
+    }
+    request.mockResolvedValueOnce(new Response('"AAAAAAAA"'))
+    await expect(loadVersion(index.versions, 0, signal)).rejects.toThrow('Wrong version block')
+    await expect(loadVersion(['https://invalid.example/'], 0, signal)).rejects.toThrow(
+      'Invalid version block',
+    )
+    expect(request).toHaveBeenCalledTimes(6)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+it('loads media once per block, verifies integrity and retries at the boundary', async () => {
+  const request = vi.fn(async (path: string) => new Response(readFileSync('public' + path, 'utf8')))
+  vi.stubGlobal('fetch', request)
+  try {
+    const data = await loadIndex(config.indexFiles.id)
+    const visible: Row[] = unpackIndex(data, 'id')
+    const offset = visible.findIndex((row) => !row.copy.id.revisions.length)
+    expect(visible.slice(0, offset).flatMap((row) => row.engines)).toHaveLength(inlineMedia)
+    const at = (n: number) => {
+      const row = visible[offset + n]
+      if (!row) throw Error('Missing deferred media row')
+      return row.copy.id.revisions
+    }
+    expect(hasRevisions(at(0), 1)).toBe(true)
+    expect(hasRevisions([], 1)).toBe(false)
+    request.mockResolvedValueOnce(new Response('"AAAAAAAA"'))
+    await expect(resolveRevisions(at(0))).rejects.toThrow('Wrong version block')
+    const wanted = [0, 0, 511, 512, 513, visible.length - 1 - offset]
+    const revisions = await Promise.all(wanted.map((i) => resolveRevisions(at(i))))
+    expect(revisions).toEqual(wanted.map((i) => rows[offset + i]?.copy.id.revisions))
+    expect(request).toHaveBeenCalledTimes(5)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+it('limits results while keeping a requested example reachable', () => {
+  const choices = Array.from({ length: 60 }, (_, i) => ({ value: 'demo' + i, label: 'Example ' + i }))
+  expect(optionsFor(choices, '')).toHaveLength(20)
+  expect(optionsFor(choices, '', 'demo59')[0]).toEqual(choices[59])
+  expect(optionsFor(choices, 'demo59')).toEqual([choices[59]])
+  expect(optionsFor(choices, 'EXAMPLE 59')).toEqual([choices[59]])
+  expect(optionsFor(choices, 'absent')).toEqual([])
+})
+it('rejects oversized combined search transfers even when every part fits', () => {
+  const root = JSON.stringify({ parts: ['a', 'b'] })
+  const data = randomBytes(90 * 1024)
+  expect(() => searchBudget(root, () => data)).toThrow('Combined search index')
+  expect(searchBudget(root, () => data.subarray(0, 100))).toBeLessThan(160 * 1024)
+})
+const rows: Row[] = unpackIndex(readIndex(config.indexFiles.id), 'id')
 it('keeps index columns aligned and rejects missing card revisions', () => {
   for (const lang of ['id', 'en'] as const) {
-    const packed = JSON.parse(readFileSync('public' + config.indexFiles[lang], 'utf8'))
+    const packed = readIndex(config.indexFiles[lang])
     const { facts, ...columns } = packed
-    expect(facts).toEqual(
-      JSON.parse(readFileSync('public' + config.termFiles[lang], 'utf8')).filter(
-        ([id, ...fields]: string[]) =>
-          fields.length === 2 || id === 'A24' || id === 'G36' || id === 'N51',
-      ),
+    expect(facts.slice().sort()).toEqual(
+      JSON.parse(readFileSync('public' + config.termFiles[lang], 'utf8'))
+        .filter(
+          ([id, ...fields]: string[]) =>
+            fields.length === 2 || id === 'A24' || id === 'G36' || id === 'N51',
+        )
+        .sort(),
     )
     expect(packIndex(unpackIndex(packed, lang), lang)).toEqual(columns)
     const invalid = { ...packed, description: [1, ...packed.description.slice(1)] }
     expect(() => unpackIndex(invalid, lang)).toThrow('Incomplete gallery index')
+    const invalidTitle = { ...packed, enTitle: [[null], ...packed.enTitle.slice(1)] }
+    expect(() => unpackIndex(invalidTitle, lang)).toThrow('Incomplete gallery index')
     packed.revisions = packed.revisions.slice(0, -8)
     expect(() => unpackIndex(packed, lang)).toThrow('Incomplete gallery index')
   }
@@ -46,8 +158,117 @@ it('distinguishes bilingual page titles even for names shared across languages',
   expect(exampleTitle('id', 'Dolly Zoom', 'Dolly zoom · Torus')).toMatch(/^Dolly Zoom · Torus /)
 })
 const ranked = (q: string) => search(index, q, {}, [])
+it('finds every active V8 demo, with highlights on page one', () => {
+  expect(collection).toHaveLength(3000)
+  const ids = collection
+    .map((lesson) => lesson.id)
+    .filter((id) => !Object.hasOwn(config.retired, id))
+    .sort()
+  for (const query of ['V8', 'v8']) {
+    const matches = ranked(query)
+    expect(matches.map((result) => result.id).sort()).toEqual(ids)
+    const cards = matches
+    expect(new Set(cards.map((row) => row.id)).size).toBe(cards.length)
+    const first = new Set(cards.slice(0, PAGE_SIZE).map((row) => row.id))
+    for (const lesson of curated) expect(first.has(lesson.id), lesson.id).toBe(true)
+    expect(new Set(cards.map((row) => patternKey(row.id).toUpperCase()))).toEqual(
+      new Set(collection.map((d) => d.pattern)),
+    )
+  }
+})
+it('keeps distinct visual matches and applies filters to descriptive queries', () => {
+  expect(
+    ranked('huruf berjatuhan')
+      .slice(0, 2)
+      .map((row) => row.id),
+  ).toEqual(['d33a', 'o616a'])
+  for (const [phrase, id] of [
+    ['photos zoom on scroll', 'a601a'],
+    ['kolom foto berlawanan arah', 'g622a'],
+    ['photo columns scroll opposite ways', 'g622a'],
+    ['cross out and replace a word', 'd607a'],
+    ['glowing lines between cards', 'g619a'],
+  ] as const) {
+    const top = ranked(phrase)[0]
+    expect(top?.id, phrase).toBe(id)
+    if (!top) throw Error(phrase)
+    expect(search(index, phrase, { engines: top.engines }, [])[0]?.id).toBe(id)
+    expect(search(index, phrase, { saved: ['yes'] }, [])).toEqual([])
+  }
+})
+it('keeps short connecting words distinct from fragments of unrelated labels', () => {
+  for (const query of ['play to pause', 'play to pau', 'Play to Pause JS', 'play to pause GSAP']) {
+    expect(
+      ranked(query).map((row) => row.id),
+      query,
+    ).toEqual(['b01a'])
+  }
+  expect(ranked('Playback Control')[0]?.id).toBe('c46a')
+  expect(ranked('Hamburger to X')[0]?.id).toBe('p50a')
+})
+it('keeps curated names searchable without adding duplicate cards', () => {
+  for (const [id, names] of Object.entries(studyAliases)) {
+    for (const phrase of names) {
+      const results = ranked(phrase)
+      expect(results[0]?.id, phrase).toBe(id)
+      expect(
+        search(index, phrase, { saved: ['yes'] }, [id]).map((row) => row.id),
+        phrase,
+      ).toEqual([id])
+      expect(search(index, phrase, { saved: ['yes'] }, []), phrase).toEqual([])
+    }
+  }
+})
+it.each(['id', 'en'] as const)(
+  'finds the reference labels and their visual descriptions in %s',
+  (lang) => {
+    const packed = readIndex(config.indexFiles[lang])
+    const demos = prepare(unpackIndex(packed, lang), packed.facts)
+    const readings = prepareReadings(
+      JSON.parse(readFileSync('public' + config.termFiles[lang], 'utf8')),
+      (k) => k,
+    )
+    const seen = new Set<string>()
+    for (const [target, label, clue] of referenceLabels) {
+      for (const query of [label, clue]) {
+        expect(seen.has(simpleText(query)), query).toBe(false)
+        seen.add(simpleText(query))
+        const options = search(demos, query, {}, [])
+        if (/^[A-Z]/.test(target)) {
+          expect(options, query).toHaveLength(0)
+          expect(searchReadings(readings, query, {})[0]?.id, query).toBe(target)
+        } else if (query === 'Column Split') {
+          // The exact table operation is still first. The loading transition stays discoverable.
+          expect(options.slice(0, 2).map((item) => item.id)).toEqual(['l313a', 'c629a'])
+        } else {
+          expect(options[0]?.id, query).toBe(target)
+        }
+      }
+    }
+    expect(seen.size).toBe(300)
+    expect(search(demos, 'Pinned Heading', { saved: ['yes'] }, [])).toEqual([])
+    expect(searchReadings(readings, 'Typing Dots', { letter: ['N'] })).toEqual([])
+  },
+  20000,
+)
+it('finds the additional lessons by their clues, common spellings and editorial IDs', () => {
+  for (const [phrase, id] of [
+    ['lazy loading', 'e300a'],
+    ['H01-001', 'e300a'],
+    ['skull loading', 'c304a'],
+    ['skeleton loading', 'c304a'],
+    ['neubrutalism', 'n06a'],
+    ['Gambar latar CSS baru dimuat saat diperlukan', 'e301a'],
+    ['Inbox', 'g01a'],
+  ] as const)
+    expect(ranked(phrase)[0]?.id, phrase).toBe(id)
+  expect(ranked('tema website')).toHaveLength(92)
+  expect(
+    search(index, 'Gambar latar CSS baru dimuat saat diperlukan', { engines: ['gsap'] }, []),
+  ).toEqual([])
+})
 it('counts only eligible implementations while preserving other filters', () => {
-  const saved = ['a01a', 'b01a']
+  const saved = new Set(['a01a', 'b01a'])
   for (const engine of ['', 'gsap']) {
     const options = ranked(engine)
     const picks = { engines: ['css'], trigger: ['scroll'] }
@@ -59,7 +280,7 @@ it('counts only eligible implementations while preserving other filters', () => 
         const expected =
           engine && !selected.engines.includes(engine)
             ? 0
-            : options.filter((r) => matches(r, selected, saved)).length
+            : new Set(options.filter((r) => matches(r, selected, saved)).map((r) => r.id)).size
         expect(counts.get(value) ?? 0, key + ' ' + value).toBe(expected)
       }
     }
@@ -73,12 +294,16 @@ describe('terms in gallery results', () => {
   it('keeps term codes distinct from longer codes with the same prefix', () => {
     for (const code of ['A08', 'B10', 'B196', 'C21']) {
       const matches = [
-        ...ranked(code).map((row) => row.id.slice(0, -1).toUpperCase()),
+        ...ranked(code).map((row) => patternKey(row.id).toUpperCase()),
         ...searchReadings(guides, code.toLowerCase(), {}).map((term) => term.id),
       ]
       expect(new Set(matches)).toEqual(new Set([code]))
     }
-    expect(ranked('C21')).toHaveLength(3)
+    expect(
+      ranked('C21')
+        .map((row) => row.id)
+        .sort(),
+    ).toEqual([...Array.from({ length: 20 }, (_, i) => 'b' + (735 + i) + 'a'), 'c21a', 'c21b', 'c21c'])
   })
   it('finds text guides by alias, use case and technique without treating them as playable demos', () => {
     for (const query of ['Bilah menghilang saat menggulir', 'Pembaca berita', 'motion usescroll']) {
@@ -90,6 +315,42 @@ describe('terms in gallery results', () => {
   })
 })
 describe('grouped gallery', () => {
+  it('keeps every saved card and merges old bookmarks after a reload', () => {
+    const ids = rows.map((row) => row.id)
+    const stored = JSON.stringify([null, '../bad', ids[0], ...ids])
+    vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'saved' ? stored : null) })
+    try {
+      const saved = getSaved()
+      expect(saved).toHaveLength(ids.length)
+      expect(saved).toEqual(ids)
+      const kept = search(index, '', { saved: ['yes'] }, saved)
+      expect(kept).toHaveLength(rows.length)
+      vi.stubGlobal('localStorage', {
+        getItem: () => JSON.stringify(['a03f', 'a03c', 'a03b', 'a32c', 'a32n']),
+      })
+      expect(getSaved(config.retired)).toEqual(['a03b', 'a32b', 'a32n'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+  it('shows independent cards and resolves retired IDs before applying filters', () => {
+    const cards = (q: string, filters = {}, saved: string[] = []) =>
+      search(index, q, filters, saved).map((row) => row.id)
+    expect(cards('')).toHaveLength(rows.length)
+    expect(cards('A03')).toEqual(['a03a', 'a03b'])
+    expect(cards('A32')).toEqual(['a32a', 'a32b', 'a32n'])
+    expect(cards('a03c')).toEqual(['a03b'])
+    expect(cards('a03f', { engines: ['gsap'] })).toEqual([])
+    expect(cards('a32c')).toEqual(['a32b'])
+    expect(cards('A01')).toEqual(['a01a', 'a01b'])
+    expect(cards('A01', { engines: ['js'] })).toEqual(['a01b'])
+    expect(cards('A01', { engines: ['gsap'] })).toEqual(['a01a'])
+    expect(cards('A01', { saved: ['yes'] }, ['a01a', 'a01b'])).toEqual(['a01a', 'a01b'])
+    expect(cards('A01', { saved: ['yes'] }, ['a01b'])).toEqual(['a01b'])
+    expect(cards('a01b')).toEqual(['a01b'])
+    expect(cards('kualitas gambar bertahap')[0]).toBe('c21c')
+    expect(cards('preview quality ladder')[0]).toBe('c21c')
+  })
   it('assigns exactly one bilingual subject to every published example', () => {
     const keys = config.components.map((c) => c.key)
     expect([...new Set(rows.map((r) => r.component))].sort()).toEqual(keys.sort())
@@ -168,12 +429,21 @@ describe('grouped gallery', () => {
     expect(alphabetical.map((r) => r.name)).toEqual(
       rows.map((r) => r.name).sort((a, b) => a.localeCompare(b)),
     )
-    expect(alphabetical.filter((r) => r.name === '2D Texture Displacement')).toHaveLength(7)
-    expect([...new Set(alphabetical.map((r) => r.name))].slice(0, 4)).toEqual([
+    const cards = alphabetical
+    expect(
+      cards
+        .filter((r) => r.name === '2D Texture Displacement')
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(['e53a', 'e53d'])
+    expect(cards.slice(0, 7).map((r) => r.name)).toEqual([
       '100% Stacked Bar Chart',
       '2D Texture Displacement',
+      '2D Texture Displacement',
+      '3D Card Zoom',
+      '3D Flip Menu',
       'Abbreviation Expansion',
-      'Accordion',
+      'Abstract Expressionism',
     ])
     expect(search(index, '', {}, [], 'za').map((r) => r.name)).toEqual(
       alphabetical.map((r) => r.name).reverse(),
@@ -400,13 +670,13 @@ describe('search and editions', () => {
     const hitsByQuery = new Map<string, Row[]>()
     const counts = new Map<string, number>()
     for (const row of rows) {
-      const key = row.id.slice(0, -1)
+      const key = patternKey(row.id)
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
     for (const row of rows) {
       // A pattern can have more variants than the three slots. All must be returned,
       // with the parent in the top three, and the exact scenario for specific queries.
-      const pattern = row.id.slice(0, -1)
+      const pattern = patternKey(row.id)
       for (const query of [row.name, row.copy.id.alias]) {
         const hits = hitsByQuery.get(query) ?? ranked(query)
         hitsByQuery.set(query, hits)
@@ -415,7 +685,7 @@ describe('search and editions', () => {
           query + ' / ' + row.id,
         ).toBe(true)
         expect(
-          hits.slice(0, 3).map((hit) => hit.id.slice(0, -1)),
+          hits.slice(0, 3).map((hit) => patternKey(hit.id)),
           query,
         ).toContain(pattern)
         if ((counts.get(pattern) ?? 0) <= 3)
@@ -505,9 +775,13 @@ describe('search and editions', () => {
     expect(results.every((row) => row.engines.includes('gsap') && row.trigger === 'scroll')).toBe(true)
     expect(results.find((r) => r.id === 'a01b')).toBeUndefined()
     expect(
-      matches(first, { letter: ['F', 'A'], engines: ['gsap', 'motion'], saved: ['yes'] }, ['a01a']),
+      matches(
+        first,
+        { letter: ['F', 'A'], engines: ['gsap', 'motion'], saved: ['yes'] },
+        new Set(['a01a']),
+      ),
     ).toBe(true)
-    expect(matches(first, { letter: ['F', 'B'], engines: ['gsap', 'motion'] }, [])).toBe(false)
+    expect(matches(first, { letter: ['F', 'B'], engines: ['gsap', 'motion'] }, new Set())).toBe(false)
   })
   it('keeps equivalent links clean and reversible', () => {
     expect(routes('id').detail('b01a', 'code', 'gsap')).toBe('/id/contoh/b01a?tab=code&impl=gsap')
@@ -526,10 +800,51 @@ describe('search and editions', () => {
     expect(ids).toHaveLength(24)
     for (const id of ids) expect(rows.find((r) => r.id === id)?.engines, id).toContain('gsap')
   })
+  it('keeps gallery crops centered, inside the recording and at the card aspect ratio', () => {
+    const regions = new Map()
+    for (const row of rows) {
+      for (const engine of row.engines) {
+        const region = cardViewport(engine, row.id)
+        if (region) regions.set(JSON.stringify(region), region)
+      }
+    }
+    expect(regions.size).toBeGreaterThan(1)
+    for (const { left, top, width, height } of regions.values()) {
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(2 * left + width).toBe(900)
+      expect(top + height).toBeLessThanOrEqual(480)
+      expect(width * 8).toBe(height * 15)
+    }
+    expect(cardViewport('css', 'a01a')).toBeUndefined()
+    expect(cardViewport('gsap', 'a01a')).toBeUndefined()
+    expect(cardViewport('motion', 'b118a')).toBeDefined()
+    expect(cardViewport('js', 'c05a')).toBeUndefined()
+    for (const id of ['c01a', 'c53a', 'p33a', 'p34a', 'p35a', 'i04a']) {
+      const row = rows.find((item) => item.id === id)
+      if (!row) throw Error('Missing control ' + id)
+      for (const engine of row.engines)
+        expect(cardViewport(engine, id)).toEqual({ width: 360, height: 192, left: 270, top: 144 })
+    }
+    for (const id of ['p25a', 'p55a', 'c57a', 'p300a', 'p345a', 'p366a', 'p380a', 'c356a']) {
+      const engine = rows.find((row) => row.id === id)?.engines[0]
+      if (!engine) throw Error('Missing engine for ' + id)
+      expect(cardViewport(engine, id)?.width).toBeLessThanOrEqual(480)
+    }
+  })
   it('rejects duplicate IDs, broken translations and mismatched archives', async () => {
     const first = examples[0]
     if (!first) throw Error('Missing example fixture')
     expect(() => validate([first, first])).toThrow('Duplicate')
+    const duplicate = {
+      ...first,
+      id: 'a01b',
+      render: (t: Parameters<typeof first.render>[0]) => ({
+        ...first.render(t),
+        title: 'Different title',
+      }),
+    }
+    expect(() => validate([first, duplicate])).toThrow('Duplicate demo source')
     expect(() => validate([{ ...first, render: () => ({}) }])).toThrow('missing')
     const local = localize(first, 'id')
     const def = local.alternatives[0]

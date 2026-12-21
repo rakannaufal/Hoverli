@@ -2,9 +2,9 @@ import { autoChange } from './playback.mjs'
 import { guide, button, start, centered } from './recipes.mjs'
 import { range } from './helpers.mjs'
 const ridge = `url(ridge.webp) center / cover`
-const dye = `background:#07489d;color:#fff`
+const dye = `background:var(--ink);color:#fff`
 const ticket = (t) => `<strong>${t('Pameran', 'Exhibition')}</strong><small>Studio B / 04</small>`
-const print = `body{background:#f4f1e8;color:#131311}strong{font-size:clamp(2rem,9vw,4rem);line-height:1;letter-spacing:-.05em}`
+const print = `strong{font-size:clamp(2rem,9vw,4rem);line-height:1;letter-spacing:-.05em}`
 export const styles = [
   guide(
     'N01',
@@ -18,7 +18,7 @@ export const styles = [
     (t) => ({
       assets: ['ridge.webp'],
       html: `<main><section class="stack"><h2>${t('Jalur utara', 'North trail')}</h2><span>8.2 km · 1,240 m</span><p><label for="blur">${t('Buram', 'Blur')}</label> <output for="blur" aria-live="off">14 px</output><input id="blur" type="range" min="0" max="32" value="14" aria-valuetext="14 px"></p></section></main>`,
-      css: `body{background:${ridge};background-color:#164960}main{display:flex;justify-content:center}section{width:min(100%,20rem);background:#ffffffe0;padding:1.6rem;border:1px solid #fffffff0;border-radius:1.6rem;box-shadow:0 10px 24px #06335640;backdrop-filter:blur(var(--radius,14px))}@supports(backdrop-filter:blur(1px)){section{background:#ffffffad;color:#081b2f}}label{display:inline}output{font-weight:600}input{width:100%;display:block}`,
+      css: `body{background:${ridge};background-color:var(--canvas)}main{display:flex;justify-content:center}section{width:min(100%,20rem);background:#ffffffe0;padding:1.6rem;border:1px solid #fffffff0;border-radius:16px;backdrop-filter:blur(var(--radius,14px))}@supports(backdrop-filter:blur(1px)){section{background:#ffffffad;color:var(--ink)}}label{display:inline}output{font-weight:600}input{width:100%;display:block}`,
       js: `const range=document.querySelector("input")
 const output=document.querySelector("output")
 range.oninput=()=>{
@@ -56,7 +56,7 @@ range.oninput=()=>{
       ]
         .map(([title, stuff]) => `<details><summary>${title}</summary>${stuff}</details>`)
         .join('')}</main>`,
-      css: `body{background:white;color:#202312}details{background:#ffb94b;padding:.5rem 1.2rem 1rem}details:nth-child(2){background:#77d3b8}details:nth-child(3){background:#f69269}summary{cursor:pointer;font-weight:750;font-size:1.6rem;padding:.7rem 0 .3rem;min-height:44px}`,
+      css: `details{background:var(--ink);color:white;padding:.5rem 1.2rem 1rem}details:first-child{border-radius:16px 16px 0 0}details:nth-child(2){background:var(--line);color:var(--ink)}details:nth-child(3){background:white;color:var(--ink);border-radius:0 0 16px 16px}summary{cursor:pointer;font-weight:750;font-size:1.6rem;padding:.7rem 0 .3rem;min-height:44px}`,
     }),
   ),
   guide(
@@ -72,7 +72,7 @@ range.oninput=()=>{
       html: `<main><button aria-pressed="false">Bass</button><output>${t('Nonaktif', 'Off')}</output></main>`,
       css:
         centered +
-        `body,button{background:#e2e9ef;color:#233f5e}button{border:1px solid #6c8198;font-size:1.4rem;border-radius:50%;width:120px;height:120px;box-shadow:-10px -10px 22px white,10px 10px 22px #94a3b566}button[aria-pressed=true]{box-shadow:inset 6px 6px 14px #a5b4c4,inset -6px -6px 14px white;color:#164e9d}`,
+        `body,button{background:var(--canvas);color:var(--ink)}button{border:1px solid var(--ink);font-size:1.4rem;border-radius:50%;width:120px;height:120px;box-shadow:-10px -10px 22px white,10px 10px 22px #10121429}button[aria-pressed=true]{box-shadow:inset 6px 6px 14px #10121433,inset -6px -6px 14px white;color:var(--ink)}`,
       js: `const button=document.querySelector("button")
  button.onclick=()=>{const value=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(value));document.querySelector("output").textContent=value?"${t('Aktif', 'On')}":"${t('Nonaktif', 'Off')}"}`,
     }),
@@ -90,7 +90,7 @@ range.oninput=()=>{
       html: `<main><header>${ticket(t)}</header>${[t('Huruf', 'Type'), t('Gambar', 'Image'), t('Bentuk', 'Form')].map((title, i) => `<div><b>0${i + 1}</b><b>${title}</b><small>${10 + i}:00</small></div>`).join('')}</main>`,
       css:
         print +
-        `header{display:grid;gap:.5rem;padding:1rem;background:#ff5c31;margin-bottom:1.2rem}div{display:grid;align-items:baseline;grid-template-columns:15% 1fr auto;border-top:2px solid;padding:.6rem 0}b+b{font-size:clamp(1.6rem,6vw,2.5rem);letter-spacing:-.05em}`,
+        `header{display:grid;gap:.5rem;padding:1rem;background:var(--ink);color:white;margin-bottom:1.2rem}div{display:grid;align-items:baseline;grid-template-columns:15% 1fr auto;border-top:2px solid;padding:.6rem 0}b+b{font-size:clamp(1.6rem,6vw,2.5rem);letter-spacing:-.05em}`,
     }),
   ),
   guide(
@@ -107,7 +107,7 @@ range.oninput=()=>{
       css:
         centered +
         print +
-        `div{transform:rotate(-9deg);display:grid;place-items:center;width:155px;height:120px;background:#ffca3d;border:4px solid black;border-radius:50%;font-size:3rem;font-weight:900;box-shadow:7px 7px black}button{background:#c5aeff;color:black;border:3px solid;border-radius:0;box-shadow:5px 5px black;padding:.8rem 1.5rem}button:active{transform:translate(5px,5px);box-shadow:none}output{font-weight:bold}`,
+        `div{transform:rotate(-9deg);display:grid;place-items:center;width:155px;height:120px;background:white;border:4px solid var(--ink);border-radius:50%;font-size:3rem;font-weight:900;box-shadow:7px 7px var(--ink);transition:transform .1s,box-shadow .1s}main:has(button:active) div{transform:translate(7px,7px) rotate(-9deg);box-shadow:none}output{font-weight:bold}`,
       js: `${start}const out=document.querySelector("output");go.onclick=()=>out.value=String(Number(out.value)+1)`,
     }),
   ),
@@ -122,7 +122,7 @@ range.oninput=()=>{
     'Gunakan hitam putih dan variasi ukuran.|Use black and white with varied sizing.',
     (t) => ({
       html: `<main><h2>${t('Laporan kebun', 'Garden report')}</h2><strong>48</strong><p>${t('jenis pohon', 'tree species')}</p><small>${t('Contoh cetak · Edisi 04', 'Print sample · Issue 04')}</small></main>`,
-      css: `body{background:#dcdedc;color:#191a18}main{background:#fcfcfa;max-width:21rem;border-top:12px solid;padding:1.4rem}h2{font-weight:500}strong{display:block;font-size:clamp(5rem,20vw,8rem);letter-spacing:-.08em;line-height:1}p{font-family:Georgia,serif;font-style:italic;font-size:1.3rem}small{display:block;border-top:1px solid;padding-top:.7rem;color:#484a47}`,
+      css: `main{background:var(--canvas);max-width:21rem;border-top:12px solid;padding:1.4rem}h2{font-weight:500}strong{display:block;font-size:clamp(5rem,20vw,8rem);letter-spacing:-.04em;line-height:1}p{font-family:var(--display);font-style:italic;font-size:1.3rem}small{display:block;border-top:1px solid;padding-top:.7rem;color:var(--ink)}`,
     }),
   ),
   guide(
@@ -135,10 +135,10 @@ range.oninput=()=>{
     'Teks kecil di atas campuran warna sulit dijaga kontrasnya.|Small type on changing gradients can lose contrast.',
     'Tempatkan judul di luar bidang gambar.|Set the title outside the artwork.',
     (t) => ({
-      html: `<main><div role="img" aria-label="${t('Bauran ungu, biru, jingga', 'Violet, blue and orange blend')}"></div><label>${t('Cahaya', 'Light')}<input type="range" value="35"></label></main>`,
+      html: `<main><div role="img" aria-label="${t('Bauran tiga sumber cahaya', 'Three overlapping light sources')}"></div><label>${t('Cahaya', 'Light')}<input type="range" value="35"></label></main>`,
       css:
         centered +
-        `body{background:#132038;color:white}div{width:min(65vw,220px);aspect-ratio:1;background:radial-gradient(ellipse at var(--x,35%) 62%,#ffba77 0,transparent 54%),radial-gradient(ellipse at 88% 62%,#98f 0,transparent 68%),radial-gradient(circle at 55% 8%,#5ee4ff,transparent 57%),#651b9d}label{width:min(90%,260px)}input{display:block;width:100%}`,
+        `div{width:min(65vw,220px);aspect-ratio:1;background:radial-gradient(ellipse at var(--x,35%) 62%,var(--line) 0,transparent 54%),radial-gradient(ellipse at 88% 62%,var(--paper) 0,transparent 68%),radial-gradient(circle at 55% 8%,var(--canvas),transparent 57%),var(--ink)}label{width:min(90%,260px)}input{display:block;width:100%}`,
       js: `document.querySelector("input").oninput=e=>document.querySelector("div").style.setProperty("--x",e.target.value+"%")`,
     }),
   ),
@@ -157,7 +157,7 @@ export const depth = [
       html: `<main><div class="stage"><div><p>${t('Apa itu kerning?', 'What is kerning?')}</p><p aria-hidden="true">${t('Pengaturan jarak sepasang huruf.', 'Spacing between a pair of letters.')}</p></div></div>${button(t, t('Balik kartu', 'Flip card'))}</main>`,
       css:
         centered +
-        `.stage{perspective:900px}.stage div{width:min(98%,310px);display:grid;transform-style:preserve-3d;transition:transform .55s}.active div{transform:rotateY(180deg)}p{grid-area:1/1;margin:0;min-height:175px;border-radius:14px;padding:1.5rem;display:grid;place-items:center;text-align:center;backface-visibility:hidden;background:white;font:1.55rem Georgia}p+p{transform:rotateY(180deg);${dye}}`,
+        `.stage{perspective:900px}.stage div{width:min(98%,310px);display:grid;transform-style:preserve-3d;transition:transform .55s}.active div{transform:rotateY(180deg)}p{grid-area:1/1;margin:0;min-height:175px;border-radius:14px;padding:1.5rem;display:grid;place-items:center;text-align:center;backface-visibility:hidden;background:white;font:650 1.55rem var(--display)}p+p{transform:rotateY(180deg);${dye}}`,
       js: `${start}const stage=document.querySelector(".stage"),[front,back]=document.querySelectorAll("p")
  go.onclick=()=>{const flipped=stage.classList.toggle("active")
  front.setAttribute("aria-hidden",String(flipped));back.setAttribute("aria-hidden",String(!flipped));go.textContent=flipped?"${t('Kembali ke soal', 'Back to question')}":"${t('Balik kartu', 'Flip card')}"}`,
@@ -185,7 +185,7 @@ export const depth = [
       html: `<main><div><i role="img" aria-label="${t('Poster pegunungan', 'Mountain poster')}"></i></div><input type="range" value="0" min="-24" max="24" aria-label="${t('Kemiringan', 'Tilt')}"></main>`,
       css:
         centered +
-        `div{perspective:580px;width:100%;display:grid;place-items:center;padding:16px}i{width:min(70%,260px);aspect-ratio:4/3;background:${ridge};border:7px solid white;box-shadow:0 13px 25px #163b6c36;transform:rotateY(var(--tilt,0deg))}input{width:75%}`,
+        `div{perspective:580px;width:100%;display:grid;place-items:center;padding:16px}i{width:min(70%,260px);aspect-ratio:4/3;background:${ridge};border:7px solid white;box-shadow:0 13px 25px #10121436;transform:rotateY(var(--tilt,0deg))}input{width:75%}`,
       js: `const scene=document.querySelector("div"),slider=document.querySelector("input")
  slider.oninput=()=>scene.style.setProperty("--tilt",slider.value+"deg")
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)scene.onpointermove=e=>{const r=scene.getBoundingClientRect();slider.value=(e.clientX-r.left)*48/r.width-24;slider.oninput()}`,
@@ -204,7 +204,7 @@ export const depth = [
       html: `<main><div class="stage"><div>${range(4, (i) => `<b>${'ABCD'[i]}</b>`)}</div></div>${button(t, t('Ubah proyeksi', 'Switch projection'))}</main>`,
       css:
         centered +
-        `.stage{min-height:200px}.stage div{display:grid;grid-template-columns:1fr 1fr;gap:5px;transform:rotateX(54.736deg) rotateZ(-45deg);transition:transform .4s}.active div{transform:none}b{background:#126553;color:white;width:min(22vw,80px);aspect-ratio:1;display:grid;place-items:center;box-shadow:-4px 4px 0 #07372c}b:nth-child(3){background:#274bb1}`,
+        `.stage{min-height:200px}.stage div{display:grid;grid-template-columns:1fr 1fr;gap:5px;transform:rotateX(54.736deg) rotateZ(-45deg);transition:transform .4s}.active div{transform:none}b{background:var(--ink);color:white;width:min(22vw,80px);aspect-ratio:1;display:grid;place-items:center;box-shadow:-4px 4px 0 var(--ink)}b:nth-child(3){background:white;color:var(--ink)}`,
       js: autoChange,
     }),
   ),
@@ -221,7 +221,7 @@ export const depth = [
       html: `<main><div class="stage">${[t('Karet', 'Rubber'), t('Busa', 'Foam'), t('Kain', 'Fabric')].map((s) => `<b>${s}</b>`).join('')}</div>${button(t, t('Pisah / Satukan', 'Separate / Assemble'))}</main>`,
       css:
         centered +
-        `.stage{min-height:240px}b{grid-area:1/1;display:grid;place-items:center;width:min(72%,260px);height:74px;color:white;background:#1a3550;box-shadow:-3px 7px #122438;transform:translateY(var(--offset,15px)) rotate(-12deg) skew(28deg);border-radius:55% 36% 25% 48%;transition:transform .45s}b:nth-child(2){background:#155ac4;--offset:0px}b:last-child{background:#127056;--offset:-15px}.active b:first-child{--offset:72px}.active b:last-child{--offset:-72px}`,
+        `.stage{min-height:240px}b{grid-area:1/1;display:grid;place-items:center;width:min(72%,260px);height:74px;color:white;background:var(--ink);box-shadow:-3px 7px var(--ink);transform:translateY(var(--offset,15px)) rotate(-12deg) skew(28deg);border-radius:55% 36% 25% 48%;transition:transform .45s}b:nth-child(2){background:var(--line);color:var(--ink);--offset:0px}b:last-child{background:white;color:var(--ink);--offset:-15px}.active b:first-child{--offset:72px}.active b:last-child{--offset:-72px}`,
       js: autoChange,
       stages: [
         t('Bagian atas terbuat dari kain.', 'Fabric covers the upper surface.'),

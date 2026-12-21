@@ -1,5 +1,5 @@
 import { guide, button, start, art } from './recipes.mjs'
-const store = `body{background:#f7f2e8;color:#213125}main{max-width:28rem}button{background:#235743}img{border-radius:.6rem;object-fit:cover;width:100%}`
+const store = `main{max-width:28rem}img{border-radius:.6rem;object-fit:cover;width:100%}`
 const poster = (t) => `<img src="ridge.webp" alt="${t('Poster punggung gunung', 'Mountain poster')}">`
 export const commerce = [
   guide(
@@ -16,7 +16,7 @@ export const commerce = [
       html: `<main>${art.map((src, i) => `<button><img src="${src}" alt="">${i ? t('Bukit', 'Hills') : t('Danau', 'Lake')}</button>`).join('')}<dialog aria-labelledby="title"><h2 id="title"></h2><p>30 × 40 cm · Rp45.000</p><button>${t('Tutup', 'Close')}</button></dialog></main>`,
       css:
         store +
-        `main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}main>button{background:white;color:#173622;padding:.6rem}img{height:156px;margin-bottom:.5rem}dialog{border:0;max-width:90%;border-radius:14px}dialog::backdrop{background:#24352199}dialog img{height:125px}`,
+        `main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}main>button{background:white;color:var(--ink);border-radius:var(--radius);border-color:var(--line);padding:.6rem}img{height:156px;margin-bottom:.5rem}dialog{background:white;color:var(--ink);border:1px solid var(--line);max-width:90%;border-radius:var(--radius)}dialog::backdrop{background:#10121499}dialog img{height:125px}`,
       js: `const dialog=document.querySelector("dialog")
  dialog.querySelector("button").onclick=()=>dialog.close()
  for(const card of document.querySelectorAll("main>button"))card.onclick=()=>{dialog.querySelector("img")?.remove();dialog.prepend(card.querySelector("img").cloneNode());document.querySelector("h2").textContent=card.textContent;dialog.showModal()}`,
@@ -33,10 +33,19 @@ export const commerce = [
     'Tawarkan tindakan lihat pilihan produk.|Offer a view-options action.',
     (t) => ({
       assets: ['ridge.webp'],
-      html: `<main class="panel stack">${poster(t)}<strong>${t('Kartu pos · A6', 'Postcard · A6')}</strong><div class="row">${button(t, t('Tambah', 'Add'))}<output>0 · Rp0</output></div></main>`,
-      css: store + `main{max-width:20rem}img{height:136px}.row{justify-content:space-between}`,
+      html: `<main class="panel stack"><div class="product">${poster(t)}<b id="count" aria-hidden="true" hidden></b></div><strong>${t('Kartu pos · A6', 'Postcard · A6')}</strong><div class="row">${button(t, t('Tambah', 'Add'))}<output>0 · Rp0</output></div></main>`,
+      css:
+        store +
+        `main{max-width:20rem}.product{position:relative}.product img{display:block;height:136px}.row{justify-content:space-between}#count{position:absolute;inset:.65rem .65rem auto auto;border:2px solid white;padding:.35rem .7rem;border-radius:var(--field);color:white;background:var(--accent);font-size:1.1rem}`,
       js: `${start}let amount=0
- go.onclick=()=>{amount+=1;document.querySelector("output").textContent=amount+" · Rp"+(amount*12000).toLocaleString("id-ID");go.disabled=amount===10}`,
+ const count=document.querySelector('#count')
+ go.onclick=()=>{
+  amount+=1
+  count.hidden=false
+  count.textContent='× '+amount
+  document.querySelector("output").textContent=amount+" · Rp"+(amount*12000).toLocaleString("id-ID")
+  go.disabled=amount===10
+ }`,
     }),
   ),
   guide(
@@ -70,14 +79,14 @@ export const commerce = [
       html: `<main class="panel stack"><label class="row"><input type="checkbox">${t('Hanya perbedaan', 'Only differences')}</label><section>${[t('Doff', 'Matte'), t('Kilap', 'Gloss')].map((n, i) => `<div><b>${n}</b><p>A4</p><p>${i ? 260 : 210} gsm</p><p>${t('Putih', 'White')}</p></div>`).join('')}</section><output></output></main>`,
       css:
         store +
-        `section{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}section div{background:#ecf4ee;border-radius:.7rem;padding:1rem}b{display:block;margin-bottom:1rem}`,
+        `section{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}section div{background:var(--canvas);border-radius:.7rem;padding:1rem}b{display:block;margin-bottom:1rem}`,
       js: `const [a,b]=document.querySelectorAll("section div")
  document.querySelector("input").onchange=e=>{let hidden=0;Array.from(a.children).forEach((x,i)=>{const y=b.children[i];x.hidden=y.hidden=e.target.checked&&x.textContent===y.textContent;if(x.hidden)hidden++})
  document.querySelector("output").textContent=hidden+" ${t('spesifikasi disembunyikan', 'specifications hidden')}"}`,
     }),
   ),
 ]
-const chat = `main{max-width:25rem}p{background:#e8eff9;color:#0d335b;border-radius:14px 14px 14px 2px;padding:.9rem;max-width:85%;overflow-wrap:anywhere}output{overflow-wrap:anywhere}.mine{margin-inline-start:auto;background:#184d98;color:white;border-radius:14px 14px 2px 14px}`
+const chat = `main{max-width:25rem}p{background:var(--canvas);color:var(--ink);border-radius:14px 14px 14px 2px;padding:.9rem;max-width:85%;overflow-wrap:anywhere}output{overflow-wrap:anywhere}.mine{margin-inline-start:auto;background:var(--ink);color:white;border-radius:14px 14px 2px 14px}`
 const question = (t) => t('Versi mana yang kita pilih?', 'Which version should we choose?')
 export const collaboration = [
   guide(
@@ -93,7 +102,7 @@ export const collaboration = [
       html: `<main class="panel stack">${[t('Tim desain', 'Design team'), t('Tim editor', 'Editorial team')].map((s) => `<button class="row">${s}<small>${t('Baru', 'New')}</small></button>`).join('')}<output></output></main>`,
       css:
         chat +
-        `.row{justify-content:space-between;text-align:left;background:#f0f5fe;color:#213b5f}small{border:1px solid;border-radius:24px;padding:.2rem .5rem}`,
+        `.row{justify-content:space-between;text-align:left;background:var(--canvas);color:var(--ink)}small{border:1px solid;border-radius:24px;padding:.2rem .5rem}`,
       js: `const replies=${JSON.stringify([question(t), t('Naskah sudah direvisi.', 'The copy has been revised.')])}
  document.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{button.querySelector("small").hidden=true;document.querySelector("output").textContent=replies[i]})`,
     }),
@@ -130,7 +139,7 @@ export const collaboration = [
       html: `<main class="panel"><p>${t('Versi kedua siap ditinjau.', 'Version two is ready for review.')}</p><div class="row">${[t('Suka', 'Like'), t('Setuju', 'Agree')].map((s) => `<button aria-pressed="false">${s} <span>0</span></button>`).join('')}</div></main>`,
       css:
         chat +
-        `button[aria-pressed=false]{background:#fff;color:#1d426f;border:1px solid #7490b2}span{font-variant-numeric:tabular-nums}`,
+        `button[aria-pressed=false]{background:#fff;color:var(--ink);border:1px solid var(--line)}span{font-variant-numeric:tabular-nums}`,
       js: `for(const b of document.querySelectorAll("button"))b.onclick=()=>{const pressed=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(pressed));b.querySelector("span").textContent=pressed?"1":"0"}`,
     }),
   ),

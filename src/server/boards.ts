@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { z } from 'astro/zod'
 import {
   publicItems,
@@ -9,7 +9,7 @@ import {
   type PublicItem,
 } from '../lib/pro'
 import { digest, ensure, type DB, transaction } from './core'
-import { origin, services } from './local.mjs'
+import { origin, production, services } from './local.mjs'
 import { membership } from './billing'
 import entries from '../../.generated/examples.json'
 import { choose, engines, reading, routes, type Locale, type Reading } from '../lib/shared'
@@ -60,19 +60,30 @@ export function card(item: PublicItem) {
       }
     : null
 }
-const title = z.string().trim().min(1).max(90)
+// PostgreSQL text cannot represent NUL or lone UTF-16 surrogates.
+const dbText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine((value) => !value.includes('\0') && value.isWellFormed())
+const title = dbText(90).min(1)
 const boardItem = z.strictObject({
   id: z.string().regex(/^(?:[a-t]\d{2,3}[a-z]|[A-T]\d{2,3})$/),
   engine: z.enum([...Object.keys(engines), 'guide']),
   revision: z.string().regex(/^[0-9a-f]{12}$/),
   locale: z.enum(['id', 'en']),
-  reason: z.string().trim().max(500),
-  note: z.string().trim().max(1500),
+  reason: dbText(500),
+  note: dbText(1500),
 })
 const input = z.strictObject({ title, items: z.array(boardItem).max(30) })
 const version = z.number().int().positive()
 const existing = z.strictObject({ version })
-const shareInput = existing.extend({ positions: z.array(z.int().min(0).max(29)).min(1).max(30) })
+const requestKey = z.uuid().optional()
+const shareInput = existing.extend({
+  requestKey,
+  positions: z.array(z.int().min(0).max(29)).min(1).max(30),
+})
 const unique = (item: BoardItem) => item.id + '/' + item.engine
 const singleLine = (value: string) =>
   value.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, ' ')
@@ -288,12 +299,14 @@ async function putItems(db: DB, id: string, items: BoardItem[], previous: BoardI
     ensure(old || card(item)?.revision === item.revision, 409, 'revision')
   }
   await db.query('DELETE FROM board_items WHERE board_id=$1', [id])
-  for (const [i, item] of items.entries())
-    await db.query(
-      `INSERT INTO board_items(board_id,position,example_id,engine,revision,locale,note,reason)
- VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [id, i, item.id, item.engine, item.revision, item.locale, item.note, item.reason],
-    )
+  if (!items.length) return
+  await db.query(
+    `INSERT INTO board_items(board_id,position,example_id,engine,revision,locale,note,reason)
+     SELECT $1,ordinality-1,item->>'id',item->>'engine',item->>'revision',
+            item->>'locale',item->>'note',item->>'reason'
+     FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS entries(item,ordinality)`,
+    [id, JSON.stringify(items)],
+  )
 }
 async function create(db: DB, owner: string, name: string, items: BoardItem[], copy = false) {
   const count = (
@@ -310,6 +323,55 @@ async function create(db: DB, owner: string, name: string, items: BoardItem[], c
   await putItems(db, id, items, copy ? items : [])
   return getBoard(db, owner, id)
 }
+function shareToken(owner: string, id: string) {
+  return createHmac('sha256', services().callback)
+    .update(JSON.stringify(['board-share', owner, id]))
+    .digest('base64url')
+}
+
+// The caller owns the per-account transaction lock. Never store the bearer token or notes here.
+async function once(
+  db: DB,
+  owner: string,
+  path: string,
+  input: { requestKey?: string },
+  createResult: () => Promise<Board | { id: string; token: string; expires: Date }>,
+) {
+  const key = input.requestKey
+  if (!key) {
+    ensure(!production)
+    return createResult()
+  }
+  const fingerprint = digest(JSON.stringify([path, input]))
+  const saved = (
+    await db.query<{ request_hash: string; board_id: string; share_id: string | null }>(
+      'SELECT request_hash,board_id,share_id FROM board_requests WHERE owner_id=$1 AND request_key=$2',
+      [owner, key],
+    )
+  ).rows[0]
+  if (saved) {
+    ensure(saved.request_hash === fingerprint, 409, 'conflict')
+    if (!saved.share_id) return getBoard(db, owner, saved.board_id)
+    const token = shareToken(owner, saved.share_id)
+    const share = (
+      await db.query<{ id: string; expires: Date }>(
+        `SELECT id,expires_at AS expires FROM shares
+       WHERE owner_id=$1 AND board_id=$2 AND id=$3 AND token_hash=$4
+         AND revoked_at IS NULL AND expires_at>now()`,
+        [owner, saved.board_id, saved.share_id, digest(token)],
+      )
+    ).rows[0]
+    ensure(share, 409, 'conflict')
+    return { ...share, token }
+  }
+  const result = await createResult()
+  const shared = 'token' in result
+  await db.query(
+    'INSERT INTO board_requests(owner_id,request_key,request_hash,board_id,share_id) VALUES($1,$2,$3,$4,$5)',
+    [owner, key, fingerprint, shared ? path.split('/')[1] : result.id, shared ? result.id : null],
+  )
+  return result
+}
 export async function boards(db: DB, owner: string, path: string, method: string, data: unknown) {
   const [resource, id, action, sid, ...rest] = path.split('/')
   const sub = await membership(db, owner)
@@ -323,6 +385,18 @@ export async function boards(db: DB, owner: string, path: string, method: string
     'missing',
   )
   ensure(sub.readable, 403, 'pro')
+  if (method === 'POST' || method === 'PUT') {
+    ensure(
+      !(
+        await db.query(
+          'SELECT 1 FROM privacy_requests WHERE owner_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',
+          [owner],
+        )
+      ).rowCount,
+      409,
+      'erasing',
+    )
+  }
   if (!id) {
     if (method === 'GET')
       return (
@@ -333,8 +407,8 @@ export async function boards(db: DB, owner: string, path: string, method: string
         )
       ).rows
     ensure(method === 'POST' && sub.active, 403, 'pro')
-    const { title, items } = input.parse(data)
-    return create(db, owner, title, items)
+    const value = input.extend({ requestKey }).parse(data)
+    return once(db, owner, path, value, () => create(db, owner, value.title, value.items))
   }
   z.uuid().parse(id)
   const board = await getBoard(db, owner, id)
@@ -361,9 +435,11 @@ export async function boards(db: DB, owner: string, path: string, method: string
     return projectBrief(board, value.locale)
   }
   if (method === 'POST' && action === 'duplicate') {
-    const value = existing.extend({ title }).parse(data)
-    ensure(value.version === board.version, 409, 'version')
-    return create(db, owner, value.title, board.items, true)
+    const value = existing.extend({ title, requestKey }).parse(data)
+    return once(db, owner, path, value, async () => {
+      ensure(value.version === board.version, 409, 'version')
+      return create(db, owner, value.title, board.items, true)
+    })
   }
   if (method === 'PUT' && !action) {
     const value = input.extend({ version }).parse(data)
@@ -376,24 +452,28 @@ export async function boards(db: DB, owner: string, path: string, method: string
     return getBoard(db, owner, id)
   }
   if (method === 'POST' && action === 'shares' && !sid) {
-    const { version, positions } = shareInput.parse(data)
-    ensure(version === board.version, 409, 'version')
-    ensure(board.shares.length < 5, 409, 'limit')
-    const items = board.items.filter((_, i) => positions.includes(i))
-    ensure(items.length === positions.length)
-    ensure(
-      items.every((i) => card(i)?.revision === i.revision),
-      409,
-      'revision',
-    )
-    const token = randomBytes(32).toString('base64url')
-    const snapshot = publicItems({ title: board.title, items })
-    const { rows } = await db.query(
-      `INSERT INTO shares(board_id,subscription_id,token_hash,snapshot,expires_at)
-   VALUES ($1,$2,$3,$4,now()+interval '14 days') RETURNING id,expires_at AS expires`,
-      [id, sub.id, digest(token), snapshot],
-    )
-    return { ...rows[0], token }
+    const value = shareInput.parse(data)
+    return once(db, owner, path, value, async () => {
+      const { version, positions } = value
+      ensure(version === board.version, 409, 'version')
+      ensure(board.shares.length < 5, 409, 'limit')
+      const items = board.items.filter((_, i) => positions.includes(i))
+      ensure(items.length === positions.length)
+      ensure(
+        items.every((i) => card(i)?.revision === i.revision),
+        409,
+        'revision',
+      )
+      const shareId = randomUUID()
+      const token = shareToken(owner, shareId)
+      const snapshot = publicItems({ title: board.title, items })
+      const { rows } = await db.query(
+        `INSERT INTO shares(board_id,subscription_id,token_hash,snapshot,expires_at,id,owner_id)
+   VALUES ($1,$2,$3,$4,now()+interval '14 days',$5,$6) RETURNING id,expires_at AS expires`,
+        [id, sub.id, digest(token), snapshot, shareId, owner],
+      )
+      return { ...rows[0], token }
+    })
   }
   ensure(false, 404, 'missing')
 }

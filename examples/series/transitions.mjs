@@ -160,7 +160,7 @@ export const transitions = lab(
             '</button></main>',
           css:
             palette +
-            '.stage{padding:0;perspective:740px;background:var(--navy)}section{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;padding:9px;background:var(--navy)}section div{display:grid;place-content:center;justify-items:center;text-align:center;background:#264866;color:white;border-radius:12px;min-width:0}section svg{width:100%;max-height:calc(155px / var(--columns))}section strong{font-size:clamp(.7rem,3vw,.93rem)}section[data-next] div{background:#123f49}',
+            '.stage{padding:0;perspective:740px;background:var(--line)}section{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;padding:9px;background:var(--line)}section div{display:grid;place-content:center;justify-items:center;text-align:center;background:white;color:var(--ink);border:1px solid var(--line);border-radius:16px;min-width:0}section svg{width:100%;max-height:calc(155px / var(--columns))}section strong{font-size:clamp(.875rem,3vw,1rem);overflow-wrap:anywhere}section[data-next] div{background:var(--canvas)}',
           js: `
  const {hooks}=Studio.barba
  const stage=document.querySelector('.stage'),button=document.querySelector('#go')

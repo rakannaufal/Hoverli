@@ -1,7 +1,9 @@
 import { appearance } from '../lib/visual'
+import { referenceCandidates } from '../lib/reference-context'
 import type { Segment, Signal } from '../lib/motion-review'
 import { full, picture, recording, sampleFrame, type Crop } from './reference-media'
 import { node, t, lang } from './dom'
+import { galleryIcon } from './compare'
 import { routes } from '../lib/shared'
 import { api, message } from './service'
 
@@ -18,35 +20,35 @@ const surfaces: Record<ReturnType<typeof appearance>, [string, string[]]> = {
       'Beberapa bidang punya tepi sejajar. Apakah ada yang merentang dua petak?',
       'Several blocks line up. Do some span two cells?',
     ),
-    ['G36', 'G03'],
+    ['G36', 'G03', 'G04'],
   ],
   uneven: [
     t(
       'Tepi bidang tidak sejajar. Apakah foto mengisi celah per kolom?',
       'Blocks end at different heights. Do photos fill gaps by column?',
     ),
-    ['G03', 'G36'],
+    ['G03', 'G36', 'G04'],
   ],
   placeholder: [
     t(
       'Ada beberapa bidang abu-abu. Apakah bidang ini muncul saat memuat?',
       'Several gray shapes. Do they appear during loading?',
     ),
-    ['C02', 'G36'],
+    ['C02', 'G36', 'C26'],
   ],
   contrast: [
     t(
       'Warna kuat berdampingan dengan tepi gelap. Periksa bentuk bayangannya.',
       'Strong colors meet dark edges. Check the shadows.',
     ),
-    ['N06', 'N03'],
+    ['N06', 'N03', 'E09'],
   ],
   soft: [
     t(
       'Warna berdekatan dengan transisi lembut. Apakah tombolnya tampak timbul?',
       'Similar colors and soft transitions. Do controls look raised?',
     ),
-    ['N03', 'N51'],
+    ['N03', 'N51', 'N07'],
   ],
   blend: [
     t(
@@ -192,44 +194,50 @@ export function mediaPanel(
   active: () => boolean,
   unlock: (next: () => void) => Promise<void>,
   references: { image: number; video: number },
+  artwork: HTMLElement,
 ) {
-  const consent = node('input')
-  consent.type = 'checkbox'
-  const label = node('label', '', 'inline consent')
-  label.append(
-    consent,
-    node(
-      'span',
-      t(
-        'Saya berhak memproses materi ini dan sudah menyamarkan data pribadi.',
-        'I have permission to process this material and have obscured personal data.',
-      ),
-    ),
-  )
-  const instructions = node(
+  const limits = node(
     'p',
     isVideo
       ? t(
-          'MP4 atau WebM, 0,5–15 detik, maksimal 20 MiB dan 2,07 megapiksel. Video tetap di perangkat. Hanya durasi dan kategori gerakan per ¼ detik yang dikirim ke layanan uji lokal untuk mengelompokkan adegan.',
-          'MP4 or WebM, 0.5–15 seconds, up to 20 MiB and 2.07 megapixels. The video stays on your device. Only duration and motion categories sampled every ¼ second go to the local test service to group scenes.',
+          'MP4 atau WebM · 0,5–15 detik · Maks. 20 MiB dan 2,07 MP',
+          'MP4 or WebM · 0.5–15 seconds · Up to 20 MiB and 2.07 MP',
         )
       : t(
-          'PNG, JPEG atau WebP statis, maksimal 8 MiB dan 16 megapiksel. Gambar diproses di perangkat. Warna, tepi dan susunan bidang memberi petunjuk tentang gaya visual.',
-          'Static PNG, JPEG or WebP, up to 8 MiB and 16 megapixels. Processing stays on your device. Colors, edges and layout suggest possible styles.',
+          'PNG, JPEG, atau WebP statis · Maks. 8 MiB dan 16 MP',
+          'Static PNG, JPEG or WebP · Up to 8 MiB and 16 MP',
         ),
   )
+  limits.id = 'media-limits'
   const privacy = node('a', t('Privasi', 'Privacy'), 'text-link')
   privacy.href = routes(lang).privacy + '#references'
+  const note = node('div', '', 'media-privacy')
+  const notice = node(
+    'span',
+    isVideo
+      ? t(
+          'Dengan menambahkan rekaman, kamu setuju mengirim durasi dan jenis gerakan tiap ¼ detik ke server untuk dianalisis. Video tetap di perangkat ini.',
+          'By adding a recording, you agree to send its duration and motion types sampled every ¼ second to the server for analysis. The video stays on this device.',
+        )
+      : t(
+          'Dengan menambahkan gambar, kamu setuju Hoverli memprosesnya di perangkat ini.',
+          'By adding an image, you agree to let Hoverli process it on this device.',
+        ),
+  )
+  notice.id = 'media-notice'
+  note.append(galleryIcon('info', 16), notice, privacy)
   const source = node('input')
   source.type = 'file'
+  source.hidden = true
   source.accept = isVideo ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'
-  source.disabled = true
-  const file = node(
-    'label',
-    isVideo ? t('Pilih rekaman', 'Choose recording') : t('Pilih gambar', 'Choose image'),
-  )
-  file.append(source)
-  const cancel = node('button', t('Hapus berkas', 'Clear file'))
+  const pick = node('button', '', 'action primary media-pick')
+  pick.type = 'button'
+  pick.setAttribute('aria-describedby', limits.id + ' ' + notice.id)
+  const choose = isVideo ? t('Pilih rekaman', 'Choose recording') : t('Pilih gambar', 'Choose image')
+  const caption = node('span', choose)
+  pick.append(galleryIcon(isVideo ? 'play' : 'image', 18), caption)
+  const cancel = node('button', t('Hapus', 'Remove'), 'media-remove')
+  cancel.prepend(galleryIcon('trash', 17))
   cancel.type = 'button'
   cancel.hidden = true
   const status = node('p', '', 'notice')
@@ -238,43 +246,107 @@ export function mediaPanel(
   const disclaimer = node(
     'p',
     t(
-      'Periksa kandidat dengan contoh. Teknologi situs asal tidak bisa dipastikan.',
-      'Check suggestions against the examples. The original site’s technology cannot be inferred.',
+      'Saran terbatas pada pola dengan ciri serupa. Bandingkan dengan demo. Teknologi asli tidak bisa dipastikan.',
+      'Suggestions cover a limited set of similar patterns. Compare the demos. The original technology cannot be inferred.',
     ),
     'notice',
   )
-  const picker = node('div', '', 'group')
-  picker.append(file, cancel, privacy)
-  host.append(instructions, label, picker, status, body, disclaimer)
+  const drop = node('div', '', 'media-drop')
+  const intro = node('div', '', 'media-intro')
+  const title = node('h3')
+  if (matchMedia('(pointer: coarse)').matches) {
+    title.textContent = isVideo
+      ? t('Rekaman layar', 'Screen recording')
+      : t('Gambar referensi', 'Reference image')
+  } else {
+    title.textContent = isVideo
+      ? t('Seret rekaman ke sini', 'Drop a recording here')
+      : t('Seret gambar ke sini', 'Drop an image here')
+  }
+  intro.append(title, limits)
+  const picker = node('div', '', 'group media-actions')
+  picker.append(pick, source, cancel)
+  drop.append(artwork, intro, picker)
+  const refinement = node('label', t('Apa yang terlihat atau memicu perubahan?', 'What do you see or what triggers the change?'))
+  const context = node('select')
+  const options = {
+    any: t('Belum yakin', 'Not sure yet'),
+    photo: t('Foto atau galeri', 'Photo or gallery'),
+    press: t('Tombol atau ketukan', 'Button or tap'),
+    loading: t('Saat memuat', 'During loading'),
+    ...(isVideo ? {
+      type: t('Teks bergerak', 'Moving text'),
+      scroll: t('Saat menggulir', 'While scrolling'),
+      pointer: t('Saat kursor bergerak', 'When the pointer moves'),
+    } : { layout: t('Susunan panel', 'Panel layout') }),
+  }
+  for (const [value, label] of Object.entries(options)) context.add(new Option(label, value === 'any' ? '' : value))
+  refinement.append(context)
+  refinement.hidden = true
+  host.append(drop, note, status, body, disclaimer, refinement)
+  function suggest(observation: Signal | ReturnType<typeof appearance>, prompt: string, ids: string[], source: string) {
+    refinement.hidden = !ids.length
+    const show = () => {
+      const choices = referenceCandidates(observation, ids, context.value)
+      const question = choices.length || !ids.length ? prompt : t(
+        'Belum cukup bukti untuk konteks ini. Coba ciri lain.',
+        'Not enough evidence for this context. Try another clue.',
+      )
+      present(question, choices, source)
+    }
+    context.onchange = show
+    show()
+  }
+  pick.onclick = () => source.click()
+  drop.ondragover = (event) => {
+    event.preventDefault()
+    drop.toggleAttribute('data-over', true)
+  }
+  drop.ondragleave = (event) => {
+    if (!drop.contains(event.relatedTarget as Node | null)) drop.removeAttribute('data-over')
+  }
+  drop.ondrop = (event) => {
+    event.preventDefault()
+    drop.removeAttribute('data-over')
+    const files = event.dataTransfer?.files
+    if (files?.length !== 1) {
+      status.textContent = t('Pilih satu berkas saja.', 'Choose one file at a time.')
+      return
+    }
+    source.files = files
+    source.dispatchEvent(new Event('change'))
+  }
   let controller: AbortController | undefined, player: HTMLVideoElement | undefined
   function clear() {
     controller?.abort()
+    context.value = ''
+    context.onchange = null
+    refinement.hidden = true
     player = undefined
     body.replaceChildren()
     cancel.hidden = true
+    caption.textContent = choose
+    drop.removeAttribute('data-picked')
     status.textContent = ''
     status.classList.remove('error')
     present('', [])
   }
-  consent.onchange = () => {
-    source.disabled = !consent.checked
-    if (source.disabled) {
-      source.value = ''
-      clear()
-    }
-  }
   cancel.onclick = () => {
     clear()
     source.value = ''
-    source.focus()
+    pick.focus()
   }
   source.onchange = async () => {
     const file = source.files?.[0]
-    if (!file || !consent.checked) return
+    if (!file) return
     clear()
     controller = new AbortController()
     const { signal } = controller
     cancel.hidden = false
+    drop.setAttribute('data-picked', '')
+    caption.textContent = isVideo
+      ? t('Ganti rekaman', 'Replace recording')
+      : t('Ganti gambar', 'Replace image')
     status.textContent = t('Membaca berkas…', 'Reading file…')
     try {
       if (isVideo) {
@@ -299,7 +371,8 @@ export function mediaPanel(
               other.setAttribute('aria-pressed', String(other === seek))
             video.pause()
             video.currentTime = scene.from / 1000
-            present(
+            suggest(
+              scene.signal,
               descriptions[scene.signal] + '. ' + t('Gerakan mana yang sesuai?', 'Which movement fits?'),
               scene.patterns,
               t('Rekaman ', 'Recording ') + reference + ' · ' + when,
@@ -321,6 +394,7 @@ export function mediaPanel(
       } else {
         const canvas = await picture(file, signal)
         if (signal.aborted) return
+        status.textContent = ''
         const reference = ++references.image
         canvas.setAttribute('role', 'img')
         canvas.ariaLabel = t('Gambar lokal', 'Local image')
@@ -328,6 +402,8 @@ export function mediaPanel(
           number = 0
         const controls = cropControls(canvas, body, (value) => {
           crop = value
+          refinement.hidden = true
+          context.onchange = null
           present('', [])
           status.textContent = ''
         })
@@ -335,9 +411,11 @@ export function mediaPanel(
         analyze.type = 'button'
         const run = () => {
           if (signal.aborted) return
-          const [text, ids] = surfaces[appearance(sampleFrame(canvas, crop))]
+          const observation = appearance(sampleFrame(canvas, crop))
+          const [text, ids] = surfaces[observation]
           if (ids.length) number++
-          present(
+          suggest(
+            observation,
             text,
             ids,
             t('Gambar ', 'Image ') + reference + t(' · Area ', ' · Area ') + (number || 1),

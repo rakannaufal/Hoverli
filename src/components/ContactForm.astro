@@ -4,39 +4,54 @@ import {config,gallery} from '../lib/data'
 import {choose,type Locale} from '../lib/shared'
 interface Props{lang:Locale;correction?:boolean}
 const {lang,correction=false}=Astro.props,t=choose(lang)
-const entries=correction?[]:(await gallery(lang)).entries
+const entries=correction?[]:(await gallery(lang)).entries.slice(0,10)
 const topics=[['question',t('Pertanyaan umum','General question')],['correction',t('Koreksi contoh','Example correction')],['account',t('Akun','Account')],['billing',t('Tagihan','Billing')],['privacy',t('Privasi','Privacy')],['license',t('Lisensi','License')]] as const
 ---
-{correction&&<div id="report-loader" hidden>
- <p role="status"></p>
- <button type="button" class="action" hidden>{t('Coba lagi','Try again')}</button>
-</div>}
-<form id="report" data-index={correction?config.indexFiles[lang]:undefined} hidden>
+<form id="report" class="js-only" data-choices={config.choiceFiles[lang]} hidden={correction}>
  <label hidden={correction}>{t('Topik','Topic')}
   <select id="topic">{topics.map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
  </label>
- <label id="subject-label">{t('Contoh terkait','Related example')}
+ <div id="subject-label">
+ <label>{t('Cari contoh berdasarkan nama atau ID','Find an example by name or ID')}
+  <input id="search-subject" type="search" autocomplete="off" maxlength="80" aria-controls="subject"/>
+ </label>
+ <p class="notice" role="status" id="subject-status"></p>
+ <label>{t('Contoh terkait','Related example')}
   <select id="subject">
    <option value="guide">{t('Situs atau galeri','Website or gallery')}</option>
    {entries.map(({detail:d,version})=><option value={d.id} data-version={version} data-engines={d.implementations.map(impl=>impl.engine+':'+impl.revision).join(',')}>{d.name} · {d.title}</option>)}
   </select>
  </label>
+ </div>
  <label id="tech-label" hidden>{t('Teknologi','Technology')}<select id="tech"></select></label>
  <div>
   <label for="note">{t('Catatan tanpa data pribadi','Note without personal details')}</label>
-  {!correction&&<span id="note-hint"></span>}
+  {!correction&&<span id="note-hint">{t('Sebutkan efek yang kamu cari dan bagian antarmuka tempat kamu ingin memakainya.','Describe the effect you want and where it should appear in the interface.')}</span>}
   <textarea id="note" rows="5" required maxlength="1400" aria-describedby={correction?'warning':'note-hint warning'}></textarea>
  </div>
  <p class="notice" id="warning">{t('Jangan sertakan kode masuk, nomor kartu, tautan presentasi, atau data klien.','Leave out sign-in codes, card numbers, presentation links, and client data.')}</p>
- <div class="group"><button class="action primary" type="submit"><Icon name="download" size={18}/>{t('Unduh catatan (.txt)','Download note (.txt)')}</button><button class="icon-btn" id="copy-note" type="submit" aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button></div>
+ <div class="group"><button class="action primary" disabled type="submit" formnovalidate><Icon name="download" size={18}/>{t('Unduh catatan (.txt)','Download note (.txt)')}</button><button class="icon-btn" disabled id="copy-note" type="submit" formnovalidate aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button></div>
+ <details id="ticket" hidden>
+  <summary>{t('Kirim laporan','Send report')}</summary>
+  <div class="column">
+   <label>{t('Email balasan (opsional)','Reply email (optional)')}<input id="reply-to" type="email" maxlength="254" autocomplete="email" disabled/></label>
+   <label class="tick"><input id="ticket-consent" type="checkbox"/><span>{t('Kirim catatan, referensi contoh, dan email jika diisi kepada tim bantuan. Tiket dihapus 30 hari setelah ditutup.','Send my note, example details, and any reply email to support. Tickets are deleted 30 days after closure.')}</span></label>
+   <button type="button" class="action" id="send-ticket">{t('Kirim ke tim bantuan','Submit to support')}</button>
+  </div>
+ </details>
  <p role="status" id="report-status"></p>
+ <p class="notice" role="status" id="ticket-receipt" hidden></p>
  <textarea id="note-copy" readonly hidden aria-label={t('Salin catatan secara manual','Copy the note manually')}></textarea>
 </form>
+<div id="report-loader" hidden>
+ <p role="status"></p>
+ <button type="button" class="action" hidden>{t('Coba lagi','Try again')}</button>
+</div>
 <noscript><p>{t('Sertakan URL contoh, kendala dan perangkat yang digunakan. Aktifkan JavaScript untuk mengunduh catatan.','Include the example URL, issue, and device. Enable JavaScript to download a note.')}</p></noscript>
 <script>
  import {el,t,lang,resetCopy,copyText} from '../scripts/dom'
- import {routes,engines,type Row} from '../lib/shared'
- import {unpackIndex} from '../lib/search-index.mjs'
+ import {routes,engines} from '../lib/shared'
+ import {loadChoices, optionsFor} from '../scripts/choices'
  import {siteName} from '../lib/brand.mjs'
  const form=el<HTMLFormElement>('#report'),topic=el<HTMLSelectElement>('#topic'),choice=el<HTMLSelectElement>('#subject'),tech=el<HTMLSelectElement>('#tech')
  const note=el<HTMLTextAreaElement>('#note'), status=el('#report-status'), fallback=el<HTMLTextAreaElement>('#note-copy')
@@ -45,11 +60,45 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
  const valid=(select:HTMLSelectElement,value:string|null)=>{if(value&&[...select.options].some(o=>o.value===value)) select.value=value}
  const correction=form.closest<HTMLDetailsElement>('#correction')
  const hint=document.getElementById('note-hint')
+ const ticket=el<HTMLDetailsElement>('#ticket'),reply=el<HTMLInputElement>('#reply-to')
+ const send=el<HTMLButtonElement>('#send-ticket'),consent=el<HTMLInputElement>('#ticket-consent')
+ const receipt=el('#ticket-receipt')
+ let pending:{value:string;key:string}|undefined
+ // Copy/download remain offline. Opening the form never sends its contents.
+ fetch('/api/contact',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)})
+   .then(r=>r.ok?r.json():null).then(info=>{ticket.hidden=info?.enabled!==true}).catch(()=>{})
+ ticket.ontoggle=()=>{reply.disabled=!ticket.open}
+ send.onclick=async()=>{
+   if(send.disabled)return
+   if(!note.value.trim()){note.focus();note.reportValidity();return}
+   if(!reply.reportValidity())return
+   if(!consent.checked){status.textContent=t('Beri izin pengiriman untuk membuat tiket.','Consent is required to create a ticket.');consent.focus();return}
+   const example=!el('#subject-label').hidden&&choice.value!=='guide'?choice.value:undefined
+   const data={topic:topic.value,language:lang,message:note.value.trim(),consent:true,email:reply.value.trim()||undefined,
+      example,engine:example?tech.value:undefined,revision:example?tech.selectedOptions[0]?.dataset.hash:undefined}
+   const value=JSON.stringify(data)
+   if(value!==pending?.value)pending={value,key:crypto.randomUUID()}
+   send.disabled=true
+   status.textContent=t('Mengirim laporan…','Sending report…')
+   try{
+     const r=await fetch('/api/contact',{method:'POST',cache:'no-store',redirect:'error',headers:{'X-Guide':'1','Content-Type':'application/json'},
+       body:JSON.stringify({...data,requestKey:pending.key}),signal:AbortSignal.timeout(10000)})
+     if(r.status===429){status.textContent=t('Terlalu banyak laporan. Coba lagi dalam satu menit.','Too many reports. Try again in one minute.');return}
+     if(r.status===400){status.textContent=t('Periksa email dan hapus kode enam digit, nomor kartu, atau tautan privat.','Check your email and remove six-digit codes, card numbers, or private links.');return}
+     const result=await r.json()
+     if(!r.ok||!result.id)throw Error()
+     receipt.hidden=false
+     receipt.textContent=t('Laporan diterima. Nomor tiket ','Report received. Ticket number ')+result.id
+     consent.checked=false
+     status.textContent=''
+   } catch {status.textContent=t('Penerimaan belum terkonfirmasi. Coba lagi dengan catatan yang sama.','Receipt not confirmed. Retry with the same note.')}
+   finally{send.disabled=false}
+ }
  const prompts:Record<string,string>={
    question:t('Sebutkan efek yang kamu cari dan bagian antarmuka tempat kamu ingin memakainya.','Describe the effect you want and where it should appear in the interface.'),
    correction:t('Pilih contoh dan teknologinya. Jelaskan langkah, hasil yang muncul, dan hasil yang kamu harapkan.','Select the example and technology. Describe your steps, what happened, and what you expected.'),
    account:t('Sebutkan metode masuk dan langkah terakhir yang berhasil. Hilangkan alamat email dan kode.','Include the sign-in method and the last step that worked. Omit email addresses and codes.'),
-   billing:t('Catat nomor pesanan uji, waktu kejadian, dan status yang terlihat di Langganan.','Include the test order reference, time, and status shown in Subscription.'),
+   billing:t('Catat nomor pesanan, waktu kejadian, dan status yang terlihat di Langganan.','Include the order reference, time, and status shown in Subscription.'),
    privacy:t('Jelaskan data yang ingin kamu akses, perbaiki, atau hapus tanpa menempelkan datanya.','Describe the data you want to access, correct, or delete without including the data itself.'),
    license:t('Untuk izin, jelaskan rencana penggunaan. Untuk laporan, cantumkan karya asal dan koreksi yang diminta.','For permission, describe your intended use. For a report, identify the original work and requested correction.'),
  }
@@ -82,30 +131,42 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
    valid(choice,query.get('example'))
    variants()
    form.hidden=false
+   for(const button of form.querySelectorAll<HTMLButtonElement>('button[type=submit]'))button.disabled=false
  }
- if(correction&&form.dataset.index){
-   // The About page only needs the gallery index when someone opens the report.
-   const index=form.dataset.index
+ const search=el<HTMLInputElement>('#search-subject')
+ const found=el('#subject-status')
+ const general=choice.options[0]!
+ let examples:{value:string;label:string;version:string;engines:string}[]=[]
+ function filter(selected=''){
+   const rows=optionsFor(examples,search.value,selected)
+   const options=rows.map(row=>{
+     const option=new Option(row.label,row.value)
+     option.dataset.version=row.version
+     option.dataset.engines=row.engines
+     return option
+   })
+   choice.replaceChildren(general,...options)
+   choice.value=selected||general.value
+   if(!choice.value)choice.value=general.value
+   found.textContent=!search.value?'':rows.length?
+     t('Pilih dari hasil berikut.','Choose from the matches below.'):
+     t('Contoh tidak ditemukan. Coba kata lain.','No examples found. Try another search.')
+   variants()
+ }
    const loader=el('#report-loader'),message=el('[role=status]',loader),retry=el<HTMLButtonElement>('button',loader)
    async function loadExamples(){
-     if(!form.hidden||retry.disabled)return
+     if(examples.length||retry.disabled)return
      loader.hidden=false
      retry.disabled=true
      message.textContent=t('Memuat daftar contoh…','Loading examples…')
      try{
-       const response=await fetch(index,{signal:AbortSignal.timeout(15000)})
-       if(!response.ok)throw Error()
-       const rows:Row[]=unpackIndex(await response.json(),lang)
-       const options=rows.map(row=>{
-         const copy=row.copy[lang]
-         const option=new Option(row.name+' · '+copy.title,row.id)
-         option.dataset.version=copy.version
-         option.dataset.engines=row.engines.map((engine,i)=>engine+':'+copy.revisions[i]).join(',')
-         return option
-       })
-       choice.append(...options)
-       showForm()
-       if(document.activeElement===retry)choice.focus()
+       const rows=await loadChoices(form)
+       examples=rows.filter(([, ,version])=>version).map(([value,label,version,keys,revisions])=>({
+         value,label,version,engines:keys.map((engine,i)=>engine+':'+revisions[i]).join(',')
+       }))
+       filter(search.value?'':query.get('example')||choice.value)
+       if(form.hidden)showForm()
+       if(document.activeElement===retry)search.focus()
        loader.hidden=true
      }catch{
        message.textContent=t('Daftar contoh belum bisa dimuat. Periksa koneksi lalu coba lagi.','Couldn’t load examples. Check your connection and try again.')
@@ -115,6 +176,11 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
      }
    }
    retry.onclick=loadExamples
+ search.oninput=()=>{if(examples.length)filter();else void loadExamples()}
+ search.onkeydown=event=>{
+   if(event.key==='Enter'){event.preventDefault();choice.focus()}
+ }
+ if(correction){
    correction.ontoggle=()=>{
      alternate.hash=correction.open?'correction':''
      if(correction.open)void loadExamples()
@@ -130,7 +196,11 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
    addEventListener('hashchange',reveal)
  }else{
    valid(topic,query.get('topic'))
-   showForm()
+   const id=query.get('example')
+   if(id&&![...choice.options].some(o=>o.value===id)){
+     form.hidden=true
+     void loadExamples()
+   }else showForm()
  }
  choice.onchange=variants
  tech.onchange=topic.onchange=reflect
@@ -176,7 +246,9 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
 </script>
 <style>
  form{display:grid;gap:1rem;max-width:30rem}
- textarea,select{display:block;margin-top:.4rem;width:100%;font-size:1rem;font-weight:400}
+ textarea,select,input:not([type=checkbox]){display:block;margin-top:.4rem;width:100%;font-size:1rem;font-weight:400}
+ #subject-label{display:grid;gap:1rem;min-width:0}
+ #subject-status:empty{display:none}
  textarea{resize:vertical}
  label{min-width:0;font-weight:500}
  button{max-width:100%}

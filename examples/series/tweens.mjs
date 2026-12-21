@@ -47,7 +47,7 @@ function tween(n, title, where, result, shape, draw, ease = linear, still = 0.47
         html: `<main><div class="stage"><svg viewBox="0 0 360 180" role="img" aria-label="${pick(t, result)}">${shape}</svg></div>${replay(t)}</main>`,
         css:
           palette +
-          '.stage{background:var(--navy);padding:clamp(10px,4vw,26px)}.stage svg{width:100%;max-height:230px}',
+          '.stage{background:var(--navy);padding:clamp(10px,4vw,26px)}.stage svg{width:100%;max-height:calc(var(--scene-height) - clamp(20px,8vw,52px))}',
         js: `const parts=[...document.querySelectorAll('.part')]
 const reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const easing=${custom ? ease : 'TWEEN.Easing.' + ease}

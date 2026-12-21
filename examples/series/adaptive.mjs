@@ -21,7 +21,7 @@ export const adaptive = [
     aliases: 'floating palette flip edge avoid collision',
     make: (t) => ({
       html: `<main class="panel stack"><div class="stage"><mark>${t('Kata', 'Word')}</mark><button id="go" aria-pressed="false">${t('Tebal', 'Bold')}</button></div><label for="position">${t('Posisi', 'Position')}</label><input type="range" id="position" value="32"></main>`,
-      css: `.stage{position:relative;height:9rem;background:var(--wash);border-radius:.6rem}button,mark{position:absolute;top:2.7rem}mark{background:#ffdf6e;padding:.65rem .3rem}[aria-pressed=true]{background:#174cbc;text-decoration:underline}input{width:100%;margin:0}`,
+      css: `.stage{position:relative;height:9rem;background:var(--wash);border-radius:.6rem}button,mark{position:absolute;top:2.7rem}mark{background:var(--line);color:var(--ink);padding:.65rem .3rem}[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}input{width:100%;margin:0}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -68,7 +68,7 @@ new ResizeObserver(place).observe(stage)`,
     aliases: 'reader mode focus layout article',
     make: (t) => ({
       html: `<main class="stack"><button id="go" aria-pressed="false">${t('Mode baca', 'Reading mode')}</button><div><aside><b>${t('Bab', 'Chapters')}</b><br>01<br>02<br>03</aside><article><h1>${t('Muara', 'Estuary')}</h1>${t('Di muara, air tawar bertemu laut. Kapal kecil berlabuh di sisi yang terlindung angin.', 'At the estuary, fresh water meets the sea. Small boats moor on the sheltered side.')}</article></div></main>`,
-      css: `main{width:min(100% - 2rem,44rem)}button{justify-self:start}div{display:grid;grid-template-columns:30% 1fr;background:white;transition:grid-template-columns .38s}aside{background:#dbe9fd;min-width:0;overflow:hidden;text-align:center;padding-block:1rem;line-height:2;font-size:.86rem;overflow-wrap:anywhere}article{margin:auto;max-inline-size:50ch;padding:1rem;font:1.1rem/1.6 Georgia,serif}h1{font-size:1.5rem}[aria-pressed=true]+div{grid-template-columns:0% 1fr}`,
+      css: `main{width:min(100% - 2rem,44rem)}button{justify-self:start}div{display:grid;grid-template-columns:30% 1fr;background:white;transition:grid-template-columns .38s}aside{background:var(--line);min-width:0;overflow:hidden;text-align:center;padding-block:1rem;line-height:2;font-size:.86rem;overflow-wrap:anywhere}article{margin:auto;max-inline-size:50ch;padding:1rem;font:500 1.1rem/1.6 var(--display)}h1{font-size:1.5rem}[aria-pressed=true]+div{grid-template-columns:0% 1fr}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 go.onclick=()=>{
@@ -98,7 +98,7 @@ go.onclick=()=>{
     aliases: 'subgrid pricing comparison equal row',
     make: (t) => ({
       html: `<main><p>${t('Simulasi paket cetak', 'Sample print bundles')}</p><div><section><b>${t('Mini', 'Mini')}</b><details><summary>${t('Isi', 'Inside')}</summary>${t('Tiga lembar A5 dan amplop.', 'Three A5 prints with envelopes.')}</details><strong>Rp30.000</strong></section><section><b>${t('Besar', 'Large')}</b><span>${t('Lima A4', 'Five A4')}</span><strong>Rp90.000</strong></section></div></main>`,
-      css: `main div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}section{background:white;padding:.6rem;display:grid;grid-template-rows:auto 1fr auto;gap:.6rem;font-size:clamp(.87rem,3vw,1rem);overflow-wrap:anywhere;border-radius:.6rem}@supports(grid-template-rows:subgrid){section{grid-row:span 3;grid-template-rows:subgrid}}summary{cursor:pointer;min-height:44px;color:#144aab}strong{padding-top:.5rem;border-top:1px solid #8399ad}`,
+      css: `main div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}section{background:white;padding:.6rem;display:grid;grid-template-rows:auto 1fr auto;gap:.6rem;font-size:clamp(.87rem,3vw,1rem);overflow-wrap:anywhere;border-radius:.6rem}@supports(grid-template-rows:subgrid){section{grid-row:span 3;grid-template-rows:subgrid}}summary{cursor:pointer;min-height:44px;color:var(--ink)}strong{padding-top:.5rem;border-top:1px solid var(--line)}`,
     }),
   }),
   // LY18
@@ -120,7 +120,7 @@ go.onclick=()=>{
     aliases: 'full bleed breakout view transition',
     make: (t) => ({
       html: `<main class="stack"><h1>${t('Danau', 'Lake')}</h1><button id="go" aria-pressed="false" aria-label="${t('Perlebar ilustrasi', 'Widen illustration')}"><img src="valley.webp" alt="${t('Danau di lembah', 'Lake in valley')}"></button><p>${t('Amati perubahan warna pada lereng di kedua sisi.', 'Compare the color on both slopes.')}</p></main>`,
-      css: `h1,p,button{width:68%;margin:auto}button{padding:0;overflow:clip;view-transition-name:photo}button[aria-pressed=true]{width:100%}img{width:100%;height:clamp(9rem,33vw,14rem);object-fit:cover}::view-transition-group(photo){animation-duration:.42s}`,
+      css: `h1,p,button{width:68%;margin:auto}button{padding:0;overflow:clip;border-radius:var(--radius);view-transition-name:photo}button[aria-pressed=true]{width:100%}img{width:100%;height:clamp(9rem,33vw,14rem);object-fit:cover}::view-transition-group(photo){animation-duration:.42s}`,
       assets: ['valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const go = document.getElementById("go");
@@ -153,7 +153,7 @@ go.onclick=()=>{
     aliases: 'responsive table priority column collapse',
     make: (t) => ({
       html: `<main class="stack"><label for="space">${t('Lebar baris', 'Row width')}</label><input type="range" id="space" value="58" min="44" max="100"><article><header><strong>${t('Kertas', 'Paper')}</strong><b>24</b><span>${t('Rak', 'Shelf')} B3</span></header><details><summary>${t('Rincian', 'Details')}</summary><p>A4 · 80 g</p></details></article></main>`,
-      css: `input{width:100%;margin:0}article{background:white;padding:.75rem;border-radius:.65rem;min-width:min(100%,11rem);width:58%}header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.45rem}summary{color:#1742a6;cursor:pointer;min-height:44px;padding-block:.7rem}details span{display:block;padding:.5rem 0}`,
+      css: `input{width:100%;margin:0}article{background:white;padding:1rem;border-radius:var(--radius);border:1px solid var(--line);min-width:min(100%,11rem);width:58%}header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.45rem}summary{color:var(--ink);cursor:pointer;min-height:44px;padding-block:.7rem}details span{display:block;padding:.5rem 0}`,
       js: `const one = selector => document.querySelector(selector);
 const row=one("article"),slot=one("span")
 let narrow

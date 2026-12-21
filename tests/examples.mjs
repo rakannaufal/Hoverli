@@ -11,6 +11,7 @@ import { launch } from './browser.mjs'
 import { sha, json, packageName } from '../scripts/manifest.mjs'
 import { lessonRuntime } from '../scripts/bundles.mjs'
 import { termsFor } from '../scripts/credits.mjs'
+import { expectedColors, rgb } from './palette.mjs'
 const readJSON = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const access = []
@@ -36,11 +37,12 @@ async function scan(page, group, state) {
   access.push({ group, state, issues })
   if (issues.length) console.error(group, state, issues.map((issue) => issue.id).join(', '))
 }
-const jobs = readJSON('.generated/examples.json').flatMap(({ detail }) =>
-  detail.implementations.map((impl) => ({ detail, impl })),
-)
+const entries = readJSON('.generated/examples.json')
+const colors = expectedColors(entries)
+const jobs = entries.flatMap(({ detail }) => detail.implementations.map((impl) => ({ detail, impl })))
 const match = process.env.ONLY_EXAMPLES
 const queue = jobs.filter(({ detail }) => !match || new RegExp(match).test(detail.id))
+const expected = queue.length
 assert.ok(queue.length)
 const workers = Number(process.env.PACKAGE_WORKERS || 4)
 assert.ok(Number.isInteger(workers) && workers >= 1 && workers <= 4, 'Use 1 to 4 package workers')
@@ -60,20 +62,25 @@ async function testCase(page, { detail, impl }, errors) {
   assert.equal(sha(zip), impl.archiveHash)
   assert.equal(sha(json(source.hashes)).slice(0, 12), impl.revision)
   const files = unzipSync(zip)
+  assert.ok(files['plus-jakarta-sans-latin.woff2'], group)
   assert.deepEqual(Object.keys(files).sort(), Object.keys(source.hashes).sort())
   mkdirSync(dir, { recursive: true })
   for (const [name, contents] of Object.entries(files)) {
     const isFont = name === 'plus-jakarta-sans-latin.woff2'
     if (isFont) {
-      assert.equal(detail.pattern, 'D03')
       assert.ok(impl.assets.includes(name))
       assert.equal(sha(contents), sha(readFileSync('public/fonts/' + name)))
       assert.equal(sha(files['OFL.txt']), sha(readFileSync('public/fonts/OFL.txt')))
     } else {
       assert.match(name, /^[a-z0-9_-]+\.[a-z]+$/i)
       if (name === 'vendor.js') assert.equal(sha(contents), sha(lessonRuntime(impl.engine).bytes))
-      else if (impl.assets.includes(name)) assert.ok(name.endsWith('.webp'))
-      else assert.equal(source.files[name], Buffer.from(contents).toString())
+      else if (impl.assets.includes(name)) {
+        if (name === 'ridge.avif') {
+          assert.equal(id, 'c303a')
+          assert.equal(Buffer.from(contents).toString('ascii', 4, 12), 'ftypavif')
+        } else assert.ok(name.endsWith('.webp'))
+        assert.equal(sha(contents), sha(readFileSync(join('examples/art', name))))
+      } else assert.equal(source.files[name], Buffer.from(contents).toString())
     }
     assert.equal(sha(contents), source.hashes[name])
     writeFileSync(join(dir, name), contents)
@@ -129,15 +136,29 @@ async function testCase(page, { detail, impl }, errors) {
       [...document.images].filter((img) => img.hasAttribute('src')).map((img) => img.decode()),
     )
   })
-  if (detail.pattern === 'D03') {
-    assert.equal(
-      await page.evaluate(() =>
-        [...document.fonts].some(
-          (face) => face.family.includes('Plus Jakarta Sans') && face.status === 'loaded',
-        ),
-      ),
-      true,
-    )
+  const theme = await page.evaluate(async () => {
+    const style = getComputedStyle(document.body)
+    const faces = await document.fonts.load('600 16px "Plus Jakarta Sans"')
+    return {
+      family: style.fontFamily.split(',')[0].replaceAll(/["']/g, ''),
+      loaded: faces.length > 0 && faces.every((face) => face.status === 'loaded'),
+      canvas: style.backgroundColor,
+      image: style.backgroundImage,
+    }
+  })
+  assert.equal(theme.family, 'Plus Jakarta Sans', group)
+  assert.ok(theme.loaded, group)
+  assert.equal(theme.canvas, rgb(colors.get(id).canvas), group)
+  // The frosted pane needs a photograph. The raised switch and its backing share a relief surface.
+  if (id === 'n01a') assert.match(theme.image, /ridge\.webp/, group)
+  else {
+    assert.equal(theme.image, 'none', group)
+    if (id === 'n03a')
+      assert.equal(
+        await page.locator('button').evaluate((button) => getComputedStyle(button).backgroundColor),
+        theme.canvas,
+        group,
+      )
   }
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
   assert.equal(await page.locator('main').count(), 1)
@@ -180,9 +201,9 @@ async function testCase(page, { detail, impl }, errors) {
         range.value = String(Number(range.max || 100) * 0.8)
         range.dispatchEvent(new Event('input', { bubbles: true }))
       }
-      const input = first('input[type=search],input:not([type]),textarea')
+      const input = first('input[data-example],input[type=search],input:not([type]),textarea')
       if (input) {
-        input.value = 'a'
+        input.value = input.dataset.example ?? 'a'
         input.dispatchEvent(new Event('input', { bubbles: true }))
       }
       const select = first('select')
@@ -233,75 +254,91 @@ async function testCase(page, { detail, impl }, errors) {
   assert.deepEqual(errors, [])
   reports.push({ group, engine: impl.engine, hash: impl.archiveHash })
 }
+// Rotate the isolated browser context regularly. A single page would otherwise
+// retain thousands of file navigations and axe injections. Keep any failed case
+// in the report and retire its context instead of racing its pending navigation.
+async function testBatch() {
+  const page = await browser.newPage({
+    viewport: { width: 280, height: 380 },
+    reducedMotion: 'no-preference',
+  })
+  page.setDefaultTimeout(4500)
+  await page.addInitScript(() => {
+    addEventListener(
+      'example:end',
+      () => {
+        window.finishedExample = true
+      },
+      { once: true },
+    )
+    if (!/\/d1[123]a\//.test(location.pathname)) return
+    const stats = { min: 1, frames: 0, moving: false, finished: false }
+    window.headline = stats
+    function sample() {
+      const spans = document.querySelectorAll('h1 div')
+      if (spans.length) stats.frames++
+      for (const span of spans) {
+        const style = getComputedStyle(span)
+        stats.min = Math.min(stats.min, Number(style.opacity))
+        stats.moving ||= style.transform !== 'none'
+      }
+      if (!stats.finished) requestAnimationFrame(sample)
+    }
+    addEventListener('example:start', () => requestAnimationFrame(sample), { once: true })
+    addEventListener(
+      'example:end',
+      () => {
+        stats.finished = true
+      },
+      { once: true },
+    )
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('requestfailed', (req) => errors.push(req.url()))
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (url.protocol === 'file:' && fileURLToPath(url).startsWith(resolve(tmp) + '/'))
+      return route.continue()
+    errors.push('Unexpected request ' + url.origin)
+    return route.abort()
+  })
+  try {
+    for (let i = 0; i < 100 && queue.length; i++) {
+      const job = queue.shift()
+      try {
+        await testCase(page, job, errors)
+      } catch (e) {
+        const message = [
+          job.detail.locale,
+          job.detail.id,
+          job.impl.engine,
+          e.message.slice(0, 400),
+          errors.slice(0, 2),
+        ].join(' ')
+        failures.push(message)
+        console.error(message)
+        return
+      } finally {
+        // Discard this unpacked copy, including its node_modules, before
+        // installing the next dependency. Never touch a source ZIP.
+        rmSync(join(tmp, job.detail.locale, job.detail.id, job.impl.revision), {
+          force: true,
+          recursive: true,
+        })
+        errors.length = 0
+        if ((reports.length + failures.length) % 100 === 0)
+          console.log(reports.length + failures.length, 'archives checked,', queue.length, 'left')
+      }
+    }
+  } finally {
+    await page.close()
+  }
+}
 try {
   await Promise.all(
     Array.from({ length: workers }, async () => {
-      const page = await browser.newPage({
-        viewport: { width: 280, height: 380 },
-        reducedMotion: 'no-preference',
-      })
-      page.setDefaultTimeout(4500)
-      await page.addInitScript(() => {
-        addEventListener(
-          'example:end',
-          () => {
-            window.finishedExample = true
-          },
-          { once: true },
-        )
-        if (!/\/d1[123]a\//.test(location.pathname)) return
-        const stats = { min: 1, frames: 0, moving: false, finished: false }
-        window.headline = stats
-        function sample() {
-          const spans = document.querySelectorAll('h1 div')
-          if (spans.length) stats.frames++
-          for (const span of spans) {
-            const style = getComputedStyle(span)
-            stats.min = Math.min(stats.min, Number(style.opacity))
-            stats.moving ||= style.transform !== 'none'
-          }
-          if (!stats.finished) requestAnimationFrame(sample)
-        }
-        addEventListener('example:start', () => requestAnimationFrame(sample), { once: true })
-        addEventListener(
-          'example:end',
-          () => {
-            stats.finished = true
-          },
-          { once: true },
-        )
-      })
-      const errors = []
-      page.on('pageerror', (e) => errors.push(e.message))
-      page.on('requestfailed', (req) => errors.push(req.url()))
-      await page.route('**/*', (route) => {
-        const url = new URL(route.request().url())
-        if (url.protocol === 'file:' && fileURLToPath(url).startsWith(resolve(tmp) + '/'))
-          return route.continue()
-        errors.push('Unexpected request ' + url.origin)
-        return route.abort()
-      })
-      while (queue.length) {
-        const job = queue.shift()
-        try {
-          await testCase(page, job, errors)
-        } catch (e) {
-          const message = [
-            job.detail.locale,
-            job.detail.id,
-            job.impl.engine,
-            e.message.slice(0, 400),
-            errors.slice(0, 2),
-          ].join(' ')
-          failures.push(message)
-          console.error(message)
-          await page.goto('about:blank')
-          await page.setViewportSize({ width: 280, height: 380 })
-          await page.emulateMedia({ reducedMotion: 'no-preference' })
-        }
-        errors.length = 0
-      }
-      await page.close()
+      while (queue.length) await testBatch()
     }),
   )
 } finally {
@@ -321,4 +358,5 @@ console.log(
 )
 console.log(reports.length, 'verified archives,', failures.length, 'failures')
 assert.equal(failures.length, 0)
+assert.equal(reports.length, expected)
 assert.ok(access.every((result) => !result.issues.length))

@@ -16,12 +16,12 @@ export function physicsLesson(n, title, where, reason, result, setup) {
         engine: 'matterjs',
         technique: 'Matter.Engine · Bodies · Constraint',
         html: `<main><div class="stage"><canvas width="800" height="420" role="img" aria-label="${pick(t, result)}"></canvas></div>${replay(t)}</main>`,
-        css: palette + '.stage{background:var(--navy);padding:.75rem}canvas{width:100%;height:auto}',
+        css: palette + '.stage{background:var(--navy);padding:.5rem}canvas{width:100%;height:auto;max-height:calc(var(--scene-height) - 1rem);object-fit:contain}',
         js: `const {Engine,Composite,Constraint,Body,Bodies}=Matter
 const ctx=document.querySelector('canvas').getContext('2d')
 ctx.scale(2,2)
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-const ice='#96dbfb',lime='#8aefcd',orange='#ff936f',yellow='#ffda79'
+const ice='#71bcff',lime='#a8e6ff',orange='#89aaff',yellow='#e3f1fa'
 const step=1000/60
 function scene(){
  const engine=Engine.create({constraintIterations:5,positionIterations:8})
