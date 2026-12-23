@@ -16,8 +16,11 @@ import { runtimeFiles } from './manifest.mjs'
 import { marks as technologyMarks } from '../src/lib/technology-marks.ts'
 import { engines } from '../examples/engines.mjs'
 import { siteName, socialLinks } from '../src/lib/brand.mjs'
+import { previewBrandFiles, showPreviewBrandMarks } from './brand-policy.mjs'
+import { assertNoPreviewBrandFiles, assertNoPreviewBrandMarkup } from './rights.mjs'
 
 const out = 'dist/client'
+const previewBrandMarks = showPreviewBrandMarks(process.env.GUIDE_RELEASE)
 const bytes = (path) => readFileSync(path)
 const read = (path) => bytes(path).toString('utf8')
 const json = (path) => JSON.parse(read(path))
@@ -39,13 +42,17 @@ for (const name of ['Motion', 'animejs', 'GSAP', 'Babylon', 'OFL', 'MIT', 'Apach
 const marks = read(out + '/technology-marks.txt')
 assert.equal(marks, read('public/technology-marks.txt'), 'Stale mark notices')
 const markNames = { css: 'HTML5', lottie: 'LottieFiles', webgl: 'WebGL' }
-const socialIds = [...read(out + '/brand/social.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1])
-assert.deepEqual(
-  socialIds.sort(),
-  Object.keys(socialLinks)
-    .map((name) => name.toLowerCase())
-    .sort(),
-)
+if (previewBrandMarks) {
+  const socialIds = [...read(out + '/brand/social.svg').matchAll(/<symbol id="([^"]+)"/g)].map(
+    (m) => m[1],
+  )
+  assert.deepEqual(
+    socialIds.sort(),
+    Object.keys(socialLinks)
+      .map((name) => name.toLowerCase())
+      .sort(),
+  )
+} else assertNoPreviewBrandFiles(out)
 for (const credit of [
   ...Object.keys(technologyMarks).map((key) => markNames[key] || engines[key]),
   'Sal.js',
@@ -123,7 +130,6 @@ const assets = new Set([
   '/favicon.ico',
   '/apple-touch-icon.png',
   '/brand/hoverli.svg',
-  '/brand/social.svg',
   '/brand/hoverli-social.png',
   '/chevron-down.svg',
   '/no-script.css',
@@ -133,7 +139,7 @@ const assets = new Set([
   '/sitemap.xml',
   '/art/controls.webp',
   '/art/controls.webp.json',
-  '/art/google-g.png',
+  ...(previewBrandMarks ? previewBrandFiles.map((name) => '/' + name) : []),
   '/fonts/plus-jakarta-sans-latin.woff2',
   '/fonts/hoverli-lipat.woff2',
   '/fonts/OFL.txt',
@@ -148,11 +154,12 @@ for (const lang of ['id', 'en']) {
   }
 }
 const asset = out + '/art/controls.webp'
-assert.equal(
-  sha(bytes(out + '/art/google-g.png')),
-  'd1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a',
-  'Expected the Google Identity G icon',
-)
+if (previewBrandMarks)
+  assert.equal(
+    sha(bytes(out + '/art/google-g.png')),
+    'd1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a',
+    'Expected the Google Identity G icon',
+  )
 const sprite = await sharp(asset).metadata()
 assert.equal(sprite.width, 6 * sprite.height)
 assert.ok(sprite.hasAlpha && sprite.width === 1248)
@@ -334,6 +341,7 @@ for (const file of listFiles(out)) {
   if (/\.(?:js|css|xml|svg|html|json|txt)$/.test(file)) {
     const body = read(file)
     scan(file, body)
+    if (!previewBrandMarks) assertNoPreviewBrandMarkup(body, file)
     assert.ok(
       !/\/Users\/|\.local\/sandbox\.json|cluster-key|\/outputs\/|\/references\/|\.env\.local|guide_init|guide_test|GUIDE_SANDBOX|XENDIT_SECRET_KEY|DOKU_SECRET_KEY|GOOGLE_CLIENT_SECRET|RESEND_API_KEY|GUIDE_PUBLIC_DATABASE_URL|BETTER_AUTH_SECRET/.test(
         body,
@@ -353,8 +361,12 @@ for (const dir of [
   '.github/workflows',
 ]) {
   for (const file of listFiles(dir))
-    if (/\.(?:ts|mjs|js|astro|html|sql|py|css|ya?ml|sh|example|service|timer|conf)$/.test(file))
-      scan(file, read(file))
+    if (/\.(?:ts|mjs|js|astro|html|sql|py|css|ya?ml|sh|example|service|timer|conf)$/.test(file)) {
+      const body = read(file)
+      scan(file, body)
+      if (!previewBrandMarks && (dir === 'dist/server' || dir === '.preview'))
+        assertNoPreviewBrandMarkup(body, file)
+    }
 }
 for (const asset of assets) assert.ok(allFiles.has(asset), asset)
 for (const path of approved) {
@@ -388,7 +400,7 @@ for (const path of approved) {
   assert.equal((body.match(/\/art\/controls\.webp/g) || []).length, sprites, path)
   assert.equal(
     (body.match(/src="\/art\/google-g\.png"/g) || []).length,
-    googleRoutes.has(path) ? 1 : 0,
+    previewBrandMarks && googleRoutes.has(path) ? 1 : 0,
     path,
   )
   if (support) {
@@ -406,6 +418,18 @@ for (const path of approved) {
     assert.ok(
       body.includes('href="/fonts/hoverli-lipat.woff2"') && body.includes('position: sticky'),
     )
+    if (!previewBrandMarks) {
+      const strip = body.match(/<div class="technology-track">\s*<ul[^>]*>([\s\S]*?)<\/ul>/)?.[1]
+      assert.ok(strip, 'Missing technology strip: ' + path)
+      assert.doesNotMatch(strip, /<(?:svg|img)\b|class="sr"/, path)
+      assert.deepEqual(
+        [...strip.matchAll(/<li[^>]*>\s*<span[^>]*>([^<]+)<\/span>\s*<\/li>/g)].map(
+          (match) => match[1],
+        ),
+        Object.values(engines),
+        path,
+      )
+    }
   }
   const primary = path === '/' ? '/id' : path
   const noindex = privateRoutes.has(path)

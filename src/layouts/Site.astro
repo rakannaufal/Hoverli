@@ -2,7 +2,7 @@
 import '../styles/base.css'
 import {routes,choose,other,pageTitle,type Locale} from '../lib/shared'
 import {siteName,socialLinks} from '../lib/brand.mjs'
-import {indexable} from '../lib/data'
+import {galleryOnly,indexable} from '../lib/data'
 import Brand from '../components/Brand.astro'
 import Icon from '../components/Icon.astro'
 import SiteIcons from '../components/SiteIcons.astro'
@@ -29,10 +29,10 @@ const footerPages=[
  [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],[u.pro,'Pro'],
  [u.about,t('Tentang','About')],[u.faq,'FAQ'],[u.contact,t('Kontak','Contact')]
 ] as const
-const profiles=Object.entries(socialLinks).map(([name,url])=>{
+const profiles=Object.entries(socialLinks).filter(([,url])=>url.trim()).map(([name,url])=>{
  const href=url.trim()
  if(href&&new URL(href).protocol!=='https:')throw Error(`Expected an HTTPS profile for ${name}`)
- return {name,href,icon:'/brand/social.svg#'+name.toLowerCase()}
+ return {name,href}
 })
 const structured=home?'WebSite':section==='gallery'?(/\/(contoh|examples)\//.test(url.pathname)?'TechArticle':'CollectionPage'):section==='docs'?'TechArticle':'WebPage'
 const metadata={'@context':'https://schema.org','@type':structured,name:home?siteName:title,url:url.href,description:text,inLanguage:lang,...(image?{image:new URL(image,Astro.site).href}:{})}
@@ -84,7 +84,9 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
    </details>
    <slot name="header-action"/>
    <a class="icon-btn find" href={search} data-focus-search aria-label={searchLabel} title={searchLabel}><Icon name="search" size={20}/></a>
-   <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>
+   {galleryOnly
+    ? <a class="mast-login action primary" href={u.faq}><Icon name="help" size={18}/><span>{t('Bantuan','Help')}</span></a>
+    : <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>}
    <details class="dropdown mobile-nav"><summary class="icon-btn" aria-label="Menu" title="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
     <nav class="flyout" aria-label={t('Navigasi','Navigation')}>
      {mainLinks.map(([key,href,label,icon])=>
@@ -93,9 +95,11 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
        </a>
      )}
      <a href={search} data-focus-search><Icon name="search"/>{searchLabel}</a>
+     {!galleryOnly&&<>
      <a href={u.login} data-identity><Icon name="user"/><span>{accountLabel}</span></a>
      <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
      <a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>
+     </>}
      <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
      <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
     </nav>
@@ -110,15 +114,15 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      <div class="footer-pages">
        {footerPages.map(([href,label])=><a {href}>{label}</a>)}
      </div>
-     <div class="footer-social">
-       {profiles.map(({name,href,icon})=>{
-         const Tag=href?'a':'span'
-         const label=href?name:name+t(' · Belum terhubung',' · Not connected')
-         return <Tag href={href||undefined} role={href?undefined:'img'} aria-label={label} title={label} rel={href?'noreferrer':undefined}>
-           <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href={icon}/></svg>
-         </Tag>
-       })}
-     </div>
+     {profiles.length>0&&<div class="footer-social">
+       {profiles.map(({name,href})=>(
+         <a href={href} aria-label={name} title={name} rel="noreferrer">
+           {import.meta.env.PREVIEW_BRAND_MARKS
+             ? <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href={'/brand/social.svg#'+name.toLowerCase()}/></svg>
+             : name}
+         </a>
+       ))}
+     </div>}
      <div class="footer-legal">
        <span>© {new Date().getUTCFullYear()} {siteName}</span>
        <a href={u.terms}>{t('Ketentuan','Terms')}</a>
@@ -127,11 +131,13 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      </div>
      <div class="footer-account">
        <a href={u.help}>{t('Bantuan langganan','Subscription help')}</a>
+       {!galleryOnly&&<>
        <a href={u.account}>{t('Papan saya','My boards')}</a>
        <a href={u.login} data-session="out">{accountLabel}</a>
        <a href={u.register} data-session="out">{t('Daftar','Register')}</a>
        <a href={u.account+'#subscription'} data-session="in" hidden>{t('Langganan','Subscription')}</a>
        <a href={u.account+'#methods'} data-session="in" hidden>{t('Metode masuk','Sign-in methods')}</a>
+       </>}
        <a href="#top">{t('Ke atas','Back to top')}<Icon name="up" size={16}/></a>
      </div>
    </nav>

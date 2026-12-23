@@ -29,7 +29,6 @@ SET ROLE hoverli_owner;
 CREATE TABLE public.synthetic (id integer primary key, note text);
 INSERT INTO public.synthetic VALUES (1, 'sample-restore');
 RESET ROLE;
-CREATE DATABASE rehearsal;
 SQL
 printf '127.0.0.1:%s:postgres:hoverli_owner:%s\n' "$PGPORT" "$password" > "$root/pass"
 printf '[hoverli]\nhost=127.0.0.1\nport=%s\nuser=hoverli_owner\ndbname=postgres\n' "$PGPORT" > "$root/service"
@@ -47,7 +46,31 @@ backup "$recipient"
 file=$(find "$root/archive" -name '*.dump.age' -type f -perm 600)
 test -s "$file"
 if grep -aq 'sample-restore' "$file"; then exit 1; fi
-age -d -i "$root/key" "$file" | pg_restore --schema=public --exit-on-error --single-transaction --dbname=rehearsal
-test "$(psql -XAt rehearsal -c 'SELECT note FROM public.synthetic WHERE id=1')" = sample-restore
-if head -c 96 "$file" | age -d -i "$root/key" >/dev/null 2>&1; then exit 1; fi
-echo 'TLS export, failed encryption cleanup, private archive, decryption, restore and truncation rejection OK'
+
+# Lose the source table after taking the archive so success can only come from restoration.
+psql -X -q -v ON_ERROR_STOP=1 postgres <<'SQL'
+DROP TABLE public.synthetic;
+CREATE DATABASE rehearsal;
+SQL
+table_missing() {
+    test "$(psql -XAt -v ON_ERROR_STOP=1 "$1" -c "SELECT to_regclass('public.synthetic') IS NULL")" = t
+}
+table_missing postgres
+table_missing rehearsal
+
+restore() {
+    age -d -i "$1" | pg_restore --schema=public --exit-on-error --single-transaction --dbname=rehearsal
+}
+age-keygen -o "$root/wrong-key" 2>/dev/null
+if restore "$root/wrong-key" < "$file" 2>/dev/null; then exit 1; fi
+table_missing rehearsal
+if head -c 96 "$file" | restore "$root/key" 2>/dev/null; then exit 1; fi
+table_missing rehearsal
+
+restore "$root/key" < "$file"
+test "$(psql -XAt -v ON_ERROR_STOP=1 rehearsal -c 'SELECT id,note FROM public.synthetic ORDER BY id')" = '1|sample-restore'
+test "$(psql -XAt -v ON_ERROR_STOP=1 rehearsal -c "SELECT count(*) FROM pg_constraint WHERE conrelid='public.synthetic'::regclass AND contype='p'")" = 1
+table_missing postgres
+echo 'TLS export, failed encryption cleanup, and private archive verified'
+echo 'Simulated source data loss and fresh-database restore verified, including the original row and primary key'
+echo 'Wrong key and truncated archive rejected with the restore target left empty'

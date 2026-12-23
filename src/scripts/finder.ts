@@ -307,7 +307,7 @@ export function startFinder(
           target.replaceChildren(offer)
         }
         if (info.mode !== 'disabled' && !info.signedIn)
-          target.append(link(t('Masuk akun uji', 'Sign in to a test account'), choiceLink(u.login)))
+          target.append(link(t('Masuk', 'Sign in'), choiceLink(u.login)))
         if (target === access) access.scrollIntoView({ block: 'nearest' })
         return
       }
@@ -491,8 +491,8 @@ export function startFinder(
         node(
           'p',
           t(
-            'Judul, pola pilihan, teknologi dan arahan disimpan di papan privat lokal. Foto dan video tidak disimpan. Gunakan data rekaan.',
-            'Save the title, confirmed patterns, technologies and directions to a private local board. Photos and videos are excluded. Use fictional data.',
+            'Saat disimpan, judul, pola, teknologi, dan arahan masuk ke papan privat di akunmu. Foto dan video tetap di perangkatmu.',
+            'Saving adds the title, patterns, technologies and directions to a private board in your account. Photos and videos stay on your device.',
           ),
         ),
         button(t('Simpan proyek', 'Save project'), save, 'action primary'),
@@ -607,7 +607,7 @@ export function startFinder(
       offer,
       node(
         'small',
-        t('Simulasi mulai ', 'Test plans from ') +
+        t('Paket Pro mulai ', 'Pro plans from ') +
           money(plans[0].amount, lang) +
           t(' per bulan.', ' per month.'),
       ),
@@ -682,8 +682,8 @@ export function startFinder(
   const pricing = node(
     'p',
     t(
-      'Gratis untuk satu area gambar. Simulasi Pro mencakup beberapa area, rekaman, dan brief proyek mulai ',
-      'One image area is free. Simulated Pro includes multiple areas, recordings and project briefs from ',
+      'Periksa satu area gambar secara gratis. Untuk beberapa area, rekaman, dan brief proyek, paket Pro mulai ',
+      'Check one image area for free. Pro plans for multiple areas, recordings and project briefs start at ',
     ) +
       money(plans[0].amount, lang) +
       t(' per bulan.', ' per month.'),

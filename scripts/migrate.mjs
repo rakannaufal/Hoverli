@@ -4,7 +4,12 @@ import { getMigrations } from 'better-auth/db/migration'
 import pg from 'pg'
 import { services, sandbox, databaseOptions, supabaseConnection } from '../src/server/local.mjs'
 import { applyRoles } from './roles.mjs'
-import { prepareSupabase, protectSupabase, requireDatabaseTLS } from './supabase.mjs'
+import {
+  checkMigrationHistory,
+  prepareSupabase,
+  protectSupabase,
+  requireDatabaseTLS,
+} from './supabase.mjs'
 
 const live = process.argv[2] === '--production'
 if (
@@ -26,6 +31,12 @@ function migrationDatabase() {
   return { pool, options: { database: pool } }
 }
 const supabase = live && supabaseConnection(new URL(process.env.DATABASE_MIGRATION_URL || ''))
+if (
+  live &&
+  (supabase || process.env.GUIDE_SUPABASE_PROJECT) &&
+  (supabase?.role !== 'hoverli_owner' || supabase.project !== process.env.GUIDE_SUPABASE_PROJECT)
+)
+  throw Error('Confirm the exact Supabase project before migration')
 const roles = {
   app: process.env.GUIDE_APP_ROLE,
   public: process.env.GUIDE_PUBLIC_ROLE,
@@ -67,6 +78,7 @@ try {
     await client.query('INSERT INTO guide_migrations(name,sha) VALUES($1,$2)', [name, hash])
     console.log('Applied', name)
   }
+  await checkMigrationHistory(client)
   if (live) await applyRoles(client, roles)
   if (supabase) await protectSupabase(client)
   await client.query('COMMIT')

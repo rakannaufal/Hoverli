@@ -1,17 +1,21 @@
 ---
 import Icon from './Icon.astro'
+import Operator from './Operator.astro'
 import SupportLayout from './SupportLayout.astro'
 import SearchField from './SearchField.astro'
 import {articles,type Topic} from '../lib/articles'
+import {galleryOnly} from '../lib/data'
 import {choose,routes,type Locale} from '../lib/shared'
 interface Props {lang:Locale;topic:Topic}
 const {lang,topic}=Astro.props
-const {title,description,answers,groups}=articles(lang,topic)
+const {title,description,answers,groups}=articles(lang,topic,galleryOnly)
 const t=choose(lang),u=routes(lang)
 const faq=topic==='faq'
+const available=(href:string)=>!galleryOnly || href.split(/[?#]/)[0]!==u.account
 const linkText=t('Tautan pertanyaan','Link to question')
 ---
 <SupportLayout {lang} {topic} {title} {description}>
+ {galleryOnly&&(faq||topic==='help')&&<p class="availability" slot="search">{t('Pendaftaran akun dan pembelian Pro belum dibuka. Panduan di bawah menjelaskan fitur yang berlaku saat layanan tersebut tersedia.','Registration and Pro purchases are closed. The guides below describe the features available once those services open.')}</p>}
  {faq&&<div role="search" class="faq-search js-only" slot="search">
   <SearchField {lang} id="faq-query" label={t('Cari pertanyaan','Search questions')} placeholder={t('Cari pertanyaan','Search questions')} controls="questions"/>
  </div>}
@@ -31,7 +35,7 @@ const linkText=t('Tautan pertanyaan','Link to question')
        <div class="answer">
         <p>{body}</p>
         <div class="group">
-         {href&&<a href={href} class="text-link">{label}<Icon name="forward" size={16}/></a>}
+         {href&&available(href)&&<a href={href} class="text-link">{label}<Icon name="forward" size={16}/></a>}
          <a class="permalink icon-btn" href={'#'+slug} aria-label={linkText+' · '+question} title={linkText}><Icon name="link"/></a>
         </div>
        </div>
@@ -47,6 +51,7 @@ const linkText=t('Tautan pertanyaan','Link to question')
    </div>
   </div>
  </div>:<article class="policy">
+  {(topic==='privacy'||topic==='terms')&&<Operator {lang}/>}
   <details class="policy-index">
    <summary><Icon name="book" size={19}/>{t('Di halaman ini','On this page')}<Icon name="down" size={18}/></summary>
    <ol>{answers.map(([slug,heading])=><li><a href={'#'+slug}>{heading}</a></li>)}</ol>
@@ -55,7 +60,7 @@ const linkText=t('Tautan pertanyaan','Link to question')
    <section id={slug} tabindex="-1">
     <h2>{heading}</h2>
     {body.split('\n').map(paragraph=><p>{paragraph}</p>)}
-    {href&&<a href={href} class="text-link">{label}<Icon name={href.startsWith('https:')?'external':'forward'} size={16}/></a>}
+    {href&&available(href)&&<a href={href} class="text-link">{label}<Icon name={href.startsWith('https:')?'external':'forward'} size={16}/></a>}
    </section>
   )}
  </article>}

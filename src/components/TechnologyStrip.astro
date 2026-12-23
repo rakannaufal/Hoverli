@@ -14,7 +14,7 @@ const keys=Object.keys(engines) as (keyof typeof engines)[]
  aria-description={t('Gunakan panah kiri dan kanan untuk menjelajah. Tekan spasi untuk menjeda atau melanjutkan gerak.','Browse with the left and right arrows. Press Space to pause or resume movement.')}>
  <div class="technology-track">
   <ul role="list" lang="en">
-   {keys.map(key=>{
+   {import.meta.env.PREVIEW_BRAND_MARKS ? keys.map(key=>{
     const mark=marks[key==='glsl'?'webgl':key]
     const wordmark=['gsap','matterjs','webgl','glsl','theatre','lenis'].includes(key)
     return <li class={key}>
@@ -28,7 +28,7 @@ const keys=Object.keys(engines) as (keyof typeof engines)[]
      <span class:list={{sr:wordmark}}>{engines[key]}</span>
      {(key==='webgl'||key==='glsl')&&<span aria-hidden="true">{engines[key].slice('WebGL '.length)}</span>}
     </li>
-   })}
+   }) : keys.map(key=><li><span>{engines[key]}</span></li>)}
   </ul>
  </div>
 </div>

@@ -1,8 +1,12 @@
 import { defineConfig } from 'astro/config'
 import node from '@astrojs/node'
 import { existsSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { resolve, sep } from 'node:path'
+import { removePreviewBrandFiles, showPreviewBrandMarks } from './scripts/brand-policy.mjs'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
+const previewBrandMarks = showPreviewBrandMarks(process.env.GUIDE_RELEASE)
 const origin = new URL(process.env.PUBLIC_SITE_URL || 'http://localhost:4321')
 const demo = new URL(process.env.PUBLIC_PREVIEW_URL || 'http://127.0.0.1:4322')
 const local = (host) => ['127.0.0.1', 'localhost', '[::1]'].includes(host.hostname)
@@ -50,6 +54,20 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   server: { host: origin.hostname, port: Number(origin.port || (local(origin) ? 4321 : 443)) },
   vite: {
+    // Remove copied artwork before Astro builds its server-side static file manifest.
+    plugins: previewBrandMarks
+      ? []
+      : [
+          {
+            name: 'hoverli-release-brand-marks',
+            apply: 'build',
+            writeBundle(output) {
+              if (this.environment.name === 'client' && output.dir)
+                removePreviewBrandFiles(pathToFileURL(resolve(output.dir) + sep))
+            },
+          },
+        ],
+    define: { 'import.meta.env.PREVIEW_BRAND_MARKS': JSON.stringify(previewBrandMarks) },
     server: {
       strictPort: true,
       fs: {

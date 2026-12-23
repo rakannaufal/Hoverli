@@ -546,6 +546,9 @@ a.text-link:hover {
   column-gap: clamp(1rem, 2.8cqi, 2.5rem);
   font-weight: 650;
 }
+.footer nav:not(:has(.footer-social)) .footer-pages {
+  justify-content: flex-end;
+}
 .footer-social {
   grid-area: social;
   justify-content: center;
@@ -554,7 +557,7 @@ a.text-link:hover {
 .footer-social > * {
   display: grid;
   place-items: center;
-  width: 44px;
+  min-width: 44px;
   height: 44px;
 }
 .footer-legal,
@@ -581,6 +584,12 @@ a.text-link:hover {
     row-gap: 0.75rem;
   }
   .footer nav div {
+    justify-content: center;
+  }
+  .footer nav:not(:has(.footer-social)) {
+    grid-template-areas: 'brand' 'pages' 'legal' 'account';
+  }
+  .footer nav:not(:has(.footer-social)) .footer-pages {
     justify-content: center;
   }
   .footer-social {

@@ -27,7 +27,8 @@ export async function monitor(env, request = fetch, now = Date.now()) {
     throw Error('Invalid monitor scope')
   if (env.GUIDE_RELEASE) {
     checks.support = 'https://' + site + '/api/contact'
-    if (env.GUIDE_RELEASE !== 'gallery') checks.auth = 'https://' + site + '/api/auth/status'
+    checks.auth = 'https://' + site + '/api/auth/status'
+    checks.galleryEN = 'https://' + site + '/en/gallery'
   }
   await Promise.all(
     Object.entries(checks).map(async ([label, url]) => {
@@ -38,10 +39,15 @@ export async function monitor(env, request = fetch, now = Date.now()) {
           signal: AbortSignal.timeout(6000),
         })
         if (res.status !== 200) failed.push(label)
+        else if (label === 'site' && res.headers?.get('X-Hoverli-Review') === 'renew')
+          failed.push('review')
         else if (label === 'support' && (await res.json()).enabled !== true) failed.push(label)
         else if (label === 'auth') {
           const data = await res.json()
-          if (data.mode !== 'production' || data.signedIn !== false) failed.push(label)
+          const expected = env.GUIDE_RELEASE === 'gallery' ? 'disabled' : 'production'
+          if (data.mode !== expected || data.signedIn !== false) failed.push(label)
+          if (env.GUIDE_RELEASE === 'gallery' && data.payments && data.payments !== 'off')
+            failed.push('billing')
           if (env.GUIDE_RELEASE.startsWith('manual-') && data.payments !== env.GUIDE_RELEASE.slice(7))
             failed.push('billing')
         }

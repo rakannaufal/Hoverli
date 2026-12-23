@@ -4,8 +4,11 @@ import { context, launch, site } from './browser.mjs'
 import { engines } from '../examples/engines.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
 import { routes } from '../src/lib/shared.ts'
+import { showPreviewBrandMarks } from '../scripts/brand-policy.mjs'
 
 const browser = await launch()
+const previewBrandMarks = showPreviewBrandMarks(process.env.GUIDE_RELEASE)
+const galleryOnly = process.env.GUIDE_RELEASE === 'gallery'
 const actions = []
 async function inspect(lang, width) {
   const touch = width < 900
@@ -47,11 +50,11 @@ async function inspect(lang, width) {
       lang === 'id'
         ? [
             'Kamu ingat gerakannya. Hoverli tahu namanya.',
-            'Pernah lihat efeknya, tapi belum tahu namanya? Ceritakan cirinya, lalu cocokkan dengan contoh.',
+            'Cari nama pola dari gerakan yang kamu ingat. Coba demonya dan pelajari kodenya, gratis tanpa akun.',
           ]
         : [
             'You remember the motion. Hoverli knows its name.',
-            'Seen an effect but can’t name it? Describe it and compare real examples.',
+            'Find the pattern behind a motion you remember. Try the demo and study its code for free, without an account.',
           ]
     const title = page.getByRole('heading', { level: 1, name: heading, exact: true })
     assert.equal(await title.count(), 1)
@@ -105,14 +108,19 @@ async function inspect(lang, width) {
       Object.values(engines),
     )
     assert.equal(await strip.getByRole('listitem').count(), Object.keys(engines).length)
-    assert.ok(
-      await labels.evaluateAll((items) =>
-        items.every((item) => {
-          const svg = item.querySelector('svg[aria-hidden=true]')
-          return svg && svg.getBBox().width > 4 && svg.getBoundingClientRect().height > 16
-        }),
-      ),
-    )
+    if (previewBrandMarks) {
+      assert.ok(
+        await labels.evaluateAll((items) =>
+          items.every((item) => {
+            const svg = item.querySelector('svg[aria-hidden=true]')
+            return svg && svg.getBBox().width > 4 && svg.getBoundingClientRect().height > 16
+          }),
+        ),
+      )
+    } else {
+      assert.equal(await strip.locator('svg,img').count(), 0)
+      assert.deepEqual(await labels.allInnerTexts(), Object.values(engines))
+    }
     await page.waitForSelector('.technologies[data-running]')
     const track = strip.locator('.technology-track')
     const x = () => track.evaluate((el) => el.getBoundingClientRect().left)
@@ -324,10 +332,19 @@ async function inspect(lang, width) {
     assert.deepEqual((await targets('.mobile-nav a')).slice(0, destinations.length), destinations)
     assert.equal(await page.locator('.mast a[href$="#identify"]').count(), 0)
     assert.deepEqual(await targets('.mast nav [aria-current="page"]'), [urls.root, urls.root])
+    assert.deepEqual(await targets('.mast-login'), [galleryOnly ? urls.faq : urls.login])
+    for (const target of [urls.login, urls.register, urls.account]) {
+      const links = page.locator(
+        `.mast a[href="${target}"],.mast a[href^="${target}#"],.footer a[href="${target}"],.footer a[href^="${target}#"]`,
+      )
+      if (galleryOnly) assert.equal(await links.count(), 0, target)
+      else assert.ok((await links.count()) > 0, target)
+    }
     assert.deepEqual(await targets('.references a'), [urls.gallery + '#identify', urls.docs])
     assert.deepEqual(await targets('.directory-intro a'), [urls.gallery + '#v8'])
     assert.equal(await page.locator('a[href$="/api"]').count(), 0)
-    assert.equal(list.filter((link) => !link.social).length, touch ? 69 : 67)
+    const expectedVisibleLinks = (touch ? 69 : 67) - (galleryOnly ? (touch ? 6 : 3) : 0)
+    assert.equal(list.filter((link) => !link.social).length, expectedVisibleLinks)
     for (const { index, group, label, href, skip, social } of list) {
       await open()
       const link = page.locator('a[href]').nth(index)
@@ -337,6 +354,10 @@ async function inspect(lang, width) {
         assert.equal(expected.protocol, 'https:')
         assert.equal(href, new URL(socialLinks[label]).href)
         assert.equal(await link.getAttribute('rel'), 'noreferrer')
+        if (!previewBrandMarks) {
+          assert.equal(await link.innerText(), label)
+          assert.equal(await link.locator('svg,img').count(), 0)
+        }
         continue
       }
       assert.equal(expected.origin, site)

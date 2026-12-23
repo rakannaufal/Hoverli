@@ -49,7 +49,7 @@ export function prepare(env) {
     site,
     files: {
       'hosts.env': hosts,
-      'build.env': origins + 'PUBLIC_INDEXABLE=0\nGUIDE_SANDBOX=0\n',
+      'build.env': origins + 'PUBLIC_INDEXABLE=0\nGUIDE_SANDBOX=0\nGUIDE_RELEASE=gallery\n',
       'frames.env': origins,
       'serve.env.example': origins + read('serve.env.example'),
       'hoverli.conf': render('vps.nginx.conf'),

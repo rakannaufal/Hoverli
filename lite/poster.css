@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  pointer-events: none;
+}
+.stage:not(.preview) *,
+.stage:not(.preview) *::before,
+.stage:not(.preview) *::after {
+  animation-play-state: paused;
+  animation-delay: -1s;
+  transition: none;
+}
+.stage:not(.preview) .reveal span,
+.stage:not(.preview) .line mark {
+  animation: none;
+}
+.stage.preview .setting input:checked::after {
+  transform: translateX(0);
+}
+.stage.preview .setting input:checked {
+  background: #63778b;
+}

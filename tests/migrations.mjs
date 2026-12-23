@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { services, sandbox } from '../src/server/local.mjs'
 import { plans, priceVersion } from '../src/lib/pro.ts'
 import { engines } from '../examples/engines.mjs'
+import { checkMigrationHistory } from '../scripts/supabase.mjs'
 
 assert.ok(sandbox, 'Local test database required')
 const { pool } = services()
@@ -12,6 +13,16 @@ const db = await pool.connect()
 const report = []
 const read = (n) => readFileSync('scripts/migrations/' + n, 'utf8')
 const old = read('001-sandbox.sql')
+assert.equal(await checkMigrationHistory(db), 19)
+await db.query('BEGIN')
+try {
+  await db.query("DELETE FROM public.guide_migrations WHERE name='019-vouchers.sql'")
+  await assert.rejects(checkMigrationHistory(db), /Pending migrations: 019-vouchers.sql/)
+  await db.query("UPDATE public.guide_migrations SET sha='bad' WHERE name='018-pro-prices.sql'")
+  await assert.rejects(checkMigrationHistory(db), /Migration history mismatch/)
+} finally {
+  await db.query('ROLLBACK')
+}
 const update = async () => {
   await db.query(read('002-plans.sql'))
   await db.query(read('003-payment-times.sql'))

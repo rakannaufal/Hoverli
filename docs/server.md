@@ -11,7 +11,7 @@
 
 ## Pemeriksaan sebelum server terkelola menerima trafik
 
-Semua cakupan memakai `GUIDE_SANDBOX=0`, `GUIDE_SUPPORT=on`, `GUIDE_PUBLIC_DATABASE_URL` dengan TLS dan `GUIDE_QUOTA_KEY` tersendiri. Koneksi publik menangani kuota bersama, penerimaan tiket dan pemeriksaan persetujuan. Untuk rilis dengan akun, peran aplikasi dan peran publik memakai basis data yang sama dengan pengguna berbeda. Rahasia migrator, operator, retensi dan laporan transaksi harus tetap di luar proses web.
+Semua cakupan memakai `GUIDE_SANDBOX=0`, `GUIDE_SUPPORT=on`, `GUIDE_PUBLIC_DATABASE_URL` dengan TLS dan `GUIDE_QUOTA_KEY` tersendiri. Untuk Supabase, `GUIDE_SUPABASE_PROJECT` wajib cocok dengan ID proyek pada koneksi. Jangan sertakan variabel pengujian peran, penguji lokal, atau pengecualian verifikasi TLS. Koneksi publik menangani kuota bersama, penerimaan tiket dan pemeriksaan persetujuan. Untuk rilis dengan akun, peran aplikasi dan peran publik memakai basis data yang sama dengan pengguna berbeda. Rahasia migrator, operator, retensi dan laporan transaksi harus tetap di luar proses web.
 
 | `GUIDE_RELEASE` | Layanan |
 | --- | --- |
@@ -22,7 +22,7 @@ Semua cakupan memakai `GUIDE_SANDBOX=0`, `GUIDE_SUPPORT=on`, `GUIDE_PUBLIC_DATAB
 
 Untuk dua cakupan pembayaran, mulai dengan `GUIDE_ORDERS=off`. Aktifkan pesanan hanya setelah izin dan verifikasi lingkungan tujuan. Pertahankan konfigurasi penyedia saat menjeda pesanan baru agar callback dan penyelesaian pesanan lama tetap berfungsi.
 
-1. Jalankan `npm run release:hash` dan buat [inventaris hak](inventaris-hak.md) dari revisi yang sama. Cocokkan dengan bukti persetujuan per aset dan hasil pengujian.
+1. Jalankan `npm run release:hash` dan buat [inventaris hak](inventaris-hak.md) dari revisi yang sama. Gunakan `GUIDE_RELEASE=gallery` untuk galeri gratis pada tahap build, inventaris, pendaftaran bukti dan server. Cakupan lain juga wajib konsisten. Cocokkan dengan bukti persetujuan per aset dan hasil pengujian.
 2. Sediakan `GUIDE_RELEASE_EVIDENCE` berisi jalur berkas JSON privat yang mengikat kedua origin, cakupan, hash artefak, hash inventaris, masa berlaku hingga 30 hari, bukti tiap persyaratan dan seluruh merek. Editor dan peninjau berbeda perlu menyetujui revisi dan isi berkas yang sama melalui [operasi](operasi.md).
 3. Jalankan `npm run release:check`. Untuk origin di luar loopback, `npm start` mengulang pemeriksaan sebelum membuka listener. Jika gagal, tahan rilis dan cocokkan konfigurasi, izin basis data, bukti serta masa berlaku. Ulangi pemeriksaan sesudah perubahan. Kelulusan pemeriksaan teknis tidak memvalidasi isi dokumen izin secara hukum.
 

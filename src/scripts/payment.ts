@@ -54,16 +54,17 @@ const canRecheck = (order: Payment) =>
 function displayMode(provider: string) {
   const live = isLive(provider)
   const name = gateway(provider)
+  const method = provider.startsWith('doku-') ? 'DOKU (VA Mandiri)' : name
   el('#zero-charge').hidden = live
   el('#payment-mode').textContent = live
     ? t(
-        `Bayar satu kali melalui ${name}. Masukkan data pembayaran hanya di halaman ${name}.`,
-        `Pay once through ${name}. Enter payment details only on the ${name} checkout page.`,
+        `Bayar satu kali melalui ${method}. Masukkan data pembayaran hanya di halaman ${name}.`,
+        `Pay once through ${method}. Enter payment details only on the ${name} checkout page.`,
       )
     : provider === 'xendit-test' || provider === 'doku-test'
       ? t(
-          `Uji ${name}. Gunakan data uji saja. Tidak ada tagihan nyata.`,
-          `${name} test mode. Use test details only. No real charges.`,
+          `Uji ${method}. Gunakan data uji saja. Tidak ada tagihan nyata.`,
+          `${method} test mode. Use test details only. No real charges.`,
         )
       : t(
           'Simulasi lokal. Tidak ada uang yang berpindah. Jangan masukkan data kartu atau rekening.',
@@ -71,7 +72,7 @@ function displayMode(provider: string) {
         )
 }
 el<HTMLAnchorElement>('#manage').href = manage
-el<HTMLAnchorElement>('#leave-payment').href = checkout ? revise : manage
+if (checkout) el<HTMLAnchorElement>('#leave-payment').href = revise
 redirect.href = withIntent(u.login, intent)
 url.href = withIntent(checkout ? alt.checkout : alt.status, intent)
 
@@ -488,6 +489,8 @@ async function boot() {
   guard.hidden = true
   el('#payment-mode').textContent = defaultMode
   const info = await api<AuthStatus>('auth/status')
+  el('#manage').hidden = info.mode === 'disabled'
+  if (!checkout) el<HTMLAnchorElement>('#leave-payment').href = info.mode === 'disabled' ? u.pro : manage
   const closed =
     info.mode === 'disabled' ||
     (info.mode === 'production' && info.payments !== 'live' && info.payments !== 'test')
@@ -497,7 +500,7 @@ async function boot() {
   if (preview && closed && !info.signedIn) return previewTerm(preview)
   if (info.mode === 'disabled')
     return showGuard(
-      t('Layanan uji belum aktif', 'Test service unavailable'),
+      t('Pembayaran belum dibuka', 'Payments are not available yet'),
       t(
         'Galeri gratis dan contoh papan tetap tersedia.',
         'The free gallery and sample board are still available.',

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { isIP } from 'node:net'
+import { z } from 'astro/zod'
 import { authConfiguration, databaseOptions, supabaseConnection } from '../src/server/local.mjs'
 import pg from 'pg'
 import { checkSupabase, requireDatabaseTLS } from './supabase.mjs'
@@ -32,6 +33,14 @@ export function releaseConfig(env) {
   const preview = webOrigin(env.PUBLIC_PREVIEW_URL)
   check(new URL(site).hostname !== new URL(preview).hostname, 'independent origins')
   check(env.GUIDE_SANDBOX === '0' && !env.GUIDE_AUTH_FIXTURE && !env.GUIDE_PAYMENT_FIXTURE, 'sandbox')
+  check(
+    !env.GUIDE_ROLE_PREVIEW &&
+      !env.GUIDE_ROLE_CANDIDATE &&
+      !env.GUIDE_ROLE_FIXTURE &&
+      !env.GUIDE_LOCAL_GOOGLE_EMAIL &&
+      env.NODE_TLS_REJECT_UNAUTHORIZED !== '0',
+    'local-only setting',
+  )
   for (const key of [
     'DATABASE_MIGRATION_URL',
     'GUIDE_OPERATOR_DATABASE_URL',
@@ -62,7 +71,11 @@ export function releaseConfig(env) {
   const db = databaseOptions(env.GUIDE_PUBLIC_DATABASE_URL || '')
   check(db.ssl, 'TLS for public database')
   const project = supabaseConnection(new URL(env.GUIDE_PUBLIC_DATABASE_URL))
-  if (project) check(project.role === 'hoverli_public', 'public Supabase role')
+  if (project || env.GUIDE_SUPABASE_PROJECT)
+    check(
+      project?.role === 'hoverli_public' && project.project === env.GUIDE_SUPABASE_PROJECT,
+      'public Supabase role and project',
+    )
   if (mode !== 'gallery') {
     const cfg = authConfiguration(env)
     if (project) {
@@ -85,6 +98,8 @@ export function releaseConfig(env) {
         !env.DATABASE_URL &&
         !env.BETTER_AUTH_SECRET &&
         !env.RESEND_API_KEY &&
+        !env.GUIDE_EMAIL_FROM &&
+        !env.GOOGLE_CLIENT_ID &&
         !env.GOOGLE_CLIENT_SECRET,
       'gallery scope',
     )
@@ -124,14 +139,7 @@ export function releaseConfig(env) {
         ['on', 'off'].includes(env.GUIDE_ORDERS),
       'payment mode',
     )
-  } else
-    check(
-      !env.XENDIT_MODE &&
-        !env.XENDIT_CALLBACK_TOKEN &&
-        !env.XENDIT_SECRET_KEY &&
-        env.GUIDE_ORDERS === 'off',
-      'billing disabled',
-    )
+  } else check(!legacy && env.GUIDE_ORDERS === 'off', 'billing disabled')
   return {
     site,
     preview,
@@ -198,6 +206,7 @@ export function fingerprint() {
     'scripts/release.mjs',
     'scripts/register-review.mjs',
     'scripts/rights.mjs',
+    'scripts/brand-policy.mjs',
     'scripts/roles.mjs',
     'scripts/supabase.mjs',
     'scripts/migrate.mjs',
@@ -212,15 +221,58 @@ export function fingerprint() {
     hash.update(file + '\0' + sha(readFileSync(file)) + '\n')
   return hash.digest('hex')
 }
+export function validatePublicPages(mode, version, read) {
+  const policies = { id: ['kontak', 'privasi', 'ketentuan'], en: ['contact', 'privacy', 'terms'] }
+  let contact
+  for (const [lang, pages] of Object.entries(policies)) {
+    const home = read(lang + '/index.html')
+    const mast = home.match(/<header class="mast">([\s\S]*?)<\/header>/)?.[1]
+    check(
+      mast?.includes('class="mast-login ') &&
+        /<a\s[^>]*\bdata-identity(?:[\s=>])/.test(mast) === (mode !== 'gallery') &&
+        (mode !== 'gallery' || mast.includes('href="/' + lang + '/faq"')),
+      'account navigation scope',
+    )
+    for (const page of pages) {
+      const html = read(lang + '/' + page + '/index.html')
+      const published = html.match(/data-policy-version="([\w.-]{1,64})"/)?.[1]
+      const address = html.match(/href="mailto:([^"]+)"/)?.[1]
+      check(published && (!version || published === version), 'policy version')
+      check(
+        z.email().safeParse(address).success &&
+          !/@(?:.*\.)?(?:example\.(?:org|net|com)|test|invalid|example|localhost|local)$/i.test(address),
+        'public contact',
+      )
+      const profile = html.match(/<p\b[^>]*data-policy-version="[^"]+"[^>]*>([\s\S]*?)<\/p>/)?.[1]
+      const operator = profile?.match(/<strong\b[^>]*>([^<]+)<\/strong>\s*\(([^<]+)\)\./)
+      const date = profile?.match(/<time\b[^>]*datetime="([^"]+)"[^>]*>\1<\/time>/)?.[1]
+      check(
+        operator?.[1].trim() &&
+          operator[2].trim() &&
+          z.iso.date().safeParse(date).success &&
+          profile.includes('href="mailto:' + address + '"'),
+        'operator profile',
+      )
+      const identity = JSON.stringify([operator[1], operator[2], address, published, date])
+      contact ??= identity
+      check(contact === identity, 'operator details')
+    }
+  }
+}
 export async function verifiedBuild(env, scope) {
   const raw = readFileSync(env.GUIDE_RELEASE_EVIDENCE, 'utf8')
   const doc = JSON.parse(raw)
+  validatePublicPages(scope.mode, env.GUIDE_TERMS_VERSION, (path) =>
+    readFileSync('dist/client/' + path, 'utf8'),
+  )
   check(
     readFileSync('dist/client/id/index.html', 'utf8').includes('href="' + scope.site + '/id"') &&
       readFileSync('dist/_headers.json', 'utf8').includes('frame-src ' + scope.preview),
     'build origins',
   )
-  const { sha256, manifest } = await import('./rights.mjs').then((m) => m.generateRights())
+  const { sha256, manifest } = await import('./rights.mjs').then((m) =>
+    m.generateRights({ release: scope.mode }),
+  )
   const artifact = fingerprint()
   validateEvidence(
     doc,

@@ -30,6 +30,7 @@ it('checks signed DOKU status by invoice with no GET digest and rejects unexpect
       request_hash: randomBytes(32).toString('hex'),
       provider_requested_at: new Date(Date.now() - 61000),
     }
+    let channel: string | undefined = 'VIRTUAL_ACCOUNT_BANK_MANDIRI'
     let status = 'FAILED',
       amount = order.amount,
       invalid = false,
@@ -62,6 +63,7 @@ it('checks signed DOKU status by invoice with no GET digest and rejects unexpect
       return Response.json(
         {
           order: { amount, invoice_number: ref },
+          channel: channel === undefined ? undefined : { id: channel },
           transaction: {
             ...(includeDate ? { date: new Date().toISOString() } : {}),
             status,
@@ -83,10 +85,16 @@ it('checks signed DOKU status by invoice with no GET digest and rejects unexpect
       status: 'ACTIVE',
       payment_link_url: 'https://staging.doku.com/checkout-link-v2/' + order.doku_token,
     })
+    const elapsed = { ...order, expires_at: new Date(Date.now() - 1) }
+    const waiting = { status: 'ACTIVE', payment_link_url: null }
+    expect(
+      await dokuSession({ ...elapsed, provider_requested_at: new Date(Date.now() - 30000) }, 'get'),
+    ).toMatchObject(waiting)
     expect(fake).not.toHaveBeenCalled()
     for (const attempt of ['FAILED', 'PENDING', 'TIMEOUT', 'REDIRECT']) {
       status = attempt
       expect((await dokuSession(order, 'get')).status).toBe('ACTIVE')
+      expect(await dokuSession(elapsed, 'get')).toMatchObject(waiting)
     }
     status = 'PENDING'
     includeDate = false
@@ -94,7 +102,12 @@ it('checks signed DOKU status by invoice with no GET digest and rejects unexpect
     status = 'SUCCESS'
     await expect(dokuSession(order, 'get')).rejects.toThrow('billing')
     includeDate = true
+    for (channel of ['VIRTUAL_ACCOUNT_BCA', '', undefined]) {
+      await expect(dokuSession(order, 'get')).rejects.toThrow('billing')
+    }
+    channel = 'VIRTUAL_ACCOUNT_BANK_MANDIRI'
     expect((await dokuSession(order, 'get')).status).toBe('COMPLETED')
+    expect((await dokuSession(elapsed, 'get')).status).toBe('COMPLETED')
     invalid = true
     await expect(dokuSession(order, 'get')).rejects.toThrow('billing')
     invalid = false

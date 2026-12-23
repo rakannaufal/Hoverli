@@ -197,7 +197,15 @@ it('keeps distinct visual matches and applies filters to descriptive queries', (
   }
 })
 it('keeps short connecting words distinct from fragments of unrelated labels', () => {
+  const english = prepare(
+    unpackIndex(readIndex(config.indexFiles.en), 'en'),
+    JSON.parse(readFileSync('public' + config.termFiles.en, 'utf8')),
+  )
   for (const query of ['play to pause', 'play to pau', 'Play to Pause JS', 'play to pause GSAP']) {
+    expect(
+      search(english, query, {}, []).map((row) => row.id),
+      query,
+    ).toEqual(['b01a'])
     expect(
       ranked(query).map((row) => row.id),
       query,

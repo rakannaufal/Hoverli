@@ -1,5 +1,6 @@
 ---
 import ContactForm from './ContactForm.astro'
+import Operator from './Operator.astro'
 import SupportLayout from './SupportLayout.astro'
 import Icon from './Icon.astro'
 import {choose,routes,type Locale} from '../lib/shared'
@@ -11,6 +12,7 @@ const description=t('Siapkan pertanyaan, usulkan koreksi contoh, atau catat kend
 <SupportLayout {lang} {title} {description} topic="contact">
  <div class="contact-note">
   <h2>{t('Tulis catatan','Write a note')}</h2>
+  <Operator {lang}/>
   <p>{t('Salin atau unduh catatan di perangkatmu. Jika layanan bantuan aktif, pilih Kirim laporan untuk membuat tiket. Simpan nomor tiket untuk tindak lanjut.','Copy or download a note on your device. When support is available, select Send report to open a ticket. Keep the ticket number for follow-up.')}</p>
   <ContactForm {lang}/>
   <div class="group">

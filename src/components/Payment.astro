@@ -3,6 +3,7 @@ import Voucher from './Voucher.astro'
 import Icon from './Icon.astro'
 import PaymentDemo from './PaymentDemo.astro'
 import Site from '../layouts/Site.astro'
+import {galleryOnly} from '../lib/data'
 import {choose,other,routes,type Locale} from '../lib/shared'
 import {money} from '../lib/pro'
 import CheckoutPlan from './CheckoutPlan.astro'
@@ -10,15 +11,17 @@ import '../styles/forms.css'
 interface Props {lang:Locale;topic:'checkout'|'status'}
 const {lang,topic}=Astro.props,t=choose(lang),u=routes(lang)
 const checkout=topic==='checkout'
-const title=checkout?t('Pembayaran Pro','Pro checkout'):t('Status pembayaran','Payment status')
+const title=checkout
+ ? galleryOnly?t('Simulasi pembayaran Pro','Pro checkout demo'):t('Pembayaran Pro','Pro checkout')
+ : t('Status pembayaran','Payment status')
 ---
 <Site {lang} {title} alternate={routes(other(lang))[topic]} section="payment" noindex>
- <a slot="header-action" id="leave-payment" href={checkout?u.pro+'#plans':u.account+'#subscription'}>{checkout?t('Batal','Cancel'):t('Kembali','Back')}</a>
+ <a slot="header-action" id="leave-payment" href={checkout?u.pro+'#plans':galleryOnly?u.pro:u.account+'#subscription'}>{checkout?t('Batal','Cancel'):t('Kembali','Back')}</a>
  <main class="reader flow payment" id="content" data-step={topic}>
   <div class="intro">
   <h1>{title}</h1>
-  <div class="payment-mode"><Icon name="info" size={18}/><p id="payment-mode">{t('Jangan masukkan data kartu atau rekening di Hoverli.','Never enter card or bank details on Hoverli.')}</p></div>
-  <noscript><p>{t('Aktifkan JavaScript untuk memeriksa pesanan.','Enable JavaScript to check your order.')}</p></noscript>
+  <div class="payment-mode"><Icon name="info" size={18}/><p id="payment-mode">{galleryOnly?t('Pembelian belum dibuka. Simulasi tidak menagih uang atau mengaktifkan Pro.','Purchases are closed. The demo does not charge you or activate Pro.'):t('Jangan masukkan data kartu atau rekening di Hoverli.','Never enter card or bank details on Hoverli.')}</p></div>
+  <noscript><p>{galleryOnly?t('Aktifkan JavaScript untuk menjalankan simulasi.','Enable JavaScript to run the demo.'):t('Aktifkan JavaScript untuk memeriksa pesanan.','Enable JavaScript to check your order.')}</p></noscript>
   <p id="progress" role="status" class="js-only">{t('Memeriksa status…','Checking status…')}</p>
   <div id="issue" hidden>
     <p class="error" role="alert" id="message" tabindex="-1"></p>
@@ -112,7 +115,7 @@ const title=checkout?t('Pembayaran Pro','Pro checkout'):t('Status pembayaran','P
     </section>
   </div>
   <nav class="group payment-links" aria-label={t('Bantuan pembayaran','Payment help')}>
-    <a class="text-link" id="manage" href={u.account+'#subscription'}><Icon name="calendar" size={17}/>{t('Langganan saya','My subscription')}</a>
+    <a class="text-link" id="manage" href={u.account+'#subscription'} hidden={galleryOnly}><Icon name="calendar" size={17}/>{t('Langganan saya','My subscription')}</a>
     <a class="text-link" href={u.help}><Icon name="help" size={17}/>{t('Bantuan langganan','Subscription help')}</a>
     <a class="text-link" href={u.contact+'?topic=billing'}><Icon name="mail" size={17}/>{t('Kontak tagihan','Billing contact')}</a>
     <a class="text-link" href={u.privacy}><Icon name="pages" size={17}/>{t('Privasi','Privacy')}</a>

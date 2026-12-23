@@ -1,4 +1,30 @@
 import pg from 'pg'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+
+// Use only from the isolated schema-owner job. Runtime logins cannot read this table.
+export async function checkMigrationHistory(db) {
+  const files = readdirSync('scripts/migrations')
+    .filter((name) => /^\d{3}-[\w-]+\.sql$/.test(name))
+    .sort()
+  const { rows } = await db.query('SELECT name,sha FROM public.guide_migrations ORDER BY name')
+  if (
+    !files.length ||
+    rows.length > files.length ||
+    rows.some(
+      ({ name, sha }, i) =>
+        files[i] !== name ||
+        sha !==
+          createHash('sha256')
+            .update(readFileSync('scripts/migrations/' + files[i]))
+            .digest('hex'),
+    )
+  )
+    throw Error('Migration history mismatch')
+  const pending = files.slice(rows.length)
+  if (pending.length) throw Error('Pending migrations: ' + pending.join(', '))
+  return rows.length
+}
 
 // This profile is strictly server-side. Neither Supabase Auth nor PostgREST
 // authorizes a Hoverli user. Keep database grants independent of API roles.

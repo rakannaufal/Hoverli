@@ -3,7 +3,7 @@ import { siteName } from './brand.mjs'
 
 export type Topic = 'faq' | 'privacy' | 'terms' | 'license' | 'help'
 type Answer = [string, string, string, string?, string?]
-export function articles(lang: Locale, topic: Topic) {
+export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
   const t = choose(lang),
     u = routes(lang)
   const titles = {
@@ -143,8 +143,8 @@ export function articles(lang: Locale, topic: Topic) {
         [
           'zip',
           t(
-            'Apa bedanya Salin berkas dan Unduh contoh?',
-            'What is the difference between Copy file and Download example?',
+            'Apa bedanya Salin berkas dan Unduh ZIP latihan?',
+            'What is the difference between Copy file and Download practice ZIP?',
           ),
           t(
             'Salin berkas mengambil isi berkas yang sedang terbuka di tab Kode. Jika ingin menjalankan demo lengkap, unduh ZIP untuk teknologi yang dipilih. Ekstrak seluruh folder agar jalur gambar, CSS, dan skrip tetap benar. Ikuti README.md di dalamnya.',
@@ -225,8 +225,8 @@ export function articles(lang: Locale, topic: Topic) {
           'free',
           t('Apa yang gratis tanpa akun?', 'What can I do for free without an account?'),
           t(
-            'Kamu bisa mencari dan membandingkan pola, memeriksa satu area gambar, mencoba demo, membaca kode, mengunduh ZIP latihan, menyalin brief satu pola, dan menyimpan favorit di perangkat. Jika tersedia, Pro menambahkan pemeriksaan beberapa area, rekaman pendek, papan proyek, dan presentasi.',
-            'Search and compare patterns, inspect one image area, try demos, read code, download practice ZIPs, copy a single-pattern brief, and save local bookmarks for free. Where available, Pro adds multiple areas, short recordings, project boards, and presentations.',
+            'Cari dan bandingkan pola, periksa satu area gambar, coba demo, baca kode, unduh ZIP latihan, salin brief satu pola dan simpan favorit. Saat tersedia, Pro membantu meninjau beberapa area dan rekaman pendek, lalu menyusun hasilnya dalam brief dan papan proyek yang bisa dipresentasikan.',
+            'Search and compare patterns, inspect one image area, try demos, read code, download practice ZIPs, copy a single-pattern brief and save bookmarks. When available, Pro helps you review multiple areas and short recordings, then organize your findings into briefs and project boards you can present.',
           ),
           u.pro + '#compare',
           t('Bandingkan Gratis dan Pro', 'Compare Free and Pro'),
@@ -237,9 +237,12 @@ export function articles(lang: Locale, topic: Topic) {
             'Bisakah saya memakai Google dan kode email untuk akun yang sama?',
             'Can I use Google and email codes for the same account?',
           ),
-          t(
-            'Jika layanan akun aktif, masuk dengan kode email. Di Metode masuk, pilih Tautkan Google, masukkan kode baru, lalu pilih akun Google dengan email yang sama. Kamu bisa masuk di perangkat lain dengan email tersebut. Pada simulasi lokal, gunakan identitas rekaan di profil browser yang sama.',
-            'When accounts are available, sign in by email. In Sign-in methods, select Link Google, enter a fresh code, then choose the Google account with the same email. Use that email to sign in on another device. The local simulation uses fictional identities in the same browser profile.',
+          galleryOnly ? t(
+            'Layanan akun belum dibuka. Galeri dan ZIP latihan dapat digunakan tanpa akun.',
+            'Accounts are closed. The Gallery and practice ZIPs are available without an account.',
+          ) : t(
+            'Masuk dengan kode email. Di Metode masuk, pilih Tautkan Google, masukkan kode baru, lalu pilih akun Google dengan email yang sama. Gunakan alamat itu saat masuk di perangkat lain.',
+            'Sign in with an email code. Under Sign-in methods, select Link Google, enter a fresh code, then choose the Google account with the same email. Use that address on your other devices.',
           ),
           u.account + '#methods',
           t('Metode masuk', 'Sign-in methods'),
@@ -248,8 +251,8 @@ export function articles(lang: Locale, topic: Topic) {
           'renewal',
           t('Apakah Pro diperpanjang otomatis?', 'Does Pro renew automatically?'),
           t(
-            'Pembayaran melalui DOKU berlaku satu periode. Jika ingin melanjutkan, lakukan pembayaran baru. Perpanjangan otomatis hanya tersedia dalam simulasi lokal yang tidak menagih uang.',
-            'A payment through DOKU covers one term. Make a new payment to continue. Automatic renewal is available only in the local simulation, which does not charge money.',
+            'Tidak. Setiap pembayaran melalui DOKU berlaku untuk satu periode. Untuk melanjutkan Pro, buka Langganan di akunmu dan pilih periode berikutnya.',
+            'No. Each DOKU payment covers one term. To keep using Pro, open Subscription in your account and choose your next term.',
           ),
           u.help + '#renewal',
           t('Pilihan perpanjangan', 'Renewal options'),
@@ -261,8 +264,8 @@ export function articles(lang: Locale, topic: Topic) {
             'My order is pending. Should I try again?',
           ),
           t(
-            'Periksa status nomor pesanan yang sama sebelum membuat pesanan baru. Simulasi tidak bisa memotong saldo. Jika ada transaksi nyata, periksa nama penjual dan hubungi penyedia pembayaran lewat kanal resminya. Jangan bagikan kode masuk atau nomor kartu.',
-            'Check the same order reference before placing another order. The simulation cannot debit your account. For a real transaction, check the merchant name and contact the payment provider through its official channel. Keep sign-in codes and card numbers private.',
+            'Jangan bayar lagi. Buka Riwayat pembayaran dan periksa pesanan yang sama. Jika saldo sudah terpotong dan status belum berubah, hubungi dukungan dengan nomor pesanan. Jangan kirim kode masuk atau nomor kartu.',
+            'Do not pay again. Open Payment history and check the same order. If you were charged and the status has not changed, contact support with your order reference. Keep sign-in codes and card numbers private.',
           ),
           u.help + '#status',
           t('Periksa status pesanan', 'Check order status'),
@@ -274,8 +277,8 @@ export function articles(lang: Locale, topic: Topic) {
             'How do I cancel and keep my notes?',
           ),
           t(
-            'Paket sekali bayar berakhir dengan sendirinya. Untuk simulasi otomatis, hentikan perpanjangan di Langganan. Setelah Pro berakhir, kamu punya 30 hari untuk membaca dan mengekspor papan.',
-            'A one-time purchase ends on its own. For simulated recurring payments, stop renewal in Subscription. After Pro ends, you have 30 days to read and export your boards.',
+            'Paket berakhir pada tanggal yang tercantum di Langganan. Setelah Pro berakhir, kamu punya 30 hari untuk membaca dan mengekspor papan. Unduh JSON jika ingin menyimpan catatan privat.',
+            'Your plan ends on the date shown under Subscription. You have 30 days after Pro ends to read and export your boards. Download the JSON file to keep your private notes.',
           ),
           u.help + '#cancel',
           t('Cara berhenti berlangganan', 'Cancellation instructions'),
@@ -289,8 +292,8 @@ export function articles(lang: Locale, topic: Topic) {
         'payments',
         t('Pilih masa aktif Pro', 'Choose your Pro term'),
         t(
-          'Pilih 1 bulan, 6 bulan, atau 1 tahun. Fiturnya sama untuk ketiga periode. Periksa total di muka, tanggal berakhir, dan cara perpanjangan sebelum menyetujui.\nJika tersedia, masukkan data pembayaran hanya di halaman DOKU. Periksa apakah halaman menandai mode uji. Dalam mode uji, gunakan data rekaan. Galeri, kode, dan contoh brief tetap tersedia tanpa pesanan.',
-          'Choose 1 month, 6 months, or 1 year. All three terms include the same features. Check the full upfront amount, end date, and renewal method before confirming.\nIf available, enter payment details only on the DOKU checkout page. Check for a test mode notice. Use fictional details in test mode. The Gallery, code, and sample brief remain available without an order.',
+          'Pilih 1 bulan, 6 bulan, atau 1 tahun. Fiturnya sama untuk ketiga periode. Periksa total dan tanggal berakhir sebelum menyetujui.\nMasukkan data pembayaran hanya di halaman resmi DOKU. Jika halaman menampilkan pratinjau pembayaran, kamu bisa mencoba alurnya tanpa membayar atau mengaktifkan Pro.',
+          'Choose 1 month, 6 months, or 1 year. All three terms include the same features. Check the total and end date before confirming.\nEnter payment details only on the official DOKU checkout page. If you see a checkout preview, you can try the steps without paying or activating Pro.',
         ),
         u.pro + '#plans',
         t('Lihat tiga periode', 'See all three periods'),
@@ -299,8 +302,8 @@ export function articles(lang: Locale, topic: Topic) {
         'status',
         t('Pesanan belum aktif', 'My order is still pending'),
         t(
-          'Buka Akun, pilih Langganan, lalu buka pesanan di Riwayat pembayaran. Waktu pembayaran DOKU maksimal 30 menit. Ikuti tenggat yang tertera di DOKU. Batas 24 jam hanya berlaku di simulasi lokal.\nSudah membayar tetapi status masih menunggu? Periksa lagi pesanan yang sama. Konfirmasi bisa tiba setelah tenggat. Jangan bayar dua kali. Akses dimulai setelah pembayaran terkonfirmasi.',
-          'In Account, open Subscription and select your order in Payment history. DOKU allows up to 30 minutes to pay. Follow the deadline shown on DOKU. The 24-hour window only applies to the local simulation.\nAlready paid but still waiting? Check the same order again. Confirmation can arrive after the deadline. Do not pay twice. Access starts once payment is confirmed.',
+          'Buka Akun, pilih Langganan, lalu buka pesanan di Riwayat pembayaran. Ikuti tenggat yang tertera di DOKU, maksimal 30 menit.\nSudah membayar tetapi status masih menunggu? Periksa lagi pesanan yang sama. Konfirmasi bisa tiba setelah tenggat. Jangan bayar dua kali. Akses dimulai setelah pembayaran terkonfirmasi.',
+          'In Account, open Subscription and select your order in Payment history. Follow the deadline shown on DOKU, up to 30 minutes.\nAlready paid but still waiting? Check the same order again. Confirmation can arrive after the deadline. Do not pay twice. Access starts once payment is confirmed.',
         ),
         account,
         manage,
@@ -323,18 +326,18 @@ export function articles(lang: Locale, topic: Topic) {
       ],
       [
         'automatic',
-        t('Simulasi perpanjangan otomatis', 'Automatic renewal simulation'),
+        t('Apakah ada debit otomatis?', 'Will I be charged automatically?'),
         t(
-          'Hanya simulasi lokal yang menawarkan debit otomatis. Untuk mencobanya, beri persetujuan terpisah. Jika debit uji gagal, buka kembali pesanan yang sama. Periksa batas pemulihan di halaman status.',
-          'Only the local simulation offers automatic debit. Give separate consent to try it. If a test debit fails, reopen the same order and check the recovery deadline on its status page.',
+          'Tidak. DOKU menagih satu kali untuk periode pilihanmu. Jika ada dua potongan untuk satu pesanan, catat nomor pesanan dan waktu transaksi, lalu hubungi dukungan.',
+          'No. DOKU charges once for the term you choose. If you see two charges for one order, contact support with the order reference and transaction times.',
         ),
       ],
       [
         'cancel',
         t('Hentikan perpanjangan atau ganti paket', 'Stop renewal or change your plan'),
         t(
-          'Paket sekali bayar tidak perlu dibatalkan. Untuk mengganti durasi, pilih periode baru setelah akses berakhir.\nPada simulasi otomatis, buka Langganan, pilih Hentikan perpanjangan, lalu konfirmasi. Akses tetap tersedia sampai periode lunas berakhir. Konfirmasi saat masa tenggang langsung mengakhiri masa tenggang.',
-          'A one-time purchase needs no cancellation. Choose a different term after your access ends.\nFor simulated automatic renewal, open Subscription, choose Stop renewal, and confirm. Access continues through the paid term. Confirming during a grace period ends it immediately.',
+          'Paket sekali bayar berakhir sesuai jadwal. Kamu tidak perlu membatalkannya. Untuk mengganti durasi, pilih periode baru setelah akses berakhir.',
+          'Your one-time plan expires on its scheduled end date. No cancellation is needed. Choose a different term after your access ends.',
         ),
         account,
         manage,
@@ -353,8 +356,8 @@ export function articles(lang: Locale, topic: Topic) {
         'refunds',
         t('Pengembalian dana dan selisih tagihan', 'Refunds and discrepancies'),
         t(
-          'Di Akun saya, buka Pembayaran. Pilih pesanan lunas yang bisa diajukan, isi jumlah dan alasan, lalu tinjau sebelum mengirim. Jika sesi sudah lebih dari 15 menit, masuk lagi. Simpan nomor kasus di Pengembalian dana.\nPersetujuan belum membuktikan dana masuk. Pengajuan tidak membatalkan perpanjangan. Simulasi lokal dan mode uji DOKU tidak memindahkan uang. Kebijakan komersial belum ditetapkan. Untuk selisih, hubungi bantuan dengan nomor pesanan tanpa nomor kartu atau kode masuk.',
-          'Open Payments in My account. Choose an eligible paid order, enter the amount and reason, then review before submitting. Sign in again if your session is more than 15 minutes old. Keep the case number shown under Refunds.\nApproval does not confirm payout. A request does not stop renewals. Local simulation and DOKU test mode do not transfer money. Commercial terms are pending. For discrepancies, contact support with the order reference. Never include card numbers or login codes.',
+          'Di Akun saya, buka Pembayaran. Pilih pesanan lunas yang bisa diajukan, isi jumlah dan alasan, lalu tinjau sebelum mengirim. Jika sesi sudah lebih dari 15 menit, masuk lagi. Simpan nomor kasus di Pengembalian dana.\nStatus disetujui berarti permintaanmu diterima. Periksa mutasi rekening atau dompet untuk memastikan dana sudah masuk. Untuk selisih, hubungi dukungan dengan nomor pesanan dan nomor kasus. Jangan sertakan nomor kartu atau kode masuk.',
+          'Open Payments in My account. Choose an eligible paid order, enter the amount and reason, then review before submitting. Sign in again if your session is more than 15 minutes old. Keep the case number shown under Refunds.\nApproved means your request was accepted. Check your bank or wallet statement to confirm the funds arrived. For discrepancies, contact support with your order and case references. Never include card numbers or sign-in codes.',
         ),
         u.account + '#history',
         t('Buka riwayat pembayaran', 'Open payment history'),
@@ -365,22 +368,27 @@ export function articles(lang: Locale, topic: Topic) {
         'scope',
         t('Pengelola dan cakupan', 'Operator and scope'),
         t(
-          `Galeri ${siteName} dapat digunakan tanpa akun. Layanan akun, pembayaran, dan pengiriman tiket bergantung pada konfigurasi pengelola. Gunakan data rekaan pada simulasi lokal. Identitas pengelola dan kebijakan layanan publik masih perlu ditinjau sebelum peluncuran.`,
-          `You can use the ${siteName} Gallery without an account. Accounts, payments, and support tickets depend on the operator’s configuration. Use fictional data in the local simulation. Operator details and the public service policy still require review before launch.`,
+          `${siteName} dikelola secara mandiri oleh perorangan. Kamu bisa memakai Galeri tanpa akun. Untuk menanyakan penggunaan data atau meminta perbaikan, gunakan halaman Kontak. Jangan sertakan kata sandi, kode masuk, atau data pembayaran.`,
+          `${siteName} is independently run by an individual. You can use the Gallery without an account. Use the Contact page to ask about your data or request a correction. Leave out passwords, sign-in codes and payment details.`,
         ),
+        u.contact + '?topic=privacy',
+        t('Hubungi pengelola', 'Contact the operator'),
       ],
       [
         'browser',
         t('Pencarian dan favorit di perangkat', 'Search and bookmarks on your device'),
         t(
-          'Galeri dan FAQ memproses pencarian di browser. Riwayat tab Galeri menyimpan pencarian, filter, dan posisi agar kamu bisa kembali ke hasil yang sama. Browser memuat berkas demo dari alamat terpisah.\nJika statistik aktif, Hoverli menghitung pembukaan demo dan pencarian dengan atau tanpa hasil per hari. Statistik tidak menyimpan kata pencarian atau identitas pengunjung. Sinyal Do Not Track dan Global Privacy Control dihormati.\nFavorit disimpan di browser pada perangkat ini. Untuk menghapus satu pilihan, buka contoh yang tersimpan dan batalkan penyimpanan. Menghapus data situs menghapus seluruh favorit lokal dan bisa menghilangkan akses ke kotak masuk uji.',
-          'The Gallery and FAQ process searches in your browser. Gallery tab history stores your query, filters, and position so you can return to the results. The browser loads demo files from a separate origin.\nWhen enabled, daily statistics count demo opens and searches with or without results. No search terms or visitor identities are saved in these counts. We respect Do Not Track and Global Privacy Control.\nBookmarks stay in this browser on this device. Open a saved example to remove its bookmark. Clearing site data removes all local bookmarks and may also remove access to your test inbox.',
+          'Galeri dan FAQ memproses pencarian di browser. Riwayat tab Galeri menyimpan pencarian, filter, dan posisi agar kamu bisa kembali ke hasil yang sama. Browser memuat berkas demo dari alamat terpisah.\nJika statistik aktif, Hoverli menghitung pembukaan demo dan pencarian dengan atau tanpa hasil per hari. Statistik tidak menyimpan kata pencarian atau identitas pengunjung. Sinyal Do Not Track dan Global Privacy Control dihormati.\nFavorit disimpan di browser pada perangkat ini. Untuk menghapus satu pilihan, buka contoh yang tersimpan dan batalkan penyimpanan. Menghapus data situs menghapus seluruh favorit lokal.',
+          'The Gallery and FAQ process searches in your browser. Gallery tab history stores your query, filters, and position so you can return to the results. The browser loads demo files from a separate origin.\nWhen enabled, daily statistics count demo opens and searches with or without results. No search terms or visitor identities are saved in these counts. We respect Do Not Track and Global Privacy Control.\nBookmarks stay in this browser on this device. Open a saved example to remove its bookmark. Clearing site data removes all local bookmarks.',
         ),
       ],
       [
         'references',
         t('Gambar dan rekaman acuan', 'Reference images and recordings'),
-        t(
+        galleryOnly ? t(
+          'Samarkan data pribadi sebelum memilih gambar. Browser membaca dan memeriksa gambar di perangkatmu. Fitur analisis rekaman Pro belum tersedia di Galeri publik.',
+          'Hide personal details before choosing an image. Your browser reads and inspects the image on your device. Pro recording analysis is currently closed in the public Gallery.',
+        ) : t(
           'Samarkan data pribadi sebelum memilih berkas. Browser membaca gambar dan video di perangkat. Berkas, nama berkas, audio, dan piksel tetap di perangkat.\nUntuk menganalisis rekaman Pro, browser mengirim durasi dan jenis gerak per seperempat detik ke server. Server tidak menyimpan sampel ini. Jika kamu memilih Simpan proyek, pilihan yang dikonfirmasi beserta penanda waktunya dapat masuk ke papan.',
           'Hide personal details before choosing a file. Your browser reads images and videos on this device. Files, filenames, audio, and pixels stay on this device.\nFor Pro recording analysis, the browser sends duration and motion categories at quarter-second intervals to the server. The server does not retain these samples. Save project can add confirmed choices and their timestamps to a board.',
         ),
@@ -390,7 +398,10 @@ export function articles(lang: Locale, topic: Topic) {
       [
         'identity',
         t('Akun, kode dan cookie', 'Accounts, codes, and cookies'),
-        t(
+        galleryOnly ? t(
+          'Layanan akun belum dibuka di Galeri publik. Pencarian, demo, kode dan ZIP tersedia tanpa pendaftaran.',
+          'Accounts are closed in the public Gallery. Search, demos, code and ZIP downloads are available without registration.',
+        ) : t(
           'Saat layanan akun terhubung, server menyimpan email terverifikasi dan waktu serta versi persetujuan. Resend mengirim kode ke alamatmu. Jika kamu memilih Google, Google memverifikasi identitas dan membagikan email serta ID akun yang dipakai untuk masuk.\nKode berlaku lima menit. Cookie sementara menghubungkan proses verifikasi selama maksimal sepuluh menit. Cookie sesi berlaku satu hari dan cookie terpisah memperbarui navigasi. Pilih Keluar dari semua perangkat di akun untuk mencabut sesi aktif. Hanya simulasi lokal yang mengikat alamat rekaan ke cookie perangkat hingga satu tahun.',
           'When accounts are connected, the server stores your verified email, consent date and terms version. Resend delivers codes to your email. If you choose Google, Google verifies your identity and shares the email and account ID used to sign in.\nCodes expire in five minutes. A temporary cookie connects the verification steps for up to ten minutes. The session cookie lasts one day and a separate cookie updates navigation. Choose Sign out on all devices to revoke active sessions. Only the local simulation ties a fictional address to a device cookie for up to one year.',
         ),
@@ -398,7 +409,10 @@ export function articles(lang: Locale, topic: Topic) {
       [
         'sharing',
         t('Papan dan berbagi', 'Boards and sharing'),
-        t(
+        galleryOnly ? t(
+          'Contoh papan Pro dapat dilihat tanpa masuk. Kamu dapat membagikan tautan pola dan teks brief singkat tanpa menyimpan papan di server.',
+          'You can view the sample Pro board without signing in. You can share pattern links and short brief text without saving a board to the server.',
+        ) : t(
           'Server menyimpan judul, contoh, revisi, alasan, dan catatan papan. Catatan privat tidak ikut dibagikan. Siapa pun dengan tautan dapat membaca salinan pilihan hingga 14 hari selama Pro aktif. Cabut lebih awal melalui papan. Salinan yang telah diunduh tetap dimiliki penerima.',
           'The server stores titles, examples, revisions, reasons, and board notes. Private notes stay out of shared views. Anyone with the link can view your shared selection for up to 14 days while Pro is active. Revoke it earlier from the board. Recipients retain any copies they downloaded.',
         ),
@@ -406,7 +420,10 @@ export function articles(lang: Locale, topic: Topic) {
       [
         'retention',
         t('Tagihan dan penyimpanan', 'Billing and retention'),
-        t(
+        galleryOnly ? t(
+          'Simulasi pembayaran berjalan tanpa tagihan atau pesanan nyata. Gunakan kode voucher demo yang ditampilkan di halaman dan hindari memasukkan informasi kartu atau rekening.',
+          'The checkout demo runs without real charges or orders. Use the sample voucher code shown on the page and leave out card or bank information.',
+        ) : t(
           'Server menyimpan nama profil yang kamu masukkan. Untuk mengelola akses dan mencegah tagihan ganda, server mencatat pesanan, persetujuan, status dan waktu pembayaran. Tim keuangan dan pemeriksa dapat meninjau jumlah, alasan, referensi dan keputusan pengembalian dana. Jika aktif, DOKU menerima referensi, periode dan nilai pesanan serta memproses pembayaran di halamannya.\nSetelah Pro berakhir, kamu punya 30 hari untuk membaca dan mengekspor papan. Papan yang tidak diperpanjang dijadwalkan untuk dihapus setelah 30 hari tambahan. Jadwal ini tidak mencakup akun, riwayat pembayaran, kasus pengembalian dana atau cadangan.',
           'The server stores the profile name you enter. It records orders, consent, payment status and dates to determine access and prevent duplicate charges. Finance staff and reviewers can inspect refund amounts, reasons, references and decisions. When enabled, DOKU receives the order reference, term and amount and processes payments on its own page.\nAfter Pro ends, you have 30 days to read and export boards. Without renewal, boards are scheduled for deletion after a further 30 days. Accounts, payment records, refund cases and backups follow separate retention rules.',
         ),
@@ -422,7 +439,10 @@ export function articles(lang: Locale, topic: Topic) {
       [
         'rights',
         t('Akses, koreksi, dan penghapusan', 'Access, correction, and deletion'),
-        t(
+        galleryOnly ? t(
+          'Siapkan permintaan akses, koreksi atau penghapusan data melalui halaman Kontak. Jelaskan data yang dimaksud dan sertakan tautan terkait jika ada. Hindari kode masuk, informasi pembayaran dan bahan rahasia.',
+          'Use the Contact page to prepare a request to access, correct or delete data. Describe the data and include any relevant link. Leave out sign-in codes, payment information and confidential material.',
+        ) : t(
           'Di Akun, buka Data proyek untuk mengunduh semua papan yang masih tersimpan atau meminta penghapusan. Permintaan langsung mencabut tautan dan menghentikan perubahan. Kamu bisa membatalkannya sebelum batas 24 jam. Langganan tetap berjalan.\nGunakan Kontak untuk permintaan terkait akun atau data lainnya. Jika tiket belum tersedia, salin catatan dan sampaikan kepada pengelola.',
           'In Account, open Project data to download all retained boards or request deletion. A request immediately revokes links and stops edits. You can cancel before the 24-hour deadline. Your subscription continues.\nUse Contact for account requests or other data. If tickets are unavailable, copy the note and give it to the operator.',
         ),
@@ -435,8 +455,8 @@ export function articles(lang: Locale, topic: Topic) {
         'scope',
         t('Ruang lingkup', 'Scope'),
         t(
-          `Galeri, unduhan latihan, dan favorit lokal ${siteName} tersedia gratis. Layanan akun dan Pro bergantung pada konfigurasi pengelola. Dalam simulasi lokal, gunakan data rekaan. Simulasi tidak menagih uang.`,
-          `The ${siteName} Gallery, practice downloads, and local bookmarks are free. Accounts and Pro depend on the operator’s configuration. Use fictional data in the local simulation. The simulation does not charge money.`,
+          `${siteName} dikelola secara mandiri oleh perorangan. Galeri, unduhan latihan, dan favorit lokal tersedia gratis tanpa akun. Jika pembelian Pro belum dibuka, pratinjau pembayaran tidak menagih uang atau mengaktifkan langganan.`,
+          `${siteName} is independently run by an individual. The Gallery, practice downloads and local bookmarks are free without an account. When Pro sales are closed, checkout previews do not collect payment or activate a subscription.`,
         ),
       ],
       [
@@ -452,9 +472,12 @@ export function articles(lang: Locale, topic: Topic) {
       [
         'pro',
         t('Akses Pro', 'Pro access'),
-        t(
-          'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Jika tersedia, pembayaran sekali melalui DOKU berlaku satu periode tanpa tagihan lanjutan. Periksa jumlah dan mode pembayaran sebelum menyetujui. Perpanjangan otomatis hanya tersedia dalam simulasi lokal.',
-          'All Pro plans include the same features for 1, 6, or 12 months. Where available, a one-time payment through DOKU covers a single term with no further charge. Check the amount and payment mode before confirming. Automatic renewal is available only in the local simulation.',
+        galleryOnly ? t(
+          'Pembelian Pro belum dibuka. Kamu dapat melihat contoh brief dan simulasi pembayaran tanpa membuat pesanan nyata atau mengirim data pembayaran.',
+          'Pro purchases are closed. You can view a sample brief and try checkout without creating a real order or submitting payment details.',
+        ) : t(
+          'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Pembayaran melalui DOKU berlaku satu periode tanpa debit otomatis. Periksa durasi, potongan, dan total yang harus dibayar sebelum menyetujui.',
+          'All Pro plans include the same features for 1, 6, or 12 months. DOKU payments cover one term without automatic renewal. Check the term, discount and total before confirming.',
         ),
         u.help,
         t('Bantuan langganan', 'Subscription help'),
@@ -473,8 +496,8 @@ export function articles(lang: Locale, topic: Topic) {
         'support',
         t('Perubahan dan pengaduan', 'Changes and complaints'),
         t(
-          'Gunakan Kontak untuk melaporkan masalah. Identitas penyedia publik, pemberitahuan perubahan, yurisdiksi, penyelesaian sengketa, dan ketentuan komersial masih memerlukan penetapan serta peninjauan hukum.',
-          'Use Contact to report problems. Public provider identity, change notices, jurisdiction, dispute resolution, and commercial terms require confirmation and legal review.',
+          'Gunakan Kontak untuk menyampaikan pengaduan, pertanyaan tentang ketentuan, atau laporan hak cipta dan merek. Sertakan tautan yang relevan dan penjelasan singkat. Ketentuan penggunaan tiap revisi contoh tercantum dalam berkas lisensinya.',
+          'Use Contact to submit complaints, questions about these terms, or copyright and trademark reports. Include the relevant link and a brief explanation. Each example revision includes its usage terms in the license file.',
         ),
         u.contact,
         t('Siapkan catatan', 'Prepare a note'),
@@ -493,8 +516,8 @@ export function articles(lang: Locale, topic: Topic) {
         'original',
         t('Kode dan ilustrasi asli', 'Original code and artwork'),
         t(
-          `Contoh ${siteName} boleh diunduh, dijalankan, dan dipelajari secara lokal. Izin distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial belum diberikan. Hal yang sama berlaku untuk akun Gratis dan Pro.`,
-          `Download, run, and study ${siteName} examples locally. Redistribution, publishing packages, resale, and commercial use have not been granted. The same terms apply to Free and Pro accounts.`,
+          `Kode dan ilustrasi asli dalam contoh ${siteName} boleh diunduh, dijalankan, dan dipelajari secara lokal. Distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial materi tersebut memerlukan izin tambahan. Batas ini berlaku untuk semua pengguna, termasuk pengguna Pro.`,
+          `You can download, run and study the original code and artwork in ${siteName} examples locally. Redistributing, publishing, reselling or using that material commercially requires additional permission. These terms apply to everyone, including Pro users.`,
         ),
       ],
       [
@@ -531,8 +554,8 @@ export function articles(lang: Locale, topic: Topic) {
         'logos',
         t('Logo teknologi', 'Technology logos'),
         t(
-          'Nama dan logo membantu mengenali teknologi dan layanan. Merek tetap milik pemegang hak masing-masing. Penyebutan di Hoverli tidak menandakan kemitraan, dukungan resmi, atau izin untuk memakai ulang logo. Sebagian teknologi memakai ikon fungsi.',
-          'Names and logos identify technologies and services. Trademarks belong to their respective owners. Inclusion on Hoverli implies no partnership, endorsement or permission to reuse a logo. Some technologies use functional icons.',
+          'Rilis publik mengenali teknologi dan layanan dengan nama. Kredit gambar mencatat sumber logo yang dipakai pada pratinjau lokal. Merek tetap milik pemegang hak masing-masing. Penyebutan di Hoverli tidak menandakan kemitraan, dukungan resmi, atau izin memakai ulang logo.',
+          'Public releases identify technologies and services by name. Image credits document the sources of logos used in local previews. Trademarks belong to their respective owners. Inclusion on Hoverli implies no partnership, endorsement or permission to reuse a logo.',
         ),
         '/technology-marks.txt',
         t('Sumber dan lisensi logo', 'Logo sources and licenses'),

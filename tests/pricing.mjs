@@ -90,7 +90,7 @@ try {
         assert.ok((await card.innerText()).includes(money(amount / months, lang)))
         assert.ok((await card.innerText()).includes(money(19000 * months - amount, lang)))
       }
-      assert.match(await button.textContent(), lang === 'id' ? /Beli Pro/ : /Buy Pro/)
+      assert.match(await button.textContent(), lang === 'id' ? /Simulasi/ : /Simulate/)
       if (width <= 390) await button.tap()
       else {
         await button.focus()

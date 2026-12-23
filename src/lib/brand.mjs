@@ -1,6 +1,6 @@
 export const siteName = 'Hoverli'
 
-// TODO: Add the official HTTPS profile URLs. Empty values keep the marks static.
+// Only verified HTTPS profiles appear in the footer.
 export const socialLinks = {
   X: '',
   Facebook: '',

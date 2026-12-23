@@ -24,7 +24,10 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
     const { quote, billingRequest, membership, sweepDoku } = await import('../src/server/billing')
     const { ALL } = await import('../src/pages/api/[...path]')
     const { invoice, webhookPath } = await import('../src/server/doku')
+    const { boundary } = await import('../src/server/period')
+    const { refunds } = await import('../src/server/refunds')
     const owners: string[] = []
+    const refundOrders: string[] = []
     const now = () => new Date().toISOString().split('.')[0] + 'Z'
     const seen: string[] = []
     const signed = (rid: string, time: string, path: string, body: string | undefined, res = false) => {
@@ -43,6 +46,7 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
       return 'HMACSHA256=' + createHmac('sha256', secret).update(raw).digest('base64')
     }
     let tamper = false
+    let returnedMethods: string[] | undefined
     let recoveredOrder: { id: string; amount: number; date?: string } | undefined
     vi.stubGlobal(
       'fetch',
@@ -59,6 +63,7 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
           return Response.json(
             {
               order: { invoice_number: ref, amount: recoveredOrder.amount, currency: 'IDR' },
+              channel: { id: 'VIRTUAL_ACCOUNT_BANK_MANDIRI' },
               transaction: {
                 status: 'SUCCESS',
                 original_request_id: recoveredOrder.id,
@@ -79,6 +84,7 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
         expect(req.url).toBe('https://api-sandbox.doku.com/checkout/v1/payment')
         expect(req.headers.get('signature')).toBe(signed(rid, ts, path, body))
         const { order, payment } = JSON.parse(body)
+        expect(payment.payment_method_types).toEqual(['VIRTUAL_ACCOUNT_BANK_MANDIRI'])
         expect(order.invoice_number).toBe(invoice(rid))
         expect(new URL(order.callback_url).searchParams.get('order')).toBe(rid)
         seen.push(rid)
@@ -92,6 +98,7 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
           response: {
             order: { ...order, currency: 'IDR', amount: String(order.amount) },
             payment: {
+              payment_method_types: returnedMethods ?? payment.payment_method_types,
               token_id,
               expired_date,
               url: 'https://staging.doku.com/checkout-link-v2/' + token_id,
@@ -108,13 +115,7 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
         })
       }),
     )
-    async function buyer() {
-      const owner = randomUUID()
-      await pool.query(
-        'INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,\'\',$2,true,now(),now())',
-        [owner, owner + '@example.org'],
-      )
-      owners.push(owner)
+    async function checkout(owner: string) {
       const plan = await transaction(owner, (db) => quote(db, owner, '6'))
       expect(plan.provider).toBe('doku-test')
       expect(plan).toMatchObject({ amount: 102000, version: 4, offer: 'pro-6m-v4' })
@@ -133,8 +134,21 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
         renewalConsent: false,
       }
       return {
-        owner,
+        plan,
         submit: () => billingRequest(owner, 'billing/checkout', input),
+      }
+    }
+    async function buyer() {
+      const owner = randomUUID()
+      await pool.query(
+        'INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,\'\',$2,true,now(),now())',
+        [owner, owner + '@example.org'],
+      )
+      owners.push(owner)
+      const { plan, submit } = await checkout(owner)
+      return {
+        owner,
+        submit,
         status: () => transaction(owner, (db) => membership(db, owner)),
         amount: plan.amount,
       }
@@ -176,12 +190,15 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
           amount: Number(first.amount),
           currency: 'IDR' as string | undefined,
         },
-        transaction: { status: 'SUCCESS', date: new Date().toISOString(), original_request_id: orderId },
+        transaction: {
+          status: 'SUCCESS',
+          date: new Date().toISOString() as string | undefined,
+          original_request_id: orderId as string | undefined,
+        },
         virtual_account_info: { virtual_account_number: '0000000000000000' },
       }
-      const send = (modified = false, time = now(), client = merchant) => {
+      const send = (modified = false, time = now(), client = merchant, rid = randomUUID()) => {
         const body = JSON.stringify(payload)
-        const rid = randomUUID()
         return ALL({
           params: { path: 'webhooks/doku' },
           clientAddress: '127.0.0.1',
@@ -208,6 +225,17 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
       payload.order.currency = 'USD'
       expect((await send()).status).toBe(400)
       payload.order.currency = 'IDR'
+      payload.channel.id = 'VIRTUAL_ACCOUNT_BCA'
+      expect((await send()).status).toBe(409)
+      expect((await first.status()).active).toBe(false)
+      payload.channel.id = 'VIRTUAL_ACCOUNT_BANK_MANDIRI'
+      const paymentDate = payload.transaction.date
+      payload.transaction.date = undefined
+      expect((await send()).status).toBe(409)
+      payload.transaction.date = paymentDate
+      payload.transaction.original_request_id = undefined
+      expect((await send()).status).toBe(409)
+      payload.transaction.original_request_id = orderId
       payload.transaction.status = 'FAILED'
       expect((await send()).status).toBe(200)
       expect((await first.status()).active).toBe(false)
@@ -215,7 +243,13 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
       // Mandiri Non-SNAP VA notifications omit currency, unlike some status responses.
       payload.order.currency = undefined
       vi.stubEnv('GUIDE_ORDERS', 'off')
-      expect((await Promise.all([send(), send()])).map((x) => x.status)).toEqual([200, 200])
+      const replay = randomUUID()
+      const stamp = now()
+      const duplicates = await Promise.all([
+        send(false, stamp, merchant, replay),
+        send(false, stamp, merchant, replay),
+      ])
+      expect(duplicates.map((response) => response.status)).toEqual([200, 200])
       const paid = await first.status()
       expect(paid.active).toBe(true)
       expect((await send()).status).toBe(200)
@@ -243,6 +277,12 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
         orderId,
       ])
       expect(record.rows).toEqual([{ status: 'paid', doku_token: null }])
+      const receipt = await pool.query(
+        `SELECT count(*) AS n FROM receipts r JOIN cycles c ON c.id=r.cycle_id
+         WHERE c.order_id=$1 AND r.event='payment_session.completed'`,
+        [orderId],
+      )
+      expect(receipt.rows).toEqual([{ n: '1' }])
       payload.transaction.status = 'REFUNDED'
       expect((await send()).status).toBe(200)
       expect((await send()).status).toBe(200)
@@ -350,7 +390,112 @@ it.runIf(process.env.GUIDE_PAYMENT_FIXTURE === '1')(
       expect((await sweepDoku()).escalated).toBe(1)
       expect((await sweepDoku()).escalated).toBe(0)
       expect(await stuck.status()).toMatchObject({ active: false, review: true })
+
+      const confirm = async (order: string, amount: number, payment = order) => {
+        payload.order.invoice_number = invoice(order)
+        payload.order.amount = amount
+        payload.order.currency = 'IDR'
+        payload.transaction = {
+          status: 'SUCCESS',
+          date: new Date().toISOString(),
+          original_request_id: payment,
+        }
+        return send()
+      }
+      const conflicting = await buyer()
+      await conflicting.submit()
+      const conflictingOrder = seen.at(-1) || ''
+      expect((await confirm(conflictingOrder, conflicting.amount, orderId)).status).toBe(200)
+      expect(await conflicting.status()).toMatchObject({ active: false, review: true })
+      expect((await first.status()).paidThrough).toBe(paid.paidThrough)
+
+      const afterDeadline = await buyer()
+      await afterDeadline.submit()
+      const expiredOrder = seen.at(-1) || ''
+      await cleanup(
+        `UPDATE cycles SET opened_at=now()-interval '31 minutes',
+         provider_requested_at=now()-interval '31 minutes',expires_at=now()-interval '1 minute'
+         WHERE order_id=$1`,
+        [expiredOrder],
+      )
+      expect((await confirm(expiredOrder, afterDeadline.amount)).status).toBe(200)
+      expect(await afterDeadline.status()).toMatchObject({ active: false, review: true })
+      const conflicts = await pool.query(
+        `SELECT order_id,payment_id FROM payment_reviews
+         WHERE order_id=ANY($1::uuid[]) AND reason='provider-conflict'`,
+        [[conflictingOrder, expiredOrder]],
+      )
+      expect(conflicts.rows).toHaveLength(2)
+      expect(conflicts.rows).toEqual(
+        expect.arrayContaining([
+          { order_id: conflictingOrder, payment_id: 'doku_' + orderId },
+          { order_id: expiredOrder, payment_id: 'doku_' + expiredOrder },
+        ]),
+      )
+
+      // Advance only this synthetic period to the manual renewal window.
+      await expect(checkout(idle.owner)).rejects.toThrow('billing')
+      const anchor = boundary(new Date(Date.now() + 4 * 86400000), -6)
+      const previousEnd = boundary(anchor, 6)
+      await cleanup(
+        'UPDATE subscriptions SET anchor_at=$2,paid_through=$3 WHERE owner_id=$1',
+        [idle.owner, anchor, previousEnd],
+      )
+      await cleanup(
+        'UPDATE cycles SET due_at=$2,ends_at=$3,completed_at=$2 WHERE order_id=$1',
+        [pending, anchor, previousEnd],
+      )
+      const renewal = await checkout(idle.owner)
+      expect(renewal.plan).toMatchObject({
+        extending: true,
+        startsAt: previousEnd.toISOString(),
+        endsAt: boundary(anchor, 12).toISOString(),
+      })
+      await renewal.submit()
+      const nextOrder = seen.at(-1) || ''
+      expect(nextOrder).not.toBe(pending)
+      expect(await idle.status()).toMatchObject({
+        active: true,
+        paidThrough: previousEnd.toISOString(),
+        pendingOrder: nextOrder,
+        autoRenew: false,
+      })
+      expect((await confirm(nextOrder, idle.amount)).status).toBe(200)
+      expect((await confirm(nextOrder, idle.amount)).status).toBe(200)
+      expect(await idle.status()).toMatchObject({
+        active: true,
+        cycle: 3,
+        paidThrough: renewal.plan.endsAt,
+        pendingOrder: null,
+        autoRenew: false,
+      })
+
+      refundOrders.push(nextOrder)
+      const request = { orderId: nextOrder, requestKey: randomUUID(), amount: 1000, reason: 'service' }
+      const ask = (owner: string, input: typeof request) =>
+        transaction(owner, (db) => refunds(db, owner, input))
+      await expect(ask(stuck.owner, request)).rejects.toThrow('missing')
+      await expect(ask(idle.owner, { ...request, amount: idle.amount + 1 })).rejects.toThrow('billing')
+      await ask(idle.owner, request)
+      const reserved = await ask(idle.owner, request)
+      expect(reserved.requests).toEqual([
+        expect.objectContaining({ orderId: nextOrder, amount: request.amount, status: 'requested' }),
+      ])
+      await expect(ask(idle.owner, { ...request, amount: 2000 })).rejects.toThrow('billing')
+      expect((await idle.status()).paidThrough).toBe(renewal.plan.endsAt)
+
+      // Even a signed checkout cannot add an unverified payment channel.
+      for (returnedMethods of [[], ['VIRTUAL_ACCOUNT_BANK_MANDIRI', 'VIRTUAL_ACCOUNT_BCA']]) {
+        const restricted = await buyer()
+        await expect(restricted.submit()).rejects.toThrow('billing')
+        const orderId = seen.at(-1)
+        expect(await restricted.status()).toMatchObject({ active: false, pendingOrder: orderId })
+        expect(await billingRequest(restricted.owner, 'billing/refresh', { orderId })).toEqual({
+          checkoutUrl: null,
+        })
+      }
     } finally {
+      await cleanup('DELETE FROM refund_requests WHERE order_id=ANY($1::uuid[])', [refundOrders])
       await cleanup('DELETE FROM "user" WHERE id=ANY($1::text[])', [owners])
       await pool.end()
       vi.unstubAllGlobals()

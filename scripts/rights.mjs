@@ -1,13 +1,32 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { marks } from '../src/lib/technology-marks.ts'
+import { previewBrandFiles, showPreviewBrandMarks } from './brand-policy.mjs'
 
 const sha = (data) => createHash('sha256').update(data).digest('hex')
 const hashFile = (path) => sha(readFileSync(path))
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
+const previewBrandPattern = new RegExp(
+  [
+    ...previewBrandFiles,
+    '0 0 123.46 69.92',
+    ...Object.values(marks).map((mark) => mark.path.slice(0, 70)),
+  ]
+    .map((part) => part.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|'),
+)
+
+export function assertNoPreviewBrandMarkup(body, file) {
+  assert.ok(!previewBrandPattern.test(body), 'Preview brand artwork in public release: ' + file)
+}
+
+export function assertNoPreviewBrandFiles(client) {
+  for (const name of previewBrandFiles)
+    assert.ok(!existsSync(join(client, name)), 'Preview brand file in public release: ' + name)
+}
 
 // Bind the historical source comparison and the current geometry separately.
 // A documented artwork license is still subject to trademark and placement review.
@@ -51,8 +70,29 @@ export function markInventory() {
   })
 }
 
-export function generateRights() {
-  const logos = markInventory()
+export function generateRights({ release = process.env.GUIDE_RELEASE } = {}) {
+  const preview = showPreviewBrandMarks(release)
+  const logos = preview
+    ? [
+        ...markInventory(),
+        {
+          id: 'google',
+          name: 'Google G',
+          sha256: hashFile('public/art/google-g.png'),
+          placement: 'sign-in and account linking',
+          artworkTerms: null,
+          copyrightReview: 'pending',
+          commercialDisplay: 'unverified',
+          svgRedistribution: 'unverified',
+          publicRepository: 'unverified',
+        },
+      ]
+    : []
+  if (!preview) {
+    assertNoPreviewBrandFiles('dist/client')
+    for (const name of ['index.html', 'id/index.html', 'en/index.html'])
+      assertNoPreviewBrandMarkup(read('dist/client/' + name), name)
+  }
   const files = [
     'public/favicon.ico',
     'public/favicon.svg',
@@ -66,14 +106,18 @@ export function generateRights() {
     'public/guide/third-party-notices.txt',
     'src/lib/technology-marks.ts',
     'src/lib/brand.mjs',
+    'scripts/brand-policy.mjs',
     'src/components/TechnologyStrip.astro',
     'src/components/Brand.astro',
+    'src/components/GoogleMark.astro',
     'src/layouts/Site.astro',
     'src/styles/base.css',
     'src/styles/home.css',
     'src/styles/tokens.css',
     'src/styles/foundation.css',
-  ].sort()
+  ]
+    .filter((path) => preview || !previewBrandFiles.some((name) => path === 'public/' + name))
+    .sort()
   const sources = Object.fromEntries(files.map((path) => [path, hashFile(path)]))
   const remaining = new Set(
     json('.generated/release.json').filter(

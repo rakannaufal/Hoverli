@@ -384,7 +384,8 @@ function marks() {
   bookmark.setAttribute('aria-label', t('Simpan di perangkat', 'Save on this device'))
   el('.pinned-actions').hidden = !selected
   const selection = '?add=' + current.id + '&impl=' + impl.engine
-  el<HTMLAnchorElement>('#add-board').href = urls.account + selection
+  const board = document.querySelector<HTMLAnchorElement>('#add-board')
+  if (board) board.href = urls.account + selection
   el<HTMLAnchorElement>('#correction-link').href =
     urls.about + '?example=' + current.id + '&impl=' + impl.engine + '#correction'
 }

@@ -1,8 +1,8 @@
 Hoverli | Technology and social marks
 
-Monochrome SVG paths identify software used in the gallery. Trademarks belong
-to their respective owners. Inclusion does not imply endorsement. All other
-line icons illustrate the tools' functions and are not official brand marks.
+These credits record the sources of third-party graphics used in local previews.
+Public releases identify these technologies and services by name. Trademarks
+belong to their respective owners, and inclusion does not imply endorsement.
 
 Google Identity, Google G icon for account sign-in and linking
 https://developers.google.com/identity/branding-guidelines

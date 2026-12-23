@@ -161,6 +161,27 @@ export function listener(config, handler, state) {
     headers(res, path, config.secure)
     const reject = (status) => {
       res.setHeader('Connection', 'close')
+      if (status === 503) {
+        res.setHeader('Retry-After', '60')
+        if (
+          req.method === 'GET' &&
+          /^\/(?:$|(?:id|en)(?:\/|$))/.test(path) &&
+          req.headers.accept?.includes('text/html')
+        ) {
+          const en = /^\/en(?:\/|$)/.test(path)
+          const title = en ? 'Temporarily unavailable' : 'Layanan sementara tidak tersedia'
+          const guidance = en
+            ? 'Reload this page in a minute. If you already paid, check the same order when the service returns. Do not pay again.'
+            : 'Muat ulang halaman ini satu menit lagi. Jika sudah membayar, periksa pesanan yang sama setelah layanan pulih. Jangan bayar lagi.'
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.setHeader('X-Robots-Tag', 'noindex')
+          return res
+            .writeHead(503)
+            .end(
+              `<!doctype html><html lang="${en ? 'en' : 'id'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ${siteName}</title><main><h1>${title}</h1><p>${guidance}</p></main></html>`,
+            )
+        }
+      }
       res.writeHead(status).end()
     }
     const denied = validateRequest(req, config)
@@ -178,6 +199,7 @@ export function listener(config, handler, state) {
         return reject(405)
       }
       if ((!state.ready || state.suspended) && path === '/readyz') return reject(503)
+      if (path === '/readyz' && state.warned) res.setHeader('X-Hoverli-Review', 'renew')
       return res.end(req.method === 'HEAD' ? undefined : 'ok')
     }
     if (!state.ready) return reject(503)
@@ -205,6 +227,7 @@ export async function refreshApproval(state, renew) {
       state.warned = true
       log('Release evidence expires within 72 hours')
     }
+    if (expires - Date.now() > 72 * 3600000) state.warned = false
   } catch {
     if (!state.suspended) log('Release suspended. Check staff approval and database availability.')
     state.suspended = true

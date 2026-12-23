@@ -149,7 +149,7 @@ const modes=[
  </section>
  <section aria-labelledby="run">
   <h2 id="run" tabindex="-1">{headings.run}</h2>
-  <p>{t('Di tab Kode, Salin berkas hanya menyalin berkas yang sedang dibuka. Untuk mencoba seluruh contoh, pilih Unduh contoh (.zip) dan ekstrak ke folder baru.','In the Code tab, Copy file copies only the current file. For the full example, choose Download example (.zip) and extract it into a new folder.')}</p>
+  <p>{t('Di tab Kode, Salin berkas hanya menyalin berkas yang sedang dibuka. Untuk mencoba seluruh contoh, pilih Unduh ZIP latihan dan ekstrak ke folder baru.','In the Code tab, Copy file copies only the current file. For the full example, choose Download practice ZIP and extract it into a new folder.')}</p>
   <h3>{t('HTML / CSS tanpa pustaka','HTML / CSS without a library')}</h3>
   <p>{t('Mulai dari versi CSS Pinned Section. ','Start with the CSS edition of Pinned Section. ')}{css.steps}</p>
   <a class="text-link" href={zipFor(pin,css)} download="a01a.zip"><Icon name="download" size={17}/>{t('Unduh Pinned Section (.zip)','Download Pinned Section (.zip)')}</a>
@@ -157,7 +157,7 @@ const modes=[
   <p>{t('Jika ZIP memuat ','If the ZIP includes ')}<code>package-lock.json</code>{t(', siapkan Node.js dan npm. Buka terminal di folder yang berisi ',', install Node.js and npm. Open a terminal in the folder containing ')}<code>package.json</code>{t(' lalu jalankan perintah berikut. Instalasi pertama memerlukan koneksi internet.',' and run this command. The first install requires an internet connection.')}</p>
   <CodeSample {lang} label="Terminal" code="npm ci --ignore-scripts"/>
   <p>{t('Ikuti langkah di ','Follow the instructions in ')}<code>README.md</code>{t('. Untuk Pinned Section versi GSAP, buka ','. For the GSAP version of Pinned Section, open ')}<code>index.html</code>{t(' setelah instalasi. Jika tampilan kosong, periksa struktur folder, berkas aset, dan petunjuk khusus contoh.',' after installation. If the page is blank, check the folder structure, assets and example-specific requirements.')}</p>
-  <p>{t('Contoh gratis untuk latihan lokal. Periksa ','Examples are free for local practice. Review ')}<code>LICENSE.txt</code>{t(' dan ketentuan pustaka sebelum memakai kode secara komersial atau membagikan ulang aset.',' and the library terms before using code commercially or redistributing assets.')}</p>
+  <p>{t('Kode dan ilustrasi asli Hoverli tersedia untuk latihan lokal. Pemakaian di produk atau proyek klien memerlukan izin tambahan. Untuk pustaka dan font dalam ZIP, cek ','Hoverli’s original code and artwork are available for local practice. Using them in a product or client project requires additional permission. For libraries and fonts in the ZIP, check ')}<code>LICENSE.txt</code>{t(' dan berkas pemberitahuan lisensi.',' and the accompanying license notices.')}</p>
   <a class="text-link" href={u.license}>{t('Periksa hak pakai','Review example rights')}<Icon name="forward" size={16}/></a>
  </section>
  <section aria-labelledby="share">

@@ -2,7 +2,7 @@
 import Icon from '../../components/Icon.astro'
 import Site from '../../layouts/Site.astro'
 import Presentation from '../../components/Presentation.astro'
-import {gallery,locales} from '../../lib/data'
+import {gallery,galleryOnly,locales} from '../../lib/data'
 import {plans,duration,money} from '../../lib/pro'
 import {choose,other,routes,type Locale} from '../../lib/shared'
 import {projectBrief,card} from '../../server/boards'
@@ -44,8 +44,8 @@ const questions=[
   t('Klien bisa melihat pilihan yang kamu bagikan lewat tautan baca. Tautan berlaku maksimal 14 hari dan bisa kamu cabut lebih awal. Catatan privat hanya ikut dalam ekspor JSON pemilik.','Clients can view your selections through a read-only link. Links last up to 14 days and you can revoke them sooner. Only the owner’s JSON export includes private notes.')],
  [t('Bagian mana yang bisa diekspor dalam dua bahasa?','What can I export in two languages?'),
   t('Pilih bahasa Indonesia atau Inggris untuk panduan Hoverli di dalam brief. Tulisanmu tetap dalam bahasa aslinya.','Choose Indonesian or English for the Hoverli guidance in your brief. Your own writing stays in its original language.')],
- [t('Apakah Pro mengubah izin penggunaan kode?','Does Pro change my rights to use the code?'),
-  t('Izin penggunaan kode dan aset tetap sama untuk Gratis dan Pro. Periksa ketentuan tiap contoh sebelum memakainya di proyek.','Code and asset permissions are the same on Free and Pro. Check the terms for each example before using it in your project.' )],
+ [t('Apa yang boleh saya bagikan kepada klien?','What can I share with clients?'),
+  t('Bagikan nama pola, tautan dan teks brief. Kode serta ilustrasi asli Hoverli tersedia untuk latihan lokal di Gratis dan Pro. Penggunaan materi tersebut untuk proyek klien memerlukan izin tambahan.','Share pattern names, links and brief text. Hoverli’s original code and artwork are available for local practice on Free and Pro. Using that material in client work requires additional permission.')],
 ]
 ---
 <Site {lang} title={t('Brief proyek dengan Hoverli Pro','Project briefs with Hoverli Pro')} section="pro" description={t('Bandingkan pola dari gambar dan rekaman pendek. Susun pilihan menjadi satu brief proyek dengan Hoverli Pro.','Compare patterns from images and short recordings. Combine confirmed choices in a project brief with Hoverli Pro.')} alternate={routes(other(lang)).pro}>
@@ -54,9 +54,9 @@ const questions=[
    <div class="reader spread">
     <div class="intro-copy">
      <h1 id="pro-title">{t('Dari referensi','From references')} <span>{t('ke ','to a ')}<em>{t('brief proyek.','project brief.')}</em></span></h1>
-     <p>{t('Kenali pola dari gambar atau rekaman singkat. Dengan Hoverli Pro, rangkum hingga 30 pola dalam satu brief agar tim tahu kapan dan di mana memakai tiap efek.','Identify patterns in images or short recordings. With Hoverli Pro, collect up to 30 patterns in one brief so your team knows when and where to use each effect.')}</p>
+     <p>{t('Bandingkan saran dari gambar atau rekaman singkat. Susun hingga 30 pola dalam satu brief untuk menjelaskan efek yang dipilih dan alasannya kepada tim.','Compare suggestions from images or short recordings. Collect up to 30 patterns in one brief to show your team which effects you chose and why.')}</p>
      <div class="group">
-      <a class="action primary" href="#plans">{t('Lihat harga Pro','See Pro pricing')}</a>
+      <a class="action primary" href="#plans">{galleryOnly?t('Lihat simulasi paket','Preview Pro plans'):t('Lihat harga Pro','See Pro pricing')}</a>
       {board.items.length>0&&<a class="action" href={exampleBrief} download={'hoverli-brief-'+lang+'.txt'}><Icon name="download" size={17}/>{t('Unduh contoh brief','Download sample brief')}</a>}
      </div>
     </div>
@@ -84,7 +84,7 @@ const questions=[
    <div class="line">
     <div>
      <h2 id="pricing-title">{t('Pilih durasi Pro','Choose your Pro term')}</h2>
-     <p class="simulation">{t('Semua fitur Pro termasuk di setiap paket.','Every term includes all Pro features.')}</p>
+     <p class="simulation">{galleryOnly?t('Pembelian belum dibuka. Coba simulasi tanpa biaya.','Purchases are closed. Try a free simulation.'):t('Semua fitur Pro termasuk di setiap paket.','Every term includes all Pro features.')}</p>
     </div>
     <a href="#compare" class="plain"><Icon name="table" size={17}/>{t('Bandingkan fitur','Compare features')}</a>
    </div>
@@ -107,8 +107,8 @@ const questions=[
     <p id="pro-status" role="status"></p>
     <a class="plain" id="pro-next" href="#sample" hidden>{t('Lihat contoh papan','View sample board')}</a>
    </div>
-   <noscript><p>{t('Aktifkan JavaScript untuk memeriksa akun dan memilih durasi.','Enable JavaScript to check your account and choose a term.')}</p></noscript>
-   <p class="renewal">{t('Penghematan dibandingkan dengan membayar bulanan selama durasi yang sama. Perpanjangan manual atau otomatis bergantung pada metode pembayaran.','Savings are compared with paying monthly for the same period. Manual or automatic renewal depends on your payment method.')}</p>
+   <noscript><p>{t('Aktifkan JavaScript untuk melihat pilihan pembayaran.','Enable JavaScript to see payment options.')}</p></noscript>
+   <p class="renewal">{t('Penghematan dibandingkan dengan membayar bulanan selama durasi yang sama.','Savings are compared with paying monthly for the same period.')}</p>
   </section>
 
   <section class="reader comparison" id="compare" aria-labelledby="feature-title">
@@ -142,7 +142,7 @@ const questions=[
   <section class="reader answers" aria-labelledby="answers-title">
    <div>
     <h2 id="answers-title">{t('Tentang Pro','About Pro')}</h2>
-    <a class="text-link" href={urls.account+'#subscription'}><Icon name="calendar" size={18}/>{t('Kelola atau hentikan perpanjangan','Manage or cancel renewal')}</a>
+    <a class="text-link" href={galleryOnly?urls.help:urls.account+'#subscription'}><Icon name="calendar" size={18}/>{galleryOnly?t('Bantuan langganan','Subscription help'):t('Kelola langganan','Manage subscription')}</a>
     <a class="text-link" href={urls.license}><Icon name="book" size={18}/>{t('Hak pakai contoh','Example rights')}</a>
    </div>
    <div>
@@ -161,7 +161,7 @@ const questions=[
  import {el,all,t,lang} from '../../scripts/dom'
  import {routes,other} from '../../lib/shared'
  import {api,destination,withIntent} from '../../scripts/service'
- import {plans,type Membership,type AuthStatus} from '../../lib/pro'
+ import {duration,plans,type Membership,type AuthStatus} from '../../lib/pro'
 
  const range=document.querySelector<HTMLInputElement>('#color-split')
  if(range){
@@ -190,9 +190,12 @@ const questions=[
  const options=all<HTMLAnchorElement>('[data-months]')
  const status=el('#pro-status')
  const next=el<HTMLAnchorElement>('#pro-next')
- function showTerms(path:string){
+ function showTerms(path:string,preview=false){
    for(const [i,option] of options.entries()){
-     option.href=withIntent(path,{...pick,months:plans[i]!.months})
+     const months=plans[i]!.months
+     const term=duration(months,lang)
+     option.textContent=(preview?t('Simulasi ','Simulate '):t('Beli Pro ','Buy Pro for '))+term
+     option.href=withIntent(path,{...pick,months})
      option.hidden=false
    }
  }
@@ -217,7 +220,7 @@ const questions=[
        next.href=withIntent(u.account,pick)+'#subscription'
        next.hidden=false
      }else if(info.mode==='disabled'||(info.mode==='production'&&info.payments!=='test'&&info.payments!=='live')){
-       showTerms(u.checkout)
+       showTerms(u.checkout,true)
        status.textContent=t('Pembayaran belum dibuka. Pilih paket untuk mencoba simulasi dan mengunduh bukti demo.','Payments are closed. Choose a plan to simulate a payment and download a demo receipt.')
        next.textContent=t('Lihat contoh papan','View sample board')
        next.href='#sample'
@@ -227,8 +230,10 @@ const questions=[
        showTerms(info.signedIn?u.checkout:u.login)
      }
    }catch{
-     status.textContent=t('Status akun belum diketahui. Periksa di halaman pembayaran.','Account status unavailable. Check it at checkout.')
-     showTerms(u.checkout)
+     status.textContent=t('Status pembayaran belum bisa diperiksa. Muat ulang halaman untuk mencoba lagi.','Payment status is unavailable. Reload the page to try again.')
+     next.textContent=t('Lihat contoh papan','View sample board')
+     next.href='#sample'
+     next.hidden=false
    }
  }
  window.addEventListener('pageshow',refresh)

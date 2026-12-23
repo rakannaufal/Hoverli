@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../../../src/lib/shared'
+import { choose, routes, other } from '../../../src/lib/shared'
+import { articles } from '../../../src/lib/articles'
+import { plans } from '../../../src/lib/pro'
+import { publicOperator } from '../../../src/lib/operator'
+import Hero from '../../../src/components/Hero.astro'
+import { demos } from '../../demos.mjs'
+import { info } from '../../info.mjs'
+import { pages, escapeHtml, categories, picks, type Page } from '../content'
+import Shell from '../Shell.astro'
+import Collection from '../Collection.astro'
+import ExamplePanel from '../Example.astro'
+import '../../info.css'
+
+export function getStaticPaths(){
+  return (['id','en'] as const).flatMap(lang=>{
+    const paths=Object.entries(pages(lang)).map(([page,[path]])=>({params:{path:path.slice(1)},props:{lang,page,id:''}}))
+    for (const d of demos(lang)) paths.push({params:{path:routes(lang).detail(d.id).slice(1)},props:{lang,page:'gallery',id:d.id}})
+    return paths
+  })
+}
+interface Props {lang:Locale;page:Page;id:string}
+const {lang,page,id}=Astro.props, t=choose(lang), u=routes(lang), entries=demos(lang)
+const profile=publicOperator(process.env)
+if(profile?.version!=='gallery-v1' || profile.date!=='2026-12-22' || profile.name!=='Hoverli' ||profile.country!=='Indonesia') throw Error('Expected the approved gallery-v1 public profile')
+const demo=entries.find(d=>d.id===id)
+const url=(key:Page)=>pages(lang)[key][0]
+const title=demo?.name || (page==='home'?t('Temukan nama efek dari gerakannya','Find effects by motion'):pages(lang)[page][1])
+const alt=demo?routes(other(lang)).detail(id):pages(other(lang))[page][0]
+const shortcuts=picks(entries,['sticky-section','button-toggle','button-press','text-highlight','scroll-snap','staggered-loading-dots'])
+const labels=categories(lang)
+---
+<Shell lang={lang} page={page} title={title} alternate={alt} description={demo?.why}>
+  {page==='home'?<>
+    <Hero lang={lang} shortcuts={shortcuts}>
+      <div class="technologies" role="region" tabindex="0" aria-label={t('Pola di galeri. Spasi untuk menjeda.','Gallery patterns. Space to pause.')}>
+        <div class="technology-track"><ul lang="en">{entries.map(d=><li>{d.name}</li>)}</ul></div>
+      </div>
+    </Hero>
+    <Collection lang={lang} entries={entries} home/>
+    <section class="wrap browse"><h2>{t('Jelajahi kategori','Browse categories')}</h2>
+      {Object.entries(labels).map(([key,label])=><a href={u.gallery+'#'+key}>
+       <strong>{label}</strong><span lang="en">{entries.filter(d=>d.category===key).map(d=>d.name).join(' · ')}</span>
+      </a>)}
+    </section>
+  </>:demo?<div class="wrap study"><a class="return" href={u.gallery}>{t('Kembali ke galeri','Back to gallery')}</a>
+     <ExamplePanel lang={lang} demo={demo}/></div>
+  :page==='gallery'?<Collection lang={lang} entries={entries}/>
+  :<Fragment set:html={info({lang,page,url,articles,plans,email:profile.email,escape:escapeHtml})}/>}
+</Shell>

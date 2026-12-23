@@ -24,18 +24,57 @@ const full = engine === 'chromium'
 const browser = await launch()
 const headers = { origin: site, 'x-guide': '1' }
 const failures = []
+const staffPanels = {
+  support: ['tickets', 'vouchers'],
+  finance: ['report', 'refunds', 'reviews', 'vouchers'],
+  'review-finance': ['pending', 'report', 'refunds', 'reviews', 'vouchers'],
+  editor: ['catalog'],
+  'review-release': ['pending'],
+  access: ['customers', 'staff', 'pending'],
+  'access-2': ['customers', 'staff', 'pending'],
+  auditor: ['audit', 'vouchers'],
+  owner: ['business', 'vouchers'],
+}
+
+async function checkVoucherPanel(page, id) {
+  const panel = page.locator('#staff-panel .voucher-panel')
+  const query = panel.locator('#voucher-query')
+  const support = id === 'support'
+  await query.waitFor()
+  assert.equal(await query.evaluate((input) => input.required), support)
+  assert.equal(await panel.locator('[data-op=voucher-reset]').isVisible(), !support)
+  assert.equal(await panel.locator('.voucher-create').count(), id === 'finance' ? 1 : 0)
+  if (support) assert.equal(await panel.locator('table').count(), 0)
+
+  await query.fill('HOVERLI20')
+  await query.press('Enter')
+  await panel.locator('table tbody tr td:first-child strong').filter({ hasText: /^HOVERLI20$/ }).waitFor()
+  const headers = panel.locator('table thead th')
+  assert.equal(await headers.count(), support ? 3 : 5)
+  assert.equal(
+    await panel.locator('[data-op=voucher-pause],[data-op=voucher-resume]').count(),
+    id === 'finance' ? 1 : 0,
+  )
+  if (id !== 'review-finance')
+    assert.equal(await panel.locator('[data-op=voucher-approve],[data-op=voucher-reject]').count(), 0)
+}
 async function check(page, key, screenshot = true) {
   await page.evaluate(async () => {
     await document.fonts.ready
     window.scrollTo({ top: 0, behavior: 'instant' })
-    await Promise.allSettled(
-      document
-        .querySelector('.workspace-grid')
-        .getAnimations({ subtree: true })
-        .filter((a) => a.effect.getTiming().iterations === 1)
-        .map((a) => a.finished),
-    )
   })
+  // Elements inside closed details may never start their animation in Chromium.
+  await page.waitForFunction(() =>
+    document
+      .querySelector('.workspace-grid')
+      .getAnimations({ subtree: true })
+      .every(
+        (a) =>
+          a.effect.getTiming().iterations !== 1 ||
+          a.playState === 'finished' ||
+          !a.effect.target.checkVisibility(),
+      ),
+  )
   for (const width of full && screenshot ? [1504, 1024, 768, 344, 320, 390, 1440] : [390, 1440]) {
     await page.setViewportSize({ width, height: width === 344 ? 478 : width === 390 ? 844 : 950 })
     const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -88,14 +127,17 @@ async function inspect(id, email, password) {
       .locator(nav + ' a:visible')
       .evaluateAll((nodes) => nodes.map((n) => n.hash.slice(1)))
     assert.ok(keys.length)
-    if (staff) assert.equal(await page.textContent('#staff-principal'), email)
-    else assert.equal(keys.length, 9)
+    if (staff) {
+      assert.equal(await page.textContent('#staff-principal'), email)
+      assert.deepEqual([...keys].sort(), [...staffPanels[id]].sort(), id)
+    } else assert.equal(keys.length, 9)
     for (const [index, key] of keys.entries()) {
       const name = id + '-' + key
       if (staff) {
         if (index) await page.press(nav + ' a[href="#' + key + '"]', 'Enter')
         await page.waitForSelector(nav + ' a[aria-current][href="#' + key + '"]')
-        await page.waitForSelector('#staff-panel tbody tr')
+        if (key === 'vouchers') await checkVoucherPanel(page, id)
+        else await page.waitForSelector('#staff-panel tbody tr')
         assert.equal(await page.locator('#staff-panel > div').count(), 1)
       } else {
         if (index) await openAccountPanel(page, key)

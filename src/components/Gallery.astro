@@ -7,7 +7,7 @@ import PatternSearch from './PatternSearch.astro'
 import {routes,choose,other,imageFor,zipFor,PAGE_SIZE,pageNumbers,exampleTitle,pageTitle,type Locale} from '../lib/shared'
 import GalleryCard from './GalleryCard.astro'
 import {organize,sections} from '../lib/gallery-list'
-import {config,gallery,readings} from '../lib/data'
+import {config,gallery,galleryOnly,readings} from '../lib/data'
 import '../styles/gallery.css'
 
 interface Props {lang:Locale;example?:string;page?:number;category?:string}
@@ -230,7 +230,7 @@ const contrasts=[
          </div>
          <div class="line code-bottom">
           <label class="inline"><input type="checkbox" id="wrap"/>{t('Bungkus baris','Wrap lines')}</label>
-          <a id="zip" href={zipFor(d,active)} download={d.id+'.zip'} class="action primary"><Icon name="download" size={18}/>{t('Unduh contoh','Download example')} (.zip)</a>
+          <a id="zip" href={zipFor(d,active)} download={d.id+'.zip'} class="action primary"><Icon name="download" size={18}/>{t('Unduh ZIP latihan','Download practice ZIP')}</a>
          </div>
          <p id="file-note" class="notice" role="status"></p>
          <button id="reload-code" class="text-link" hidden>{t('Muat ulang kode','Reload code')}</button>
@@ -269,7 +269,7 @@ const contrasts=[
          </div>
         </section>
         <p id="feedback" class="notice" role="status"></p>
-        <div class="pinned-actions" hidden><span>{t('Tersimpan di perangkat ini','Saved on this device')}</span><a id="add-board" class="plain" href={urls.account+'?add='+d.id}><Icon name="plus" size={18}/>{t('Tambahkan ke papan Pro','Add to a Pro board')}</a></div>
+        <div class="pinned-actions" hidden><span>{t('Tersimpan di perangkat ini','Saved on this device')}</span>{!galleryOnly&&<a id="add-board" class="plain" href={urls.account+'?add='+d.id}><Icon name="plus" size={18}/>{t('Tambahkan ke papan Pro','Add to a Pro board')}</a>}</div>
        </div>
        <noscript>
          <h3>{d.pattern} · {d.alias}</h3><p>{d.description}. {d.application} · {d.technique}</p>

@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import pg from 'pg'
-import { databaseOptions } from '../src/server/local.mjs'
+import { databaseOptions, supabaseConnection } from '../src/server/local.mjs'
 import { verifiedBuild } from './release.mjs'
-import { requireDatabaseTLS } from './supabase.mjs'
+import { checkMigrationHistory, checkSupabase, requireDatabaseTLS } from './supabase.mjs'
 
 const digest = (data) => createHash('sha256').update(data).digest('hex')
 const hash = /^[a-f0-9]{64}$/
@@ -69,6 +69,12 @@ async function register(env) {
     throw Error('Isolated job required')
   const config = databaseOptions(env.DATABASE_MIGRATION_URL || '')
   if (!config.ssl) throw Error('TLS required')
+  const project = supabaseConnection(new URL(env.DATABASE_MIGRATION_URL))
+  if (
+    (project || env.GUIDE_SUPABASE_PROJECT) &&
+    (project?.role !== 'hoverli_owner' || project.project !== env.GUIDE_SUPABASE_PROJECT)
+  )
+    throw Error('Unexpected release database')
   const scope = {
     site: env.PUBLIC_SITE_URL,
     preview: env.PUBLIC_PREVIEW_URL,
@@ -94,6 +100,8 @@ async function register(env) {
   await db.connect()
   try {
     await requireDatabaseTLS(db)
+    await checkMigrationHistory(db)
+    if (project) await checkSupabase(db)
     const result = await db.query(
       `INSERT INTO public.release_checks(artifact,scope,evidence,baseline,demo,license,accessibility,archive,changes,expires_at)
       SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 WHERE $10::timestamptz>clock_timestamp()

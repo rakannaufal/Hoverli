@@ -111,6 +111,31 @@ await refreshApproval(held, async () => {
   throw Error('revoked')
 })
 assert.equal(held.suspended, true)
+for (const [url, method, lang] of [
+  ['/', 'GET', 'id'],
+  ['/id/pembayaran/status?order=hidden-value', 'GET', 'id'],
+  ['/en/checkout/status?order=hidden-value', 'GET', 'en'],
+  ['/id', 'HEAD', null],
+  ['/readyz', 'GET', null],
+  ['/api/auth/status', 'GET', null],
+]) {
+  const req = { ...mock({ accept: 'text/html' }), url, method }
+  const res = new ServerResponse(req)
+  let body
+  res.end = (value) => {
+    body = value
+    return res
+  }
+  listener(proxy, assert.fail, held)(req, res)
+  assert.equal(res.statusCode, 503)
+  assert.equal(res.getHeader('Retry-After'), '60')
+  assert.equal(res.getHeader('Cache-Control'), 'no-store')
+  if (lang) {
+    assert.match(body, new RegExp('lang="' + lang + '"'))
+    assert.match(body, lang === 'en' ? /Do not pay again/ : /Jangan bayar lagi/)
+    assert.doesNotMatch(body, /hidden-value|<script|<form/)
+  } else assert.equal(body, undefined)
+}
 for (const url of [
   '/readyz',
   '/id',
@@ -133,8 +158,16 @@ for (const url of [
 }
 await refreshApproval(held, async () => Date.now() - 1)
 assert.equal(held.suspended, true)
+await refreshApproval(held, async () => Date.now() + 3600000)
+const expiring = new ServerResponse(mock())
+listener(proxy, assert.fail, held)(mock(), expiring)
+assert.equal(expiring.statusCode, 200)
+assert.equal(expiring.getHeader('X-Hoverli-Review'), 'renew')
 await refreshApproval(held, async () => Date.now() + 604800000)
 assert.equal(held.suspended, false)
+const renewed = new ServerResponse(mock())
+listener(proxy, assert.fail, held)(mock(), renewed)
+assert.equal(renewed.getHeader('X-Hoverli-Review'), undefined)
 assert.match(response.getHeader('Strict-Transport-Security'), /max-age=/)
 assert.deepEqual(
   JSON.parse(event(503, '/api/auth/callback/google?code=secret', 'private@example.test')),

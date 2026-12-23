@@ -4,7 +4,9 @@ import { launch, context } from './browser.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
 import { patternKey } from '../src/lib/pattern-key.mjs'
 import { routes } from '../src/lib/shared.ts'
+import { showPreviewBrandMarks } from '../scripts/brand-policy.mjs'
 const { choiceFiles } = JSON.parse(readFileSync('.generated/config.json'))
+const previewBrandMarks = showPreviewBrandMarks(process.env.GUIDE_RELEASE)
 // Check a real frame of the closing animation, then reverse before the panel disappears.
 async function checkReversal(panel) {
   const result = await panel.evaluate(async (details) => {
@@ -215,7 +217,8 @@ try {
         urls[key],
       )
       assert.equal(new URL(await p.locator('[data-lang]').evaluate((a) => a.href)).pathname, other[key])
-      assert.equal(await p.locator('.footer nav div').count(), 4)
+      const profiles = Object.entries(socialLinks).filter(([, url]) => url.trim())
+      assert.equal(await p.locator('.footer nav div').count(), profiles.length ? 4 : 3)
       if (key === 'about') {
         const footer = p.locator('.footer')
         assert.deepEqual(
@@ -224,21 +227,23 @@ try {
         )
         assert.match(await footer.locator('.footer-legal span').innerText(), /^© \d{4} Hoverli$/)
         const icons = footer.locator('.footer-social > *')
-        assert.equal(await icons.count(), 4)
-        for (const [i, name] of ['X', 'Facebook', 'Instagram', 'Pinterest'].entries()) {
+        assert.equal(await icons.count(), profiles.length)
+        assert.equal(await footer.locator('.footer-social span').count(), 0)
+        for (const [i, [name, url]] of profiles.entries()) {
           const mark = icons.nth(i)
-          const href = socialLinks[name].trim()
-          assert.equal(await mark.getAttribute('href'), href || null)
-          assert.equal(
-            await mark.getAttribute('aria-label'),
-            name + (href ? '' : lang === 'id' ? ' · Belum terhubung' : ' · Not connected'),
-          )
-          assert.equal(await mark.evaluate((e) => e.tabIndex), href ? 0 : -1)
-          assert.equal(
-            await mark.locator('use').getAttribute('href'),
-            `/brand/social.svg#${name.toLowerCase()}`,
-          )
-          assert.ok(await mark.locator('use').evaluate((e) => e.getBBox().width > 0))
+          assert.equal(await mark.getAttribute('href'), url.trim())
+          assert.equal(await mark.getAttribute('aria-label'), name)
+          assert.equal(await mark.evaluate((e) => e.tabIndex), 0)
+          if (previewBrandMarks) {
+            assert.equal(
+              await mark.locator('use').getAttribute('href'),
+              `/brand/social.svg#${name.toLowerCase()}`,
+            )
+            assert.ok(await mark.locator('use').evaluate((e) => e.getBBox().width > 0))
+          } else {
+            assert.equal(await mark.innerText(), name)
+            assert.equal(await mark.locator('svg,img').count(), 0)
+          }
         }
       }
       assert.equal(await p.locator('iframe').count(), 0)
@@ -396,7 +401,12 @@ try {
       assert.equal(await p.getAttribute('[data-lang]', 'href'), other.root + path.slice(-4))
       assert.match(await p.getAttribute('meta[name="robots"]', 'content'), /noindex/)
       if (result.status() === 500) {
-        assert.equal(await p.getAttribute('main .primary', 'href'), urls.account + '#subscription')
+        assert.equal(
+          await p.getAttribute('main .primary', 'href'),
+          process.env.GUIDE_RELEASE === 'gallery'
+            ? urls.gallery + '#search'
+            : urls.account + '#subscription',
+        )
         assert.equal(await p.locator('main img').count(), 0)
       }
     }

@@ -336,6 +336,12 @@ export function search(
             : part,
         )
   const patterns = broad ? [] : describedPatterns(subject).map((id) => id.toLowerCase())
+  // A verb pair in a scenario alias is more specific than words scattered across
+  // a shared pattern description, e.g. "play to pause" versus a sound wave.
+  const linkedPhrase =
+    !broad &&
+    /\S+ (?:to|ke) \S+/.test(subject) &&
+    records.some(({ aliases }) => aliases.includes(subject))
   // A curated phrase can point to one specific example rather than every
   // implementation of the same pattern. Keep its original result set.
   if (patterns.length && records.some((item) => item.aliases.includes(query))) patterns.length = 0
@@ -351,6 +357,7 @@ export function search(
     if (topic && row.topic !== topic) continue
     if (component && row.component !== component) continue
     if (engine && !row.engines.includes(engine)) continue
+    if (linkedPhrase && !text.includes(subject)) continue
     const cue = patterns.length ? patterns.indexOf(patternKey(row.id)) : -1
     if (cue < 0 && row.id !== target) {
       if (scroll && row.trigger !== 'scroll' && (words.length < 2 || !text.includes(query))) continue

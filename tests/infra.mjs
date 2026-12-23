@@ -35,6 +35,7 @@ test('rehearsal stays offline and public outputs never inherit provider credenti
   assert.ok(!files['hoverli.conf'].includes('$SITE_HOST'))
   assert.equal(files['frames.env'].trim().split('\n').length, 2)
   assert.match(files['serve.env.example'], /GUIDE_ORDERS=off/)
+  assert.match(files['build.env'], /^GUIDE_RELEASE=gallery$/m)
   assert.deepEqual(JSON.parse(files['callbacks.json']), {
     google: 'https://www.sample.org/api/auth/callback/google',
     doku: 'https://www.sample.org/api/webhooks/doku',
@@ -90,6 +91,24 @@ test('Kuma gets fixed health statuses and cannot receive service credentials', a
   }
   assert.deepEqual(await monitor(scoped, probe(true, 'test')), [])
   assert.deepEqual(await monitor(scoped, probe(false, 'off')), ['billing', 'support'])
+  const gallery = { ...options, GUIDE_RELEASE: 'gallery' }
+  assert.deepEqual(await monitor(gallery, probe(true, 'live')), ['auth', 'billing'])
+  const healthy = (url, init) =>
+    typeof url === 'string' && url.endsWith('/api/auth/status')
+      ? Response.json({ mode: 'disabled', signedIn: false })
+      : probe(true, 'off')(url, init)
+  assert.deepEqual(await monitor(gallery, healthy), [])
+  assert.deepEqual(
+    await monitor(gallery, (url, init) => {
+      if (url === 'https://' + env.SITE_HOST + '/readyz')
+        return new Response(null, { headers: { 'X-Hoverli-Review': 'renew' } })
+      if (typeof url === 'string' && url.endsWith('/en/gallery'))
+        return new Response(null, { status: 503 })
+      return healthy(url, init)
+    }),
+    ['galleryEN', 'review'],
+  )
+  assert.deepEqual(status, { status: 'down', msg: 'galleryEN,review' })
   offline = true
   assert.deepEqual(await monitor(options, request, Date.now() + 27 * 3600 * 1000), ['backup', 'demo'])
   assert.deepEqual(status, { status: 'down', msg: 'backup,demo' })

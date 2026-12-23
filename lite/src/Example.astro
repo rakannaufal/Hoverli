@@ -1,0 +1,37 @@
+---
+import type { Example } from './content'
+import { choose, routes, type Locale } from '../../src/lib/shared'
+import { files } from '../practice.mjs'
+import Icon from '../../src/components/Icon.astro'
+interface Props { lang: Locale; demo:Example; dialog?:boolean }
+const {lang,demo:d,dialog=false}=Astro.props,t=choose(lang)
+const path='/practice/'+lang+'/'+d.id
+const Title=dialog?'h2':'h1'
+---
+<article class="lesson" data-id={d.id}>
+  <div class="lesson-head">
+    <Title id="example-title" lang="en">{d.name}</Title>
+    <div class="lesson-tools">
+      <button class="icon-btn" data-restart hidden aria-label={t('Ulangi','Restart')}><Icon name="again"/></button>
+      {dialog && <button class="icon-btn" data-close aria-label={t('Tutup','Close')}><Icon name="close"/></button>}
+    </div>
+  </div>
+  <p class="hint">{d.hint} {dialog && <a class="lesson-link" href={routes(lang).detail(d.id)}>{t('Buka halaman demo','Open demo page')}</a>}</p>
+  <div class="stage-holder"><iframe sandbox="" src={path} title={d.name} referrerpolicy="no-referrer"></iframe></div>
+  <div class="explanation">
+    <section><h3>{t('Kapan dipakai','When to use it')}</h3><p>{d.use} {d.why}</p></section>
+    <section><h3>{t('Batas dan alternatif','Limits and alternatives')}</h3><p>{d.avoid} {d.alternative}</p></section>
+  </div>
+  <details class="source">
+    <summary><Icon name="code"/>{t('Kode','Code')} <span>HTML / CSS</span><Icon name="down" size={16}/></summary>
+    {Object.entries(files(lang,d)).map(([name,code])=>
+      <section class="file">
+        <div><b>{name}</b><button hidden class="plain" data-copy><Icon name="copy" size={16}/>{t('Salin','Copy')}</button></div>
+        <pre tabindex="0" aria-label={name}><code>{code}</code></pre>
+      </section>
+    )}
+    <p>{t('Untuk latihan lokal. Baca LICENSE.txt di dalam ZIP.','For local practice. Read LICENSE.txt in the ZIP.')}</p>
+    <a class="button" href={path+'.zip'} download><Icon name="download" size={18}/>{t('Unduh ZIP latihan','Download practice ZIP')}</a>
+  </details>
+  <p class="notice" role="status"></p>
+</article>

@@ -31,23 +31,49 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm audit --audit-level=high
+      - name: Prepare test runner tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age nginx postgresql libpq-dev
+          command -v google-chrome >/dev/null
+          pg_bin="$(pg_config --bindir)"
+          test -x "$pg_bin/initdb"
+          test -x "$pg_bin/pg_ctl"
+          printf '%s\n' "$pg_bin" >> "$GITHUB_PATH"
       - run: npm run infra:prepare && npm run test:infra
       - name: Check Linux proxy and encrypted restore on disposable fixtures
+        shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends age nginx
+          set -euo pipefail
           export PATH="$(pg_config --bindir):$PATH"
           npm run test:nginx
           npm run test:backup
           docker compose -f deploy/uptime-kuma.compose.yml config --quiet
+          # setup-node may only provide Node in the runner tool cache.
+          if ! test -x /usr/bin/node; then
+            sudo ln -s "$(command -v node)" /usr/bin/node
+          fi
           systemd-analyze verify deploy/hoverli*.service deploy/hoverli*.timer
       - run: npm run infra:render
       - run: npm run build
       - run: npm run check
       - run: npm run lint
       - run: npm test
-      - run: npm run test:serve
       - run: npm run rights
+      - name: Check anonymous access and bilingual navigation before starting the database
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          TEST_URL=http://localhost:4321 npm run test:serve
+          npm run test:public
+          npm run test:release-navigation
+          npm run test:info
       - name: Isolated PostgreSQL
         shell: bash
         run: |
@@ -65,9 +91,11 @@ jobs:
           node scripts/start.mjs preview &
           server=$!
           trap 'kill "$server" || true; wait "$server" || true; npm run sandbox:stop' EXIT
-          curl -fsS --retry-connrefused --retry 8 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          npm run test:flows
           npm run test:refunds
           npm run test:auth-ui
+          npm run test:account
           npm run test:payment-ui
           npm run test:pricing
           npm run test:discovery
@@ -76,6 +104,31 @@ jobs:
           npm run test:vouchers
           npm run test:compare
           npm run test:staff-controls
+          npm run test:identity
+          npm run test:journeys
+      - name: Verify gallery-only navigation on a fresh static render
+        shell: bash
+        env:
+          GUIDE_RELEASE: gallery
+          PUBLIC_OPERATOR_NAME: QA Operator
+          PUBLIC_OPERATOR_COUNTRY: Test Country
+          PUBLIC_SUPPORT_EMAIL: support@example.test
+          PUBLIC_POLICY_DATE: '2026-12-22'
+          GUIDE_TERMS_VERSION: qa-1
+        run: |
+          set -euo pipefail
+          node node_modules/astro/bin/astro.mjs build
+          npm run build:worker
+          npm run verify
+          node scripts/rights.mjs --out=test-results/gallery-rights.json
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          npm run test:release-navigation
+          npm run test:release-browser
+          npm run test:info
+          npm run test:public
       - name: Verify release stays disabled without evidence
         run: |
           if npm run release:check; then exit 1; fi

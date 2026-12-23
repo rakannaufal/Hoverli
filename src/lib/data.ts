@@ -4,6 +4,7 @@ import config from '../../.generated/config.json'
 import { readFileSync } from 'node:fs'
 import { choose, reading, routes, type Locale, type TermEntry } from './shared'
 export { config }
+export const galleryOnly = process.env.GUIDE_RELEASE === 'gallery'
 export const indexable =
   import.meta.env.PUBLIC_INDEXABLE === '1' &&
   import.meta.env.PUBLIC_SITE_URL?.startsWith('https://') === true &&

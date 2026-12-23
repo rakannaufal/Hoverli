@@ -1,6 +1,73 @@
 import { randomBytes } from 'node:crypto'
 import { it, expect } from 'vitest'
-import { releaseConfig, validateEvidence } from '../scripts/release.mjs'
+import { releaseConfig, validateEvidence, validatePublicPages } from '../scripts/release.mjs'
+import { publicOperator } from '../src/lib/operator'
+
+it('keeps owner details optional locally and rejects incomplete or invalid publication data', () => {
+  const profile = {
+    PUBLIC_OPERATOR_NAME: 'Test Operator',
+    PUBLIC_OPERATOR_COUNTRY: 'Test Country',
+    PUBLIC_SUPPORT_EMAIL: 'support@example.test',
+    PUBLIC_POLICY_DATE: '2026-12-22',
+    GUIDE_TERMS_VERSION: 'v1',
+  }
+  expect(publicOperator({})).toBeNull()
+  expect(publicOperator(profile)?.version).toBe('v1')
+  for (const key of Object.keys(profile)) {
+    expect(() => publicOperator({ ...profile, [key]: '' })).toThrow()
+  }
+  expect(() => publicOperator({ ...profile, PUBLIC_POLICY_DATE: '2026-02-31' })).toThrow()
+  expect(() => publicOperator({ ...profile, PUBLIC_SUPPORT_EMAIL: 'not-an-email' })).toThrow()
+})
+
+it('requires matching navigation, contact and policies in both languages before release', () => {
+  const validate = (mode = 'gallery', patch: Record<string, string> = {}) =>
+    validatePublicPages(mode, 'v1', (path: string) => {
+      if (Object.hasOwn(patch, path)) return patch[path]
+      if (path.split('/').length === 2) {
+        const link = mode === 'gallery' ? 'href="/' + path.split('/')[0] + '/faq"' : 'data-identity'
+        return '<header class="mast"><a class="mast-login action" ' + link + '>Test</a></header>'
+      }
+      return '<p data-policy-version="v1"><strong>R &amp; D</strong> (Indonesia). <a href="mailto:qa@unit-fixture.org">Test</a><time datetime="2026-01-01">2026-01-01</time></p>'
+    })
+  for (const mode of ['gallery', 'accounts', 'manual-live']) expect(() => validate(mode)).not.toThrow()
+  for (const path of ['id/index.html', 'en/index.html', 'en/privacy/index.html', 'id/kontak/index.html'])
+    expect(() => validate('gallery', { [path]: '' })).toThrow()
+  const page = 'id/ketentuan/index.html'
+  const policy =
+    '<p data-policy-version="v1"><strong>R &amp; D</strong> (Indonesia). <a href="mailto:qa@unit-fixture.org">Test</a><time datetime="2026-01-01">2026-01-01</time></p>'
+  for (const invalid of [
+    policy.replace('R &amp; D', 'Different name'),
+    policy.replace('Indonesia', 'Different country'),
+    policy.replaceAll('2026-01-01', '2026-01-02'),
+    policy.replaceAll('2026-01-01', '2026-02-31'),
+    policy.replace('R &amp; D', ''),
+  ])
+    expect(() => validate('gallery', { [page]: invalid })).toThrow()
+  for (const invalid of [
+    '<p data-policy-version="v1"><a href="mailto:other@unit-fixture.org">',
+    '<p data-policy-version="v2"><a href="mailto:qa@unit-fixture.org">',
+    '<p data-policy-version="v1"><a href="mailto:support@example.test">',
+  ])
+    expect(() => validate('gallery', { [page]: invalid })).toThrow()
+  expect(() =>
+    validate('gallery', {
+      'en/index.html':
+        '<header class="mast"><a class="mast-login action" data-identity>Login</a></header>',
+    }),
+  ).toThrow()
+})
+it('rejects non-public operator mailboxes even when repeated consistently', () => {
+  for (const address of ['qa@host.local', 'qa@example.org', 'qa@host.test', 'invalid']) {
+    expect(() =>
+      validatePublicPages('gallery', 'v1', (path: string) =>
+        path.split('/').length === 2
+          ? `<header class="mast"><a class="mast-login action" href="/${path.split('/')[0]}/faq">FAQ</a></header>`
+          : `<p data-policy-version="v1"><a href="mailto:${address}">Test</a></p>`,
+      ),
+    ).toThrow('public contact')
+  }
+})
 const configuration = {
   PUBLIC_SITE_URL: 'https://app.example.org',
   PUBLIC_PREVIEW_URL: 'https://preview.example.org',
@@ -19,6 +86,14 @@ it('rejects ambiguous, elevated and mixed deployment scopes before opening a con
     { GUIDE_STAFF_PORTAL: 'on' },
     { GUIDE_STAFF_PORTAL: 'sandbox' },
     { GUIDE_AUTH_FIXTURE: '1' },
+    { GUIDE_ROLE_PREVIEW: '1' },
+    { GUIDE_ROLE_CANDIDATE: 'test' },
+    { GUIDE_ROLE_FIXTURE: '1' },
+    { GUIDE_LOCAL_GOOGLE_EMAIL: 'user@example.test' },
+    { GOOGLE_CLIENT_ID: 'fixture.apps.googleusercontent.com' },
+    { GUIDE_EMAIL_FROM: 'onboarding@resend.dev' },
+    { XENDIT_BUSINESS_ID: 'unused' },
+    { NODE_TLS_REJECT_UNAUTHORIZED: '0' },
     { GUIDE_RELEASE: 'auto' },
     { GUIDE_ORDERS: 'on' },
     { GUIDE_QUOTA_KEY: 'x'.repeat(64) },
@@ -34,6 +109,22 @@ it('rejects ambiguous, elevated and mixed deployment scopes before opening a con
     { XENDIT_MODE: 'live' },
   ])
     expect(() => releaseConfig({ ...configuration, ...overrides })).toThrow()
+})
+it('requires an explicit matching Supabase project for published gallery credentials', () => {
+  const ref = 'a'.repeat(20)
+  const scoped = {
+    ...configuration,
+    GUIDE_PUBLIC_DATABASE_URL:
+      'postgres://hoverli_public:' +
+      randomBytes(20).toString('hex') +
+      '@db.' +
+      ref +
+      '.supabase.co/postgres?sslmode=verify-full',
+  }
+  expect(() => releaseConfig(scoped)).toThrow()
+  expect(() => releaseConfig({ ...scoped, GUIDE_SUPABASE_PROJECT: 'b'.repeat(20) })).toThrow()
+  expect(() => releaseConfig({ ...configuration, GUIDE_SUPABASE_PROJECT: ref })).toThrow()
+  expect(() => releaseConfig({ ...scoped, GUIDE_SUPABASE_PROJECT: ref })).not.toThrow()
 })
 it('binds approval to scope, expiration, assets, required evidence and exact build', () => {
   const scope = releaseConfig(configuration)

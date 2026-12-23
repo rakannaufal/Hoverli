@@ -1,0 +1,45 @@
+---
+import { choose, routes, type Locale } from '../../src/lib/shared'
+import { categories, picks, type Example } from './content'
+import Icon from '../../src/components/Icon.astro'
+import ExamplePanel from './Example.astro'
+interface Props { lang:Locale; entries:Example[]; home?:boolean }
+const {lang,entries,home}=Astro.props, u=routes(lang),t=choose(lang)
+const labels=categories(lang)
+const featured=['skeleton-loading','sticky-section','text-highlight']
+const list=home?picks(entries,featured):entries
+---
+<section class="wrap collection" aria-labelledby="collection-title">
+  {home ? <div class="pick-head"><h2 id="collection-title">{t('Contoh pilihan','Selected examples')}</h2>
+   <a href={u.gallery}>{t('Buka galeri','View gallery')}<Icon name="right" size={17}/></a></div>
+  : <>
+  <h1 id="collection-title">{t('Galeri interaksi','Interaction gallery')}</h1>
+  <div id="tools" hidden>
+    <label class="lookup"><Icon name="search" size={22}/>
+    <input type="search" id="search" autocomplete="off" maxlength="100" aria-label={t('Cari pola atau ciri','Search patterns or behavior')} placeholder={t('Coba “judul tetap saat digulir”','Try “sticky header on scroll”')}/></label>
+    <div class="filters" role="group" aria-label={t('Kategori','Categories')}>
+      {Object.entries({all:t('Semua','All'),...labels}).map(([key,label])=>
+        <button aria-pressed={key==='all'?'true':'false'} data-group={key}>{label}</button>)}
+      <output aria-live="polite"></output>
+    </div>
+  </div>
+  <div class="no-results" hidden><h2>{t('Belum ada yang cocok','No matching examples')}</h2>
+  <p>{t('Gunakan kata yang lebih pendek atau coba kategori lain.','Try fewer words or another category.')}</p>
+  <button data-clear>{t('Hapus filter','Clear filters')}</button></div>
+  </>}
+  <div class="examples">
+    {list.map(d=><a class="example-card" data-key={d.id} data-category={d.category} data-terms={d.terms} href={u.detail(d.id)}>
+      <div class="poster" inert aria-hidden="true">
+        <template shadowrootmode="open">
+          <link rel="stylesheet" href={'/practice/'+lang+'/'+d.id+'.css'}/>
+          <link rel="stylesheet" href="/poster.css"/>
+          <Fragment set:html={d.html}/>
+        </template>
+      </div>
+      <div class="caption"><span><strong lang="en">{d.name}</strong><small>{labels[d.category]} · HTML / CSS</small></span><Icon name="right" size={18}/></div>
+      <p>{d.why}</p>
+    </a>)}
+  </div>
+  {list.map(d=><template data-for={d.id}><ExamplePanel lang={lang} demo={d} dialog/></template>)}
+  <dialog aria-labelledby="example-title"></dialog>
+</section>

@@ -1,14 +1,15 @@
 ---
 import Icon from './Icon.astro'
 import {choose,routes,type Detail,type Locale} from '../lib/shared'
-interface Props{lang:Locale; examples:Detail[]}
-const {lang,examples}=Astro.props,t=choose(lang),u=routes(lang)
+type Props={lang:Locale} & ({examples:Detail[];shortcuts?:never}|{examples?:never;shortcuts:{id:string;name:string}[]})
+const props=Astro.props
+const {lang}=props,t=choose(lang),u=routes(lang)
 const lead=t('Kamu ingat','You remember the')
 const emphasis=t('gerakannya','motion')
 const closing=t('Hoverli tahu namanya.','Hoverli knows its name.')
 // Keep the links in the order of the six tiles in scripts/art/controls.py.
-const objects=['o04a','b118a','p02a','b196a','h06a','b01a'].map(id=>{
- const match=examples.find(d=>d.id===id)
+const objects=props.shortcuts??['o04a','b118a','p02a','b196a','h06a','b01a'].map(id=>{
+ const match=props.examples?.find(d=>d.id===id)
  if(!match)throw Error('Missing hero example '+id)
  return match
 })
@@ -43,7 +44,7 @@ const columns=Array.from({length:22},(_,i)=>{
     <span>{lead} <em><svg class="trace" aria-hidden="true" viewBox="0 0 230 14" preserveAspectRatio="none"><path d="M3 11 Q93 -3 227 7" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>{emphasis}</em>.</span>{' '}
     <span>{closing}</span>
    </h1>
-   <p>{t('Pernah lihat efeknya, tapi belum tahu namanya?','Seen an effect but can’t name it?')}<br/>{t('Ceritakan cirinya, lalu cocokkan dengan contoh.','Describe it and compare real examples.')}</p>
+   <p>{t('Cari nama pola dari gerakan yang kamu ingat.','Find the pattern behind a motion you remember.')}<br/>{t('Coba demonya dan pelajari kodenya, gratis tanpa akun.','Try the demo and study its code for free, without an account.')}</p>
    <div class="hero-buttons">
     <a href={u.gallery+'#search'} class="action primary"><Icon name="search" size={18}/>{t('Cari dari cirinya','Describe an effect')}</a>
     <a href={u.gallery} class="action watch" data-gallery><Icon name="layers" size={18}/>{t('Jelajahi contoh','Browse examples')}</a>

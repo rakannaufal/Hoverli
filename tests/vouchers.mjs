@@ -153,7 +153,8 @@ try {
   await reviewer.act('voucher-approve', id, '', 409)
   const [status] = await support.act('vouchers', prefix, '0')
   assert.equal(status.status, 'active')
-  for (const name of ['paid', 'reserved', 'sales', 'creator', 'id']) assert.ok(!(name in status))
+  for (const name of ['paid', 'reserved', 'sales', 'discount', 'quota', 'creator', 'reviewer', 'id'])
+    assert.ok(!(name in status), `Support response exposed ${name}`)
   const q1 = await a.send(quote, { ...promo, voucher: prefix.toLowerCase() })
   assert.equal(q1.amount, 15200)
   assert.equal(q1.discount, 3800)
@@ -187,6 +188,11 @@ try {
   await b.send(quote, promo, 409)
   assert.equal((await owner.act('vouchers', prefix, '0'))[0].reserved, 1)
   await a.send('billing/void', { orderId: pendingOrder.orderId })
+  const [released] = await auditor.act('vouchers', prefix, '0')
+  assert.deepEqual(
+    [released.reserved, released.paid, released.sales, released.discount, released.status],
+    [0, 0, 0, 0, 'active'],
+  )
   const buyers = [a, b]
   const quotes = await Promise.all(buyers.map((u) => u.send(quote, promo)))
   const attempts = await Promise.all(buyers.map((u, i) => u.send(checkout, order(quotes[i]), null)))
@@ -272,6 +278,15 @@ try {
   )
   await reviewer.act('voucher-approve', delayed)
   await other.send(quote, { voucher: prefix + 'D', months: 1 }, 409)
+  const [scheduled] = await auditor.act('vouchers', prefix + 'D', '0')
+  assert.equal(scheduled.status, 'scheduled')
+  await finance.act(
+    'voucher-create',
+    prefix + 'E',
+    'percent|5|1|5|' + (now - 7200) + '|' + (now - 3600),
+    409,
+  )
+  assert.deepEqual(await auditor.act('vouchers', prefix + 'E', '0'), [])
   for (let i = 0; i < 17; i++) await finance.act('voucher-create', prefix + '-' + i, config)
   await p.click('[data-op=voucher-reset]')
   await p.waitForSelector('[data-op=voucher-next]')

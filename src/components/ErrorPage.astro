@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import Site from '../layouts/Site.astro'
+import {galleryOnly} from '../lib/data'
 import {choose,other,routes,type Locale} from '../lib/shared'
 import ridge from '../../examples/art/ridge.webp'
 interface Props {lang:Locale;status:404|500}
@@ -37,8 +38,8 @@ const description=missing
      :<><div class="number"><Icon name="alert" size={24}/>{status}</div><h1 class="heading">{title}</h1></>}
    <p class={missing?'hint':'lead'}>{description}</p>
    <div class="group">
-    {!missing&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
-    <a class:list={['action',{primary:missing,'js-only':missing}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
+    {!missing&&!galleryOnly&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
+    <a class:list={['action',{primary:missing||galleryOnly,'js-only':missing}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
     {missing&&<noscript><a class="action primary" href={u.gallery}>{t('Buka Galeri','Open Gallery')}</a></noscript>}
     <a class={missing?'action':'plain'} href={u.root}>{t('Beranda','Home')}</a>
    </div>

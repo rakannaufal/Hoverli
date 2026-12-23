@@ -6,6 +6,8 @@ import { routes } from '../lib/shared'
 import type { Order } from './xendit'
 
 export const webhookPath = '/api/webhooks/doku'
+// Extend only after checkout, notification and recovery are verified for a channel.
+const mandiriVA = 'VIRTUAL_ACCOUNT_BANK_MANDIRI'
 export const usesDoku = () => !!process.env.DOKU_MODE
 function settings() {
   const { DOKU_CLIENT_ID: id, DOKU_SECRET_KEY: secret, DOKU_MODE: mode } = process.env
@@ -86,6 +88,7 @@ const amount = z.union([
 const reference = z.object({ invoice_number: z.string(), amount, currency: z.literal('IDR').optional() })
 const report = z.object({
   order: reference.extend({ status: z.string().optional() }),
+  channel: z.object({ id: z.string().nullish() }).nullish(),
   transaction: z.object({
     status: z.enum([
       'SUCCESS',
@@ -111,6 +114,7 @@ const createResult = z.object({
   response: z.object({
     order: reference,
     payment: z.object({
+      payment_method_types: z.tuple([z.literal(mandiriVA)]),
       url: z.string().max(512),
       token_id: token,
       expired_date: z.string().regex(/^\d{14}$/),
@@ -172,6 +176,9 @@ export async function verifiedNotice(request: Request) {
 function checkoutUrl(value: string) {
   return settings().checkout + '/checkout-link-v2/' + token.parse(value)
 }
+function currentCheckoutUrl(order: DokuOrder) {
+  return order.doku_token && Date.now() < +order.expires_at ? checkoutUrl(order.doku_token) : null
+}
 export function fromReport(order: DokuOrder, data: Report): PaymentResult {
   const ref = invoice(order.order_id)
   ensure(
@@ -189,7 +196,7 @@ export function fromReport(order: DokuOrder, data: Report): PaymentResult {
     updated: tx.date ?? order.provider_requested_at.toISOString(),
   }
   if (tx.status === 'SUCCESS') {
-    ensure(tx.date && tx.original_request_id, 409, 'billing')
+    ensure(data.channel?.id === mandiriVA && tx.date && tx.original_request_id, 409, 'billing')
     return { ...common, status: 'COMPLETED', payment_id: 'doku_' + tx.original_request_id }
   }
   if (tx.status === 'REFUNDED')
@@ -209,8 +216,7 @@ export function fromReport(order: DokuOrder, data: Report): PaymentResult {
   return {
     ...common,
     status: 'ACTIVE',
-    payment_link_url:
-      order.doku_token && Date.now() < +order.expires_at ? checkoutUrl(order.doku_token) : null,
+    payment_link_url: currentCheckoutUrl(order),
   }
 }
 async function call(path: string, rid: string, body?: object) {
@@ -292,7 +298,7 @@ export async function dokuSession(
         auto_redirect: true,
         line_items: [{ name: 'Hoverli Pro ' + order.months + 'M', quantity: 1, price: order.amount }],
       },
-      payment: { payment_due_date: minutes },
+      payment: { payment_due_date: minutes, payment_method_types: [mandiriVA] },
     })
     const result = createResult.safeParse(raw)
     ensure(result.success, 502, 'billing')
@@ -325,7 +331,7 @@ export async function dokuSession(
     })
     // Acknowledgement alone cannot cancel an order locally. Confirm via status.
   } else if (Date.now() - +order.provider_requested_at < 60000) {
-    return { ...active, payment_link_url: order.doku_token ? checkoutUrl(order.doku_token) : null }
+    return { ...active, payment_link_url: currentCheckoutUrl(order) }
   }
   const status = report.safeParse(await call('/orders/v1/status/' + ref, randomUUID()))
   ensure(status.success, 502, 'billing')

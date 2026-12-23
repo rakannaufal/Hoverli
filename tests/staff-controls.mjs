@@ -16,7 +16,7 @@ for (const file of [
   'lib/pro',
 ])
   modules.set('/src/' + file, stripTypeScriptTypes(readFileSync('src/' + file + '.ts', 'utf8')))
-for (const file of ['examples/engines.mjs', 'src/lib/brand.mjs'])
+for (const file of ['examples/engines.mjs', 'src/lib/brand.mjs', 'src/lib/pattern-key.mjs'])
   modules.set('/' + file, readFileSync(file, 'utf8'))
 
 const catalog = new Map()
