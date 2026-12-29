@@ -3,10 +3,10 @@ import { canvas, esc } from './kit.mjs'
 const common = `
 const s=sin(a/2),u=p*p*(3-2*p),X=240,Y=128
 function rect(x,y,w,h,c=blue,r=9){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}
-function label(text,x,y,size=18,c=light){ctx.font='bold '+size+'px "Plus Jakarta Sans",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=c;ctx.fillText(text,x,y)}
+function label(text,x,y,size=18,c="#132033"){ctx.font='bold '+size+'px "Plus Jakarta Sans",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=c===blue?"#095f92":c===light?"#17446b":c;ctx.fillText(text,x,y)}
 function ring(x,y,r,w=3,c=blue,end=tau,start=0){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,max(.1,r),start,end);ctx.stroke()}
 function row(k,fn){for(let i=0;i<k;i++)fn(i,i/k)}
-function tile(x,y,w,h,turn=0,c=light){ctx.save();ctx.translate(x,y);ctx.rotate(turn);rect(-w/2,-h/2,w,h,c);rect(-w*.36,-h*.34,w*.72,h*.42,dim);line(-w*.32,h*.22,w*.15,h*.22,5,'#132033');ctx.restore()}
+function tile(x,y,w,h,turn=0,c=light){ctx.save();ctx.translate(x,y);ctx.rotate(turn);rect(-w/2,-h/2,w,h,c);rect(-w*.36,-h*.34,w*.72,h*.42,dim);line(-w*.32,h*.22,w*.15,h*.22,5,'#095f92');ctx.restore()}
 function wave(x,y,w,h,phase,c=blue){row(54,(i,f)=>{const d=abs(h*cos(f*13+phase)*sin(f*22-phase));line(x+w*f,y-d,x+w*f,y+d,3,c)})}
 `
 const scroll = [
@@ -33,7 +33,7 @@ const scroll = [
     'wave(48,65,390,50*(1-p),a);wave(48,185,390,50*p,-a,light)',
     'ring(70,Y,30,5);ring(410,Y,30,5);dot(70+p*340,Y,17,light)',
     'row(401,i=>dot(40+i,128+54*sin(i*(.03+p*.2)),2))',
-    'wave(48,126,390,87,a);box(48+p*390,30,390*(1-p),200,"#132033bf")',
+    'wave(48,126,390,87,a);box(48+p*390,30,390*(1-p),200,"#f2f8fcc9")',
     'row(8,i=>wave(60,49+i*24,360,10*pow(p,i),a-i))',
     'wave(34,128,412,98*abs(cos(a)),a)',
     'row(4,i=>wave(60,38+i*60,360,26*abs(sin(a+i)),a+i,i%2?blue:light))',
@@ -54,7 +54,7 @@ const scroll = [
     'row(50,i=>dot(x-i*4,y-14*sin(i*.1),14-i*.26,i?blue:light))',
     'row(160,i=>dot(x-i*2,y+40*sin(i*.04+a),10))',
     'wave(40,128,400,80,0,dim);ring(x,y,56,3);label("Aa",x,y,42)',
-    'rect(46,46,388,164);box(46,100,x-46,56,"#132033");dot(x,128,28,light)',
+    'rect(46,46,388,164);box(46,100,x-46,56,"#095f92");dot(x,128,28,light)',
     'row(60,i=>line(8*i,60,8*i+(x-i*8)*Math.exp(-abs(x-i*8)/75),200,4))',
     'row(12,i=>polygon(X+72*cos(i*tau/12+a),Y+72*sin(i*tau/12+a),26,3,i+a,blue))',
     'row(150,i=>dot(x+.8*i*cos(a+i*.12),y+.8*i*sin(a+i*.12),3))',
@@ -81,7 +81,7 @@ const scroll = [
     'tile(X,Y,165,120,1.6*(1-p))',
     'row(4,i=>rect(30+i*108,98,92,60,i===min(3,floor(p*4))?light:dim));dot(45+390*p,128,14)',
     'rect(168,18,144,220,light,61);row(2,i=>rect(176+i*66,32,61,90,p>i*.4?blue:dim,22))',
-    'line(48,Y,440,Y,55);line(49,Y,46+384*p,Y,5+55*p,"#132033");ring(46+384*p,Y,5+26*p,2,light)',
+    'line(48,Y,440,Y,55);line(49,Y,46+384*p,Y,5+55*p,"#095f92");ring(46+384*p,Y,5+26*p,2,light)',
   ],
   [
     'const active=round(p*8);rect(27,104,426,48,dim);row(9,i=>{const y=Y+(i-active)*52;label(i+1,62,y,16,i===active?light:blue);line(98,y,384-64*cos(i*3),y,i===active?9:4,i===active?light:blue)})',

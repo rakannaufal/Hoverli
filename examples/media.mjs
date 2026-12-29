@@ -2,7 +2,7 @@ import { autoChange } from './playback.mjs'
 import { guide, button, art, gsapCode, stepNames } from './recipes.mjs'
 const lake = (t) => t('Danau di kaki gunung', 'Mountain lake')
 const image = (t) => `<img src="valley.webp" alt="${lake(t)}">`
-const photo = `.stage{position:relative;overflow:hidden;border-radius:14px;background:var(--ink)}img{width:100%}input{width:100%;margin:0}`
+const photo = `.stage{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--canvas) var(--texture) center/100% 100% no-repeat}img{width:100%}input{width:100%;margin:0}`
 const slider = (label, val = 50) => `<input type="range" aria-label="${label}" value="${val}">`
 export const media = [
   guide(
@@ -46,7 +46,7 @@ export const media = [
       html: `<main class="stack"><div class="stage">${image(t)}</div>${button(t, t('Buka / Tutup', 'Open / Close'))}</main>`,
       css:
         photo +
-        `.stage{background:var(--ink)}img{clip-path:inset(4% 32% round 50% 50% 0 0);transition:clip-path .7s cubic-bezier(.25,.9,.3,1)}.active img{clip-path:inset(0% 0% round 0% 0% 0 0)}`,
+        `.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}img{clip-path:inset(4% 32% round 50% 50% 0 0);transition:clip-path .7s cubic-bezier(.25,.9,.3,1)}.active img{clip-path:inset(0% 0% round 0% 0% 0 0)}`,
       js: autoChange,
     }),
   ),
@@ -237,7 +237,7 @@ export const gestures = [
     'Sediakan pilihan lebar tetap.|Offer fixed width choices.',
     (t) => ({
       html: `<main class="stack"><div><b>${t('Indeks', 'Index')}</b><b>${t('Artikel', 'Article')}</b></div><p><label for="width">${t('Lebar indeks', 'Index width')}</label> <output for="width" aria-live="off">40%</output><input id="width" type="range" min="32" max="64" value="40" aria-valuetext="40%"></p></main>`,
-      css: `main>div{display:grid;grid-template-columns:var(--width,40%) 1fr;background:white;border-radius:14px;overflow:hidden}b{padding:1rem .6rem;min-height:150px;overflow-wrap:anywhere}b:first-child{background:var(--ink);color:white}label{display:inline}output{font-weight:600}input{width:100%}`,
+      css: `main>div{display:grid;grid-template-columns:var(--width,40%) 1fr;background:var(--paper) var(--texture) center/100% 100% no-repeat;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}b{padding:1rem .6rem;min-height:150px;overflow-wrap:anywhere}b:first-child{background:var(--second);border-inline-end:2px solid var(--accent);color:var(--accent)}label{display:inline}output{font-weight:600}input{width:100%}`,
       js: `const range=document.querySelector("input")
 const output=document.querySelector("output")
 range.oninput=()=>{

@@ -107,7 +107,7 @@ all("#tools button").forEach((button,i)=>button.onclick=()=>{
 </span><b>5 const ids = rows.map(
 6   row =&gt; row.id
 7 )</b></code></pre></main>`,
-      css: `pre{font-family:var(--display);background:var(--ink);color:white;height:11rem;overflow:auto;overflow-anchor:none;margin:0;padding:1rem;border-radius:.7rem;line-height:1.9;font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere}b{color:var(--paper)}code{font-family:inherit}code:after{content:"";display:block;height:9rem}`,
+      css: `pre{font-family:var(--display);background:var(--second);color:var(--accent-hover);height:11rem;overflow:auto;overflow-anchor:none;margin:0;padding:1rem;border-radius:.7rem;line-height:1.9;font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere}b{color:var(--accent)}code{font-family:inherit}code:after{content:"";display:block;height:9rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");

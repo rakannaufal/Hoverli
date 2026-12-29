@@ -20,7 +20,7 @@ export const actions = [
     aliases: 'mechanical key press 3d tactile',
     make: (t) => ({
       html: `<main class="stack"><output aria-label="${t('Ketikan', 'Typing')}">_</output><section><button><span>A</span></button><button><span>S</span></button><button><span>D</span></button><button><span>${t('Hapus', 'Erase')}</span></button></section></main>`,
-      css: `main{max-width:21rem}section{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap}button{background:var(--accent-hover);border-radius:.6rem;padding:0 0 6px}button span{display:grid;place-items:center;min-width:3.1rem;min-height:3.2rem;padding:0 .6rem;box-shadow:inset 0 -2px var(--line);border-radius:.5rem;color:var(--ink);background:var(--paper);transition:translate .09s}button:active span{translate:0 6px}output{display:block;padding:.6rem;background:var(--stage);color:var(--selected);letter-spacing:.08em;font:600 1.25rem var(--display);overflow-wrap:anywhere}`,
+      css: `main{max-width:21rem}section{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap}button{background:var(--accent-hover);border-radius:.6rem;padding:0 0 6px}button span{display:grid;place-items:center;min-width:3.1rem;min-height:3.2rem;padding:0 .6rem;box-shadow:inset 0 -2px var(--line);border-radius:.5rem;color:var(--ink);background:var(--paper);transition:translate .09s}button:active span{translate:0 6px}output{display:block;padding:.6rem 1rem;border-radius:var(--field);border:1px solid var(--line);background:var(--paper);color:var(--accent-hover);letter-spacing:.08em;font:600 1.25rem var(--display);overflow-wrap:anywhere}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 let value=""

@@ -1,6 +1,6 @@
 import { retired } from '../../.generated/config.json'
 import { el, all, t, lang, node, copyText, plainClick } from './dom'
-import { routes, other, getSaved } from '../lib/shared'
+import { routes, other, getSaved, bookmarkKey } from '../lib/shared'
 import {
   date,
   moment,
@@ -12,6 +12,8 @@ import {
 } from '../lib/pro'
 import { api as request, message, destination, withIntent, onSessionChange } from './service'
 import { focusPanel } from './workspace'
+import { balanceLine, creditActivity } from './credit-display'
+import type { CreditHistory } from '../lib/credits'
 import { editor } from './editor'
 import { refundControls, refundStatus, type Refunds } from './account-refunds'
 const u = routes(lang),
@@ -127,10 +129,11 @@ type PrivacyState = { pending: { id: string; dueAt: string } | null }
 let payments: Payment[] | undefined, privacy: PrivacyState | undefined
 let currentName = ''
 function savedCount() {
-  if (!workspace.hidden) el('#saved-count').textContent = String(getSaved(retired).length)
+  if (!workspace.hidden && identity?.owner)
+    el('#saved-count').textContent = String(getSaved(bookmarkKey(identity.owner), retired).length)
 }
 addEventListener('storage', (event) => {
-  if (!event.key || event.key === 'saved') savedCount()
+  if (!event.key || (identity?.owner && event.key === bookmarkKey(identity.owner))) savedCount()
 })
 let draft: ReturnType<typeof projects.suspend> = null,
   previousOwner: string | undefined
@@ -176,6 +179,11 @@ navigate()
 if (projects.pending)
   el<HTMLAnchorElement>('#gallery-return').href = u.pattern(projects.pending.id, projects.pending.engine)
 function reset() {
+  creditVersion++
+  el('#account-balance').replaceChildren()
+  el('#credit-history').replaceChildren()
+  el<HTMLDetailsElement>('#credit-activity').open = false
+  el('#credit-activity').hidden = true
   sessionVersion++
   sub = identity = undefined
   payments = privacy = undefined
@@ -449,6 +457,45 @@ el<HTMLFormElement>('#profile-form').onsubmit = (e) => {
     afterTask(profileName)
   })
 }
+let creditVersion = 0
+async function refreshCredits() {
+  const version = ++creditVersion
+  const owner = identity?.owner
+  if (!owner) return
+  const container = el('#account-balance')
+  const history = el('#credit-history')
+  container.textContent = t('Memeriksa kredit…', 'Checking credits…')
+  history.replaceChildren()
+  el('#credit-activity').hidden = true
+  const result = await optional<CreditHistory>('me/credits?history=1').catch(() => undefined)
+  if (version !== creditVersion || identity?.owner !== owner) return
+  if (result) {
+    balanceLine(container, result)
+    creditActivity(
+      history,
+      result,
+      (id, reason) =>
+        void task(async () => {
+          await api('me/credits/report', 'POST', { id, reason })
+          await refreshCredits()
+          announce(
+            t(
+              'Laporan kredit diterima. Lihat status di riwayat.',
+              'Report received. Track it in credit history.',
+            ),
+          )
+        }),
+    )
+    el('#credit-activity').hidden = false
+  } else {
+    const retry = node('button', t('Coba lagi', 'Retry'), 'text-link')
+    retry.onclick = refreshCredits
+    container.replaceChildren(t('Saldo belum tersedia. ', 'Balance unavailable. '), retry)
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !workspace.hidden) void refreshCredits()
+})
 async function refresh(data?: Membership) {
   const version = sessionVersion
   const [current, orders, requests, state, profile] = await Promise.all([
@@ -463,6 +510,7 @@ async function refresh(data?: Membership) {
   privacy = state
   payments = orders
   render(current)
+  void refreshCredits()
   refunds.close()
   showRefunds(requests)
   await projects.load(state?.pending ? { ...current, active: false, readable: false } : current)

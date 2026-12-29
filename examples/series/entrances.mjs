@@ -67,8 +67,8 @@ setupPlayback(async()=>{
   })
 }
 const sheet =
-  '.stage{padding:0}.stage>section{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem}.back{background:var(--navy);color:white}.front{background:var(--sky);color:var(--navy)}'
-const band = '.stage{background:var(--navy);color:white}'
+  '.stage{padding:0}.stage>section{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem}.back{background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink)}.front{background:var(--sky);color:var(--navy)}'
+const band = '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink)}'
 const motionText = { topic: 'type', component: 'text', kind: 'type' }
 const photoStudy = { component: 'image', assets: ['ridge.webp', 'valley.webp'], kind: 'spatial' }
 const status = { topic: 'status', component: 'message', kind: 'attention' }
@@ -99,7 +99,7 @@ export const entrances = [
       '<span class="tile m0">' +
       t('Jalur pesisir', 'Coastal trail') +
       '</span>',
-    '.stage{background:var(--canvas)}.m0{position:absolute;top:16%}',
+    '.stage{background-color:var(--canvas)}.m0{position:absolute;top:16%}',
     { kind: 'exit', component: 'message' },
   ),
   motion(
@@ -118,7 +118,7 @@ export const entrances = [
       t('Senja', 'Dusk') +
       '</strong></section>',
     band +
-      '.stage{justify-items:start}.m0{position:absolute;right:0;inset-block:0;display:grid;align-content:center;gap:1rem;padding:1.2rem;background:var(--aqua);color:var(--navy);width:58%}',
+      '.stage{justify-items:start}.m0{position:absolute;right:0;inset-block:0;display:grid;align-content:center;gap:1rem;padding:1.2rem;background:var(--contour-sky);color:var(--navy);width:58%}',
     { component: 'list' },
   ),
   motion(
@@ -132,7 +132,7 @@ export const entrances = [
       '<article><b>Studio.pdf</b><div class="stripe"></div><div class="stripe"></div><div class="m0 disc">' +
       t('LOLOS', 'PASSED') +
       '</div></article>',
-    '.stage{background:var(--sky)}article{width:200px;padding:1.3rem 1rem 3rem;background:white;position:relative;border-radius:12px}.stripe{margin-top:.7rem}.m0{position:absolute;right:6px;bottom:4px;color:var(--ink);border:4px double;width:78px;background:var(--aqua);rotate:-12deg;font-size:.8rem;font-weight:800}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}article{width:200px;padding:1.3rem 1rem 3rem;background:white;position:relative;border-radius:12px}.stripe{margin-top:.7rem}.m0{position:absolute;right:6px;bottom:4px;color:white;border:4px double;width:78px;background:var(--accent);rotate:-12deg;font-size:.8rem;font-weight:800}',
     { component: 'message' },
   ),
   motion(
@@ -159,7 +159,7 @@ export const entrances = [
     'Perhatikan foto mengecil ke titik asalnya.|Watch the photo shrink into its marker.',
     'Penanda bertahan sehingga lokasi masih mudah ditemukan.|The persistent marker makes the location easy to recover.',
     () => '<div class="disc"></div><figure class="m0">' + photo('valley') + '</figure>',
-    '.stage{background:var(--canvas)}.disc{background:var(--sea);width:28px;outline:6px solid var(--line)}figure{position:absolute;width:60%;margin:0;padding:6px;border-radius:16px;background:white}',
+    '.stage{background-color:var(--canvas)}.disc{background:var(--sea);width:28px;outline:6px solid var(--line)}figure{position:absolute;width:60%;margin:0;padding:6px;border-radius:16px;background:white}',
     { kind: 'exit', assets: ['valley.webp'], component: 'image' },
   ),
   motion(
@@ -185,9 +185,9 @@ export const entrances = [
     'Pantulan berakhir tepat di titik pertemuan.|The bounce settles on the meeting point.',
     () =>
       graphic(
-        '<ellipse cx="160" cy="123" rx="110" ry="19" fill="#b2dff3"/><ellipse cx="160" cy="123" rx="41" ry="8" fill="#095f92"/><g class="m0"><path d="M160 123Q113 75 113 52a47 47 0 1 1 94 0Q207 75 160 123" fill="var(--ink)"/><circle cx="160" cy="52" r="19" fill="#a8e6ff"/></g>',
+        '<ellipse cx="160" cy="123" rx="110" ry="19" fill="#b2dff3"/><ellipse cx="160" cy="123" rx="41" ry="8" fill="#095f92"/><g class="m0"><path d="M160 123Q113 75 113 52a47 47 0 1 1 94 0Q207 75 160 123" fill="var(--contour-blue)"/><circle cx="160" cy="52" r="19" fill="#a8e6ff"/></g>',
       ),
-    '.stage{background:var(--canvas)}',
+    '.stage{background-color:var(--canvas)}',
     { component: 'path', duration: 1150 },
   ),
   motion(
@@ -202,7 +202,7 @@ export const entrances = [
       t('Poin latihan', 'Practice points') +
       '</small>',
     band +
-      '.stage{align-content:center;gap:.35rem}.m0{position:absolute;bottom:62%;color:var(--aqua)}.stage .big{font-size:2.8rem}',
+      '.stage{align-content:center;gap:.35rem}.m0{position:absolute;bottom:62%;color:var(--accent)}.stage .big{font-size:2.8rem}',
     { kind: 'exit', component: 'text' },
   ),
   motion(
@@ -235,7 +235,7 @@ export const entrances = [
     'Amati pusat piringan saat tiba di pemutar.|Follow the center as the record rolls into the player.',
     'Putaran berhenti ketika lubang piringan tepat di poros.|Rotation stops with the spindle centered in the record.',
     () => '<div class="disc m0"><div class="disc"><i></i></div></div>',
-    '.stage{background:var(--coral)}.m0{width:155px;background:repeating-radial-gradient(var(--ink) 0 3px,#ffffff55 4px 5px)}.disc .disc{width:45%;background:conic-gradient(var(--line) 70%,white 70%)}i{width:11px;height:11px;border-radius:50%;background:var(--navy)}',
+    '.stage{background-color:var(--canvas)}.m0{width:155px;background:repeating-radial-gradient(var(--accent) 0 3px,var(--contour-sky) 4px 5px)}.disc .disc{width:45%;background:conic-gradient(var(--line) 70%,white 70%)}i{width:11px;height:11px;border-radius:50%;background:var(--navy)}',
     { component: 'image' },
   ),
   motion(
@@ -249,7 +249,7 @@ export const entrances = [
       '<article class="m0"><div class="tile"><small>' +
       t('Buka hari ini', 'Open today') +
       '</small><b>09.00 – 16.00</b></div></article>',
-    '.stage{background:var(--butter)}article{padding-top:48px;position:relative;transform-origin:top center}article:before{content:"";position:absolute;top:12px;left:calc(50% - 36px);width:68px;height:68px;rotate:45deg;border:2px solid;z-index:-1}.tile{position:relative;text-align:center}.tile b{font-size:1.35rem}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}article{padding-top:48px;position:relative;transform-origin:top center}article:before{content:"";position:absolute;top:12px;left:calc(50% - 36px);width:68px;height:68px;rotate:45deg;border:2px solid;z-index:-1}.tile{position:relative;text-align:center}.tile b{font-size:1.35rem}',
     { duration: 1200 },
   ),
   motion(
@@ -261,7 +261,7 @@ export const entrances = [
     'Sumbu horizontal mempertahankan posisi baca setelah kode terbuka.|The horizontal axis preserves the reading position once the code appears.',
     (t) =>
       '<small>' + t('Loker 12', 'Locker 12') + '</small><strong class="big tile m0">7 4 9 2</strong>',
-    '.stage{background:var(--aqua);align-content:center;gap:10px}.stage strong{font-variant-numeric:tabular-nums;padding:1rem 1.8rem}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat;align-content:center;gap:10px}.stage strong{font-variant-numeric:tabular-nums;padding:1rem 1.8rem}',
     { component: 'text' },
   ),
   motion(
@@ -276,7 +276,7 @@ export const entrances = [
       t('Putaran 04', 'Lap 04') +
       '</small><strong class="m0 big">01:24.68</strong></div>',
     band +
-      '.stage{background:linear-gradient(112deg,#101214c9 30%,var(--ink) 30%)}strong{display:block;color:var(--butter);font-style:italic;margin-top:4px}',
+      '.stage{background:linear-gradient(112deg,var(--second) 30%,transparent 30%),var(--canvas) var(--texture) center/100% 100% no-repeat}strong{display:block;color:var(--accent);font-style:italic;margin-top:4px}',
     motionText,
   ),
   motion(
@@ -287,7 +287,7 @@ export const entrances = [
     'Amati pita memanjang dan memendek pada dua sumbu.|Watch the strap stretch and compress on two axes.',
     'Perubahan panjang dan tebal menandai bahan yang lentur.|Linked changes in length and width convey elasticity.',
     () => '<div class="m0"><i></i><i></i></div>',
-    '.stage{background:var(--navy)}.m0{background:var(--aqua);display:flex;justify-content:space-between;padding:10px;width:68%;border-radius:42px}i{width:34px;height:34px;background:var(--navy);border-radius:50%}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}.m0{background:var(--aqua);display:flex;justify-content:space-between;padding:10px;width:68%;border-radius:42px}i{width:34px;height:34px;background:var(--navy);border-radius:50%}',
     { component: 'path' },
   ),
   motion(
@@ -303,7 +303,7 @@ export const entrances = [
       '</small><div class="tile m0 big">' +
       t('Pesisir', 'Shore') +
       '</div>',
-    '.stage{align-content:center;gap:1rem}.stage .tile{background:var(--aqua);color:var(--navy);width:90%;text-align:center}',
+    '.stage{align-content:center;gap:1rem}.stage .tile{background:var(--contour-sky);color:var(--navy);width:90%;text-align:center}',
     { component: 'panel' },
   ),
   motion(
@@ -315,7 +315,7 @@ export const entrances = [
     'Tanggal tetap terlihat sesudah label sementara terlepas.|The date stays visible after the temporary tag drops.',
     (t) =>
       '<strong class="big">16.12</strong><span class="tile m0">' + t('Hari ini', 'Today') + '</span>',
-    '.stage{background:var(--butter);align-content:center;gap:1rem}.m0{transform-origin:top left}.stage strong{font-size:3rem}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat;align-content:center;gap:1rem}.m0{transform-origin:top left}.stage strong{font-size:3rem}',
     { kind: 'exit', duration: 1450 },
   ),
   motion(
@@ -382,7 +382,7 @@ export const entrances = [
         )
         .join(''),
     sheet +
-      '.stage section{align-content:center;gap:1rem;background:white}.stage section div{display:flex;justify-content:space-between;width:100%}b{width:13%;aspect-ratio:1;display:grid;place-items:center}b:nth-child(4){background:var(--sea);color:white;border-radius:50%}.stage:not(.playing) .m1{display:none}',
+      '.stage section{align-content:center;gap:1rem;background:var(--canvas) var(--texture) center/100% 100% no-repeat}.stage section div{display:flex;justify-content:space-between;width:100%}b{width:13%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--paper);border:1px solid var(--line)}b:nth-child(4){background:var(--accent);color:white;border-color:var(--accent);text-decoration:underline;text-underline-offset:.2em}.stage:not(.playing) .m1{display:none}',
     { ...spatial, component: 'selector' },
   ),
   motion(
@@ -399,7 +399,7 @@ export const entrances = [
       t('Catatan lapangan', 'Field notes') +
       '</strong><small>2026 / 12</small></section>',
     sheet +
-      '.stage{background:var(--butter)}.stage section{align-content:center;gap:.5rem}.stage .m1{--delay:645ms;background:var(--navy);color:white}.stage:not(.playing) .m1{display:none}',
+      '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}.stage section{align-content:center;gap:.5rem}.stage .m1{--delay:645ms;background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink)}.stage:not(.playing) .m1{display:none}',
     { ...motionText, duration: 440 },
   ),
   motion(
@@ -414,7 +414,7 @@ export const entrances = [
       t('Lantai', 'Floor') +
       '</small><div class="lift"><b class="m0">04</b><b class="m1">05</b></div>',
     band +
-      '.stage{align-content:center;gap:4px}.lift{display:grid;overflow:clip}.lift b{grid-area:1/1;font-size:5rem;line-height:1.1;color:var(--aqua)}.stage:not(.playing) .m1{display:none}',
+      '.stage{align-content:center;gap:4px}.lift{display:grid;overflow:clip}.lift b{grid-area:1/1;font-size:5rem;line-height:1.1;color:var(--accent)}.stage:not(.playing) .m1{display:none}',
     { component: 'navigation', kind: 'spatial' },
   ),
   motion(
@@ -477,7 +477,7 @@ export const entrances = [
       t('Lensa', 'Lens') +
       '</small><strong>50 mm</strong><small>ƒ/2.8</small><small>ISO 200</small></section>',
     sheet +
-      '.stage section{padding:0}.stage .m0{left:58%;align-content:center;gap:.8rem;background:white}',
+      '.stage section{padding:0}.stage .m0{left:58%;align-content:center;gap:.8rem;background:var(--canvas) var(--texture) center/100% 100% no-repeat;border-inline-start:1px solid var(--line)}.m0 strong{color:var(--accent);font-size:1.2rem}',
     { kind: 'spatial', topic: 'navigation', component: 'panel', assets: ['valley.webp'] },
   ),
   motion(
@@ -544,7 +544,7 @@ export const entrances = [
             '<b class="m0" style="--delay:' + (140 + Math.abs(3 - i) * 180) + 'ms">' + (i + 1) + '</b>',
         ),
       ),
-    '.stage .line{gap:4px;width:100%}b{flex:1;text-align:center;background:var(--sky);border-radius:35% 35% 4px 4px;padding:1rem 0}b:nth-child(4){background:var(--navy);color:white}',
+    '.stage .line{gap:4px;width:100%}b{flex:1;text-align:center;background:var(--sky);border-radius:35% 35% 4px 4px;padding:1rem 0}b:nth-child(4){background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink)}',
     { component: 'grid', duration: 620 },
   ),
   motion(
@@ -614,7 +614,7 @@ export const entrances = [
       '</b><b class="m1">' +
       t('Rupa', 'Fest') +
       '<i class="m2"></i></b></section>',
-    '.stage{background:var(--aqua)}b{display:block;font-size:clamp(3rem,12vw,4.8rem);line-height:.86;letter-spacing:-.04em}.m0{transform-origin:left bottom}.m1{--delay:420ms}.m2{--delay:830ms;display:inline-block;width:.28em;height:.28em;background:var(--sea);transform-origin:center -100%;border-radius:50%}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}b{display:block;font-size:clamp(3rem,12vw,4.8rem);line-height:.86;letter-spacing:-.04em}.m0{transform-origin:left bottom}.m1{--delay:420ms}.m2{--delay:830ms;display:inline-block;width:.28em;height:.28em;background:var(--sea);transform-origin:center -100%;border-radius:50%}',
     { ...motionText, duration: 700 },
   ),
   motion(
@@ -641,7 +641,7 @@ export const entrances = [
     'Perhatikan angka di sudut amplop.|Watch the number on the envelope.',
     'Gerak terbatas di angka menandai pesan baru tanpa menggoyang ikon.|Only the count moves, so the mailbox stays steady.',
     () => '<div class="mail"><i class="m0 disc">3</i></div>',
-    '.stage{background:var(--sky)}.mail{position:relative;width:128px;height:86px;background:white;border-radius:14px}.mail:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 54%,100% 0,100% 8%,50% 62%,0 8%);background:var(--sea)}.disc{position:absolute;right:-12px;top:-13px;width:42px;font-size:1.3rem;background:var(--navy);color:white;font-style:normal;font-weight:700}',
+    '.stage{background:var(--canvas) var(--texture) center/100% 100% no-repeat}.mail{position:relative;width:128px;height:86px;background:white;border-radius:14px}.mail:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 54%,100% 0,100% 8%,50% 62%,0 8%);background:var(--sea)}.disc{position:absolute;right:-12px;top:-13px;width:42px;font-size:1.3rem;background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink);font-style:normal;font-weight:700}',
     status,
   ),
   motion(

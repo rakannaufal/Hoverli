@@ -76,7 +76,7 @@ render()`,
     aliases: 'grid span flip featured tile gambar membesar',
     make: (t) => ({
       html: `<main class="stack"><h1>${t('Pilih panorama', 'Feature a view')}</h1><div class="stage"><button aria-pressed="true"><img src="ridge.webp" alt=""><span>${t('Bukit', 'Ridge')}</span></button><button aria-pressed="false"><img src="valley.webp" alt=""><span>${t('Danau', 'Lake')}</span></button></div></main>`,
-      css: `.stage{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:12rem;gap:.6rem}h1{font-size:1.4rem}button{padding:0;position:relative;overflow:hidden;background:var(--ink);color:white}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}span{position:absolute;bottom:0;left:0;right:0;display:block;background:var(--ink);font-size:.94rem;padding:.7rem .2rem}button[aria-pressed=true]{grid-column:span 2}button[aria-pressed=true] span{background:var(--ink);text-decoration:underline;text-underline-offset:.2em;color:white}`,
+      css: `.stage{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:12rem;gap:.6rem}h1{font-size:1.4rem}button{padding:0;position:relative;overflow:hidden;background:var(--second);color:var(--accent-hover)}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}span{position:absolute;bottom:0;left:0;right:0;display:block;background:var(--paper);color:var(--accent);font-size:.94rem;padding:.7rem .2rem}button[aria-pressed=true]{grid-column:span 2}button[aria-pressed=true] span{background:var(--accent);text-decoration:underline;text-underline-offset:.2em;color:white}`,
       engine: 'gsap',
       plugins: ['Flip'],
       assets: ['ridge.webp', 'valley.webp'],

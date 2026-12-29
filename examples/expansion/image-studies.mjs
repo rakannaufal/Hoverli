@@ -3,11 +3,11 @@ import { esc, repeat, slider } from './kit.mjs'
 
 // Local, pre-authored images show how the controls behave. No model or upload.
 const frame = `
-.landscape{position:relative;margin:0;overflow:hidden;border-radius:var(--radius);background:var(--stage);height:clamp(126px,44vw,216px)}
+.landscape{position:relative;margin:0;overflow:hidden;border-radius:var(--radius);background:var(--second);height:clamp(126px,44vw,216px)}
 .landscape img,.landscape svg{display:block;width:100%;height:100%;object-fit:cover}
 .landscape img+img,.landscape svg{position:absolute;inset:0}
 .landscape i,.landscape b{position:absolute}
-.landscape b{bottom:9px;left:9px;padding:4px 10px;border-radius:7px;background:var(--stage);color:#fff;font-size:.875rem}
+.landscape b{bottom:9px;left:9px;padding:4px 10px;border-radius:7px;background:var(--second);color:var(--accent-hover);font-size:.875rem}
 @media(max-height:380px){.subject{gap:.55rem;margin-block:.4rem}.landscape{height:min(48svh,170px)}}
 `
 function photo(src) {

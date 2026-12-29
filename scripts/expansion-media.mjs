@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { expansion } from '../examples/expansion/index.mjs'
 import { retired } from '../examples/selection.mjs'
 import { variations } from '../examples/v8/release.mjs'
-import { variationFrames } from './variation-frames.mjs'
+import { actionFrames, variationFrames } from './variation-frames.mjs'
 import { buildPackage, localize } from './manifest.mjs'
 import { provenance } from './provenance.mjs'
 
@@ -157,8 +157,19 @@ async function savePoster(file, screenshot, prompt) {
   assert.ok(await matchesViewport(screenshot, expected), file)
   let result
   for (const quality of [86, 69, 53, 38, 25, 16]) {
-    result = await sharp(screenshot).webp({ quality, effort: 4 }).toBuffer()
+    // Spend more encoding time only for dense illustrations at the final quality step.
+    result = await sharp(screenshot)
+      .webp({ quality, effort: quality === 16 ? 6 : 4 })
+      .toBuffer()
     if (result.length < 32768) break
+  }
+  // Subpixel wire meshes can exceed the poster budget even at low quality.
+  // Filter the still at display resolution without touching the interactive canvas.
+  if (result.length >= 32768) {
+    for (const sigma of [0.55, 0.75, 1]) {
+      result = await sharp(screenshot).blur(sigma).webp({ quality: 24, effort: 6 }).toBuffer()
+      if (result.length < 32768) break
+    }
   }
   assert.ok(result.length < 32768, file)
   writeMedia(file, result)
@@ -299,8 +310,7 @@ async function capture(worker) {
             await target.evaluate((node) => node.click())
             await page.evaluate(async () => {
               await Promise.all([...document.images].map((img) => img.decode()))
-              for (const motion of document.getAnimations()) motion.finish()
-              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+              await document.fonts.ready
             })
           } else if (i) {
             // Tap Tempo measures a real interval between consecutive activations.
@@ -333,15 +343,14 @@ async function capture(worker) {
               await page.locator('.views[aria-busy=true]').waitFor({ state: 'hidden', timeout: 4000 })
             await visiblePhotos(page, id, true)
             await page.evaluate(async () => {
-              for (const anim of document.getAnimations()) {
-                if (anim.effect.getTiming().iterations !== Infinity) anim.finish()
-              }
               await document.fonts.ready
-              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
             })
           }
-          const image = i || auto || range ? await shot() : start
-          for (let hold = 0; hold < 32 / samples; hold++) frames.push(image)
+          const slots = 32 / samples
+          if (auto || range) frames.push(await shot())
+          else if (!i) frames.push(...Array(slots).fill(start))
+          else if (editing || hold) frames.push(...Array(slots).fill(await shot()))
+          else frames.push(...(await actionFrames(page, shot, slots)))
         }
         assert.ok(
           frames.some((b) => !b.equals(frames[0])),

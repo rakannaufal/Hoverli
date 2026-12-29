@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { examples, v7 } from '../examples/index.mjs'
+import { interactions } from '../examples/interactions/index.mjs'
 import { published, retired, behaviorKey } from '../examples/selection.mjs'
 import { curated, collection } from '../examples/v8/release.mjs'
 import { localize } from '../scripts/manifest.mjs'
@@ -82,11 +83,17 @@ assert.equal(legacy.length, 3060)
 assert.equal(v7.length - legacy.length, 2100)
 assert.equal(curated.length, 36)
 assert.equal(collection.length, 3000)
-assert.equal(examples.length, v7.length + collection.length)
+assert.equal(interactions.length, 25 + 140 + 40)
+assert.equal(examples.length, v7.length + collection.length + interactions.length)
+for (const { id } of interactions) {
+  assert.ok(byLocale.has('id-' + id) && byLocale.has('en-' + id), id)
+  assert.equal(retired[id], undefined, id)
+}
 const report = {
   baseline,
   added: liveLegacy.length - baseline,
   expansion: v7.length - legacy.length,
+  interactions: interactions.length,
   curated: curated.length,
   additionalScenarios: collection.filter((i) => !retired[i.id]).length - curated.length,
   retired: Object.keys(retired).length,

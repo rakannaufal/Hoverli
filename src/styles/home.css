@@ -794,7 +794,6 @@
 }
 @container landing (max-width: 36rem) {
   .featured .landing-block,
-  .picks,
   .try-more ul,
   .more-topics ul {
     grid-template-columns: minmax(0, 1fr);
@@ -804,30 +803,32 @@
     justify-self: center;
   }
   .picks {
-    gap: 1.35rem;
+    gap: 1.35rem 0.875rem;
   }
   .picks li:not(:first-child) .pick {
-    display: grid;
-    grid-template-columns: 36% minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
-    border-radius: 0;
-    padding-top: 1.35rem;
-    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
   .picks li:not(:first-child) .caption {
-    display: block;
-    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    flex: 1;
+    padding-top: 0.7rem;
+    overflow-wrap: anywhere;
   }
   .picks li:not(:first-child) h3 {
     font-feature-settings: normal;
-    font-size: 1.04rem;
+    font-size: 1rem;
   }
   .picks li:not(:first-child) p {
-    margin-block: 0.4rem;
+    margin-bottom: auto;
     font-size: 0.87rem;
   }
   .picks li:not(:first-child) small {
+    flex-wrap: wrap;
+    gap: 0.25rem;
     font-size: 0.75rem;
   }
   .pick .caption > svg {
@@ -917,7 +918,6 @@
 }
 @container landing (max-width: 19rem) {
   .picks li:first-child .caption,
-  .picks li:not(:first-child) .pick,
   .topics a {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -944,6 +944,9 @@
   }
 }
 @container landing (max-width: 16rem) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .try-more a {
     flex-direction: column;
     align-items: start;

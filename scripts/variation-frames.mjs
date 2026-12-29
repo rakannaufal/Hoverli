@@ -1,5 +1,45 @@
+// Seek only the finite animations the interface actually started. Always hold
+// the settled state for at least one frame, including when a transition is slow.
+export async function actionFrames(page, shot, slots) {
+  const motions = await page.evaluateHandle(() =>
+    document.getAnimations().filter((motion) => {
+      const { endTime } = motion.effect.getComputedTiming()
+      if (!Number.isFinite(endTime) || motion.playState !== 'running') return false
+      motion.pause()
+      motion.currentTime = 0
+      return true
+    }),
+  )
+  const frames = []
+  try {
+    const duration = await motions.evaluate((list) =>
+      Math.max(0, ...list.map((m) => m.effect.getComputedTiming().endTime)),
+    )
+    const count = Math.min(slots, Math.ceil((duration * 15) / 1000))
+    for (let i = 1; i < count; i++) {
+      await motions.evaluate(
+        (list, time) => {
+          for (const motion of list)
+            if (motion.playState === 'paused')
+              motion.currentTime = Math.min(time, motion.effect.getComputedTiming().endTime)
+        },
+        (duration * i) / count,
+      )
+      frames.push(await shot())
+    }
+    if (duration)
+      await motions.evaluate((list) => {
+        for (const motion of list) if (motion.playState === 'paused') motion.finish()
+      })
+    frames.push(await shot())
+  } finally {
+    await motions.dispose()
+  }
+  while (frames.length < slots) frames.push(frames.at(-1))
+  return frames
+}
+
 // Exercise the standalone example at card size, using its own input handlers.
-// For discrete interfaces hold each state instead of inventing intermediate frames.
 export async function variationFrames(page, item, shot, first) {
   const { series, id, section, subject, pilot } = item
   const slides = []
@@ -8,8 +48,9 @@ export async function variationFrames(page, item, shot, first) {
   const hold = section === 'X1.01'
   const steps = sweep ? 32 : hold || section === 'X5.01' || section === 'X5.03' ? 8 : 6
   for (let i = 0; i < steps; i++) {
+    const slots = Math.ceil(((i + 1) * 32) / steps) - slides.length
     if (!i && !sweep) {
-      slides.push(first)
+      slides.push(...Array(slots).fill(first))
       continue
     }
     await page.evaluate(
@@ -138,16 +179,17 @@ export async function variationFrames(page, item, shot, first) {
             if (i === 2 && one('#quiet') && animation.effect.target === one('.strip')) {
               animation.pause()
               animation.currentTime = timing.duration * 0.3
-            } else animation.finish()
+            }
           }
           await Promise.all([...document.images].filter((img) => img.src).map((img) => img.decode()))
         }
       },
       { i, series, id, subject, hold, sweep, pilot },
     )
-    slides.push(await shot())
+    if (sweep) slides.push(await shot())
+    else slides.push(...(await actionFrames(page, shot, slots)))
   }
   if (!slides.some((frame) => !first.equals(frame)) || !slides.some((frame) => !slides[0].equals(frame)))
     throw Error('Unchanged variation ' + id)
-  return Array.from({ length: 32 }, (_, i) => slides[Math.floor((i * slides.length) / 32)])
+  return slides
 }

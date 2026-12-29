@@ -45,7 +45,7 @@ export const composition = [
       'Tampilkan asal dan tujuan sebagai teks.|List the source and destination.',
     ],
     (t) => ({
-      body: `<svg aria-hidden="true"><path fill="none" stroke="var(--signal)" stroke-width="5" stroke-linejoin="round"/></svg><div class="nodes"><b>${t('Mulai', 'Start')}</b>${[t('Sketsa', 'Sketch'), t('Foto', 'Photo'), t('Teks', 'Text'), t('Suara', 'Audio'), t('Film', 'Film')].map((n, i) => action(n, 'n' + i)).join('')}</div>`,
+      body: `<svg aria-hidden="true"><path fill="none" stroke="var(--contour-blue)" stroke-width="5" stroke-linejoin="round"/></svg><div class="nodes"><b>${t('Mulai', 'Start')}</b>${[t('Sketsa', 'Sketch'), t('Foto', 'Photo'), t('Teks', 'Text'), t('Suara', 'Audio'), t('Film', 'Film')].map((n, i) => action(n, 'n' + i)).join('')}</div>`,
       css: `svg{position:absolute;inset:0;width:100%;height:100%}.nodes{display:grid;position:relative;grid-template-columns:repeat(3,1fr);gap:3rem 1rem;width:92%;padding-block:1rem}.nodes>*{padding:.35rem;display:grid;place-items:center}.nodes b{border-radius:99px;color:var(--ink);background:var(--second)}@container(max-width:355px){.nodes{grid-template-columns:repeat(2,1fr);gap:1.25rem}}`,
       js: `const keys=all('button'),path=one('path')
  let target=keys.at(-1)
@@ -76,7 +76,7 @@ export const composition = [
       assets: ['ridge.webp'],
       body: `<article><figure>${picture('ridge', t('Bukit', 'Ridge'))}</figure><b>${t('Puncak', 'Summit')}</b><time>06.20</time><p>${t('Cahaya pagi menyentuh lereng timur.', 'Morning light on the eastern slope.')}</p></article>`,
       controls: action(t('Ubah kolom', 'Switch columns')),
-      css: `article{display:grid;gap:.55rem;width:92%;grid-template-columns:1.4fr 1fr;padding-block:1rem}article.wide{grid-template-columns:repeat(3,1fr)}article>*{background:var(--signal);color:var(--stage);display:grid;place-items:center;text-align:center;margin:0;padding:.8rem;border-radius:12px}figure{grid-row:span 2;position:relative;overflow:hidden;min-height:7rem}img{width:100%;height:100%;object-fit:cover;position:absolute}time{background:var(--second);font-weight:800}p{grid-column:1/-1;background:white}.wide p{grid-column:2/-1}`,
+      css: `article{display:grid;gap:.55rem;width:92%;grid-template-columns:1.4fr 1fr;padding-block:1rem}article.wide{grid-template-columns:repeat(3,1fr)}article>*{background:var(--contour-sky);color:var(--stage);display:grid;place-items:center;text-align:center;margin:0;padding:.8rem;border-radius:12px}figure{grid-row:span 2;position:relative;overflow:hidden;min-height:7rem}img{width:100%;height:100%;object-fit:cover;position:absolute}time{background:var(--second);font-weight:800}p{grid-column:1/-1;background:white}.wide p{grid-column:2/-1}`,
       js: `const tiles=all('article>*')
  const dependencies=[[],[0],[0],[1,2]],ends=[]
  dependencies.forEach((parents,i)=>ends[i]=Math.max(0,...parents.map(j=>ends[j]))+[.34,.24,.32,.29][i])
@@ -102,10 +102,10 @@ export const composition = [
     (t) => ({
       engine: 'canvas',
       body: `<canvas width="960" height="540" aria-hidden="true"></canvas><h1 class="hero">${t('Langit malam', 'Night sky')}</h1>`,
-      css: `.hero{position:absolute;padding:.4rem;background:var(--stage)}`,
-      js: `const ctx=one('canvas').getContext('2d'),tone=getComputedStyle(scene).getPropertyValue('--signal')
+      css: `.hero{position:absolute;padding:.4rem;color:var(--accent);background:var(--paper);border-radius:var(--field)}`,
+      js: `const ctx=one('canvas').getContext('2d'),tone=getComputedStyle(scene).getPropertyValue('--contour-blue')
  function paint(p){ctx.clearRect(0,0,960,540)
- for(let i=0;i<140;i++){ctx.fillStyle=i%4?'#ffffff77':tone;ctx.fillRect(i*317%956,i*i*33%538,i%3+1,i%3+1)}
+ for(let i=0;i<140;i++){ctx.fillStyle=i%4?'#439ce3a3':tone;ctx.fillRect(i*317%956,i*i*33%538,i%3+1,i%3+1)}
  for(let i=0;i<8;i++){
  const u=clamp((p-i*.09)/.37)
  if(u===0||u===1)continue
@@ -137,7 +137,7 @@ export const composition = [
           `<div>${repeat(3, (i) => `<button aria-label="${t('Cetakan', 'Print')} 0${k * 3 + i + 1}">${picture(photos[(k + i) % 3])}<b>0${k * 3 + i + 1}</b></button>`)}</div>`,
       ),
       controls: `<output>${t('Pilih cetakan', 'Select a print')}</output>`,
-      css: `.scene{grid-template-columns:1fr 1fr;grid-template-rows:100%;height:clamp(14rem,51vw,19rem);padding-inline:3%;gap:2%}.scene div{display:grid;gap:10px;width:100%;height:100%;padding:8px 5px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--signal) transparent}.scene button{position:relative;padding:0;width:100%;height:clamp(6.25rem,23vw,8.5rem);border-radius:12px;overflow:hidden;border:0}.scene button[aria-pressed=true]{outline:4px solid var(--signal)}img{width:100%;height:100%;object-fit:cover}b{position:absolute;bottom:7px;left:7px;padding:.1rem .5rem;border-radius:4px;background:var(--stage);color:white}`,
+      css: `.scene{grid-template-columns:1fr 1fr;grid-template-rows:100%;height:clamp(14rem,51vw,19rem);padding-inline:3%;gap:2%}.scene div{display:grid;gap:10px;width:100%;height:100%;padding:8px 5px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--signal) transparent}.scene button{position:relative;padding:0;width:100%;height:clamp(6.25rem,23vw,8.5rem);border-radius:12px;overflow:hidden;border:0}.scene button[aria-pressed=true]{outline:4px solid var(--signal)}img{width:100%;height:100%;object-fit:cover}b{position:absolute;bottom:7px;left:7px;padding:.15rem .55rem;color:var(--accent-hover);background:var(--paper);border-radius:var(--field);font-variant-numeric:tabular-nums}`,
       js: `const columns=all('.scene div')
  let frozen=false
  function paint(p){if(frozen)return;columns.forEach((c,i)=>c.scrollTop=(c.scrollHeight-c.clientHeight)*(i?1-p:p))}

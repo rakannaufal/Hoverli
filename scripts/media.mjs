@@ -5,10 +5,11 @@ import { spawnSync } from 'node:child_process'
 import { statfsSync } from 'node:fs'
 import { v7 } from '../examples/index.mjs'
 import { retired } from '../examples/selection.mjs'
+import { interactions } from '../examples/interactions/index.mjs'
 import { curated, variations } from '../examples/v8/release.mjs'
 
 const scope = process.argv[2] || 'all'
-assert.ok(['all', 'expansion', 'legacy', 'curated', 'variations'].includes(scope))
+assert.ok(['all', 'expansion', 'legacy', 'curated', 'variations', 'interactions'].includes(scope))
 const env = { CLIP_WORKERS: '2', POSTER_WORKERS: '2', EXPANSION_WORKERS: '2', ...process.env }
 const queue = []
 if (scope === 'all' || scope === 'variations') {
@@ -31,6 +32,9 @@ if (scope === 'all' || scope === 'legacy') {
 }
 if (scope === 'all' || scope === 'curated')
   queue.push(['scripts/build-examples.mjs', '--media', ...curated.map((d) => d.id)])
+
+if (scope === 'all' || scope === 'interactions')
+  queue.push(['scripts/build-examples.mjs', '--media', ...interactions.map((d) => d.id)])
 
 const failures = []
 for (const [i, args] of queue.entries()) {

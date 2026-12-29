@@ -132,6 +132,7 @@ export const charts = series({
   risk: 'Data simulasi ini hanya untuk mempelajari bentuk grafik.|These sample values are for chart practice only.',
   alternative: 'Sediakan nilai yang sama dalam tabel teks.|Provide the same values in a text table.',
   render: ({ g, b, t, act, label }) => ({
+    light: true,
     body: `<svg viewBox="0 0 400 184" role="img" aria-label="${label}"></svg><output></output>`,
     controls:
       range(
@@ -147,14 +148,14 @@ export const charts = series({
     css:
       objectStyle +
       `.scene{align-content:center}svg{width:97%}output{width:92%;font-size:clamp(.72rem,2.8cqi,.9rem)}`,
-    js: `const chart=one('svg'),level=one('#level'),ink='var(--signal)',alt='var(--second)',paper='var(--stage)'
+    js: `const chart=one('svg'),level=one('#level'),ink='var(--accent)',alt='var(--ink)',paper='var(--paper)'
 const sum=a=>a.reduce((s,d)=>s+d,0),mean=a=>sum(a)/a.length
 function shape(tag,props){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,v] of Object.entries(props))el.setAttribute(key,v);chart.append(el);return el}
 const line=(pts,color=ink)=>shape('polyline',{points:pts.join(' '),stroke:color,'stroke-width':2.5,fill:'none'})
 const polygon=pts=>shape('polygon',{points:pts.join(' '),fill:ink,opacity:.42})
 const dot=(cx,cy,r,fill)=>shape('circle',{cx,cy,r,fill})
 const rect=(x,y,width,height,fill)=>shape('rect',{x,y,width,height,fill,rx:2})
-const label=(x,y,text,fill='white')=>{shape('text',{x,y,fill,'font-size':13,'text-anchor':'middle','font-weight':700}).textContent=text}
+const label=(x,y,text,fill='var(--ink)')=>{shape('text',{x,y,fill,'font-size':13,'text-anchor':'middle','font-weight':700}).textContent=text}
 function update(){
  chart.replaceChildren()
  const p=level.valueAsNumber/100,focus=Math.min(7,Math.floor(p*8)),names='ABCDEFGH'
@@ -163,7 +164,7 @@ function update(){
  const x=i=>39+46*i,pos=d=>152-(d-lo)*118/span
  function marks(){v.forEach((d,i)=>dot(x(i),pos(d),5,ink))}
  let message=v.map((d,i)=>names[i]+' '+Number(d.toFixed(1))).join(' · ')
- ${g === 0 || g === 1 || g === 4 ? `line([[16,zero],[387,zero]],'white');label(9,zero+4,'0');v.forEach((_,i)=>label(x(i),177,names[i]))` : ''}
+ ${g === 0 || g === 1 || g === 4 ? `line([[16,zero],[387,zero]],'var(--line)');label(9,zero+4,'0');v.forEach((_,i)=>label(x(i),177,names[i]))` : ''}
  ${
    [
      axis[b],
@@ -183,7 +184,7 @@ function update(){
  message=names[focus]+' · '+v[focus].toFixed(1)`,
      `const count=2+Math.round(p*6),bins=Array(count).fill(0),width=356/count
  v.forEach(d=>bins[Math.min(count-1,Math.floor((d-lo)/span*count))]++)
- line([[20,155],[380,155]],'white')
+ line([[20,155],[380,155]],'var(--line)')
  ${distributions[b]}
  message=count+' ${t('kelas', 'bins')} · '+bins.join(' / ')`,
      `const delta=2+p*21,centres=v.map((d,i)=>[x(i),pos(d)])

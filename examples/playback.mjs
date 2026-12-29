@@ -1,4 +1,5 @@
 import { series } from './series/index.mjs'
+import { interactions } from './interactions/index.mjs'
 import { collection } from './v8/release.mjs'
 
 // Every scenario is assigned explicitly. The trigger describes the lesson, not the player.
@@ -17,7 +18,7 @@ export const modes = new Map(
 )
 if (modes.size !== Object.values(groups).flat().length) throw Error('Overlapping playback modes')
 
-for (const lesson of [...series, ...collection]) {
+for (const lesson of [...series, ...collection, ...interactions]) {
   if (modes.has(lesson.id)) throw Error('Duplicate playback ID ' + lesson.id)
   modes.set(lesson.id, lesson.mode)
 }

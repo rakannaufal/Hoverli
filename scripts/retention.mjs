@@ -6,6 +6,7 @@ import { databaseOptions, sandbox, services } from '../src/server/local.mjs'
 const cleanup = [
   ['shares', 'id', '(revoked_at IS NOT NULL OR expires_at<=now())'],
   ['board_requests', 'owner_id,request_key', "created_at<=now()-interval '30 days'"],
+  ['recognition_usage', 'owner_id,request_key', "created_at<=now()-interval '90 days'"],
   ['login_challenges', 'fingerprint', "created_at<=now()-interval '10 minutes'"],
   ['oauth_challenges', 'fingerprint', "created_at<=now()-interval '10 minutes'"],
   ['request_counts', 'key_hash', 'reset_at<=now()'],

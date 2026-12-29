@@ -1,5 +1,5 @@
 import { lab, pair } from './lab.mjs'
-import { specimen, limits, palette, pick } from './studio.mjs'
+import { specimen, limits, palette, pick, diagramGround } from './studio.mjs'
 import { plates, diagram } from './illustrations.mjs'
 
 const stories = [
@@ -20,13 +20,13 @@ const steps = [
     'a07b',
     'Navigasi bab|Chapter navigation',
     'Garis di samping judul menunjukkan bagian aktif.|A rule by the title identifies the current chapter.',
-    '.on{border-left:4px solid white;padding-left:10px;background:#ffffff17}',
+    '.on{border-left:4px solid var(--contour-blue);padding-left:10px;background:var(--second);border-radius:6px}',
   ],
   [
     'a21a',
     'Penomoran bab|Chapter number',
     'Nomor tetap di sudut sementara judul bab berubah.|A fixed corner number updates as chapters change.',
-    '.current{display:block;position:absolute;right:6%;top:7%;font-size:1.8rem;color:var(--butter)}',
+    '.current{display:block;position:absolute;right:6%;top:7%;font-size:1.8rem;color:var(--accent)}',
   ],
   [
     'a62b',
@@ -38,13 +38,13 @@ const steps = [
     'a63a',
     'Penghitung|Count up',
     'Angka bertambah dari nol saat memasuki setiap bagian.|The value counts up from zero on each section entry.',
-    '.value{display:block;color:var(--aqua);font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.value{display:block;color:var(--accent);font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}',
   ],
   [
     'a65b',
     'Tema bab|Chapter theme',
     'Latar dan warna teks mengikuti suasana bab.|Background and text colors follow the chapter.',
-    '.stage[data-index="1"]{background:#101214cc}.stage[data-index="2"]{background:var(--line)}.stage[data-index="3"]{background:white}.stage:is([data-index="2"],[data-index="3"]) :is(li,figure){color:var(--ink)}.stage .on{text-decoration:underline;text-underline-offset:.25em}',
+    '.stage[data-index="1"]{background-color:var(--second)}.stage[data-index="2"]{background:var(--line)}.stage[data-index="3"]{background:white}.stage:is([data-index="2"],[data-index="3"]) :is(li,figure){color:var(--ink)}.stage .on{text-decoration:underline;text-underline-offset:.25em}',
   ],
   [
     'a57f',
@@ -91,7 +91,9 @@ export const chapters = lab(steps, stories, (id, [title, why, css], [name, where
             .join(''),
         css:
           palette +
-          'body{display:block}main{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}.stage{display:flex;align-items:center;justify-content:space-evenly;background:var(--navy);color:white;padding:10px}.chapter{height:82vh}ol{padding:0;list-style:none;width:42%;font-size:clamp(.78rem,3vw,1rem)}li{padding:7px 4px;color:var(--line)}.on{color:var(--butter);font-weight:bold}figure{width:56%;text-align:center;margin:0}figure svg{width:100%}.value,.current{display:none}' +
+          'body{display:block}main{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}.stage{display:flex;align-items:center;justify-content:space-evenly;background:' +
+          diagramGround +
+          ';color:var(--ink);padding:10px}.chapter{height:82vh}ol{padding:0;list-style:none;width:42%;font-size:clamp(.78rem,3vw,1rem)}li{padding:7px 4px;color:var(--muted)}.on{color:var(--accent);font-weight:bold}figure{width:56%;text-align:center;margin:0}figure svg{width:100%}.value,.current{display:none}' +
           css +
           '@media(prefers-reduced-motion:reduce){.stage,figure .item{animation:none;transition:none}}',
         js: `

@@ -108,17 +108,19 @@ function menu({ duty, scope }: Session['identity']) {
     case 'owner':
       return ['business', 'vouchers']
     case 'support':
-      return ['tickets', 'vouchers']
+      return ['tickets', 'vouchers', 'credits']
     case 'editor':
       return ['catalog']
     case 'finance':
-      return ['report', 'refunds', 'reviews', 'vouchers']
+      return ['report', 'refunds', 'reviews', 'vouchers', 'credits']
     case 'access':
       return ['customers', 'staff', 'pending']
     case 'auditor':
-      return ['audit', 'vouchers']
+      return ['audit', 'vouchers', 'credits']
     case 'reviewer':
-      return scope === 'finance' ? ['pending', 'report', 'refunds', 'reviews', 'vouchers'] : ['pending']
+      return scope === 'finance'
+        ? ['pending', 'report', 'refunds', 'reviews', 'vouchers', 'credits']
+        : ['pending']
     default:
       return []
   }
@@ -155,7 +157,10 @@ async function showPanel(focus = false) {
   if (focus) focusPanel(title)
   panel.textContent = t('Memuat…', 'Loading…')
   try {
-    if (active === 'vouchers') {
+    if (active === 'credits') {
+      const { renderCreditCases } = await import('./staff-credits')
+      if (panel.isConnected) await renderCreditCases(panel, duty, run)
+    } else if (active === 'vouchers') {
       const { renderVouchers } = await import('./staff-vouchers')
       if (panel.isConnected) await renderVouchers(panel, duty, run)
     } else if (duty === 'owner') {

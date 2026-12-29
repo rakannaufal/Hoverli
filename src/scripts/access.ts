@@ -32,7 +32,19 @@ type Delivery = {
 }
 function links() {
   if (!verify) {
-    if (intent.months) {
+    if (intent.identify) {
+      context.textContent = t(
+        'Masuk atau daftar gratis untuk melanjutkan ke Kenali pola.',
+        'Sign in or register for free to return to Identify patterns.',
+      )
+    } else if (intent.bookmark) {
+      context.textContent = register
+        ? t('Daftar gratis untuk menyimpan demo pilihanmu.', 'Sign up for free to bookmark this demo.')
+        : t(
+            'Setelah masuk, demo ini otomatis tersimpan di browser ini.',
+            'Sign in to save this demo automatically in this browser.',
+          )
+    } else if (intent.months) {
       const term = duration(intent.months, lang)
       context.textContent = register
         ? t(`Daftar untuk melanjutkan pembelian Pro ${term}.`, `Sign up to continue with Pro (${term}).`)

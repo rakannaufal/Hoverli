@@ -145,7 +145,10 @@ try {
   const initial = await call('', 'auth/status')
   assert.equal(initial.body.mode, 'local')
   await call('', 'boards', 'GET', null, 401)
-  const motion = { duration: 1000, samples: ['horizontal', 'horizontal', 'still', 'split'] }
+  const keys = () => ({ requestKey: randomUUID(), mediaKey: randomUUID() })
+  const motion = { ...keys(), duration: 1000, samples: ['horizontal', 'horizontal', 'still', 'split'] }
+  await call('', 'me/credits', 'GET', null, 401)
+  await call('', 'me/image', 'POST', { ...keys(), observation: 'aligned' }, 401)
   await call('', 'me/motion', 'POST', motion, 401)
   await call('', 'billing/checkout', 'POST', {}, 401)
   await call('', 'auth/code', 'POST', {}, 403, { origin: 'http://other.invalid' })
@@ -155,12 +158,65 @@ try {
     b = await login()
   const info = () => a('me/subscription')
   assert.equal((await info()).state, 'free')
-  await a('me/motion', 'POST', motion, 403)
+  const receipt = () => a('me/credits?history=1')
+  assert.deepEqual((await receipt()).remaining, { image: 20, video: 2 })
+  const image = { ...keys(), observation: 'aligned' }
+  await a('me/image', 'POST', { ...image, filename: 'private.png' }, 400)
+  assert.equal((await a('me/image', 'POST', { ...keys(), observation: 'plain' })).charged, false)
+  assert.equal(
+    (await a('me/motion', 'POST', { ...motion, ...keys(), samples: Array(4).fill('still') })).charged,
+    false,
+  )
+  const duplicates = await Promise.all([1, 2].map(() => a('me/image', 'POST', image)))
+  assert.equal(duplicates.filter((r) => r.charged).length, 1)
+  assert.equal(duplicates.filter((r) => r.replay).length, 1)
+  assert.deepEqual(duplicates[0].result, duplicates[1].result)
+  await a('me/image', 'POST', { ...image, observation: 'soft' }, 409)
+  await a('me/image', 'POST', { ...image, requestKey: randomUUID() }, 403)
+  assert.equal((await receipt()).history.length, 1)
+  assert.equal((await b('me/credits?history=1')).history.length, 0)
+  const report = { id: image.requestKey, reason: 'duplicate' }
+  await b('me/credits/report', 'POST', report, 404)
+  await a('me/credits/report', 'POST', { ...report, owner: 'other' }, 400)
+  const ticket = await a('me/credits/report', 'POST', report)
+  assert.ok(ticket.id)
+  assert.deepEqual(await a('me/credits/report', 'POST', report), ticket)
+  assert.equal((await receipt()).history[0].report, 'open')
+  // Simulate a catalogue change between a lost response and a retry.
+  const lost = { ...keys(), observation: 'contrast' }
+  assert.equal((await b('me/image', 'POST', lost)).charged, true)
+  const updated = await pool.query(
+    'UPDATE recognition_usage SET result_hash=$1 WHERE request_key=$2 AND media_key=$3',
+    [digest('previous result'), lost.requestKey, lost.mediaKey],
+  )
+  assert.equal(updated.rowCount, 1)
+  for (let retry = 0; retry < 2; retry++) {
+    const recovery = await b('me/image', 'POST', lost)
+    assert.ok(recovery.reversed && recovery.replay && !recovery.charged)
+    assert.equal(recovery.remaining.image, 20)
+  }
+  const restored = (await b('me/credits?history=1')).history
+  assert.equal(restored.length, 1)
+  assert.ok(restored[0].reversed)
+  await a('me/motion', 'POST', { ...motion, ...keys() })
+  const race = await Promise.all(
+    [1, 2].map(async () => {
+      try {
+        return (await a('me/motion', 'POST', { ...motion, ...keys() })).charged
+      } catch (error) {
+        assert.match(error.message, /got 409 credits/)
+        return false
+      }
+    }),
+  )
+  assert.equal(race.filter(Boolean).length, 1)
+  assert.deepEqual((await receipt()).remaining, { image: 19, video: 0 })
   await a('boards', 'GET', null, 403)
   await a('billing/checkout', 'POST', { ...(await buy(a)), amount: 1 }, 400)
   await a('billing/checkout', 'POST', { ...(await buy(a)), renewalConsent: false }, 400)
   const first = await start(a)
   assert.equal(first.state, 'pending')
+  assert.equal((await receipt()).tier, 'free')
   assert.ok(!first.active)
   await a('boards', 'GET', null, 403)
   const fail = await sim(a, first, 'failed')
@@ -192,10 +248,14 @@ try {
   await Promise.all([1, 2].map(() => callbackRequest(event)))
   const active = await info()
   assert.equal(active.state, 'paid')
-  assert.deepEqual(await a('me/motion', 'POST', motion), [
+  assert.deepEqual((await receipt()).remaining, { image: 100, video: 20 })
+  assert.deepEqual((await a('me/motion', 'POST', motion)).result.scenes, [
     { from: 0, to: 500, signal: 'horizontal', patterns: ['E11', 'D23', 'B06'] },
     { from: 750, to: 1000, signal: 'split', patterns: ['A01', 'G72', 'A24'] },
   ])
+  assert.equal((await a('me/motion', 'POST', motion)).replay, true)
+  for (let i = 0; i < 2; i++) await a('me/image', 'POST', { ...image, requestKey: randomUUID() })
+  assert.deepEqual((await receipt()).remaining, { image: 98, video: 19 })
   for (const bad of [
     { duration: 20000 },
     { duration: 1500 },
@@ -394,7 +454,8 @@ try {
   const ended = await sim(a, cancel, 'expire')
   assert.equal(Date.parse(ended.readUntil) - Date.parse(ended.paidThrough), 30 * 86400000)
   assert.ok(ended.readable && !ended.active)
-  await a('me/motion', 'POST', motion, 403)
+  assert.equal((await receipt()).tier, 'free')
+  assert.ok((await receipt()).remaining.video <= 2)
   await a(path + '/brief', 'POST', { version: edited.version, locale: 'id' }, 403)
   await a('downloads/' + board.id)
   await a(path, 'PUT', { ...request, version: 2 }, 403)

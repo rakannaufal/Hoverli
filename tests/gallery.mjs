@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { launch, context } from './browser.mjs'
+import { launch, context, bookmarkSession } from './browser.mjs'
 const browser = await launch()
 try {
   const { page, ctx, errors } = await context(browser)
+  await bookmarkSession(page)
   for (const route of [
     '/',
     '/en',
@@ -134,10 +135,12 @@ try {
   await page.click('#apply')
   await page.click('a.result[data-id=a01a][href*="impl=gsap"]')
   await page.waitForFunction(() => document.querySelector('#implementation').value === 'gsap')
+  await page.waitForSelector('#save[aria-label="Simpan di perangkat"]')
   const saveName = await page.getAttribute('#save', 'aria-label')
   assert.equal(saveName, 'Simpan di perangkat')
   assert.equal(await page.getAttribute('#save', 'aria-pressed'), 'false')
   await page.click('#save')
+  await page.waitForSelector('#save[aria-pressed=true]')
   assert.equal(await page.getAttribute('#save', 'aria-pressed'), 'true')
   assert.equal(await page.getAttribute('#save', 'aria-label'), saveName)
   assert.equal(

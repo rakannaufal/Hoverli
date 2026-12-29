@@ -80,7 +80,7 @@ export function delivery(r) {
       html: `<div class="jobs"><span>HTML</span><span>${t('Tata letak', 'Layout')}</span><span>JS</span></div>
     <div class="meter"><i></i></div><b>${t('Panel pencarian', 'Search panel')}</b>`,
       css: `.jobs{display:grid;grid-template-columns:30fr 25fr 35fr;gap:5px}.jobs span{background:var(--canvas);padding:.4rem;text-align:center;border-radius:6px}
-    .jobs [data-done]{background:var(--stage);color:white}.jobs span:last-child{margin-left:20%}`,
+    .jobs [data-done]{background:var(--second);color:var(--accent-hover)}.jobs span:last-child{margin-left:20%}`,
       paint: `const ms=Math.round(p*200)
       document.querySelectorAll('.jobs span').forEach((job,i)=>job.toggleAttribute('data-done',ms>=[60,110,160][i]))
       document.querySelector('.meter i').style.width=control.value+'%'
@@ -165,7 +165,7 @@ export function delivery(r) {
     return action({
       html: `<div class="pair hydration"><div>${t('Foto', 'Photos')}<span>01</span></div><div>${t('Pencarian', 'Search')}<span>02</span></div></div><output>${t('Urutan awal', 'Initial order')}</output>`,
       css: `.hydration>div{padding:.75rem;border:1px solid var(--line);border-radius:12px}.hydration span{display:block;font-size:1.6rem;font-weight:700}
-    .active .hydration>div:last-child{background:var(--stage);color:white}`,
+    .active .hydration>div:last-child{background:var(--second);color:var(--accent-hover)}`,
       act: t('Aktifkan pencarian', 'Activate search'),
       undo: t('Ulangi', 'Reset'),
       script: `const slots=document.querySelectorAll('.hydration span')
@@ -186,7 +186,7 @@ export function delivery(r) {
       html: `<div class="route"><header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14 16 4l12 10v14h-8v-9h-8v9H4Z"/><path d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4zM19 19h9v9h-9z"/></svg><strong>/</strong></header><div><b>app.js</b></div></div><template><span>gallery.js</span></template>`,
       css: `.route header{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;padding:.55rem;background:var(--canvas);border-radius:9px}
       .route svg{width:30px;flex:none;fill:var(--accent)}.route path:last-child,.active .route path:first-child{display:none}.active .route path:last-child{display:block}
-      .route strong{font-size:1.15rem}.route div{display:flex;gap:.55rem;flex-wrap:wrap}.route b,.route span{border:1px solid var(--line);padding:.45rem .65rem;border-radius:7px}.route span{background:var(--stage);color:white}`,
+      .route strong{font-size:1.15rem}.route div{display:flex;gap:.55rem;flex-wrap:wrap}.route b,.route span{border:1px solid var(--line);padding:.45rem .65rem;border-radius:7px}.route span{background:var(--second);color:var(--accent-hover)}`,
       act: t('Buka galeri', 'Open gallery'),
       undo: t('Ke beranda', 'Back home'),
       script: `const path=document.querySelector('.route strong')
@@ -244,7 +244,7 @@ export function delivery(r) {
   if (n === 6)
     return timeline({
       html: `<div class="window"><div><b>01 · ${t('Hutan', 'Forest')}</b><b>02 · ${t('Danau', 'Lake')}</b><b id="next">03 · ${t('Pantai', 'Coast')}</b><b>04 · ${t('Teluk', 'Bay')}</b></div></div>`,
-      css: `.window{overflow:hidden;height:102px;border:2px solid var(--accent);border-radius:10px}.window b{display:flex;align-items:center;height:54px;padding-inline:.75rem;border-bottom:1px solid var(--line)}#next{background:var(--stage);color:white}`,
+      css: `.window{overflow:hidden;height:102px;border:2px solid var(--accent);border-radius:10px}.window b{display:flex;align-items:center;height:54px;padding-inline:.75rem;border-bottom:1px solid var(--line)}#next{background:var(--second);color:var(--accent-hover)}`,
       paint: `const offset=Math.round(p*116)
       document.querySelector('.window div').style.transform='translateY(-'+offset+'px)'
       const inside=document.querySelector('#next').getBoundingClientRect().top<document.querySelector('.window').getBoundingClientRect().bottom-2
@@ -274,7 +274,7 @@ export function delivery(r) {
         )
     return timeline({
       html: `<div class="trip"><div class="page">01</div><i aria-hidden="true"></i><div class="page target">02</div></div>`,
-      css: `.trip{display:flex;align-items:center;gap:.65rem}.page{border-radius:9px;padding:1rem .75rem;width:27%;background:var(--stage);color:white;text-align:center;font-size:1.4rem;font-weight:700}
+      css: `.trip{display:flex;align-items:center;gap:.65rem}.page{border-radius:9px;padding:1rem .75rem;width:27%;background:var(--second);color:var(--accent-hover);text-align:center;font-size:1.4rem;font-weight:700}
       .trip i{flex:1;border-top:2px dashed var(--accent);position:relative}.trip i::before{content:"";position:absolute;top:-8px;left:var(--x);width:14px;height:14px;border-radius:50%;background:var(--accent)}
       .target{background:var(--canvas);color:var(--ink)}.target.ready{box-shadow:inset 0 0 0 2px var(--accent)}.target.open{background:var(--accent);color:white}
       .target.canceled{text-decoration:line-through;text-decoration-thickness:3px}`,
@@ -317,7 +317,7 @@ export function delivery(r) {
   }
   return timeline({
     html: `<div class="waterfall">${['HTML', 'CSS', 'JS', 'WebP'].map((label) => `<div><span>${label}</span><div class="meter"><i></i></div></div>`).join('')}</div>`,
-    css: '.waterfall>div{display:grid;grid-template-columns:4rem 1fr;align-items:center;gap:.5rem;margin:.35rem 0}.waterfall>div:nth-child(even) i{background:var(--stage)}',
+    css: '.waterfall>div{display:grid;grid-template-columns:4rem 1fr;align-items:center;gap:.5rem;margin:.35rem 0}.waterfall>div:nth-child(even) i{background:var(--contour-blue)}',
     paint: `const ms=Math.round(1000*p)
       const times=[[0,200],[160,450],[160,740],[460,1000]]
       let done=0

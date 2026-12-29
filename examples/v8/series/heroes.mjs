@@ -140,7 +140,7 @@ const layouts = [
     'height:4rem;width:48%;margin:1%;display:inline-block}.tile img:first-child{width:98%;height:6rem',
     'height:10rem}.tile img+img{position:absolute;bottom:2.7rem;right:5%;width:42%;height:5rem;border:3px solid white',
     'height:9rem;width:50%;display:inline-block',
-    'height:6rem;width:33.33%;display:inline-block;border:2px solid var(--stage)',
+    'height:6rem;width:33.33%;display:inline-block;border:1px solid var(--line)',
     'width:86%;margin:0 auto;border:10px solid #fff;height:9rem',
   ],
   [
@@ -280,7 +280,7 @@ export const heroes = series({
       controls: `${g === 5 ? `<label>${label}<input type="search" autocomplete="off"></label>` : ''}<div class="tools">${repeat(3, (i) => action(titles[i].replace(/ (.+)$/, '<span> $1</span>'), 'location' + i))}${action(t('Atur ulang', 'Reset'), 'reset')}</div>`,
       css:
         objectStyle +
-        `.scene{padding:1rem .7rem;gap:1rem;align-content:center}.spread{display:flex;align-items:center;justify-content:center;width:100%;gap:1.5%}.tile{position:relative;text-align:center;min-width:0;flex:1;line-height:0;color:var(--signal);overflow:hidden}.tile img{display:block;width:100%;height:8rem;${layouts[g]?.[b] || ''}}.tile svg{width:100%;max-height:9rem;fill:currentColor;display:block}.tile b{display:block;line-height:1.25;margin:.55rem 0;font-size:clamp(.75rem,3cqi,1rem)}.tile.current b{text-decoration:underline;text-underline-offset:.2em;color:var(--second)}input[type=search]{width:100%;min-height:44px;border-radius:12px;padding:.55rem;color:var(--ink);border:1px solid var(--accent);font:inherit}@media(prefers-reduced-motion:no-preference){.tile.current{animation:arrive .28s ease-out}}@keyframes arrive{from{opacity:.5;transform:translateY(8px)}}`,
+        `.scene{padding:1rem .7rem;gap:1rem;align-content:center}.spread{display:flex;align-items:center;justify-content:center;width:100%;gap:1.5%}.tile{position:relative;text-align:center;min-width:0;flex:1;line-height:0;color:var(--accent);overflow:hidden}.tile img{display:block;width:100%;height:8rem;${layouts[g]?.[b] || ''}}.tile svg{width:100%;max-height:9rem;fill:currentColor;display:block}.tile b{display:block;line-height:1.25;margin:.55rem 0;font-size:clamp(.75rem,3cqi,1rem)}.tile.current b{text-decoration:underline;text-underline-offset:.2em;color:var(--ink)}input[type=search]{width:100%;min-height:44px;border-radius:12px;padding:.55rem;color:var(--ink);border:1px solid var(--accent);font:inherit}@media(prefers-reduced-motion:no-preference){.tile.current{animation:arrive .28s ease-out}}@keyframes arrive{from{opacity:.5;transform:translateY(8px)}}`,
       js: `const titles=${JSON.stringify(titles)},ids=[0,1,2],buttons=ids.map(i=>one('#location'+i)),spread=one('.spread'),query=one('input'),photos=${JSON.stringify(images ? paths : [])}
  let order,active
  function paint(){

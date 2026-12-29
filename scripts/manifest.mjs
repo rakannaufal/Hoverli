@@ -8,12 +8,13 @@ import { transformSync } from 'esbuild'
 import { lessonRuntime } from './bundles.mjs'
 import assert from 'node:assert/strict'
 import { modes, playbackCue, playback } from '../examples/playback.mjs'
-import { engines as labels } from '../examples/engines.mjs'
+import { cardViewport, engines as labels } from '../examples/engines.mjs'
 import { steps, inclusive } from '../examples/reading.mjs'
 import { application } from '../examples/contexts.mjs'
 import { siteName } from '../src/lib/brand.mjs'
 import { additions } from '../examples/expansion/index.mjs'
 import { colorStyles, paletteFor } from '../examples/colors.mjs'
+import { interactionTerms } from '../examples/interactions/index.mjs'
 import { releaseTerms } from '../examples/v8/release.mjs'
 
 // Ship the same design tokens in the gallery and in every standalone lesson.
@@ -27,7 +28,7 @@ const baseStyle =
 const catalogPath = 'examples/catalog.json'
 export const { items: v7Terms, categories } = JSON.parse(readFileSync(catalogPath, 'utf8'))
 v7Terms.push(...additions)
-export const items = releaseTerms(v7Terms, categories)
+export const items = interactionTerms(releaseTerms(v7Terms, categories), categories)
 for (const row of categories) row.n = items.filter((item) => item.id[0] === row.code).length
 const terms = new Map(items.map((term) => [term.id, term]))
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages
@@ -202,7 +203,9 @@ export function localize(item, locale, edition = 'published') {
   if (item.draftTerm && edition !== 'v8') throw Error('Study-only draft: ' + item.id)
   const term = item.draftTerm ?? terms.get(item.pattern)
   const colors =
-    edition !== 'classic' ? paletteFor(item, term.name, item.render((_, en) => en).title) : undefined
+    edition !== 'classic'
+      ? paletteFor(item, term.name, edition === 'v8' ? item.render((_, en) => en).title : '', edition)
+      : undefined
   const data = item.render(t, colors)
   const previewMode = item.draftTerm ? item.mode : modes.get(item.id)
   if (previewMode === 'auto') {
@@ -254,6 +257,19 @@ export function localize(item, locale, edition = 'published') {
     for (const example of alternatives) {
       const css = example.css || ''
       example.css = css + '\n' + colorStyles(item.id, colors, css, example.html)
+      // A close-up must show the same two corners as the full-size lesson.
+      // Keep the crop in one place for cards, videos and standalone examples.
+      if (colors.key === 'hoverli' && !item.series && (!item.chapter || item.chapter === 6)) {
+        const engine = example.engine || (example.js ? 'js' : 'css')
+        const crop = cardViewport(engine, item.id)
+        if (crop && crop.width <= 600 && !css.includes('var(--texture')) {
+          const { top, width, height } = crop
+          example.css += `
+  @media screen and (min-width: 44rem) and (min-height: 25rem) {
+    body {background-size:${width}px ${height}px;background-position:center calc(50svh - ${240 - top}px)}
+  }`
+        }
+      }
     }
   }
   return { summary, alternatives, aliases: data.aliases || '', tags, t, colors }

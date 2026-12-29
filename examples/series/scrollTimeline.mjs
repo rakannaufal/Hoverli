@@ -4,7 +4,7 @@ import { range } from '../helpers.mjs'
 const picture = (name = 'ridge', cl = 'item') => `<img class="${cl}" src="${name}.webp" alt="">`
 const ridge = picture()
 const disc = '<div class="item disc"></div>'
-const circle = '.disc{width:32%;background:var(--butter)}'
+const circle = '.disc{width:32%;background:var(--contour-blue)}'
 export function scroll(id, title, where, result, art, css, frames, component = 'image', fullID = false) {
   return specimen({
     id: fullID ? id : id + 'a',
@@ -35,7 +35,7 @@ export function scroll(id, title, where, result, art, css, frames, component = '
         css:
           palette +
           `body{display:block;min-height:240svh}main{position:sticky;top:max(.5rem,50svh - var(--scene-height)/2 - 26px);margin:0 auto;gap:12px}
- .stage{height:var(--scene-height);background:var(--navy);color:white;padding:0}
+ .stage{height:var(--scene-height);color:var(--ink);padding:0}
  .stage>img{position:absolute;inset:0;border-radius:0}
  .stage>svg{width:86%}
  main>small{font-weight:600}
@@ -59,9 +59,9 @@ export const scrollTimeline = [
     'Artikel panjang|Long reads',
     'Judul besar menyusut dan menyisakan ruang untuk artikel.|The large heading shrinks to make room for the article.',
     (t) =>
-      `<header class="item">${t('Pesisir', 'Coast')}</header><section>${range(6, () => '<div class="stripe"></div>')}</section>`,
-    '.stage{display:block;background:white;justify-items:stretch}header{width:100%;height:55px;padding:12px 7%;background:var(--navy);font-weight:700}section{width:100%;display:grid;gap:13px;padding:6%}section div:last-child{width:60%}',
-    'from{height:60%;font-size:2.4rem;padding-top:1.6rem}to{height:55px;font-size:1.2rem}',
+      `<header class="item">${t('Pesisir', 'Coast')}</header><section><strong>${t('Pagi di teluk', 'Morning in the bay')}</strong><p>${t('Saat air surut, jalur pasir menghubungkan dua pulau kecil.', 'At low tide a sandbar connects two small islands.')}</p></section>`,
+    '.stage{display:block;justify-items:stretch}header{width:100%;height:3.3rem;padding:.7rem 7%;border-bottom:1px solid var(--line);background:var(--second) var(--texture) center/100% 100% no-repeat;color:var(--accent);font-weight:800;line-height:1.15;letter-spacing:-.05em}section{display:grid;gap:.5rem;padding:4% 7%}section strong{font-size:clamp(1.12rem,4vw,1.45rem)}section p{font-size:clamp(.89rem,2vw,1rem);line-height:1.5;color:var(--muted)}',
+    'from{height:58%;font-size:clamp(2.2rem,10vw,3.6rem);padding-top:1.4rem}to{height:3.3rem;font-size:1.35rem}',
     'navigation',
   ),
   scroll(
@@ -70,7 +70,7 @@ export const scrollTimeline = [
     'Identitas majalah|Magazine identity',
     'Monogram berpindah dari tengah sampul ke pojok atas.|The monogram moves from center stage to a corner.',
     ridge.replace('item', 'cover') + '<strong class="item">Aa</strong>',
-    '.item{position:absolute;top:8%;left:5%;background:var(--navy);color:var(--butter);padding:.6rem;border-radius:12px;font-size:1.5rem}',
+    '.item{position:absolute;top:8%;left:5%;background:var(--paper);color:var(--accent);padding:.6rem;border-radius:12px;font-size:1.5rem}',
     'from{top:50%;left:50%;transform:translate(-50%,-50%) scale(2.55)}to{top:8%;left:5%;transform:none}',
     'text',
   ),
@@ -81,7 +81,7 @@ export const scrollTimeline = [
     'Posisi gulir memilih satu dari empat bingkai gerhana.|Scrolling selects one of four eclipse frames.',
     disc + '<div class="item shadow disc"></div>',
     circle +
-      '.shadow{position:absolute;background:var(--navy);--timing:steps(3,end)}.stage>div:first-child{animation-name:none!important}',
+      '.shadow{position:absolute;background:var(--contour-sky);--timing:steps(3,end)}.stage>div:first-child{animation-name:none!important}',
     'from{transform:translate(-110%,-20%)}to{transform:translate(110%,20%)}',
     'timeline',
   ),
@@ -100,7 +100,7 @@ export const scrollTimeline = [
     'Panduan warna|Color guide',
     'Roda berputar di bawah penunjuk tetap.|The wheel rotates beneath a fixed pointer.',
     disc + '<i></i>',
-    '.disc{height:72%;background:conic-gradient(var(--sky),var(--aqua),var(--butter),var(--coral),var(--sky));mask:radial-gradient(circle,transparent 35%,black 36%)}i{position:absolute;top:7%;border:10px solid transparent;border-top-color:white}',
+    '.disc{height:72%;background:conic-gradient(from -25deg,#095f92,#167de8,#72bcfc,#c8e6ff,#54a9ea,#095f92);mask:radial-gradient(circle,transparent 40%,black 41%)}i{position:absolute;top:5%;border:12px solid transparent;border-top-color:var(--accent)}',
     'from{transform:rotate(0deg)}to{transform:rotate(300deg)}',
     'selector',
   ),
@@ -109,7 +109,7 @@ export const scrollTimeline = [
     'Rute ke bukit|Trail to the hill',
     'Peta perjalanan|Journey map',
     'Penanda mengikuti belokan jalan hingga tujuan.|The marker follows each bend to the destination.',
-    '<svg viewBox="0 0 360 160"><path d="M22 130C89 8 187 190 246 76Q280 10 338 24" stroke="var(--sky)" stroke-width="5" fill="none"/><circle class="item" r="13" fill="var(--coral)"/></svg>',
+    '<svg viewBox="0 0 360 160"><path d="M22 130C89 8 187 190 246 76Q280 10 338 24" stroke="var(--contour-sky)" stroke-linecap="round" stroke-width="7" fill="none"/><path d="M22 130C89 8 187 190 246 76Q280 10 338 24" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1 10" stroke-width="2" fill="none"/><g fill="white" stroke="var(--accent)" stroke-width="3"><circle cx="22" cy="130" r="7"/><circle cx="338" cy="24" r="10"/></g><circle class="item" r="13" fill="var(--contour-blue)" stroke="white" stroke-width="3"/></svg>',
     ".item{offset-path:path('M22 130C89 8 187 190 246 76Q280 10 338 24');offset-distance:100%}",
     'from{offset-distance:0%}to{offset-distance:100%}',
     'path',
@@ -156,7 +156,7 @@ export const scrollTimeline = [
     'Poster tipografi|Type poster',
     'Huruf condong ke kedua arah sebelum tegak.|The letters lean both ways before settling upright.',
     (t) => `<strong class="item">${t('Gerak', 'Motion')}</strong>`,
-    '.item{font-size:clamp(2rem,12vw,4.2rem);color:var(--aqua)}',
+    '.item{font-size:clamp(2rem,12vw,4.2rem);color:var(--accent)}',
     'from{transform:skewX(27deg) scaleY(.75)}55%{transform:skewX(-22deg) scaleY(1.3)}to{transform:none}',
     'text',
   ),
@@ -176,8 +176,8 @@ export const scrollTimeline = [
     'Angka naik bertahap dari nol ke 800 meter.|The reading rises in steps from zero to 800 meters.',
     '<strong class="big"><span>' +
       range(9, (i) => '<b class="item">' + i * 100 + '</b>') +
-      '</span> m</strong>',
-    'strong{display:flex;gap:.4em;color:var(--aqua)}span{display:block;height:1.2em;overflow:hidden;text-align:right}b{display:block;line-height:1.2;--timing:steps(8,end)}',
+      '</span><em>m</em></strong><div class="ticks"></div>',
+    '.stage strong.big{display:flex;align-items:center;gap:.12em;color:var(--ink);font-size:clamp(3.2rem,15vw,5rem);font-variant-numeric:tabular-nums}em{font-size:.44em;font-style:normal;color:var(--accent);margin-top:.6em}span{display:block;height:1.2em;overflow:hidden;text-align:right}b{display:block;line-height:1.2;--timing:steps(8,end)}.ticks{position:absolute;width:56%;height:12px;bottom:20%;background:repeating-linear-gradient(90deg,var(--contour-edge) 0 1px,transparent 1px 5%);border-right:1px solid var(--contour-edge)}.ticks:after{content:"";position:absolute;left:50%;bottom:0;width:3px;height:18px;background:var(--contour-blue);border-radius:3px}',
     'from{transform:translateY(0)}to{transform:translateY(-800%)}',
     'text',
   ),
@@ -217,7 +217,7 @@ export const scrollTimeline = [
     'Awan melintas lebih cepat daripada matahari.|Clouds travel faster than the sun.',
     disc + '<i class="item"></i>',
     circle +
-      '.stage{background:var(--sea)}.disc{--x:50%}i{position:absolute;top:55%;border-radius:4rem;width:44%;height:16%;background:white;--x:-130%}i:before{content:"";position:absolute;left:13%;bottom:0;background:white;width:43%;aspect-ratio:1;border-radius:50%}',
+      '.stage{background-color:var(--second)}.disc{--x:50%;background:var(--contour-blue)}i{position:absolute;top:55%;border-radius:4rem;width:44%;height:16%;background:white;--x:-130%}i:before{content:"";position:absolute;left:13%;bottom:0;background:white;width:43%;aspect-ratio:1;border-radius:50%}',
     'from{transform:translateX(var(--x))}to{transform:translateX(calc(-1 * var(--x)))}',
   ),
   scroll(
@@ -246,8 +246,8 @@ export const scrollTimeline = [
     'Diagram kapasitas|Capacity chart',
     'Warna berganti tepat ketika batang mencapai batas.|The bar changes color exactly at the limit.',
     '<section><div class="item"></div></section><strong>75%</strong>',
-    'section{width:80%;height:24px;background:var(--sea);border-radius:4px}section:after{content:"";position:absolute;left:70%;top:35%;bottom:35%;width:2px;background:white}.item{height:100%;background:var(--coral);transform-origin:left}strong{position:absolute;left:67%;top:21%}',
-    '0%{transform:scaleX(0);background:var(--aqua)}74.99%{background:var(--aqua)}75%{background:var(--coral)}100%{transform:scaleX(1)}',
+    'section{width:80%;height:24px;background:var(--second);border-radius:14px}section:after{content:"";position:absolute;left:70%;top:35%;bottom:35%;width:2px;background:var(--accent)}.item{height:100%;border-radius:inherit;background:var(--accent);transform-origin:left}strong{position:absolute;left:67%;top:21%}',
+    '0%{transform:scaleX(0);background:var(--contour-sky)}74.99%{background:var(--contour-sky)}75%{background:var(--contour-blue)}100%{transform:scaleX(1)}',
     'progress',
   ),
   scroll(

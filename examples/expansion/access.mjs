@@ -23,7 +23,7 @@ export function access(r) {
         `<div class="surface"><p>${links}</p><div class="notes">${notes.map((text, i) => `<span tabindex="-1" id="${i ? 'lake' : 'forest'}">${text}</span>`).join('')}</div></div>`,
       `p{margin:0 0 .7rem;line-height:1.7;font-weight:600;font-size:clamp(1rem,4vw,1.35rem)}
       a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
-      .active a{background:var(--stage);color:white;text-decoration-thickness:3px;border-radius:4px}
+      .active a{background:var(--accent);color:white;text-decoration-thickness:3px;border-radius:4px}
       .notes{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.85rem}
       .notes span{border-inline-start:3px solid var(--line);padding:.15rem .55rem}
       .notes span:focus{background:var(--canvas);outline:2px solid var(--accent);outline-offset:1px}`,
@@ -64,7 +64,7 @@ export function access(r) {
           `<div class="surface"><p>${words.map((part) => '<span>' + esc(part) + '</span>').join(' ')}</p></div>`,
         `p{margin:0;font-size:clamp(1.025rem,4vw,1.58rem);line-height:1.75;font-weight:650}
         p span{border-radius:5px;padding-block:.08em}
-        span[aria-current]{background:var(--stage);color:white;text-decoration:underline;text-underline-offset:.2em}`,
+        span[aria-current]{background:var(--accent);color:white;text-decoration:underline;text-underline-offset:.2em}`,
         `const words=[...document.querySelectorAll("p span")]
         function paint(p){
           const cursor=Math.round(p*(words.length-1))
@@ -161,7 +161,7 @@ export function access(r) {
     const art =
       title + '<div class="surface">' + repeat(9, (i) => '<span>' + letters[i] + '</span>') + '</div>'
     const visual =
-      'div.surface{display:grid;gap:.6rem;grid-template-columns:repeat(3,1fr)}.surface span{border:1px solid var(--field-line);padding:.5rem .4rem;text-align:center;border-radius:10px}.surface .current{background:var(--stage);color:white;outline:2px solid var(--accent);' +
+      'div.surface{display:grid;gap:.6rem;grid-template-columns:repeat(3,1fr)}.surface span{border:1px solid var(--field-line);padding:.5rem .4rem;text-align:center;border-radius:10px}.surface .current{background:var(--second);color:var(--accent);font-weight:750;outline:2px solid var(--accent);' +
       css[n] +
       '}'
     const target =
@@ -216,7 +216,7 @@ export function access(r) {
           ? 'transform:translateX(calc((var(--p) - .5)*70px))'
           : 'width:calc(62% + 32%*var(--p))'
         : n === 3
-          ? 'background:rgba(16,18,20,calc(.7 + .3*var(--p,.35)))'
+          ? 'background:rgb(169 215 252 / calc(.15 + .85*var(--p,.35)))'
           : n === 4
             ? 'font-size:calc(16px + 14px*var(--p))'
             : n === 6
@@ -225,7 +225,7 @@ export function access(r) {
     return slider(
       r,
       title + '<section class="surface"><p>' + caption + '</p></section>',
-      'section p{background:var(--stage);border-radius:12px;padding:1.2rem;color:white;margin:auto;width:72%;text-align:center;' +
+      'section p{background:var(--second);border:1px solid var(--line);border-radius:var(--field);padding:1.2rem;color:var(--ink);margin:auto;width:72%;text-align:center;' +
         style +
         '}',
       `function paint(p){main.style.setProperty('--p',p);}`,

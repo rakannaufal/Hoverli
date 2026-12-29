@@ -2,7 +2,6 @@ import { autoChange } from './playback.mjs'
 import { guide, button, start, centered } from './recipes.mjs'
 import { range } from './helpers.mjs'
 const ridge = `url(ridge.webp) center / cover`
-const dye = `background:var(--ink);color:#fff`
 const ticket = (t) => `<strong>${t('Pameran', 'Exhibition')}</strong><small>Studio B / 04</small>`
 const print = `strong{font-size:clamp(2rem,9vw,4rem);line-height:1;letter-spacing:-.05em}`
 export const styles = [
@@ -56,7 +55,7 @@ range.oninput=()=>{
       ]
         .map(([title, stuff]) => `<details><summary>${title}</summary>${stuff}</details>`)
         .join('')}</main>`,
-      css: `details{background:var(--ink);color:white;padding:.5rem 1.2rem 1rem}details:first-child{border-radius:16px 16px 0 0}details:nth-child(2){background:var(--line);color:var(--ink)}details:nth-child(3){background:white;color:var(--ink);border-radius:0 0 16px 16px}summary{cursor:pointer;font-weight:750;font-size:1.6rem;padding:.7rem 0 .3rem;min-height:44px}`,
+      css: `details{background:var(--second);color:var(--accent-hover);padding:.5rem 1.2rem 1rem}details:first-child{border-radius:16px 16px 0 0}details:nth-child(2){background:var(--line);color:var(--ink)}details:nth-child(3){background:white;color:var(--ink);border-radius:0 0 16px 16px}summary{cursor:pointer;font-weight:750;font-size:1.6rem;padding:.7rem 0 .3rem;min-height:44px}`,
     }),
   ),
   guide(
@@ -90,7 +89,7 @@ range.oninput=()=>{
       html: `<main><header>${ticket(t)}</header>${[t('Huruf', 'Type'), t('Gambar', 'Image'), t('Bentuk', 'Form')].map((title, i) => `<div><b>0${i + 1}</b><b>${title}</b><small>${10 + i}:00</small></div>`).join('')}</main>`,
       css:
         print +
-        `header{display:grid;gap:.5rem;padding:1rem;background:var(--ink);color:white;margin-bottom:1.2rem}div{display:grid;align-items:baseline;grid-template-columns:15% 1fr auto;border-top:2px solid;padding:.6rem 0}b+b{font-size:clamp(1.6rem,6vw,2.5rem);letter-spacing:-.05em}`,
+        `header{display:grid;gap:.5rem;padding:1rem;background:var(--second);color:var(--accent-hover);margin-bottom:1.2rem}div{display:grid;align-items:baseline;grid-template-columns:15% 1fr auto;border-top:2px solid;padding:.6rem 0}b+b{font-size:clamp(1.6rem,6vw,2.5rem);letter-spacing:-.05em}`,
     }),
   ),
   guide(
@@ -157,7 +156,7 @@ export const depth = [
       html: `<main><div class="stage"><div><p>${t('Apa itu kerning?', 'What is kerning?')}</p><p aria-hidden="true">${t('Pengaturan jarak sepasang huruf.', 'Spacing between a pair of letters.')}</p></div></div>${button(t, t('Balik kartu', 'Flip card'))}</main>`,
       css:
         centered +
-        `.stage{perspective:900px}.stage div{width:min(98%,310px);display:grid;transform-style:preserve-3d;transition:transform .55s}.active div{transform:rotateY(180deg)}p{grid-area:1/1;margin:0;min-height:175px;border-radius:14px;padding:1.5rem;display:grid;place-items:center;text-align:center;backface-visibility:hidden;background:white;font:650 1.55rem var(--display)}p+p{transform:rotateY(180deg);${dye}}`,
+        `.stage{perspective:900px}.stage div{width:min(98%,310px);display:grid;transform-style:preserve-3d;transition:transform .55s}.active div{transform:rotateY(180deg)}p{grid-area:1/1;margin:0;min-height:175px;border-radius:var(--radius);padding:1.5rem;display:grid;place-items:center;text-align:center;backface-visibility:hidden;background:var(--paper) var(--texture) center/100% 100% no-repeat;font:650 1.55rem var(--display);border:1px solid var(--line)}p+p{transform:rotateY(180deg);background-color:var(--second);color:var(--accent)}`,
       js: `${start}const stage=document.querySelector(".stage"),[front,back]=document.querySelectorAll("p")
  go.onclick=()=>{const flipped=stage.classList.toggle("active")
  front.setAttribute("aria-hidden",String(flipped));back.setAttribute("aria-hidden",String(!flipped));go.textContent=flipped?"${t('Kembali ke soal', 'Back to question')}":"${t('Balik kartu', 'Flip card')}"}`,
@@ -204,7 +203,7 @@ export const depth = [
       html: `<main><div class="stage"><div>${range(4, (i) => `<b>${'ABCD'[i]}</b>`)}</div></div>${button(t, t('Ubah proyeksi', 'Switch projection'))}</main>`,
       css:
         centered +
-        `.stage{min-height:200px}.stage div{display:grid;grid-template-columns:1fr 1fr;gap:5px;transform:rotateX(54.736deg) rotateZ(-45deg);transition:transform .4s}.active div{transform:none}b{background:var(--ink);color:white;width:min(22vw,80px);aspect-ratio:1;display:grid;place-items:center;box-shadow:-4px 4px 0 var(--ink)}b:nth-child(3){background:white;color:var(--ink)}`,
+        `.stage{min-height:200px}.stage div{display:grid;grid-template-columns:1fr 1fr;gap:5px;transform:rotateX(54.736deg) rotateZ(-45deg);transition:transform .4s}.active div{transform:none}b{background:var(--second);color:var(--accent-hover);width:min(22vw,80px);aspect-ratio:1;display:grid;place-items:center;box-shadow:-4px 4px 0 var(--ink)}b:nth-child(3){background:white;color:var(--ink)}`,
       js: autoChange,
     }),
   ),
@@ -221,7 +220,7 @@ export const depth = [
       html: `<main><div class="stage">${[t('Karet', 'Rubber'), t('Busa', 'Foam'), t('Kain', 'Fabric')].map((s) => `<b>${s}</b>`).join('')}</div>${button(t, t('Pisah / Satukan', 'Separate / Assemble'))}</main>`,
       css:
         centered +
-        `.stage{min-height:240px}b{grid-area:1/1;display:grid;place-items:center;width:min(72%,260px);height:74px;color:white;background:var(--ink);box-shadow:-3px 7px var(--ink);transform:translateY(var(--offset,15px)) rotate(-12deg) skew(28deg);border-radius:55% 36% 25% 48%;transition:transform .45s}b:nth-child(2){background:var(--line);color:var(--ink);--offset:0px}b:last-child{background:white;color:var(--ink);--offset:-15px}.active b:first-child{--offset:72px}.active b:last-child{--offset:-72px}`,
+        `.stage{min-height:240px}b{grid-area:1/1;display:grid;place-items:center;width:min(72%,260px);height:74px;color:var(--accent-hover);background:var(--second);box-shadow:-3px 7px var(--ink);transform:translateY(var(--offset,15px)) rotate(-12deg) skew(28deg);border-radius:55% 36% 25% 48%;transition:transform .45s}b:nth-child(2){background:var(--line);color:var(--ink);--offset:0px}b:last-child{background:white;color:var(--ink);--offset:-15px}.active b:first-child{--offset:72px}.active b:last-child{--offset:-72px}`,
       js: autoChange,
       stages: [
         t('Bagian atas terbuat dari kain.', 'Fabric covers the upper surface.'),

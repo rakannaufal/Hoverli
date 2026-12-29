@@ -40,7 +40,7 @@ function chart(n, title, where, control, result, draw) {
         html: `<main><div class="stage" role="img" aria-label="${pick(t, result)}"></div><label for="position">${pick(t, control)}<output for="position"></output><input type="range" id="position" min="0" max="100" value="45"></label></main>`,
         css:
           palette +
-          '.stage{padding:.85rem;border:1px solid var(--line)}.stage>svg{width:100%;height:auto;max-height:216px}',
+          '.stage{padding:1rem;border:1px solid var(--line);background-color:var(--canvas)}.stage>svg{width:100%;height:auto;max-height:216px}.stage text{font-family:inherit;font-variant-numeric:tabular-nums}',
         js: `const slider=document.querySelector("#position")
 const output=document.querySelector("output")
 const art=SVG().addTo(".stage").viewbox(0,0,360,180)
@@ -488,7 +488,7 @@ export const dataMotion = [
     'Hierarki berkas|File hierarchy',
     'Cabang utama|Main branch',
     'Bagian anak selalu berbagi lebar dengan induknya di baris atas.|Children always share the width of their parent in the row above.',
-    'box(23,18,314,31,ink,4);let x=23;for(const w of [68+96*p,138-72*p,100-24*p]){box(x,53,w,30,blue,4);const mid=w*.55;box(x,87,mid-2,30,teal,3);box(x+mid+2,87,w-mid-2,30,ice,3);box(x,121,(mid-6)/2,30,grid,3);box(x+(mid-6)/2+4,121,(mid-6)/2,30,grid,3);x+=w+4}',
+    'box(23,18,314,31,ice,9);let x=23;for(const w of [68+96*p,138-72*p,100-24*p]){box(x,53,w,30,blue,4);const mid=w*.55;box(x,87,mid-2,30,teal,3);box(x+mid+2,87,w-mid-2,30,ice,3);box(x,121,(mid-6)/2,30,grid,3);box(x+(mid-6)/2+4,121,(mid-6)/2,30,grid,3);x+=w+4}',
   ),
   chart(
     94,
@@ -536,7 +536,7 @@ export const dataMotion = [
     'Analisis konversi|Conversion analysis',
     'Tingkat penyelesaian|Completion rate',
     'Lebar setiap langkah mengikuti jumlah orang yang bertahan dari langkah sebelumnya.|The width of each step tracks how many people continue from the previous step.',
-    'let w=147;for(let i=0;i<4;i++){const v=w*Math.pow(.56+.39*p,.8+i*.12),y=14+39*i;shape([[180-w,y],[180+w,y],[180+v,y+34],[180-v,y+34]],[ink,blue,teal,ink][i]);text(180,y+16,Math.round(100*v/147),"white");w=v}',
+    'let w=147;for(let i=0;i<4;i++){const v=w*Math.pow(.56+.39*p,.8+i*.12),y=14+39*i;shape([[180-w,y],[180+w,y],[180+v,y+34],[180-v,y+34]],[grid,ice,teal,blue][i]);text(180,y+16,Math.round(100*v/147),i<2?ink:"white");w=v}',
   ),
   chart(
     109,
@@ -544,6 +544,6 @@ export const dataMotion = [
     'Profil waktu CPU|CPU profiling',
     'Waktu pemrosesan|Processing time',
     'Lebar fungsi pemanggil bertambah bersama waktu fungsi anak.|A caller grows wider when a child function takes longer.',
-    'const w=40+128*p;box(18,130,324,30,ink,3);text(180,145,"main()","white");box(18,98,w+63,29,blue,3);box(w+85,98,257-w,29,ice,3);box(18,66,w,29,teal,3);box(22+w,66,59,29,grid,3);box(18,34,w*.75,29,gold,3);box(22+w*.75,34,w*.25-4,29,ice,3);box(18,13,w*.42,18,blue,3)',
+    'const w=40+128*p;box(18,130,324,30,grid,8);text(180,145,"main()");box(18,98,w+63,29,blue,3);box(w+85,98,257-w,29,ice,3);box(18,66,w,29,teal,3);box(22+w,66,59,29,grid,3);box(18,34,w*.75,29,gold,3);box(22+w*.75,34,w*.25-4,29,ice,3);box(18,13,w*.42,18,blue,3)',
   ),
 ]

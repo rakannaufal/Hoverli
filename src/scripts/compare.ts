@@ -1,29 +1,14 @@
 import { compareControl } from './compare-control'
+import { deviceMark, galleryIcon } from './gallery-icon'
 import { comparisons, distinction, patternId } from '../lib/recognition'
 import { routes, type Row, type Reading } from '../lib/shared'
 import { node, t, lang, plainClick } from './dom'
-import '../styles/compare.css'
 import { setPreviewImage } from './preview-image'
 
 export type Candidate = Row | Reading
 export type Inspect = (item: Candidate) => void
 const u = routes(lang)
 export const questions = comparisons(lang)
-
-// The gallery already includes these symbols for its filters and cards.
-export function galleryIcon(name: string, size = 20) {
-  const ns = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(ns, 'svg')
-  const use = document.createElementNS(ns, 'use')
-  svg.setAttribute('class', 'topic-icon')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('width', String(size))
-  svg.setAttribute('height', String(size))
-  svg.dataset.icon = name
-  use.setAttribute('href', '#topic-' + name)
-  svg.append(use)
-  return svg
-}
 
 export function catalogOf(rows: Candidate[]) {
   const result = new Map<string, Candidate>()
@@ -53,6 +38,7 @@ export function choices(
     name.lang = 'en'
     const demo = 'copy' in item
     if (demo) {
+      name.append(deviceMark(item))
       const engine = implementation?.(item)
       const index = engine ? item.engines.indexOf(engine) : 0
       const media = node('img')

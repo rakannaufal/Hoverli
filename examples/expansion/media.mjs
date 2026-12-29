@@ -57,6 +57,6 @@ export function media(r) {
   const file = ['district', 'valley', 'ridge', 'coast', 'ridge'][n] + '.webp'
   const photo =
     head + '<div class="art"><img alt="' + t('Lanskap', 'Landscape') + '" src="' + file + '"></div>'
-  const css = `.art{position:relative;background:var(--stage);${n === 4 ? 'padding:1rem;border-inline:14px dashed white' : ''}}img{aspect-ratio:2/1;object-fit:cover;filter:${effect}}`
+  const css = `.art{position:relative;background:var(--second);${n === 4 ? 'padding:1rem;border-inline:14px dashed white' : ''}}img{aspect-ratio:2/1;object-fit:cover;filter:${effect}}`
   return still(r, photo, css, [file])
 }

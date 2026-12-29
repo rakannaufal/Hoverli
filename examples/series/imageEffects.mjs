@@ -20,7 +20,7 @@ export const imageEffects = [
     aliases: 'mirror reflection seam symmetry sumbu simetri cermin',
     make: (t) => ({
       html: `<main class="stack"><svg viewBox="0 0 360 210" role="img" aria-label="${t('Bukit yang dipantulkan di tengah', 'Hills reflected along a moving axis')}"><defs><clipPath id="edge"><rect x="180" width="360" height="210"/></clipPath><image id="hills" href="valley.webp" x="-130" width="620" height="210" preserveAspectRatio="xMidYMid slice"/></defs><use href="#hills"/><g clip-path="url(#edge)"><use id="mirror" href="#hills" transform="translate(360 0) scale(-1 1)"/></g><path d="M180 0v12M180 198v12" stroke="#fff" stroke-width="3"/></svg><label for="axis">${t('Letak sumbu', 'Axis position')} · <output></output></label><input type="range" id="axis" min="32" max="68" value="50"></main>`,
-      css: `svg{width:100%;background:var(--ink);border-radius:.7rem}input{width:100%;margin:0}`,
+      css: `svg{width:100%;background:var(--canvas) var(--texture) center/100% 100% no-repeat;border-radius:var(--radius)}input{width:100%;margin:0}`,
       assets: ['valley.webp'],
       js: `const one = selector => document.querySelector(selector);
 const field=one("input"),mirror=one("#mirror"),clip=one("rect")
@@ -163,7 +163,7 @@ window.onpagehide=()=>cancelAnimationFrame(frame)`,
     aliases: 'tilt shift miniature city mask blur kota miniatur fokus',
     make: (t) => ({
       html: `<main class="stack"><div class="stage"><img src="district-soft.webp" alt=""><img src="district.webp" alt="${t('Ilustrasi distrik dengan trem merah dan pepohonan', 'Illustrated district with a red tram and trees')}"></div><label for="strip">${t('Pita tajam', 'Focus strip')}</label><input id="strip" type="range" value="49"><button id="go" aria-pressed="false">${t('Tajam seluruhnya', 'All in focus')}</button></main>`,
-      css: `.stage{display:grid;aspect-ratio:88/50;overflow:hidden;border-radius:.85rem}img{grid-area:1/1;width:100%;height:100%;object-fit:cover}.stage:not(.sharp) img+img{mask-image:linear-gradient(175deg,transparent calc(var(--y,49%) - 25%),black calc(var(--y,49%) - 6%),black calc(var(--y,49%) + 6%),transparent calc(var(--y,49%) + 25%))}input{margin:0;width:100%}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}`,
+      css: `.stage{display:grid;aspect-ratio:88/50;overflow:hidden;border-radius:.85rem}img{grid-area:1/1;width:100%;height:100%;object-fit:cover}.stage:not(.sharp) img+img{mask-image:linear-gradient(175deg,transparent calc(var(--y,49%) - 25%),black calc(var(--y,49%) - 6%),black calc(var(--y,49%) + 6%),transparent calc(var(--y,49%) + 25%))}input{margin:0;width:100%}button[aria-pressed=true]{background:var(--accent);text-decoration:underline;color:white}`,
       assets: ['district.webp', 'district-soft.webp'],
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");

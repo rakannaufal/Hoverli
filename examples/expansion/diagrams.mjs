@@ -3,7 +3,7 @@ import { stage } from './motion.mjs'
 // Give every diagram an equivalent description and its own visual grammar.
 // The helpers run in the standalone example, in the same 480 × 256 space as stage().
 const diagramTools = `
-const panel="#ffffff12"
+const panel="#ffffffbc"
 function link(x,y,x2,y2,colour=blue,width=3){
  const angle=Math.atan2(y2-y,x2-x)
  line(x,y,x2,y2,width,colour)
@@ -228,7 +228,7 @@ export function diagram(r) {
       `link(55,201,55,23);link(55,201,442,201)
        ctx.save();ctx.translate(26,112);ctx.rotate(-Math.PI/2);label(w[0],0,0);ctx.restore();label(w[1],252,228)
        row(4,i=>{const x=155+189*(i%2),y=69+85*floor(i/2)
-        rect(x-90,y-38,180,76,i?dim:light);label(w[i+2],x,y,20,i?"#fff":"#132033")})`,
+        rect(x-90,y-38,180,76,i?dim:light);label(w[i+2],x,y,20,i?"#095f92":"#132033")})`,
     ],
     [
       t(

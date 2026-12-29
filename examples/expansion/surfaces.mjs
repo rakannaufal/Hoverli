@@ -172,14 +172,14 @@ function penrose(r) {
     paths[wide] += `M${point(b)}L${point(a)}L${point(c)}`
   }
   const scene = `<svg role="img" aria-label="${t('Belah ketupat tipis dan lebar membentuk bintang', 'Thin and thick rhombs forming stars')}" viewBox="0 0 480 256">
-     <g stroke="var(--stage)" stroke-width="2" stroke-linejoin="round">
+     <g stroke="var(--accent)" stroke-width="2" stroke-linejoin="round">
        <path fill="var(--signal)" d="${paths[0]}"/><path fill="var(--second)" d="${paths[1]}"/>
      </g></svg>`
   return {
     ...still(
       r,
       `<div class="legend">${r.name}</div><div class="art">${scene}</div>`,
-      '.art{background:var(--stage)}',
+      '.art{background:var(--canvas)}',
     ),
     task: t(
       'Mulai dari bintang tengah, lalu ikuti perubahan arah ubin di sekelilingnya.',
@@ -220,8 +220,8 @@ export function surfaces(r) {
               `<g transform="translate(${(i % 11) * 48} ${Math.floor(i / 11) * 48}) rotate(${n === 7 ? i * 90 : 0})">${repeat(n === 1 ? 8 : n === 2 ? 3 : 1, (j) => `<path transform="rotate(${j * 45})" d="${path}"/>`)}</g>`,
           )
     return frame(
-      drawing('<g stroke="#dbe4eb" fill="none" stroke-width="1.5">' + lines + '</g>'),
-      '.art{background:var(--stage)}',
+      drawing('<g stroke="var(--accent)" fill="none" stroke-width="1.5">' + lines + '</g>'),
+      '.art{background:var(--canvas)}',
     )
   }
   if (g === 2)
@@ -268,11 +268,11 @@ export function surfaces(r) {
       5: 'background:repeating-linear-gradient(45deg,#101214 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,#101214 0 2px,transparent 2px 4px);background-clip:text;color:transparent',
       6: 'background:radial-gradient(#101214 45%, transparent 46%) 0 0/6px 6px;background-clip:text;color:transparent',
       7: 'background:radial-gradient(#101214 55%,#fff 56%) 0 0/3px 4px;background-clip:text;color:transparent',
-      8: 'color:white;background:#101214;padding:.1em .3em',
+      8: 'color:white;background:var(--accent);border-radius:var(--field);padding:.1em .3em',
     }
     return frame(
       '<b>Forma</b>',
-      '.art{background:#f6f9fb}b{font-size:clamp(2rem,14vw,7rem);letter-spacing:-.04em;' + css[n] + '}',
+      '.art{background:var(--canvas);outline:1px solid var(--line);outline-offset:-1px}b{font-size:clamp(2rem,14vw,7rem);letter-spacing:-.04em;' + css[n] + '}',
     )
   }
   if (g === 4) {

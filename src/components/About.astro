@@ -1,6 +1,7 @@
 ---
 import ContactForm from './ContactForm.astro'
 import Icon from './Icon.astro'
+import DeviceMark from './DeviceMark.astro'
 import Site from '../layouts/Site.astro'
 import {siteName} from '../lib/brand.mjs'
 import {gallery} from '../lib/data'
@@ -98,7 +99,7 @@ const resources=[
    <nav aria-label={t('Bandingkan pola','Compare patterns')}>
     {comparisons.map(({demo,clue})=><a class="pick" href={u.detail(demo.id)}>
      <span class="card-media" aria-hidden="true"><img src={imageFor(demo,demo.implementations[0]!).replace('poster.webp','card.webp')} width="450" height="240" loading="lazy" alt=""/></span>
-     <span><strong lang="en">{demo.name}</strong>{clue}</span>
+     <span><strong lang="en">{demo.name} <DeviceMark {demo}/></strong>{clue}</span>
      <Icon name="forward" size={20}/>
     </a>)}
    </nav>

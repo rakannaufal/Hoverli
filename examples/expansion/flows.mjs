@@ -7,7 +7,7 @@ const motion = [
     'row(2,i=>rect(68+i*(183-22*u),100,172,54,i?light:blue,27))',
     'row(3,i=>rect(42+i*137+(i===2?-133:0)*u,105+i%2*190*u,120,46,blue,23))',
     'label(round(128*u),X,Y,70)',
-    'row(3,i=>{const x=98+i*138,expanded=max(0,min(1,3*u-i));rect(x-57*expanded,98,114*expanded,54,"#dbe4eb26",26);label(["UI","CSS","SVG"][i],x,125,20,i<3*u?light:blue)})',
+    'row(3,i=>{const x=98+i*138,expanded=max(0,min(1,3*u-i));rect(x-57*expanded,98,114*expanded,54,"#c5e4fc",26);label(["UI","CSS","SVG"][i],x,125,20,i<3*u?light:blue)})',
     'rect(176-152*u,101-85*u,124+305*u,54+170*u);ring(224-152*u,123-85*u,12,3,dim)',
     `rect(42,90,396,76,light,38)
      ring(82,124,11,4,ink);line(90,132,99,141,4,ink)
@@ -30,14 +30,18 @@ const motion = [
     'x=X+(i-2)*(82-68*u)',
   ],
   [
-    'line(128,67,128+209*u,67,4)',
-    'tile(145+202*u,78+97*u,138,76);tile(355-204*u,175-97*u,138,76,0,blue)',
-    'ctx.scale(1,1-.62*u)',
+    'line(128,67,128+209*u,67,4,"#095f92")',
+    // Reserve a separate lane before changing row order so labels never overlap.
+    `const side=min(1,p*5,(1-p)*5)
+     const t=min(1,max(0,(p-.2)/.6))
+     const progress=t*t*(3-2*t)
+     ctx.translate((i===0?194:-46)*side,i===0?122*progress:-61*progress)`,
+    'if(i===1){ctx.globalAlpha=1-u;ctx.translate(0,106*u);ctx.scale(1,1-u)}else if(i===2)ctx.translate(0,-61*u)',
     'label(14+floor(2*p),380,114-16*sin(a),24)',
-    'ctx.translate(58*u,0)',
-    'row(3,i=>dot(103,67+i*61,13*max(0,min(1,p*3-i)),light))',
-    'ring(390,Y,28,6,light,a)',
-    'polygon(368,52-24*s,17,3,a,light)',
+    'if(i===1)ctx.translate(58*u,0)',
+    'row(3,i=>dot(103,67+i*61,9*max(0,min(1,p*3-i)),"#095f92"))',
+    'ring(390,Y,27,7,"#095f92",a)',
+    'polygon(368,52-24*s,17,3,a,"#095f92")',
   ],
   [
     'polygon(140,76,15,3,u*1.57,blue);rect(116,102,247,99*u,dim)',
@@ -49,7 +53,7 @@ const motion = [
     'row(4,i=>rect(100,20+i*56*u,280,48*u))',
   ],
   [
-    'rect(88,92,304,68,dim);line(114,149,114+254*p,149,4,light)',
+    'rect(88,92,304,68,"#fff",16);line(114,121,238,121,7,dim);line(114,149,368,149,5,dim);line(114,149,114+254*p,149,5,"#095f92");dot(114+254*p,149,6,"#095f92")',
     'label(8,X,Y,42+round(58*s))',
     'row(5,i=>{rect(66+i*70,86,60,84,p*6>i?light:dim);if(p*6>i)label(5-i,96+i*70,128,28,ink)})',
     'row(3,i=>{const show=max(0,min(1,3*u-i));if(show>0){rect(48,42+i*58,40+333*show,48,"#dbe4eb26");label("!",68,67+i*58,24,light);line(96,67+i*58,96+(270-i*40)*show,67+i*58,5)}})',
@@ -105,7 +109,7 @@ const motion = [
     'row(4,i=>ring(240,187,24+35*i,7,i<=4*p?light:dim,5.51,3.91))',
     'row(2,i=>tile(95+i*290,128,120,145));dot(95+290*u,Y,17)',
     'tile(X,Y,127,204,u*1.57)',
-    'rect(135,25,210,206,dim);line(143,30+193*u,338,30+193*u,4,light)',
+    'rect(135,25,210,206,"#d4ebfc",18);row(5,i=>line(174,61+i*33,i%2?281:306,61+i*33,7,"#8cbbdf"));const scan=35+186*u;rect(142,scan-16,196,32,"#167de825",8);line(143,scan,338,scan,5,"#095f92")',
     'row(8,i=>ring(X,Y,10+i*11,4,i<8*p?blue:dim,5.7-i*.1,.8))',
     'ring(X,Y,99);dot(X+115*(1-u),Y,67,dim)',
     'rect(177,113,126,82);ring(X+55*u,100,41,9)',
@@ -175,13 +179,22 @@ export function flows(r) {
     })`
   } else if (chapter === 12 || (chapter === 22 && (g === 1 || (g === 5 && n !== 9)))) {
     code = `row(5,i=>{let x=64+i*88,y=128,scale=1,turn=0;${code};${chapter === 12 ? 'rect(x-34*scale,y-21,68*scale,42,i===1?light:blue);label("0"+(i+1),x,y,19,ink)' : 'tile(x,y,79*scale,116*scale,turn,i===2?blue:light)'}})`
-  } else if (chapter === 22 && g === 2)
-    code =
-      'row(3,i=>{rect(80,46+61*i,276,44,"#dbe4eb26");label(["UI","CSS","QA"][i],152,67+61*i,20,"white") });' +
-      code
-  if (chapter === 22 && g === 2 && [2, 4].includes(n)) {
-    const action = motion[g][n]
-    code = action + ';' + code.slice(0, -action.length)
+  } else if (chapter === 22 && g === 2) {
+    const sorting = n === 1
+    const moveRow = sorting || n === 2 || n === 4
+    code = `row(3,i=>{
+      ctx.save()
+      ${moveRow ? code : ''}
+      const y=68+61*i
+      ${sorting ? 'const inset=86*side' : ''}
+      rect(80,y-22,${sorting ? '276-inset' : '276'},44,"#d2e9fb",13)
+      rect(92,y-11,22,22,"#fff",7)
+      ${sorting ? 'if(i===0){line(98,y,102,y+4,3,"#095f92");line(102,y+4,109,y-5,3,"#095f92")}' : ''}
+      label(["UI","CSS","QA"][i],152,y,20)
+      line(201,y,320-i*25${sorting ? '-inset*(1-i*.18)' : ''},y,6,"#78b3df")
+      ctx.restore()
+    })
+    ${moveRow ? '' : code}`
   }
   if (chapter === 19 && n === 3) code = code.replace('Halo!', t('Halo!', 'Hello!'))
   return stage(r, code.includes('ink') ? `const ink="${r.colors?.stage || '#132033'}";${code}` : code)

@@ -123,7 +123,7 @@ function deferred(r) {
           : n === 1
             ? '.photo{display:grid;place-items:center}.photo span{position:static;padding:.35rem 1rem;border-radius:14px}.photo span:before{content:"CSS  /  "}'
             : n === 2
-              ? '.photos{height:176px;gap:10px;padding-inline:12px;background:var(--stage);scrollbar-width:thin}.photo{height:146px;overflow:hidden;border-radius:10px}.photos:after{content:"";height:20px}'
+              ? '.photos{height:176px;gap:10px;padding-inline:12px;background:var(--second);scrollbar-width:thin}.photo{height:146px;overflow:hidden;border-radius:10px}.photos:after{content:"";height:20px}'
               : '') +
         '@media(max-height:370px){.subject{margin:8px auto;gap:9px}.photos{height:165px}.photo{height:165px}}',
       assets,
@@ -305,7 +305,7 @@ export function loading(r) {
         'button[aria-pressed=false]{background:white;color:var(--ink)}img{height:150px;object-fit:cover;width:100%;margin-top:10px}summary{padding:12px}' +
           (tree
             ? 'summary{background:var(--canvas);border-radius:10px;cursor:pointer;min-height:46px;font-weight:700}details[open] summary{background:var(--accent);color:white}details img{border-radius:10px;height:130px}'
-            : ''),
+            : '.row button{border:1px solid var(--line);border-radius:99px}.row button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent);text-decoration:underline;text-underline-offset:.22em}.row+div img{border-radius:var(--radius)}'),
         tree ? ['valley.webp'] : ['ridge.webp', 'valley.webp', 'coast.webp'],
       ),
       trigger: 'press',

@@ -1137,7 +1137,7 @@ try {
   await browser.close()
   mkdirSync('test-results', { recursive: true })
   writeFileSync(
-    'test-results/frames' +
+    (process.env.PROJECT_PILOT ? 'test-results/projects/frames' : 'test-results/frames') +
       (process.env.ONLY_EXAMPLES ? '-subset' : '') +
       (engineName === 'chromium' ? '' : '-' + engineName) +
       '.json',

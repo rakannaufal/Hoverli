@@ -1,6 +1,6 @@
-import { specimen, limits, palette, pick, replay } from './studio.mjs'
+import { specimen, limits, palette, pick, replay, diagramGround } from './studio.mjs'
 const text = '<span id="typed"></span>'
-const code = '.stage{background:var(--navy);color:var(--aqua)}'
+const code = '.stage{background:' + diagramGround + ';color:var(--accent)}'
 const search =
   'article{font-size:1.35rem;min-width:min(100%,18rem)}section{padding:.7rem .9rem;background:var(--soft);border-radius:var(--field)}aside{font-size:.96rem;margin-top:.8rem;color:var(--sea)}'
 function typed(id, title, where, why, strings, markup, style, update = '', component = 'text') {
@@ -127,7 +127,7 @@ export const typing = [
     'Lebar karakter tetap mempertahankan posisi desimal.|Fixed character widths align the decimal places.',
     ['001.05|001.05', '118.90|118.90'],
     () => `<small>kWh</small><div>010.65</div><div>${text}</div>`,
-    code + 'article>div{letter-spacing:.1em}article>div:first-of-type{color:var(--sky)}',
+    code + 'article>div{letter-spacing:.1em}article>div:first-of-type{color:var(--muted)}',
   ),
   typed(
     'd76a',
@@ -184,7 +184,7 @@ export const typing = [
     'Gelembung melebar mengikuti pesan lalu membungkus ke baris baru.|The bubble grows with the message and wraps to a new line.',
     ['Sampai di stasiun!|At the station now!'],
     () => `<small>Mira</small><section>${text}</section>`,
-    'article{width:80%;font-size:1.2rem}section{width:fit-content;max-width:9.5rem;background:var(--navy);color:white;padding:.6rem 1rem;border-radius:1rem 1rem 1rem 0}',
+    'article{width:80%;font-size:1.2rem}section{width:fit-content;max-width:9.5rem;background:var(--second);color:var(--ink);padding:.6rem 1rem;border-radius:1rem 1rem 1rem 0}',
     '',
     'message',
   ),

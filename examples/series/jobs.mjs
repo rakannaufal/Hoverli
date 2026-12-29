@@ -163,8 +163,8 @@ retry.onclick=async()=>{
       'Tombol baru aktif setelah empat detik. Tidak ada kode sungguhan yang dikirim.|The button unlocks after four seconds. No real code is sent.',
     aliases: 'retry after rate limit loading cooldown',
     make: (t) => ({
-      html: `<main class="panel stack"><p>${t('Simulasi permintaan kode', 'Code request simulation')}</p><button id="go">${t('Minta kode uji', 'Request test code')}</button><span role="status">${t('Tidak ada pengiriman nyata.', 'No real delivery.')}</span><details><summary>${t('Bantuan', 'Help')}</summary>${t('Periksa alamat dan folder spam sebelum mencoba lagi.', 'Check the address and spam folder before trying again.')}</details></main>`,
-      css: `summary{min-height:44px;cursor:pointer;color:var(--ink);padding:.55rem 0}button{font-variant-numeric:tabular-nums}main{max-width:24rem}`,
+      html: `<main class="stack"><h1><svg aria-hidden="true" viewBox="0 0 80 80" width="60" height="60"><circle cx="40" cy="40" r="39" stroke="var(--line)" fill="var(--second)"/><path d="M22 26H58Q62 26 62 30V51Q62 55 58 55H22Q18 55 18 51V30Q18 26 22 26ZM19 29L37 42Q40 44 43 42L61 29" fill="white" stroke="var(--accent)" stroke-width="3"/></svg>${t('Kode verifikasi', 'Verification code')}</h1><button id="go">${t('Minta kode uji', 'Request test code')}</button><span role="status">${t('Tidak ada pengiriman nyata.', 'No real delivery.')}</span><details><summary>${t('Bantuan', 'Help')}</summary>${t('Periksa alamat dan folder spam sebelum mencoba lagi.', 'Check the address and spam folder before trying again.')}</details></main>`,
+      css: `main{max-width:23rem;text-align:center;gap:.7rem}h1{display:flex;justify-content:center;align-items:center;gap:.8rem;font-size:clamp(1.4rem,5vw,1.9rem)}summary{min-height:44px;color:var(--accent);padding:.55rem}#go{font-size:1.15rem;min-height:58px}#go:disabled{cursor:wait;background:var(--second);border-color:var(--line);color:var(--accent);opacity:1}span{font-size:.9rem;color:var(--muted)}`,
       js: `const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
 const label=go.textContent

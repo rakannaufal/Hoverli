@@ -1,6 +1,8 @@
 ---
 import {topics} from '../../examples/topics.mjs'
 import {filterIcon} from '../lib/filter-icons'
+import {projectOptions} from '../lib/project-options'
+import decisions from '../../examples/project-reviews.json'
 import Icon from './Icon.astro'
 import SearchField from './SearchField.astro'
 import {config} from '../lib/data'
@@ -10,12 +12,21 @@ interface Props {lang:Locale; categories:{letter:string;name:string}[]; controls
 const {lang,categories,controls}=Astro.props
 const t=choose(lang)
 const filters=facets(t)
+const project=projectOptions(t)
+const projectsEnabled=import.meta.env.PUBLIC_PROJECT_FILTERS!=='0'
+const availableStyles=new Set(decisions.flatMap((row)=>row[4] ?? []))
 const menus=[
+ ['projects-filter','project',t('Proyek','Project')],
  ['categories','letter',t('Kategori','Category')],
  ['technologies','engines',t('Teknologi','Technology')],
  ['components','component',t('Komponen','Component')]
 ] as const
 const choices=[
+ ['project',t('Jenis proyek','Project type'),project.project],
+ ['intensity',t('Intensitas gerak','Motion intensity'),project.intensity],
+ ['style',t('Gaya desain','Design style'),project.style],
+ ['weight',t('Ukuran demo · versi bahasa terbesar','Demo size · larger locale'),project.weight],
+ ['device',t('Jenis input · perkiraan','Input method · estimated'),project.device],
  ['topic',t('Topik','Topics'),Object.fromEntries(topics.map(([value,id,en])=>[value,t(id,en)]))],
  ['engines',t('Teknologi','Technology'),Object.fromEntries(Object.entries(engines).sort((a,b)=>a[1].localeCompare(b[1],lang)))],
  ['trigger',t('Pemicu','Trigger'),filters.trigger],
@@ -28,7 +39,7 @@ const close=t('Tutup filter','Close filters')
 <div class="pattern-search js-only" role="search">
  <SearchField {lang} id="search" name="pattern" label={t('Cari istilah atau jelaskan efeknya','Search by name or describe the effect')} {controls} placeholder={t('“Foto diam, teks bergulir”','“Photo stays, text scrolls”')}/>
  <div class="list-filters">
-  {menus.map(([id,key,label])=><button type="button" class="plain" {id} data-facet={key} aria-haspopup="dialog" aria-controls="filter-dialog">{label}<Icon name="down" size={16}/></button>)}
+  {menus.filter(([,key])=>projectsEnabled||key!=='project').map(([id,key,label])=><button type="button" class="plain" {id} data-facet={key} aria-haspopup="dialog" aria-controls="filter-dialog">{label}<Icon name="down" size={16}/></button>)}
  </div>
  <div id="chips" class="group" hidden></div>
 </div>
@@ -37,9 +48,11 @@ const close=t('Tutup filter','Close filters')
   <div class="line"><h2 id="filter-title">{t('Saring pola','Filter patterns')}</h2><button type="button" class="icon-btn" data-cancel aria-label={close} title={close}><Icon name="close"/></button></div>
   <div class="filter-options">
    <label class="filter-choice" data-saved><input value="yes" type="checkbox" name="saved"/><svg aria-hidden="true" class="topic-icon" width="20" height="20"><use href={filterIcon('saved','yes')}/></svg><span>{t('Tersimpan di perangkat','Saved on this device')}</span><small></small></label>
-   {choices.map(([key,group,options])=><fieldset data-group={key}><legend>{group}</legend>
+   {choices.filter(([key])=>projectsEnabled||!Object.hasOwn(project,key)).map(([key,group,options])=><fieldset data-group={key}><legend>{group}</legend>
+    {key==='project'&&<p class="notice">{t('Pilih sesuai kebutuhan proyek. Tanpa pilihan, semua demo tampil termasuk yang belum ditinjau.','Choose a project fit. Leave unchecked to include every demo, including those awaiting review.')}</p>}
+    {key==='device'&&<p class="notice">{t('Perkiraan dari kode. Lihat hasil uji awal di tab Penggunaan.','Estimated from source. See the Usage tab for initial test results.')}</p>}
     {Object.entries(options).map(([value,label])=><label class="filter-choice">
-     <input type="checkbox" name={key} value={value}/>
+     <input type="checkbox" name={key} value={value} disabled={key==='style'&&!availableStyles.has(value)}/>
      <svg aria-hidden="true" class="topic-icon" width="20" height="20"><use href={filterIcon(key,value)}/></svg>
      <span>{label}</span><small></small>
     </label>)}

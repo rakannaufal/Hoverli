@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { v7, examples } from '../examples/index.mjs'
+import { interactions } from '../examples/interactions/index.mjs'
 import { drafts } from '../examples/v8/series/index.mjs'
 import { curated, collection } from '../examples/v8/release.mjs'
 import { items, localize, v7Terms, validate } from './manifest.mjs'
@@ -49,7 +50,7 @@ const rows = [
 ]
 assert.equal(byDraft.size, drafts.length)
 assert.equal(collection.length, 3000)
-assert.equal(examples.length, v7.length + collection.length)
+assert.equal(examples.length, v7.length + collection.length + interactions.length)
 assert.equal(new Set(items.map((t) => normalize(t.name))).size, items.length)
 for (const item of examples) assert.equal(patternKey(item.id).toUpperCase(), item.pattern, item.id)
 let names = 0
@@ -129,6 +130,7 @@ console.log({
   scenarios: examples.length,
   patterns: groups.size,
   additions: collection.length,
+  interactions: interactions.length,
   v8Cards: current.size,
   sharedNames: names,
   multi: [...groups.values()].filter((g) => g.length > 1).length,

@@ -163,7 +163,7 @@ function dates(r) {
           ),
         {
           simulation: true,
-          css: '.expiry{display:flex;justify-content:space-between;background:var(--stage);color:white;padding:1rem;border-radius:.6rem;letter-spacing:.025em}',
+          css: '.expiry{display:flex;justify-content:space-between;background:var(--second);color:var(--accent-hover);padding:1rem;border-radius:.6rem;letter-spacing:.025em}',
         },
       )
   }

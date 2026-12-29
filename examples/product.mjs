@@ -86,7 +86,7 @@ export const commerce = [
     }),
   ),
 ]
-const chat = `main{max-width:25rem}p{background:var(--canvas);color:var(--ink);border-radius:14px 14px 14px 2px;padding:.9rem;max-width:85%;overflow-wrap:anywhere}output{overflow-wrap:anywhere}.mine{margin-inline-start:auto;background:var(--ink);color:white;border-radius:14px 14px 2px 14px}`
+const chat = `main{max-width:25rem}p{background:var(--canvas);color:var(--ink);border-radius:14px 14px 14px 2px;padding:.9rem;max-width:85%;overflow-wrap:anywhere}output{overflow-wrap:anywhere}.mine{margin-inline-start:auto;background:var(--second);color:var(--accent-hover);border-radius:14px 14px 2px 14px}`
 const question = (t) => t('Versi mana yang kita pilih?', 'Which version should we choose?')
 export const collaboration = [
   guide(
@@ -120,7 +120,7 @@ export const collaboration = [
       html: `<main class="panel stack">${[t('Pakai biru?', 'Use blue?'), t('Rilis besok?', 'Release tomorrow?')].map((s) => `<button class="soft">${s}</button>`).join('')}<aside hidden><blockquote></blockquote>${button(t, t('Balas “Ya”', 'Reply “Yes”'))}</aside><output hidden class="mine"></output></main>`,
       css:
         chat +
-        `blockquote{border-inline-start:3px solid;margin:0 0 .5rem;padding-inline-start:.6rem}.mine{padding:.75rem}`,
+        `.panel{background:var(--paper) var(--texture) center/100% 100% no-repeat}.soft{justify-self:start;gap:.65rem;border-color:var(--line);border-radius:var(--field) var(--field) var(--field) .4rem}.soft::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--contour-blue)}.soft:hover,.soft:focus-visible{border-color:var(--accent)}blockquote{border-inline-start:3px solid var(--accent);margin:0 0 .5rem;padding-inline-start:.6rem}.mine{padding:.75rem}`,
       js: `${start}const aside=document.querySelector("aside"),quote=document.querySelector("blockquote"),out=document.querySelector("output")
  for(const b of document.querySelectorAll(".soft"))b.onclick=()=>{aside.hidden=false;quote.textContent=b.textContent;out.hidden=true;go.focus()}
  go.onclick=()=>{out.textContent="“"+quote.textContent+"” · ${t('Ya', 'Yes')}";out.hidden=false;aside.hidden=true;document.querySelector(".soft").focus()}`,

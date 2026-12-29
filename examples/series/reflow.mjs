@@ -1,5 +1,5 @@
 import { lab, pair } from './lab.mjs'
-import { specimen, palette, pick, limits } from './studio.mjs'
+import { specimen, palette, pick, limits, diagramGround } from './studio.mjs'
 
 const layouts = [
   [
@@ -173,7 +173,9 @@ export const reflow = lab(
             '</button></main>',
           css:
             palette +
-            '.stage{background:var(--navy);padding:10px 5px;min-height:max(250px,var(--scene-height))}ol{list-style:none;padding:0;margin:0;' +
+            '.stage{background:' +
+            diagramGround +
+            ';padding:10px 5px;min-height:max(250px,var(--scene-height))}ol{list-style:none;padding:0;margin:0;' +
             layout +
             '}li{font-size:clamp(.8125rem,3.8vw,.88rem);font-weight:600;line-height:1.2;color:var(--navy);background:var(--chip);font-variant-numeric:tabular-nums;' +
             card +

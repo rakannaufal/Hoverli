@@ -21,7 +21,7 @@ export function loadingPhotos(r) {
         title + `<div class="surface"><div class="tries">${cards}</div><p id="state"></p></div>`,
         compact +
           `.tries{display:flex;gap:.55rem}.tries div{border:1px solid var(--line);border-radius:12px;text-align:center;flex:1;padding:.65rem .2rem}
-        .tries .used{background:var(--stage);color:white}.tries b{display:block;font-size:1.4rem}.tries .used b{color:var(--signal)}
+        .tries .used{background:var(--second);color:var(--accent-hover)}.tries b{display:block;font-size:1.4rem}.tries .used b{color:var(--signal)}
         #state{font-weight:650;margin:.75rem 0 0}`,
         `const slots=document.querySelectorAll('.tries div')
         const attempts=[{at:0,code:503},{at:500,code:429},{at:1500,code:503}]
@@ -203,7 +203,7 @@ export function onDemand(r) {
       t('Buka pemutar', 'Open player'),
       `<div class="poster"><img src="ridge.webp" alt="${t('Bukit saat senja', 'Ridge at dusk')}"><b>00:09</b></div>`,
       `<img src="valley.webp" alt="${t('Danau pagi', 'Morning lake')}"><label for="film">${t('Cuplikan', 'Frame')} <span>00:03</span></label><input type="range" id="film" min="0" max="9" value="3">`,
-      `.poster{position:relative}.poster img{height:156px}.poster b{position:absolute;right:12px;bottom:10px;padding:.2rem .45rem;background:var(--stage);color:white;border-radius:6px}
+      `.poster{position:relative}.poster img{height:156px}.poster b{position:absolute;right:12px;bottom:10px;padding:.2rem .45rem;background:var(--second);color:var(--accent-hover);border-radius:6px}
       #slot img{height:109px}#slot label{display:flex;justify-content:space-between;margin-top:.35rem}`,
       t(
         'Poster menunda pemasangan pemutar sampai diminta. Penggeser ini memakai tiga gambar lokal.',
@@ -258,7 +258,7 @@ export function onDemand(r) {
       t('Buka bantuan', 'Open help'),
       `<svg viewBox="0 0 104 68" aria-hidden="true"><path fill="var(--canvas)" stroke="var(--accent)" stroke-width="2" d="M11 12Q11 3 20 3H72Q82 3 82 13V34Q82 44 72 44H38L22 56V44H20Q11 44 11 34Z"/><path stroke="var(--accent)" stroke-width="3" stroke-linecap="round" d="M24 17H59M24 26H43"/><path fill="var(--stage)" d="M52 35Q52 25 62 25H91Q101 25 101 35V45Q101 55 91 55H89V65L75 55H62Q52 55 52 45Z"/><g fill="var(--signal)"><circle cx="67" cy="40" r="3"/><circle cx="76" cy="40" r="3"/><circle cx="85" cy="40" r="3"/></g></svg><b>${t('Bantuan unduhan', 'Download help')}</b>`,
       `<div class="chat"><p>${t('Di mana file ZIP?', 'Where is the ZIP file?')}</p><p>${t('Buka Kode, lalu pilih Unduh ZIP.', 'Open Code and choose Download ZIP.')}</p></div>`,
-      '.prompt svg{max-width:6rem;margin:0 auto .6rem}.chat p{max-width:84%;width:fit-content;border-radius:15px;padding:.55rem .8rem;background:var(--canvas)}.chat p+p{background:var(--stage);color:white;margin-left:auto}',
+      '.prompt svg{max-width:6rem;margin:0 auto .6rem}.chat p{max-width:84%;width:fit-content;border-radius:15px;padding:.55rem .8rem;background:var(--canvas)}.chat p+p{background:var(--second);color:var(--accent-hover);margin-left:auto}',
       t(
         'Percakapan contoh disisipkan hanya saat bantuan dibuka.',
         'The sample conversation is inserted only when help opens.',
@@ -270,7 +270,7 @@ export function onDemand(r) {
         t('Izinkan pratinjau', 'Allow preview'),
         `<svg viewBox="0 0 48 48" aria-hidden="true" stroke="var(--signal)" stroke-width="3" fill="none"><path d="M14 20V14a10 10 0 0 1 20 0V20"/><rect x="8" y="20" width="32" height="24" rx="5"/><path d="M24 28V36"/></svg><strong>${t('Konten tertahan', 'Content blocked')}</strong><p>${t('Sumber belum dimuat.', 'Source not loaded.')}</p>`,
         `<img src="coast.webp" alt="${t('Perahu di teluk', 'Boat in the bay')}">`,
-        '.prompt{padding:.85rem;background:var(--stage);color:white;border-radius:10px}.prompt svg{max-width:2.5rem;margin:0 auto .5rem}#slot img{height:148px}',
+        '.prompt{padding:.85rem;background:var(--second);color:var(--accent-hover);border-radius:10px}.prompt svg{max-width:2.5rem;margin:0 auto .5rem}#slot img{height:148px}',
         t('Elemen gambar hanya dipasang setelah ada izin.', 'The image is attached only after consent.'),
         '',
         ['coast.webp'],
@@ -302,7 +302,7 @@ export function onDemand(r) {
       t('Sorot sintaks', 'Highlight syntax'),
       '<code>.card {<span class="rule">gap: 16px;</span>}</code>',
       '<code><em>.card</em> {<span class="rule"><strong>gap</strong>: <span>16px</span>;</span>}</code>',
-      'code{display:block;background:var(--stage);color:white;border-radius:10px;padding:.85rem;text-align:left;font-size:1.08rem;line-height:1.6}.rule{display:block;padding-left:1em}em{font-style:normal;color:var(--signal)}code .rule span{color:var(--second)}code strong{font-weight:800}',
+      'code{display:block;background:var(--second);color:var(--accent-hover);border-radius:10px;padding:.85rem;text-align:left;font-size:1.08rem;line-height:1.6}.rule{display:block;padding-left:1em}em{font-style:normal;color:var(--signal)}code .rule span{color:var(--second)}code strong{font-weight:800}',
       t(
         'Teks kode tersedia sebelum penanda sintaks dibuat.',
         'Source text is available before highlighting starts.',
@@ -325,7 +325,7 @@ export function onDemand(r) {
       t('Simpan foto', 'Save photo'),
       `<img src="valley.webp" alt="${t('Danau pagi', 'Morning lake')}">`,
       `<div class="photo"><img src="valley.webp" alt="${t('Danau pagi', 'Morning lake')}"><b>${saved}</b></div>`,
-      '.surface img{height:136px}.photo{position:relative}.photo b{position:absolute;bottom:.5rem;left:.5rem;background:var(--stage);color:white;padding:.3rem .6rem;border-radius:8px}',
+      '.surface img{height:136px}.photo{position:relative}.photo b{position:absolute;bottom:.5rem;left:.5rem;background:var(--second);color:var(--accent-hover);padding:.3rem .6rem;border-radius:8px}',
       t(
         'Interaksi pertama memasang komponen dan langsung menyimpan pilihan.',
         'The first interaction mounts the component and immediately saves the selection.',

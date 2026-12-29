@@ -143,7 +143,7 @@ go.onclick=()=>go.setAttribute("aria-pressed",String(one("svg").classList.toggle
       'typewriter ketik mesin segmenter unicode tulisan seperti diketik huruf muncul satu per satu letters appear like typing typed text animasi teks mengetik typing animation',
     make: (t) => ({
       html: `<main class="stack"><section><small>LOCAL / 01</small><p aria-label="${t('Café siap.', 'Café ready.')}" role="img"><span aria-hidden="true">${t('Café siap.', 'Café ready.')}</span></p></section><button id="go">${t('Ketik ulang', 'Type again')}</button></main>`,
-      css: `section{background:var(--ink);color:var(--paper);padding:1.25rem;border-radius:1rem}p{font-size:clamp(1.3rem,5vw,2rem);margin:1rem 0;min-height:1.5em}span:after{content:"";display:inline-block;height:1em;width:.5em;background:currentColor;vertical-align:middle;margin-left:.18em}button{justify-self:start}`,
+      css: `section{background:var(--canvas) var(--texture) center/100% 100% no-repeat;color:var(--ink);padding:1.25rem;border-radius:1rem}p{font-size:clamp(1.3rem,5vw,2rem);margin:1rem 0;min-height:1.5em}span:after{content:"";display:inline-block;height:1em;width:.5em;background:currentColor;vertical-align:middle;margin-left:.18em}button{justify-self:start}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve,milliseconds));

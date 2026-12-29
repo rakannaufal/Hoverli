@@ -16,7 +16,10 @@ export function decision(r, records) {
     '</div><strong class="lead">' +
     esc(subject) +
     '</strong></header>'
-  const css = `.surface{display:grid;gap:1.1rem}.surface header{display:grid;gap:.32rem}.surface aside{border-block-start:1px solid var(--line);padding-top:.6rem;display:flex;justify-content:space-between;gap:.5rem;align-items:center}`
+  const css = `.surface{display:grid;gap:1.1rem}.surface header{display:grid;gap:.32rem;padding-inline-start:.85rem;border-inline-start:3px solid var(--contour-blue)}
+  .surface .note{color:var(--accent);font-weight:650}
+  .surface .lead{letter-spacing:-.04em;font-size:clamp(1.15rem,4vw,1.45rem)}
+  .surface aside span{font-variant-numeric:tabular-nums;color:var(--accent);background:var(--second);padding:.18rem .55rem;border-radius:1rem;font-size:.9rem;font-weight:750}.surface aside{border-block-start:1px solid var(--line);padding-top:.6rem;display:flex;justify-content:space-between;gap:.5rem;align-items:center}`
   if (type === 'S')
     return still(
       r,
@@ -62,12 +65,16 @@ export function decision(r, records) {
   const sample =
     heading + '<section class="surface">' + lead + choicesUI + feedback + meter + '</section>'
   const skin = `.choices{display:flex;gap:.45rem;flex-wrap:wrap}
-  .choices button{flex:1 1 auto;font-size:.9rem;padding:.48rem .8rem;border-radius:var(--field);background:white;border-color:var(--accent);color:var(--accent);transition-property:box-shadow}
-  .choices button:hover{background:var(--canvas)}
-  .choices button[aria-pressed=true]{background:var(--accent);color:white;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.27em}
-  .surface output{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.38rem 1rem;background:var(--canvas);border-radius:var(--field);padding:.82rem}
+  .choices button{flex:1 1 auto;font-size:.9rem;padding:.48rem .8rem;border-radius:999px;background:white;border-color:var(--field-line);color:var(--accent);transition-property:box-shadow}
+  .choices button:hover{background:var(--second);border-color:var(--accent)}
+  @media(prefers-reduced-motion:no-preference){
+   .choices button{transition:scale .16s var(--ease-out),border-color .16s var(--ease-out)}
+   .choices button:active{scale:.97}
+  }
+  .choices button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.27em}
+  .surface output{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.38rem 1rem;background:var(--canvas) var(--texture) center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--field);padding:.82rem 1rem}
   output span{font-size:.92rem;font-weight:600}
-  output b{font-size:1.1rem;font-weight:800}
+  output b{font-size:1.125rem;font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
   .surface output [data-kind="yes"]{color:var(--success)}
   .surface output [data-kind="no"]{color:var(--red)}
   ${sizes.length ? '.compare{height:.55rem;border-radius:1rem;background:var(--canvas);overflow:hidden;margin-top:-.6rem}.compare i{display:block;height:100%;background:var(--accent);border-radius:inherit}@media(prefers-reduced-motion:no-preference){.compare i{transition:width .22s ease-out}}' : ''}

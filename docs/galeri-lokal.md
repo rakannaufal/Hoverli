@@ -6,13 +6,15 @@ Etalase publik memuat **12 demo HTML/CSS** dan ZIP latihan dalam dua bahasa. Fit
 
 **Pernah lihat efeknya, tapi belum tahu namanya?** Ketik apa yang bergerak dan kapan. Hoverli adalah galeri independen tempat desainer dan developer menemukan nama pola UI/UX, mencoba gerakannya, mempelajari kode, dan menentukan kapan pola itu cocok dipakai.
 
-Galeri tersedia dalam bahasa Indonesia dan Inggris. Jelajahi **2.834 pola** lewat [**5.239 demo**](galeri-gerak.md), **1.300 panduan teks**, dan [37 teknologi](../examples/engines.mjs). Pencarian, demo, kode, dan ZIP latihan bisa diakses tanpa akun.
+Galeri tersedia dalam bahasa Indonesia dan Inggris. Jelajahi **3.039 pola** lewat [**5.444 demo**](galeri-gerak.md), **1.131 panduan teks**, dan [37 teknologi](../examples/engines.mjs). Pencarian, demo, kode, dan ZIP latihan bisa diakses tanpa akun.
+
+Untuk mencoba tambahan terbaru, cari [Fine Scrubbing](http://localhost:4321/id/contoh/f32a) untuk menggeser waktu dengan presisi, [Fuzzy Search](http://localhost:4321/id/contoh/k17a) untuk mencari meski salah ketik, atau [Optimistic Update](http://localhost:4321/id/contoh/c07a) untuk melihat bagaimana hitungan dipulihkan saat penyimpanan gagal.
 
 [Mulai di komputer sendiri](#menjalankan-galeri) · [Bantuan](#bantuan-dan-kebijakan) · [Hak pakai](#hak-pakai) · [Panduan pengembangan](pengembangan.md)
 
 ## Coba cari dari cirinya
 
-| ![Artikel kincir air](../examples/posters/d81865a4765c.webp)           | ![Tombol lihat proyek](../examples/posters/3639af42a1c0.webp)         | ![Papan jadwal kereta](../examples/posters/72cf3535a705.webp) |
+| ![Artikel kincir air](../examples/posters/dff78627f232.webp)           | ![Tombol lihat proyek](../examples/posters/5c1e04681945.webp)         | ![Papan jadwal kereta](../examples/posters/8a09c19529dd.webp) |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `gambar diam teks jalan`                                            | `tombol ngikut kursor`                                             | `huruf acak jadi kata`                                     |
 | **Pinned Section**                                                  | **Magnetic Button**                                                | **Text Scramble**                                          |
@@ -20,6 +22,8 @@ Galeri tersedia dalam bahasa Indonesia dan Inggris. Jelajahi **2.834 pola** lewa
 | HTML / CSS atau GSAP                                                | JavaScript                                                         | GSAP                                                       |
 
 Coba **Pinned Section** untuk artikel yang membahas satu diagram dalam beberapa langkah. Jika diagram lebih tinggi dari layar ponsel, letakkan di antara paragraf agar pembaca bisa melihat seluruh gambar.
+
+Di ponsel, ketuk kaca pembesar untuk mencari pola. Dua kartu tampil berdampingan selama teks masih muat. Ikon monitor dan ponsel menunjukkan perangkat yang disarankan. Ketuk kartu, lalu buka **Penggunaan** untuk melihat alasan dan contoh penerapannya.
 
 Setiap kartu membuka satu demo dengan tautan, kode dan ZIP sendiri. Ketik `A32` untuk membandingkan tiga cara memutar objek saat menggulir. Ketik `A03` untuk mencoba garis rute GSAP atau pemindaian diagram Lenis. Jika satu demo punya dua implementasi, pilih teknologi di detail.
 
@@ -49,9 +53,11 @@ Galeri berjalan di `localhost:4321` dan demo di `127.0.0.1:4322`. Biarkan kedua 
 1. Buka [Galeri](http://localhost:4321/id/galeri#search), tekan `/`, lalu coba salah satu frasa di atas. **Galeri** menampilkan demo. **Kamus** pada halaman yang sama memuat istilah yang baru memiliki panduan teks.
 2. Gunakan **Semua filter** untuk menggabungkan pemicu, komponen, topik, atau teknologi. Coba **Gulir** dan **GSAP**, atau **Tombol** dan **JavaScript**. Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan.
 3. Pilih [Pinned Section](http://localhost:4321/id/contoh/a01a). Gulir di dalam demo, lalu bandingkan [kode CSS](http://localhost:4321/id/contoh/a01a?tab=code&impl=css) dengan [GSAP](http://localhost:4321/id/contoh/a01a?tab=code&impl=gsap). Salin satu berkas atau unduh ZIP lengkap.
-4. Baca tab [Penggunaan](http://localhost:4321/id/contoh/a01a?tab=usage) untuk menilai batasan, alternatif, dan aksesibilitas. Salin nama, tautan, atau brief singkat untuk tim. Favorit tersimpan di browser pada perangkat yang sama.
+4. Baca tab [Penggunaan](http://localhost:4321/id/contoh/a01a?tab=usage) untuk menilai batasan, alternatif, dan aksesibilitas. Salin nama, tautan, atau brief singkat untuk tim. Untuk menyimpan favorit, masuk dengan akun Gratis atau Pro. Saat kamu menekan ikon bookmark sebelum masuk, tab ini mengingat demo selama 15 menit dan menyimpannya setelah kamu berhasil masuk. Gunakan akun serta browser yang sama untuk membuka [Tersimpan di perangkat](http://localhost:4321/id/galeri#saved). Bookmark lama tanpa pemilik tetap berada di penyimpanan lokal dan tidak otomatis diberikan ke akun mana pun.
 
-**Punya tangkapan layar?** Buka [Kenali pola](http://localhost:4321/id/galeri#identify), pilih gambar yang boleh kamu gunakan, lalu tandai satu area. Gambar diproses di perangkat. Pilih konteks seperti galeri foto atau susunan panel untuk mempersempit saran. Jika hasil kosong, coba ciri lain. Gambar diam saja tidak bisa memastikan animasi atau pustaka yang dipakai situs asal.
+**Punya tangkapan layar?** Buka [Kenali pola](http://localhost:4321/id/galeri#identify). Tamu bisa mencoba contoh bawaan. Masuk untuk memilih berkas sendiri. Periksa satu area atau satu rekaman dengan menekan tombol bertanda biaya. Hanya hasil yang punya kandidat memakai kredit. Berkas tetap di perangkat. Konteks, pemutaran ulang dan melihat kembali hasil yang masih terbuka gratis.
+
+**Memilih pola untuk proyek.** Buka Semua filter, pilih jenis proyek, intensitas gerak, gaya, ukuran demo, input dan tujuan. Pilihan sekelompok berlaku sebagai alternatif. Pilihan lintas kelompok harus dipenuhi oleh implementasi yang sama. Urutan Rekomendasi menampilkan maksimal tiga pola teruji. Tanpa filter proyek atau gaya, demo yang menunggu kurasi tetap dapat dicari. Label Corporate menunjukkan kecocokan visual. Periksa ketentuan hak pakai sebelum menerapkan aset.
 
 [Dokumentasi](http://localhost:4321/id/docs) membahas cara membedakan efek yang mirip, menjalankan contoh, dan memilih teknologi. Cari `ScrollTrigger` atau `WebGPU` untuk langsung menuju contoh kode.
 
@@ -59,16 +65,18 @@ Galeri berjalan di `localhost:4321` dan demo di `127.0.0.1:4322`. Biarkan kedua 
 
 Galeri, Kamus, demo, kode dan ZIP latihan tersedia gratis tanpa akun. Pro membantu menyusun hasil penelusuran menjadi brief untuk tim atau klien, dengan pemeriksaan beberapa area gambar dan rekaman singkat, papan proyek, serta tautan presentasi.
 
-| Kebutuhan         | Gratis, tanpa akun                         | Pro, simulasi lokal                                                   |
+| Kebutuhan         | Gratis                                     | Pro, simulasi lokal                                                   |
 | ----------------- | ------------------------------------------ | --------------------------------------------------------------------- |
 | Belajar           | Semua demo, kode, ZIP latihan, dan panduan | Akses yang sama                                                       |
-| Mengenali pola    | Deskripsi dan satu area gambar             | Beberapa area gambar dan rekaman hingga 15 detik                      |
+| Mengenali pola    | Deskripsi dan contoh bawaan. Setelah masuk, 20 kredit gambar dan 2 rekaman per bulan | 100 kredit gambar dan 20 rekaman per bulan, beberapa area per gambar |
 | Menyusun brief    | Salin brief satu pola                      | Gabungkan hingga 30 pola per papan, ekspor dalam dua bahasa           |
-| Menyimpan pilihan | Favorit di perangkat                       | Papan proyek, catatan privat, dan tautan presentasi yang bisa dicabut |
+| Menyimpan pilihan | Salin tautan                               | Papan proyek, catatan privat, dan tautan presentasi yang bisa dicabut |
 
 Buka [contoh papan Jurnal perjalanan](http://localhost:4321/id/pro#sample) atau unduh contoh brief tanpa akun. Untuk mencoba paket [1 bulan, 6 bulan, dan 1 tahun](http://localhost:4321/id/pro#plans), ikuti [panduan simulasi](pengembangan.md#papan-dan-langganan-uji). Di mode ini Google, email, dan pembayaran memakai data rekaan. Tidak ada uang yang ditagihkan.
 
 Harga paket dalam simulasi adalah Rp19.000 untuk 1 bulan, Rp102.000 untuk 6 bulan, dan Rp192.000 untuk 1 tahun. Pembelian Pro belum dibuka di Galeri publik. Di [simulasi pembayaran](http://localhost:4321/id/pembayaran?months=1), pilih metode, tinjau total, coba kondisi gagal atau berhasil, lalu unduh bukti demo. Simulasi tidak membuat pesanan nyata, menagih uang, atau mengaktifkan Pro.
+
+Di Akun, buka Riwayat kredit untuk melaporkan debit ganda, hasil yang hilang atau saran keliru. Koreksi berlaku pada periode asal dan tidak mengubah tagihan. Di papan Pro, simpan pilihan, buka Susun brief proyek, lalu tambahkan konteks dan sunting teks sebelum mengunduh. Unduh sebelum berpindah papan.
 
 Saat penjualan aktif, harga dan durasi dikonfirmasi lagi sebelum pembayaran. Perpanjangan DOKU dilakukan secara manual.
 
@@ -104,5 +112,7 @@ npm run preview
 Saat pratinjau berjalan, buka terminal kedua untuk menjalankan `npm run test:info`, `npm run test:reference`, atau `npm run test:responsive`. Lihat [pengujian Chrome, Firefox, dan WebKit](pengembangan.md#verifikasi).
 
 ## Batas layanan dan pemulihan
+
+[Kredit dan rekomendasi proyek](kredit-proyek.md) menjelaskan bukti kurasi, batas penggunaan, hak akses, pengujian dan cara menghentikan sementara fitur.
 
 Halaman lama `/id/api` dan `/en/api` dialihkan ke dokumentasi. [Katalog JSON](pengembangan.md#dokumentasi-dan-katalog-json) tetap tersedia. Untuk pengelolaan layanan, lihat [otomatisasi 12 layanan](otomatisasi.md), [konfigurasi](pengembangan.md#konfigurasi-dan-operasi), [server](server.md), [inventaris hak](inventaris-hak.md), serta [operasi dan pemulihan](operasi.md).

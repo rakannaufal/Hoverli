@@ -39,7 +39,7 @@ function swap(r, view, style, action, revert, why, run = '') {
 const page = '<div class="page"><i></i><div><span></span><span></span><span></span></div></div>'
 const typeset = `
 .page{width:86%;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--paper);container-type:inline-size}
-.page i{background:var(--stage);height:22px;border-bottom:4px solid var(--accent)}
+.page i{background:var(--contour-sky);height:22px;border-bottom:2px solid var(--accent)}
 .page>div{padding:7px;display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .page span{min-height:54px;background:var(--canvas);border:1px solid var(--line);border-radius:5px}
 .page span:first-child{background:var(--line)}
@@ -51,7 +51,7 @@ export function studioPreview(r) {
   const undo = t('Kembalikan', 'Restore')
   if (g === 5) {
     const objects = '<div class="objects"><i></i><i></i><i></i></div>'
-    const stack = `.objects{position:relative;width:196px;height:125px}.objects i{position:absolute;width:84px;height:84px;border-radius:16px;border:2px solid white;top:4px;background:var(--accent)}.objects i+ i{left:52px;top:37px;border-radius:50%;background:var(--stage)}.objects i:last-child{left:100px;top:14px;transform:rotate(18deg);border-radius:9px;background:var(--line)}`
+    const stack = `.objects{position:relative;width:196px;height:125px}.objects i{position:absolute;width:84px;height:84px;border-radius:16px;border:2px solid white;top:4px;background:var(--accent)}.objects i+ i{left:52px;top:37px;border-radius:50%;background:var(--contour-blue)}.objects i:last-child{left:100px;top:14px;transform:rotate(18deg);border-radius:9px;background:var(--line)}`
     if (n === 0)
       return swap(
         r,
@@ -69,7 +69,7 @@ export function studioPreview(r) {
       return swap(
         r,
         '<div class="tiles layers"><span>Aa</span><span>UI</span><span>SVG</span></div>',
-        '.layers span{background:var(--stage);color:white;padding:.7rem;border-radius:9px;font-weight:700}.layers span:nth-child(2){background:var(--accent)}.active .layers span:nth-child(2){visibility:hidden}',
+        '.layers span{background:var(--second);color:var(--accent-hover);padding:.7rem;border-radius:9px;font-weight:700}.layers span:nth-child(2){background:var(--accent);color:white}.active .layers span:nth-child(2){visibility:hidden}',
         t('Sembunyikan lapisan UI', 'Hide UI layer'),
         t('Tampilkan lapisan UI', 'Show UI layer'),
         t(
@@ -83,7 +83,7 @@ export function studioPreview(r) {
         '<div class="tiles"><b>Aa</b><b>UI</b><b>SVG</b></div><output>' +
           t('UI terkunci', 'UI locked') +
           '</output>',
-        '.tiles b:nth-child(2){background:var(--stage);outline:2px dashed var(--ink);outline-offset:3px}.active .tiles b:not(:nth-child(2)){transform:translateY(20px)}',
+        '.tiles b:nth-child(2){color:var(--accent-hover);background:var(--second);box-shadow:inset 0 0 0 1px var(--contour-edge);outline:2px dashed var(--ink);outline-offset:3px}.active .tiles b:not(:nth-child(2)){transform:translateY(20px)}',
         t('Geser semua ke bawah', 'Move all down'),
         undo,
         t(
@@ -119,7 +119,7 @@ export function studioPreview(r) {
       return swap(
         r,
         '<div class="tiles"><b>A</b><b>B</b><b>C</b></div>',
-        '.tiles{width:92%;height:90px}.tiles b{padding:.5rem .8rem}.tiles b:nth-child(2){background:var(--stage)}' +
+        '.tiles{width:92%;height:90px}.tiles b{padding:.5rem .8rem}.tiles b:nth-child(2){color:var(--accent-hover);background:var(--second);box-shadow:inset 0 0 0 1px var(--contour-edge)}' +
           (n === 5
             ? '.tiles{justify-content:space-between}.subject:not(.active) .tiles b:nth-child(2){margin-right:16%}'
             : '.tiles{border-top:2px dashed var(--accent);align-items:start}.subject:not(.active) .tiles b:first-child{margin-top:22px}.subject:not(.active) .tiles b:last-child{margin-top:42px}'),
@@ -219,7 +219,7 @@ export function studioPreview(r) {
       return swap(
         r,
         group + '<output>' + t('Salinan dilepas', 'Detached copy') + '</output>',
-        '.tiles b+b{border:2px dashed var(--stage);background:var(--paper);color:var(--ink)}.active b:first-child{border-radius:48px;background:var(--stage)}',
+        '.tiles b+b{border:2px dashed var(--stage);background:var(--paper);color:var(--ink)}.active b:first-child{border-radius:48px;background:var(--second);color:var(--accent-hover);outline:1px solid var(--contour-edge)}',
         t('Ubah induk', 'Change master'),
         undo,
         t(
@@ -321,7 +321,7 @@ export function studioPreview(r) {
       r,
       page,
       typeset +
-        '.page{width:55%;border:7px solid var(--stage);border-radius:16px}.active .page{width:86%;border-width:4px}',
+        '.page{width:55%;border:7px solid var(--contour-edge);border-radius:16px}.active .page{width:86%;border-width:4px}',
       t('Bingkai tablet', 'Tablet frame'),
       t('Bingkai ponsel', 'Phone frame'),
       t('Bingkai dan lebar tampilan berubah bersama.', 'Frame and viewport change together.'),

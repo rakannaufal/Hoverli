@@ -4,6 +4,11 @@ const stage = `
 main{display:grid;gap:1rem;justify-items:center;width:min(calc(100% - 2rem),34rem)}
 .scene{container-type:inline-size;position:relative;isolation:isolate;width:100%;min-height:clamp(14rem,51vw,19rem);border-radius:var(--radius);background:var(--stage);color:white;display:grid;place-items:center;overflow:clip;overflow-wrap:anywhere}
 .scene.light{background:white;color:var(--ink);border:1px solid var(--line)}
+.scene.light:has(h1[aria-label],#bars,#inline,#chunks,.strip,svg[role=img]){
+ background:var(--canvas) var(--texture) center / 100% 100% no-repeat
+}
+.scene:not(.light){outline:1px solid var(--line);outline-offset:-1px}
+.scene.light output{color:var(--accent)}
 .scene>*{min-width:0;max-width:100%}
 .scene button{background:white;border-color:var(--accent);color:var(--accent)}
 .scene button[aria-pressed=true],.scene button[aria-selected=true],.scene button:enabled:hover{color:white;background:var(--accent)}

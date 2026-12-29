@@ -1,5 +1,15 @@
 import { study } from './study.mjs'
 
+const collection = [
+  'M2 19L10 5l8 14ZM7.5 9.5l2.5 2 2.5-2M15 13l2-3 5 9h-4',
+  'M2 8h12a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M5 16h9a3 3 0 1 1-3 3',
+  'M12 2c-1 3-7 9-7 13a7 7 0 0 0 14 0c0-4-6-10-7-13ZM8.5 15a3.5 3.5 0 0 0 3.5 3.5',
+  'M12 2c1 8-8 9-7 14a7.3 7.3 0 0 0 14-2c0-2-1-4-2-5l-2 3q1-6-3-10ZM12 15q-5 5 0 6 5-1 0-6Z',
+  'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  'M2 18q8-14 20 0M3 12Q9 4 16 10M5 6l.1 0M20 7l.1 0M10 15h.1',
+  'M2 15l4-9 8-2 7 6 1 6-7 4H7ZM2 15l8-2 4-9M10 13l5 7',
+  'M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-12 0 4 4 0 0 0 1 8Z',
+]
 export const scrollReading = [
   // SC06
   study({
@@ -19,15 +29,25 @@ export const scrollReading = [
       'Baris baru masuk berurutan sekali. Urutan dokumen selalu tetap.|New rows enter once in sequence. The document order stays fixed.',
     aliases: 'scrolltrigger batch stagger rows gsap list',
     make: (t) => ({
-      html: `<main><h1>${t('Seri koleksi', 'Collection series')}</h1><ol><li>${t('Tanah', 'Earth')}</li><li>${t('Angin', 'Wind')}</li><li>${t('Air', 'Water')}</li><li>${t('Api', 'Fire')}</li><li>${t('Langit', 'Sky')}</li><li>${t('Pasir', 'Sand')}</li><li>${t('Batu', 'Stone')}</li><li>${t('Awan', 'Cloud')}</li></ol></main>`,
-      css: `body{display:block}ol{padding-left:1.8rem}li{min-height:29svh;background:white;border-radius:.8rem;padding:1rem;margin-bottom:.7rem;font:650 1.8rem var(--display)}li:nth-child(even){background:var(--canvas)}`,
+      html: `<main><h1>${t('Seri koleksi', 'Collection series')}</h1><ol>${t(
+        ['Tanah', 'Angin', 'Air', 'Api', 'Langit', 'Pasir', 'Batu', 'Awan'],
+        ['Earth', 'Wind', 'Water', 'Fire', 'Sky', 'Sand', 'Stone', 'Cloud'],
+      )
+        .map(
+          (name, i) =>
+            `<li><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="${collection[i]}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>${name}<span>0${i + 1}</span></li>`,
+        )
+        .join('')}</ol></main>`,
+      css: `body{display:block}main{max-width:25rem;border:1px solid var(--line);background:white;border-radius:var(--radius);overflow:clip;margin-block:8svh}
+ h1{margin:0;padding:1.3rem 1.6rem;font-size:1.3rem;background:var(--second);color:var(--accent)}
+ ol{margin:0;padding:0}li{display:flex;gap:1rem;align-items:center;min-height:22svh;border-top:1px solid var(--line);padding:1rem 1.6rem;font:700 1.4rem var(--display)}svg{color:var(--accent)}span{margin-left:auto;font-size:1.1rem;color:var(--muted)}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `gsap.registerPlugin(ScrollTrigger)
 const media=gsap.matchMedia()
 media.add("(prefers-reduced-motion:no-preference)",()=>{
  const triggers=ScrollTrigger.batch("li",{start:"top 96%",once:true,interval:.09,batchMax:3,onEnter:batch=>{
-   gsap.from(batch,{opacity:.4,x:-18,duration:.42,stagger:.09,clearProps:"opacity,transform"})
+   gsap.from(batch,{x:-18,duration:.42,stagger:.09,ease:"power2.out",clearProps:"transform"})
  }})
  return ()=>triggers.forEach(trigger=>trigger.kill())
 })
@@ -53,8 +73,12 @@ window.onpagehide=()=>media.revert()`,
       'Alas, tiang dan atap muncul sesuai tahap serta hilang saat kembali.|The base, post and roof appear at their step and recede on return.',
     aliases: 'scroll step illustration intersection observer active',
     make: (t) => ({
-      html: `<main><figure><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="39" y="144" width="162" height="15" fill="#21406e"/><rect x="110" y="60" width="20" height="84" fill="#846037"/><path fill="#bb5026" d="M23 64 120 8 217 64Z"/></svg><figcaption>01 / 03</figcaption></figure><section>01 · ${t('Letakkan alas.', 'Set the base.')}</section><section>02 · ${t('Pasang tiang di tengah.', 'Fit the center post.')}</section><section>03 · ${t('Pasang atap.', 'Add the roof.')}</section></main>`,
-      css: `body{display:block}figure{background:white;margin:0;position:sticky;top:0;text-align:center;padding:.6rem;border-radius:1rem}svg{height:30svh;margin:auto}svg>*{transition:opacity .3s}section{font-size:1.3rem;text-align:center;height:74svh;padding-top:16svh}@media(prefers-reduced-motion:reduce){figure{position:static}}`,
+      html: `<main><figure><svg viewBox="0 0 240 240" aria-hidden="true" fill="var(--contour-sky)" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"><rect x="43" y="180" width="154" height="17" rx="5"/><path d="M109 179V90H131V179ZM84 91L109 121V106L98 91ZM156 91L131 121V106L142 91Z" fill="white"/><path fill="var(--contour-blue)" d="M34 84L115 35Q120 32 125 35L206 84Q213 91 204 91H36Q27 91 34 84Z"/></svg><figcaption>01 / 03</figcaption></figure><section>01 · ${t('Letakkan alas.', 'Set the base.')}</section><section>02 · ${t('Pasang tiang di tengah.', 'Fit the center post.')}</section><section>03 · ${t('Pasang atap.', 'Add the roof.')}</section></main>`,
+      css: `body{display:block}main{display:grid;grid-template-columns:46% 1fr;align-items:start;gap:0 7%;margin:auto}
+ figure{margin:0;position:sticky;top:0;grid-row:1/4;height:100svh;display:grid;align-content:center;gap:.9rem;text-align:center;color:var(--accent);font-weight:750}
+ svg{width:100%;max-height:55svh;margin:auto;aspect-ratio:1;background:var(--hover);border-radius:50%;border:5px solid white;outline:1px solid var(--line)}svg>*{transition:opacity .28s var(--ease-out)}
+ section{font-weight:760;font-size:clamp(1.25rem,5vw,2rem);line-height:1.25;letter-spacing:-.035em;min-height:100svh;display:grid;align-items:center;overflow-wrap:anywhere}
+ @media(prefers-reduced-motion:reduce){figure{position:static;height:auto}section{min-height:6rem}main{margin-block:1rem}}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -97,7 +121,13 @@ choose()`,
     aliases: 'parallel translation synced scroll article',
     make: () => ({
       html: `<main><header><b>Indonesia</b><b>English</b></header><section><p lang="id">01 · Ruang baca tersedia bagi semua pengunjung setiap sore.</p><p lang="en">01 · Everyone can use the reading room each afternoon.</p></section><section><p lang="id">02 · Buku dikembalikan ke meja petugas sebelum ruang tutup.</p><p lang="en">02 · Return books to the desk before closing.</p></section><section><p lang="id">03 · Jaga suasana tenang.</p><p lang="en">03 · Please keep noise to a minimum.</p></section></main>`,
-      css: `body{display:block}header,section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}header{position:sticky;top:0;background:#f6f9fb;padding:1rem 0;border-bottom:2px solid}section{min-height:66svh;border-top:3px solid transparent;transition:border-color .15s}section.active{border-color:var(--ink);background:var(--canvas)}p{padding:.7rem .25rem;overflow-wrap:anywhere;font-family:var(--display);line-height:1.6}`,
+      css: `body{display:block}main{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:clip;margin-block:7svh}
+ header,section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ header{position:sticky;top:0;background:var(--second);color:var(--accent);font-size:clamp(1rem,4vw,1.35rem)}
+ section{min-height:48svh;border-top:1px solid var(--line);transition:background-color .2s}main{margin-bottom:21svh}
+ section.active{background:var(--hover)}p,b{padding:clamp(.75rem,4vw,1.4rem);margin:0;overflow-wrap:anywhere}
+ p{font-weight:600;font-size:clamp(1rem,4vw,1.28rem);letter-spacing:-.02em;line-height:1.45}
+ p+p,b+b{border-left:1px solid var(--line)}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const sections=all("section")
 function read(){

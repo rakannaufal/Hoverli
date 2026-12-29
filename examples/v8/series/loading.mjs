@@ -220,7 +220,7 @@ const entryGroups = [
 ]
 const css =
   objectStyle +
-  `.scene{gap:.65rem;padding:1rem;align-content:center}.scene>div{width:100%}.parts{display:flex;gap:.4rem;align-items:center;justify-content:center}.parts span{font-size:clamp(.72rem,3cqi,.92rem);padding:.3rem .5rem;background:var(--stage);color:white;border:1px solid var(--signal);border-radius:9px}.parts span.done{background:var(--signal);color:var(--stage)}.parts span.failed{background:var(--second);color:var(--stage)}.media{position:relative;height:clamp(8rem,30vw,10.5rem);display:grid;place-items:center;overflow:hidden;border-radius:12px;isolation:isolate}.media>img{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.media>*{transition:transform .32s var(--ease-out),opacity .25s}.media strong{display:block;padding:.5rem .8rem;background:var(--stage);color:white;border-radius:10px}.scene svg{width:8rem;overflow:visible}.scene .parts{flex-wrap:wrap}.scene output{max-width:100%}`
+  `.scene{gap:.65rem;padding:1rem;align-content:center}.scene>div{width:100%}.parts{display:flex;gap:.4rem;align-items:center;justify-content:center}.parts span{font-size:clamp(.72rem,3cqi,.92rem);padding:.3rem .5rem;background:var(--stage);color:white;border:1px solid var(--signal);border-radius:9px}.parts span.done{background:var(--signal);color:var(--stage)}.parts span.failed{background:var(--second);color:var(--stage)}.media{position:relative;height:clamp(8rem,30vw,10.5rem);display:grid;place-items:center;overflow:hidden;border-radius:12px;isolation:isolate}.media>img{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.media>*{transition:transform .32s var(--ease-out),opacity .25s}.media strong{display:block;padding:.5rem .8rem;background:white;color:var(--accent);border-radius:2rem}.scene svg{width:8rem;overflow:visible}.scene .parts{flex-wrap:wrap}.scene output{max-width:100%}`
 
 function visual(entry, { g, b, f, t }) {
   const photo = picture('valley', t('Lembah', 'Valley'))
@@ -307,7 +307,7 @@ function visual(entry, { g, b, f, t }) {
   if (g === 4)
     return [
       `<div class="media">${photo}<strong>${t('Lembah', 'Valley')}</strong></div>`,
-      `one('img').style.filter=${["'blur('+(1-progress)*12+'px)'", "'saturate('+progress+')'", "'brightness('+(.12+.88*progress)+')'"][b]};one('strong').hidden=${b === 2 ? 'false' : '!finished'}`,
+      `one('img').style.filter=${["'blur('+(1-progress)*12+'px)'", "'saturate('+progress+')'", "'brightness('+(.64+.36*progress)+')'"][b]};one('strong').hidden=${b === 2 ? 'false' : '!finished'}`,
       '',
       ['valley.webp'],
     ]
@@ -333,9 +333,22 @@ function flow(entry) {
       const { act, t } = opts,
         [body, change, cssPart, assets] = visual(entry, opts)
       return {
+        light: true,
         body: body + `<div class="parts">${repeat(3, () => '<span></span>')}</div><output></output>`,
         controls: `<div class="tools">${action(t('Langkah berikut', 'Next step'))}${action(t('Mulai ulang', 'Restart'), 'reset')}</div>`,
-        css: css + cssPart,
+        css:
+          css +
+          cssPart +
+          `
+          .scene.light .parts span{border:1px solid var(--line);border-radius:1rem;background:var(--canvas);color:var(--ink)}
+          .scene.light .parts .done{background:var(--accent);color:white}
+          .scene.light .parts .failed{color:var(--red);border-color:currentColor}
+          .scene.light svg{--signal:var(--accent);--second:var(--red)}
+          .scene.light :is(#chunks,#bars,#inline){--signal:var(--contour-blue);--second:var(--ink)}
+          .scene.light #inline{border-color:var(--contour-edge)}
+          ${body.includes('id="inline"') ? '.scene.light #inline b{background:var(--paper);color:var(--accent-hover);border:1px solid var(--contour-edge);min-width:4.5rem;text-align:center;font-variant-numeric:tabular-nums}' : '.scene.light #inline b{color:white}'}
+          .scene.light li{--signal:var(--contour-sky);border-radius:.9rem}
+        `,
         assets,
         js: `const steps=${JSON.stringify(act[2])},files=['A','B','C']
 let step=0

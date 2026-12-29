@@ -20,7 +20,11 @@ export const messages = [
     aliases: 'chat history prepend scroll loading older messages',
     make: (t) => ({
       html: `<main><button id="go">${t('Muat pesan lama', 'Load earlier messages')}</button><p role="status">${t('Riwayat simulasi', 'Simulated history')}</p><ol start="4"></ol></main>`,
-      css: `body{display:block;overflow-anchor:none}main{max-width:23rem}ol{padding-left:1.8rem}li{background:white;padding:1rem;min-height:22svh;margin-bottom:.65rem;border-radius:.75rem}li:nth-child(odd){border-left:4px solid var(--ink)}p{margin-top:1rem;min-height:1.5rem}`,
+      css: `body{display:block;overflow-anchor:none}main{max-width:26rem}ol{display:flex;align-items:start;flex-direction:column;gap:1rem;padding:0;list-style:none}
+ li{background:white;border:1px solid var(--line);max-width:95%;padding:.8rem 1.4rem;border-radius:2rem 2rem 2rem .55rem;font-weight:650;font-size:clamp(1.05rem,4vw,1.4rem)}
+ li.reply{align-self:end;background:var(--accent);color:white;border-color:transparent;border-radius:2rem 2rem .55rem 2rem}
+ p{margin-top:1rem;min-height:1.5rem}
+ @media(prefers-reduced-motion:no-preference){@keyframes appear{from{opacity:0;transform:translateY(-.4rem)}}ol[start="1"] li:nth-child(-n+3){animation:appear .28s var(--ease-out)}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -30,6 +34,7 @@ const notes=["${t('Ada waktu?', 'Free now?')}","${t('Sebentar.', 'One moment.')}
 function row(text){
  const item=document.createElement("li")
  item.textContent=text
+ if(notes.indexOf(text)%2===0)item.className='reply'
  return item
 }
 list.append(...notes.slice(3).map(row))
@@ -50,7 +55,7 @@ async function earlier(){
  go.onclick=()=>list.firstChild.scrollIntoView({block:"center"})
 }
 go.onclick=earlier
-window.addEventListener("load",()=>scrollTo(0,innerHeight*.72))
+window.addEventListener("load",()=>scrollTo(0,document.documentElement.scrollHeight))
 window.addEventListener("scroll",()=>{if(scrollY<35)earlier()},{passive:true})`,
     }),
   }),

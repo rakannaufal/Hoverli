@@ -50,16 +50,21 @@ for (const [width, ids] of [
   ],
   [
     570,
-    'c25a p53a c65a c56a p52a h40a p61a c54a g93a c43a t24a t28a d06a c52a p50a p21a c14a c46a k10a p40a',
+    'c25a p53a c65a c56a p52a h40a p61a g93a c43a t24a t28a d06a c52a p50a p21a c14a c46a k10a p40a',
   ],
   [600, 'b01a b118a d03a d20a d25a j01a r05a c02a p08a p09a p63a h41a p46a g109a'],
   [660, 'c17a'],
+  [780, 'c54a'],
 ]) {
   for (const id of ids.split(' ')) controlWidths.set(id, width)
 }
 
 // Crop the illustration from the 900 x 480 recording. Leave the controls in the live demo.
 export function cardViewport(engine, id) {
+  // New interactive lessons fill the frame. The older A970–A976 scroll series still uses the V8 crop.
+  if (/^[bcdefgjklmors]97\da$/.test(id)) return
+  // These stand-alone panels use the full height, including the drawing pad.
+  if (/^(?:s538|l960|j401|p411|r398|f799|j402|j82)a$/.test(id)) return
   // Reserve space for wrapped toolbars, and include the taller stacked prints.
   // All crops stay centred horizontally and keep the 15:8 card ratio.
   if (/^[cfplt][6-9]\d{2}a$/.test(id)) {

@@ -59,7 +59,7 @@ export function storage(r, timeline, action) {
     return timeline({
       html: `<div class="sources">${data.map((_, i) => `<div><span>${i ? secondary : primary}</span><b></b><small></small></div>`).join('')}</div>`,
       css: `.sources{display:grid;grid-template-columns:repeat(${data.length},minmax(0,1fr));gap:.65rem}.sources div{padding:.65rem;border-radius:10px;background:var(--canvas);display:grid;gap:.1rem}
-        .sources b{font-size:1.35rem}.sources small{font-size:.84rem}.sources [data-done]{background:var(--stage);color:white}.sources [data-done] b{color:var(--signal)}
+        .sources b{font-size:1.35rem}.sources small{font-size:.84rem}.sources [data-done]{background:var(--second);color:var(--accent-hover)}.sources [data-done] b{color:var(--signal)}
         .sources [data-error]{border-left:5px solid var(--red)}`,
       paint: `const ms=Math.round(1000*p)
         const sources=${JSON.stringify(data)}
@@ -154,7 +154,7 @@ export function storage(r, timeline, action) {
     })
   return timeline({
     html: `<div class="pages"><div class="tab">A</div><div class="tab">B</div></div><div class="download"><b>atlas.zip</b><span class="meter"><i></i></span></div>`,
-    css: '.pages{display:flex;gap:.45rem;border-bottom:1px solid var(--line)}.tab{padding:.25rem 1rem;border-radius:8px 8px 0 0}.tab.current{background:var(--stage);color:white}.download{display:grid;gap:.45rem}',
+    css: '.pages{display:flex;gap:.45rem;border-bottom:1px solid var(--line)}.tab{padding:.25rem 1rem;border-radius:8px 8px 0 0}.tab.current{background:var(--second);color:var(--accent-hover)}.download{display:grid;gap:.45rem}',
     paint: `document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('current',Number(p>=.32)===i))
       document.querySelector('.download i').style.width=control.value+'%'
       state.textContent=(p<.32?'A':'B')+' · '+Math.round(p*480)+' / 480 KB'`,
@@ -218,7 +218,7 @@ export function transfer(r, timeline, action) {
   if (n === 2)
     return timeline({
       html: `<div class="workers">${repeat(6, (i) => `<span>0${i + 1}</span>`)}</div>`,
-      css: '.workers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.workers span{border:1px solid var(--line);text-align:center;border-radius:8px;padding:.45rem}.workers .running{background:var(--stage);color:white;border-bottom:4px solid var(--accent)}',
+      css: '.workers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.workers span{border:1px solid var(--line);text-align:center;border-radius:8px;padding:.45rem}.workers .running{background:var(--second);color:var(--accent-hover);border-bottom:4px solid var(--accent)}',
       label: t('Bersamaan', 'Parallel limit'),
       init: 'control.step=25;control.value=50',
       paint: `const limit=1+Math.round(4*p)
@@ -299,7 +299,7 @@ export function transfer(r, timeline, action) {
   if (n === 5)
     return timeline({
       html: `<div class="line">${repeat(8, (i) => `<span>${i === 7 ? t('Anda', 'You') : i + 1}</span>`)}</div>`,
-      css: '.line{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.line span{min-width:1.7rem;padding:.25rem;background:var(--canvas);border-radius:6px;text-align:center}.line span:last-child{background:var(--stage);color:white}',
+      css: '.line{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.line span{min-width:1.7rem;padding:.25rem;background:var(--canvas);border-radius:6px;text-align:center}.line span:last-child{background:var(--second);color:var(--accent-hover)}',
       paint: `const ready=Math.round(p*7)
       document.querySelectorAll('.line span').forEach((slot,i)=>slot.hidden=i<ready)
       state.textContent=${str('Posisi', 'Position')}+' '+(8-ready)
@@ -317,7 +317,7 @@ export function transfer(r, timeline, action) {
   if (n === 6)
     return timeline({
       html: `<div class="job"><strong></strong><span></span></div>`,
-      css: '.job{display:grid;gap:.5rem;border-radius:10px;background:var(--canvas);padding:.8rem}.job.done{background:var(--stage);color:white}.job span{font-size:.89rem}',
+      css: '.job{display:grid;gap:.5rem;border-radius:10px;background:var(--canvas);padding:.8rem}.job.done{background:var(--second);color:var(--accent-hover)}.job span{font-size:.89rem}',
       paint: `const done=p>=.83
       const card=document.querySelector('.job')
       card.classList.toggle('done',done)
@@ -359,7 +359,7 @@ export function transfer(r, timeline, action) {
   if (n === 8)
     return timeline({
       html: `<div class="segments">${['0–99', '100–199', '200–299'].map((v) => `<span>${v}</span>`).join('')}</div>`,
-      css: '.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.segments span{text-align:center;padding:.8rem 0;border-radius:8px;background:var(--stage);color:white;font-size:.86rem}.segments .gap{border:2px dashed var(--accent);color:var(--accent);background:white}',
+      css: '.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.segments span{text-align:center;padding:.8rem 0;border-radius:8px;background:var(--second);color:var(--accent-hover);font-size:.86rem}.segments .gap{border:2px dashed var(--accent);color:var(--accent);background:white}',
       paint: `const next=100+Math.round(p*100)
       document.querySelectorAll('.segments span')[1].classList.toggle('gap',next<200)
       state.textContent=next<200?'Range: bytes='+next+'-199':${str('Berkas lengkap', 'File complete')}

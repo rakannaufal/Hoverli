@@ -6,10 +6,12 @@ import { search, searchReadings, type SearchRecord, type prepareReadings } from 
 import { type AuthStatus, type Board, type BoardItem, type Membership, plans, money } from '../lib/pro'
 import { actionIcon, el, lang, node, t, copyText } from './dom'
 import { hash } from './source'
-import { catalogOf, choices, galleryIcon, questions, type Candidate, type Inspect } from './compare'
+import { catalogOf, choices, questions, type Candidate, type Inspect } from './compare'
+import { deviceMark, galleryIcon } from './gallery-icon'
 import { api, message, onSessionChange, withIntent } from './service'
 import { downloadBrief } from './brief'
 import { mediaPanel } from './reference-panel'
+import { allowances, type Balance } from '../lib/credits'
 
 const u = routes(lang)
 function button(label: string, action: () => void, style = '') {
@@ -78,7 +80,9 @@ function recordingSample(item: Candidate, inspect: Inspect) {
   demo.dataset.candidate = item.id
   demo.setAttribute('aria-haspopup', 'dialog')
   demo.append(galleryIcon('forward', 16))
-  caption.append(node('strong', item.name), demo)
+  const name = node('strong', item.name)
+  name.append(deviceMark(item))
+  caption.append(name, demo)
   figure.append(frame, caption)
   return figure
 }
@@ -587,10 +591,10 @@ export function startFinder(
     }
     return photos
   }
-  function showPreview() {
+  function showPreview(canLogin: boolean) {
     const sample = catalog.get('A05')
     const copy = node('div', '', 'recording-copy')
-    const tag = node('strong', t('Pratinjau Pro', 'Pro preview'))
+    const tag = node('strong', t('Contoh gratis', 'Free sample'))
     tag.prepend(galleryIcon('timeline', 19))
     const offer = node('div', '', 'finder-status group')
     offer.role = 'status'
@@ -600,8 +604,8 @@ export function startFinder(
       node(
         'p',
         t(
-          'Pilih bagian video, bandingkan gerakannya dengan demo, lalu simpan nama polanya ke brief proyek.',
-          'Pick a moment, compare its motion with demos and save the pattern name to your project brief.',
+          'Coba rekaman bawaan tanpa kredit. Akun gratis mendapat dua analisis rekaman setiap bulan.',
+          'Try the included clip without credits. Free accounts get two recording checks per month.',
         ),
       ),
       offer,
@@ -616,7 +620,80 @@ export function startFinder(
     if (sample) preview.prepend(recordingSample(sample, open))
     preview.hidden = false
     body.hidden = summary.hidden = pricing.hidden = true
-    void unlock(() => resize(() => switchMode('video')), offer)
+    offer.append(
+      button(
+        t('Analisis contoh', 'Analyze sample'),
+        () => {
+          pause()
+          preview.hidden = true
+          preview.replaceChildren()
+          body.hidden = summary.hidden = false
+          mountMedia('video', null, canLogin)
+        },
+        'action primary',
+      ),
+    )
+    offer.append(link(t('Rincian Pro', 'Pro details'), u.pro))
+    if (canLogin) offer.append(link(t('Masuk', 'Sign in'), withIntent(u.login, { identify: 'video' })))
+  }
+  function mountMedia(next: 'video' | 'image', credits: Balance | null, canLogin: boolean) {
+    workspace.replaceChildren()
+    if (!credits && canLogin) {
+      const signin = link(
+        t('Masuk dan pilih berkas sendiri', 'Sign in to use your file'),
+        withIntent(u.login, { identify: next }),
+      )
+      signin.className = 'action primary'
+      workspace.append(signin)
+    }
+    const sample = async () => {
+      const item = catalog.get(next === 'video' ? 'A05' : 'E11')
+      if (!item || !('copy' in item)) throw Error('missing')
+      const image = node('img')
+      setPreviewImage(image, item, lang, 0, true)
+      await pendingPreview(image)
+      if (!image.src) throw Error('missing')
+      const url = next === 'video' ? new URL('preview.mp4', image.src) : image.src
+      const response = await fetch(url, { credentials: 'omit', redirect: 'error' })
+      if (!response.ok) throw Error('missing')
+      return new File([await response.blob()], 'sample', {
+        type: next === 'video' ? 'video/mp4' : 'image/webp',
+      })
+    }
+    cleanup = mediaPanel(
+      workspace,
+      next === 'video',
+      present,
+      () => pro,
+      unlock,
+      references,
+      mediaArtwork(),
+      credits,
+      credits ? undefined : sample,
+    )
+  }
+  async function openMedia(next: 'video' | 'image', ticket: number) {
+    const waiting = node('p', t('Memeriksa kredit…', 'Checking credits…'))
+    waiting.role = 'status'
+    workspace.append(waiting)
+    try {
+      const info = await api<AuthStatus>('auth/status')
+      if (ended || intent !== ticket) return
+      const credits = info.signedIn && !info.recognitionPaused ? await api<Balance>('me/credits') : null
+      if (ended || intent !== ticket) return
+      waiting.remove()
+      pro = credits?.tier === 'pro'
+      drawSelection()
+      const canLogin = info.mode !== 'disabled' && !info.recognitionPaused
+      if (!credits && next === 'video') return showPreview(canLogin)
+      mountMedia(next, credits, canLogin)
+    } catch (error) {
+      if (ended || intent !== ticket) return
+      workspace.replaceChildren(
+        node('p', message(error)),
+        button(t('Coba lagi', 'Retry'), () => switchMode(next)),
+      )
+    }
   }
   function switchMode(next: string) {
     intent++
@@ -631,19 +708,16 @@ export function startFinder(
           )
         : next === 'image'
           ? t(
-              'Pilih area gambar untuk mengenali gayanya. Area pertama gratis.',
-              'Select an area to identify its style. The first area is free.',
+              'Pilih area untuk menemukan pola yang mirip. Ubah konteks tanpa kredit tambahan.',
+              'Select an area to find similar patterns. Refine the context at no extra cost.',
             )
           : t('Gunakan rekaman berdurasi hingga 15 detik.', 'Use a recording up to 15 seconds long.')
-    // Keep the local crop and the last comparison intact while previewing Pro.
-    if (next === 'video' && !pro) return showPreview()
     pricing.hidden = next !== 'cues'
     if (!preview.hidden) {
       pause()
       preview.replaceChildren()
       preview.hidden = true
       body.hidden = summary.hidden = false
-      if (next === mode) return
     }
     cleanup?.close()
     cleanup = undefined
@@ -655,15 +729,7 @@ export function startFinder(
       showCue(currentCue)
     } else {
       present('', [])
-      cleanup = mediaPanel(
-        workspace,
-        mode === 'video',
-        present,
-        () => pro,
-        unlock,
-        references,
-        mediaArtwork(),
-      )
+      void openMedia(mode === 'video' ? 'video' : 'image', intent)
     }
   }
   for (const [key, label, icon] of [
@@ -676,14 +742,13 @@ export function startFinder(
     })
     control.value = key
     control.prepend(galleryIcon(icon, 18))
-    if (key === 'video') control.append(node('span', 'Pro'))
     modes.append(control)
   }
   const pricing = node(
     'p',
     t(
-      'Periksa satu area gambar secara gratis. Untuk beberapa area, rekaman, dan brief proyek, paket Pro mulai ',
-      'Check one image area for free. Pro plans for multiple areas, recordings and project briefs start at ',
+      `Gratis setiap bulan · ${allowances.free.image} gambar dan ${allowances.free.video} rekaman. Pro · ${allowances.pro.image} gambar dan ${allowances.pro.video} rekaman mulai `,
+      `Free each month · ${allowances.free.image} images and ${allowances.free.video} recordings. Pro · ${allowances.pro.image} images and ${allowances.pro.video} recordings from `,
     ) +
       money(plans[0].amount, lang) +
       t(' per bulan.', ' per month.'),
@@ -695,11 +760,13 @@ export function startFinder(
   const summary = node('div', '', 'finder-summary')
   summary.append(selection, actions)
   host.replaceChildren(head, preview, body, summary, access, pricing)
-  switchMode('cues')
+  const requested = new URLSearchParams(location.search).get('identify')
+  switchMode(requested === 'image' || requested === 'video' ? requested : 'cues')
   const stop = onSessionChange(() => close())
   const leave = () => close(true)
   const hide = () => {
     if (document.hidden) pause()
+    else void cleanup?.refresh()
   }
   const onPlay = (event: Event) => {
     if (event.target instanceof HTMLVideoElement && !host.contains(event.target)) pause()

@@ -1,13 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { paletteFor } from '../examples/colors.mjs'
+import { hoverli } from '../examples/hoverli.mjs'
 
-// One palette per scenario, across languages and implementations. Use the
-// English title for visual cues even when testing the Indonesian download.
+// The published canvas is independent of locale, title and rendering engine.
 export function expectedColors(entries = JSON.parse(readFileSync('.generated/examples.json'))) {
   return new Map(
-    entries
-      .filter(({ detail }) => detail.locale === 'en')
-      .map(({ detail }) => [detail.id, paletteFor(detail, detail.name, detail.title)]),
+    entries.filter(({ detail }) => detail.locale === 'en').map(({ detail }) => [detail.id, hoverli]),
   )
 }
 export function rgb(hex) {

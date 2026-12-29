@@ -10,16 +10,46 @@ import { cardViewport } from '../examples/engines.mjs'
 
 const jobs = JSON.parse(readFileSync('.generated/sizes.json'))
 const colors = expectedColors()
+const textChecks = {
+  b64a: '.disc',
+  d64a: 'article div',
+  g308a: 'section i',
+  g356a: 'header span',
+  g367a: '.tabs b',
+  f329a: '.tiles span',
+  g622a: 'button b',
+}
 const references = new Set([
+  ...Object.keys(textChecks),
+  'g58a',
+  'c362a',
   ...projections
     .filter((item) => item.chapter === 4 && (item.g < 6 || item.g === 9))
     .map((item) => item.id),
   'a01a',
+  'a01b',
   'a02a',
+  'a03a',
   'a06a',
   'a09a',
   'a29a',
   'a10a',
+  'a12a',
+  'a33a',
+  'a38a',
+  'a60a',
+  'a62a',
+  'a77a',
+  'a85a',
+  'c54a',
+  'c29b',
+  'c84a',
+  'b155b',
+  'b104b',
+  'b138b',
+  'b119b',
+  'b120b',
+  'b121b',
   'a49a',
   'c305a',
   'g358a',
@@ -95,7 +125,8 @@ try {
         '--accent: ' + palette.accent,
         '--stage: ' + palette.stage,
         '--paper: #fff',
-        '--radius: 16px',
+        '--radius: clamp(1.25rem, 4vw, 2rem)',
+        '--field: 1rem',
         '--field-radius: 12px',
         '--button-radius: 100px',
         'plus-jakarta-sans-latin.woff2',
@@ -127,8 +158,43 @@ try {
         const response = page.url() === url ? await page.reload() : await page.goto(url)
         assert.ok(response?.ok(), key)
       }
+      if (id === 'g58a' || id === 'c362a') {
+        await page.evaluate(() => document.fonts.ready)
+        if (id === 'g58a') {
+          await page.click('#go')
+          await page.keyboard.press('Tab')
+          await page.locator('nav button:focus span').waitFor()
+        }
+        const label = page.locator(id === 'g58a' ? 'nav button:focus span' : '.form i b')
+        const fits = await label.evaluate((el, id) => {
+          if (id === 'c362a') el.textContent = '100%'
+          const text = document.createRange()
+          text.selectNodeContents(el)
+          const box = text.getBoundingClientRect()
+          return text.getClientRects().length === 1 && box.left >= 0 && box.right <= innerWidth
+        }, id)
+        assert.ok(fits, key + ' wrapped or clipped label at ' + width)
+      }
+      if (textChecks[id]) {
+        const ratios = await page.locator(textChecks[id]).evaluateAll((nodes) => {
+          const light = (rgb) => rgb.match(/[0-9.]+/g).slice(0, 3).reduce((sum, v, i) => {
+            const s = Number(v) / 255
+            return sum + [0.2126, 0.7152, 0.0722][i] *
+              (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4)
+          }, 0)
+          return nodes.filter((el) => el.textContent.trim()).map((el) => {
+            let surface = el
+            while (surface.parentElement && getComputedStyle(surface).backgroundColor.startsWith('rgba'))
+              surface = surface.parentElement
+            const a = light(getComputedStyle(el).color)
+            const b = light(getComputedStyle(surface).backgroundColor)
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+          })
+        })
+        assert.ok(ratios.length && Math.min(...ratios) >= 4.5, key + ' contrast ' + ratios)
+      }
       const results = await page.evaluate(
-        async ({ id, ink, canvas, signal, closeup, crop }) => {
+        async ({ id, accent, second, canvas, signal, closeup, crop }) => {
           await document.fonts.ready
           const issues = []
           if (id === 'e395a' && window.channelLabels?.join('') !== 'ABSC')
@@ -228,9 +294,10 @@ try {
             if (
               properties.includes('all') ||
               properties.includes('color') ||
-              properties.includes('background-color')
+              getComputedStyle(button).color !== 'rgb(255, 255, 255)' ||
+              getComputedStyle(button).backgroundColor !== accent
             )
-              issues.push('hover label may disappear during color inversion')
+              issues.push('action must keep a white label over blue during hover')
           }
           if (id === 'e369a') {
             const slider = document.querySelector('#control')
@@ -245,7 +312,7 @@ try {
           const check = (table) => {
             for (const th of table.querySelectorAll('th')) {
               const style = getComputedStyle(th)
-              if (style.color !== ink || style.backgroundColor !== 'rgb(255, 255, 255)')
+              if (style.color !== accent || style.backgroundColor !== second)
                 issues.push('header colors')
             }
             if (!table.tHead) return
@@ -327,7 +394,8 @@ try {
         },
         {
           id,
-          ink: rgb(colors.get(id).ink),
+          accent: rgb(colors.get(id).accent),
+          second: rgb(colors.get(id).second),
           canvas: rgb(colors.get(id).canvas),
           signal: rgb(colors.get(id).signal),
           closeup: closeups.has(id),
@@ -335,6 +403,53 @@ try {
         },
       )
       assert.deepEqual(results, [], key + ' at ' + width + 'px ' + results.join(', '))
+      if (id === 'a01b' || id === 'a03a') {
+        for (const fraction of [0.5, 1, 0]) {
+          await page.evaluate((value) => {
+            scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * value))
+          }, fraction)
+          await page.waitForFunction(
+            ({ id, fraction }) => {
+              if (id === 'a01b') {
+                const current = document.querySelector('li[aria-current=step]')
+                const dot = document.querySelector('circle.active')
+                if (!dot || current !== document.querySelectorAll('li')[fraction * 2]) return false
+                const coords = document.querySelector('#pin').getCTM()
+                const expected = new DOMPoint(
+                  dot.cx.baseVal.value,
+                  dot.cy.baseVal.value,
+                ).matrixTransform(dot.getCTM())
+                return Math.hypot(coords.e - expected.x, coords.f - expected.y) < 1
+              }
+              const km = parseFloat(document.querySelector('strong').textContent.replace(',', '.'))
+              const length = document.getElementById('line').getTotalLength()
+              const remaining = parseFloat(document.getElementById('distance').style.strokeDashoffset)
+              return (
+                Math.abs(km - fraction * 12) < 0.1 && Math.abs(remaining / length + fraction - 1) < 0.01
+              )
+            },
+            { id, fraction },
+            { timeout: 5000 },
+          )
+        }
+      }
+      if (['b119b', 'b120b', 'b121b'].includes(id)) {
+        const first = page.locator('.positions button').first()
+        await first.focus()
+        await first.press('End')
+        await page.keyboard.press('ArrowLeft')
+        const selected = page.locator('.positions button[aria-pressed=true]')
+        assert.equal(await selected.count(), 1)
+        assert.ok(
+          await selected.evaluate(
+            (el) => el === document.activeElement && el === el.parentElement.children[1],
+          ),
+        )
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.keyboard.press('Home')
+        assert.equal(await first.getAttribute('aria-pressed'), 'true')
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+      }
       if (width === 900 && /^d39[034]a$/.test(id)) {
         await page.emulateMedia({ media: 'print' })
         try {

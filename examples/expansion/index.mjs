@@ -168,6 +168,20 @@ const useNotes = [
     'Keep a history that can be reopened.',
   ],
 ]
+// The frame belongs to the UI, not to the content of a photograph or a
+// reference specimen. Keep the latter visible even in an isolated download.
+function framedControls(chapter, html) {
+  if (![1, 4, 5, 11, 12, 16, 18, 20, 23].includes(chapter)) return ''
+  if (!/class="(?:surface|studio|proof|photos|row|blur|art)\b/.test(html) && chapter !== 1) return ''
+  return `
+.subject>.legend:first-child{color:var(--accent);font-weight:700;letter-spacing:-.018em}
+.subject>:is(.proof,.surface,.studio,.photos){border-radius:var(--radius);outline:1px solid var(--line);outline-offset:-1px}
+.subject>.surface:not(:has(img,.sample,header)){background:var(--paper) var(--texture) center/100% 100% no-repeat}
+.subject .legend output{background:var(--second);border-radius:99px;padding-inline:.55rem;color:var(--accent-hover)}
+.subject .surface :where(input:not([type=range]),select,button){border-radius:var(--field)}
+@media(forced-colors:active){.subject>.surface{background-image:none}}
+`
+}
 export const expansion = [],
   additions = []
 for (const r of projections) {
@@ -241,6 +255,7 @@ for (const r of projections) {
       const notice = t('Simulasi lokal', 'Local simulation')
       return {
         ...demo,
+        css: colors?.key === 'hoverli' ? demo.css + framedControls(r.chapter, demo.html) : demo.css,
         title,
         instruction: (comparison ? notice + '. ' : '') + task,
         why: demo.why || why,

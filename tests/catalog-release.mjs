@@ -323,4 +323,35 @@ includeSeries('auto', 'd641-956 e641-856 e858-938 n641-728 o641-839 o841-935')
 expected.static.sort()
 expected.interactive.push('d372a', 'd373a', 'd375a')
 expected.auto.sort()
+expected.interactive.push(
+  ...'s538a l960a f28a j93a j70a j401a j37a j57a f75a i57a j79a j82a j58a m03a j15a j75a m08a m12a f02a p411a l96a m60a r398a f799a j402a'.split(
+    ' ',
+  ),
+)
+// Interactive lessons accepted from the 140-item gap review, one ID per behavior.
+expected.interactive.push(
+  ...[
+    'a75a a79a a90a a71a a64a a81a b970a b971a c07a c38a c47a c40a c970a',
+    'd07a d60a d75a d81a d87a d96a d80a d970a d971a',
+    'e15a e20a e27a e67a e85a e91a e108a e970a e971a e972a e973a e974a e975a',
+    'f20a f32a f45a f48a f50a f52a f57a f61a f69a f70a f72a f80a f970a',
+    'g41a g53a g54a g31a g970a h54a h61a h69a h71a h96a i11a i67a',
+    'j28a j41a j45a j48a j72a j77a j78a j81a j100a j115a j970a',
+    'k17a k19a k20a k22a k42a k44a k48a k71a k75a k970a',
+    'l19a l20a l26a l27a l32a l99a l107a l119a l66a l970a l971a',
+    'm33a m54a m82a m86a m89a m109a m114a m115a m118a m970a m971a',
+    'n10a o22a o70a o78a o92a o95a o970a p20a p67a q07a q53a q55a q59a q60a',
+    'r18a r25a r31a r45a r47a r49a r65a r68a r77a r970a r971a',
+    's10a s24a s27a s29a s48a s50a s58a s60a s970a s971a t27a t42a',
+  ].flatMap((group) => group.split(' ')),
+)
+expected.interactive.push(
+  ...[
+    'm13a m14a m18a m19a m15a m16a m20a m27a',
+    'i34a m22a h77a m69a m972a m973a c971a i970a',
+    'i38a j97a m53a j971a m55a m70a m63a j99a',
+    'j55a j56a j76a j116a j114a j101a',
+    'j10a j98a j104a m88a m90a m47a m48a m59a m61a m108a',
+  ].flatMap((group) => group.split(' ')),
+)
 expected.interactive.sort()

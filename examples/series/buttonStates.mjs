@@ -21,7 +21,7 @@ export const buttonStates = [
     aliases: 'undo send fuse timer deadline batalkan pesan',
     make: (t) => ({
       html: `<main class="panel stack"><p class="muted">${t('Kotak keluar simulasi', 'Simulated outbox')}</p><blockquote>${t('Sampai jumpa di stasiun besok pagi.', 'See you at the station tomorrow morning.')}</blockquote><button id="go"><svg aria-hidden="true"><rect x="4" y="4" rx="22" pathLength="1"/></svg><span>${t('Kirim pesan uji', 'Send test message')}</span></button><p role="status">${t('Belum dikirim', 'Not sent')}</p></main>`,
-      css: `blockquote{font:500 1.4rem/1.45 var(--display);margin:0 0 .65rem}button{position:relative;min-height:54px;border-radius:3rem}svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3px}rect{width:calc(100% - 8px);height:calc(100% - 8px);stroke-dasharray:1;stroke-dashoffset:1}p{margin:0;text-align:center}`,
+      css: `main.panel{border:0;background:none;max-width:26rem;padding:1rem}blockquote{font:700 clamp(1.35rem,4vw,1.8rem)/1.28 var(--display);margin:0 0 .65rem;text-align:center;text-wrap:balance;letter-spacing:-.03em}#go{position:relative;min-height:58px;border-radius:3rem;background:var(--accent);color:white;font-size:1.1rem}#go:enabled:hover{background:var(--accent-hover)}#go svg{stroke:var(--contour-sky)}svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3px}rect{width:calc(100% - 8px);height:calc(100% - 8px);stroke-dasharray:1;stroke-dashoffset:1}p{margin:0;text-align:center}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");

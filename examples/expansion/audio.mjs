@@ -156,7 +156,7 @@ function strip(y,height,gain,colour=blue,phase=0){
       `row(3,i=>{const y=48+80*i,off=p&&i!==1
        label("ABC"[i],35,y,20)
        if(off)line(66,y,66+99*3.5,y,3,dim);else strip(y,33,()=>1,i===1?light:blue,i)
-       if(i===1){rect(428,y-18,34,36,p?light:dim,7);label("S",445,y,20,p?"#132033":"#fff")}})`,
+       if(i===1){rect(428,y-18,34,36,p?light:dim,7);label("S",445,y,20,p?"#132033":"#095f92")}})`,
       t('Semua kanal', 'All channels'),
     ],
     [

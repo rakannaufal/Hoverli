@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { centerResult, context, launch } from './browser.mjs'
+import { centerResult, context, launch, bookmarkSession } from './browser.mjs'
 import { PAGE_SIZE, routes } from '../src/lib/shared.ts'
 const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
@@ -265,6 +265,7 @@ try {
   )
   await p.click('a.result')
   await p.waitForSelector('#save:visible')
+  await bookmarkSession(p)
   await p.click('#save')
   await p.waitForFunction(() => document.querySelector('#feedback').textContent.includes('blocked'))
   assert.deepEqual(errors, [])

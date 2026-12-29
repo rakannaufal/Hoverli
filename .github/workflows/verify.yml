@@ -59,6 +59,7 @@ jobs:
       - run: npm run infra:render
       - run: npm run build
       - run: npm run check
+      - run: npm run projects:check
       - run: npm run lint
       - run: npm test
       - run: npm run rights
@@ -71,6 +72,8 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
           curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
           TEST_URL=http://localhost:4321 npm run test:serve
+          npm run test:alternatives
+          npm run test:demo-journeys
           npm run test:public
           npm run test:release-navigation
           npm run test:info
@@ -96,6 +99,7 @@ jobs:
           npm run test:refunds
           npm run test:auth-ui
           npm run test:account
+          npm run test:projects
           npm run test:payment-ui
           npm run test:pricing
           npm run test:discovery
@@ -105,6 +109,7 @@ jobs:
           npm run test:compare
           npm run test:staff-controls
           npm run test:identity
+          npm run test:bookmarks
           npm run test:journeys
       - name: Verify gallery-only navigation on a fresh static render
         shell: bash

@@ -55,7 +55,7 @@ export const reveal = [
       'Gunakan garis bingkai utuh.|Show a solid frame.',
     ],
     (t) => ({
-      body: `<div class="title hero"><svg aria-hidden="true"><rect x="2" y="2" rx="12" fill="none" stroke="var(--signal)" stroke-width="4"/></svg><span></span></div>`,
+      body: `<div class="title hero"><svg aria-hidden="true"><rect x="2" y="2" rx="12" fill="none" stroke="var(--contour-blue)" stroke-width="4"/></svg><span></span></div>`,
       controls: action(t('Ganti kata', 'Change word')),
       css: `.title{position:relative;padding:1.4rem 2rem;letter-spacing:.08em;font:800 clamp(2rem,15cqi,5rem)/1 monospace}svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px var(--signal))}span{position:relative;text-shadow:-.03em 0 var(--second),.03em 0 var(--signal)}`,
       js: `const words=${JSON.stringify(t(['NADA', 'NAMA', 'SAMA', 'SANA', 'SINI', 'SISI'], ['TONE', 'TUNE', 'DUNE', 'DONE', 'BONE', 'BANE']).slice(0, 4))},span=one('span'),rect=one('rect')
@@ -87,7 +87,7 @@ export const reveal = [
     ],
     (t) => ({
       body: `<div aria-hidden="true"></div><output></output>`,
-      css: `.scene div{display:flex;color:var(--signal);font:700 clamp(1.4rem,8cqi,3rem)/1.2 monospace}span{position:relative}span:after{position:absolute;top:.15em;left:.06em;content:attr(data-old);opacity:var(--power);color:var(--second);filter:blur(2px)}output{position:absolute;bottom:12%;font-size:.92rem}`,
+      css: `.scene div{display:flex;color:var(--accent);font:700 clamp(1.4rem,8cqi,3rem)/1.2 var(--display)}span{position:relative}span:after{position:absolute;top:.15em;left:.06em;content:attr(data-old);opacity:var(--power);color:var(--contour-blue);filter:blur(2px)}output{position:absolute;bottom:12%;font-size:.92rem}`,
       js: `const before='> 000000000',after='> ${t('TERHUBUNG', 'CONNECTED')}'
  const chars=Array.from(before,c=>{const span=document.createElement('span');span.dataset.old=c;one('.scene div').append(span);return span})
  function paint(p){chars.forEach((el,i)=>{const age=p-i*.062;el.textContent=age<0?before[i]:after[i];el.style.setProperty('--power',age<0?0:.46*clamp(1-age*4))})
@@ -113,7 +113,7 @@ export const reveal = [
       engine: 'waapi',
       body: `<header><strong>${t('Album', 'Album')}</strong></header><b aria-hidden="true">◒</b><img hidden alt="${t('Puncak bukit', 'Hilltop')}">`,
       controls: `<div class="tools">${action(t('Buka album', 'Open album'))}<output></output></div>`,
-      css: `.scene header{position:absolute;inset:0 0 auto;display:none;height:58px;padding:0 1rem;align-items:center;gap:.55rem}.scene.open header{display:flex}b{display:grid;place-items:center;border-radius:50%;width:7rem;aspect-ratio:1;color:var(--stage);background:var(--signal);font:5rem/1 sans-serif;transform-origin:top left}header b{width:36px;font-size:1.5rem}img{position:absolute;top:58px;width:100%;height:calc(100% - 58px);object-fit:cover}`,
+      css: `.scene header{position:absolute;inset:0 0 auto;display:none;height:58px;padding:0 1rem;align-items:center;gap:.55rem}.scene.open header{display:flex}b{display:grid;place-items:center;border-radius:50%;width:7rem;aspect-ratio:1;color:var(--stage);background:var(--contour-sky);font:5rem/1 sans-serif;transform-origin:top left}header b{width:36px;font-size:1.5rem}img{position:absolute;top:58px;width:100%;height:calc(100% - 58px);object-fit:cover}`,
       js: `const mark=one('b'),photo=one('img'),button=one('#action'),status=one('output')
  let ready=false
  button.onclick=async()=>{
@@ -222,7 +222,7 @@ export const reveal = [
           `<section><img alt=""><button disabled>${i ? t('Lembah', 'Valley') : t('Bukit', 'Hill')}</button></section>`,
       ),
       controls: `<div class="tools">${action(t('Pulihkan kanan', 'Recover right'))}<output></output></div>`,
-      css: `.scene{grid-template-columns:1fr 1fr;gap:2px}section{position:relative;overflow:hidden;display:grid;align-items:end;justify-items:center;padding-bottom:1rem;width:100%;height:100%}section:before{content:"";position:absolute;inset:0;background:var(--signal);transition:transform .6s var(--ease-out)}section+section:before{background:var(--second)}section.ready:before{transform:translateX(-100%)}section+section.ready:before{transform:translateX(100%)}section img{position:absolute;z-index:-1;width:100%;height:100%;object-fit:cover}section button{position:relative;padding:.45rem}section button:disabled{opacity:1}`,
+      css: `.scene{grid-template-columns:1fr 1fr;gap:2px}section{position:relative;overflow:hidden;display:grid;align-items:end;justify-items:center;padding-bottom:1rem;width:100%;height:100%}section:before{content:"";position:absolute;inset:0;background:var(--contour-sky);transition:transform .6s var(--ease-out)}section+section:before{background:var(--second)}section.ready:before{transform:translateX(-100%)}section+section.ready:before{transform:translateX(100%)}section img{position:absolute;z-index:-1;width:100%;height:100%;object-fit:cover}section button{position:relative;padding:.45rem}section button:disabled{opacity:1}`,
       js: `const retry=one('#action'),output=one('output')
  async function reveal(i,fail=false){
  const panel=all('section')[i],img=panel.querySelector('img'),button=panel.querySelector('button')

@@ -3,6 +3,15 @@
   padding-block: clamp(1.25rem, 2.5vw, 2rem) 1rem;
   overflow-wrap: anywhere;
 }
+#finder .credit-summary {
+  margin-bottom: 1rem;
+}
+#finder .media-content > button {
+  justify-self: start;
+}
+#finder .finder-input > .action {
+  margin-bottom: 0.5rem;
+}
 #finder p:not(:empty) {
   line-height: 1.55;
   max-width: 74ch;

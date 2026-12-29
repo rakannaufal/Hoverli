@@ -3,7 +3,7 @@ import { drawing, esc, repeat, slider } from './kit.mjs'
 // A fixed local sample keeps the controls usable in an offline ZIP and avoids
 // asking for access to a camera or a visitor's personal photos.
 const base = `
-.edit{overflow:hidden;position:relative;aspect-ratio:2;border-radius:var(--radius);background:var(--stage);isolation:isolate}
+.edit{overflow:hidden;position:relative;aspect-ratio:2;border-radius:var(--radius);background:var(--second);isolation:isolate}
 .edit svg,.edit img{display:block;width:100%;height:100%;object-fit:cover}
 .edit img+img{position:absolute;inset:0}
 .edit::after,.edit::before{position:absolute;pointer-events:none}
@@ -49,9 +49,9 @@ function geometry(r) {
   if (n === 1)
     return scene(r, {
       file: 'district',
-      css: `.edit{perspective:320px;background:var(--ink)}
+      css: `.edit{perspective:320px;background:var(--canvas) var(--texture) center/100% 100% no-repeat;outline:1px solid var(--line)}
      img{transform:rotateX(calc((1 - var(--p))*45deg))}
-     .edit::after{content:"";inset:0 18%;border-inline:2px dashed white}`,
+     .edit::after{content:"";inset:0 18%;border-inline:2px dashed white;box-shadow:inset 1px 0 var(--accent),inset -1px 0 var(--accent)}`,
       label: t('Sejajarkan tepi', 'Align edges'),
       why: t(
         'Dua garis tegak membantu menilai apakah sisi bangunan sudah sejajar.',
@@ -308,7 +308,7 @@ function tone(r) {
     html +=
       '<svg class="plot" aria-hidden="true" viewBox="0 0 88 48"><path d="M0 48L88 0" stroke="#fff" stroke-dasharray="3 4"/><polyline fill="none" stroke="var(--signal)" stroke-width="3"/></svg>'
     css +=
-      '.edit .plot{position:absolute;right:3%;bottom:6%;width:24%;height:29%;padding:6px;background:var(--stage);border-radius:8px}'
+      '.edit .plot{position:absolute;right:3%;bottom:6%;width:24%;height:29%;padding:6px;background:var(--second);border-radius:8px}'
   }
   return scene(r, { file, html, css, run, label, why, initial: 74, simulation: n === 5 })
 }

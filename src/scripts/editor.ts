@@ -3,7 +3,7 @@ import { date, type Board, type BoardItem, type Membership, type Share } from '.
 import { routes, engines } from '../lib/shared'
 import { loadChoices, optionsFor } from './choices'
 import { destination } from './service'
-import { downloadBrief } from './brief'
+import { briefText, downloadBrief, saveText } from './brief'
 import type { api } from './service'
 import type { task, announce, ask, copy } from './account'
 type Actions = {
@@ -102,6 +102,44 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     editing = false,
     dirty = false
   const brief = el<HTMLButtonElement>('#export-brief')
+  const composer = el<HTMLDetailsElement>('#compose-brief')
+  const context = all<HTMLInputElement | HTMLSelectElement>('[data-context]', composer)
+  const draft = el<HTMLTextAreaElement>('#brief-text')
+  const download = el<HTMLButtonElement>('#download-draft')
+  const resetDraft = () => {
+    composer.open = false
+    for (const field of context) field.value = ''
+    draft.value = ''
+    el('#brief-review').hidden = true
+  }
+  draft.oninput = () => {
+    download.disabled = !draft.value.trim()
+  }
+  download.onclick = () => {
+    if (current && editing && !dirty && draft.value.trim()) saveText(draft.value, lang)
+  }
+  el('#make-brief').onclick = () =>
+    task(async () => {
+      const board = current
+      if (!board || dirty || !editing || !items.length) return
+      if (
+        draft.value &&
+        !(await ask(
+          t('Ganti draf saat ini?', 'Replace this draft?'),
+          t('Suntingan akan diganti dengan isi papan.', 'Board content will replace your edits.'),
+        ))
+      )
+        return
+      const text = await briefText(board, lang)
+      if (current !== board || dirty || !editing) return
+      const lines = context
+        .filter((field) => field.value.trim())
+        .map((field) => field.dataset.context + ' · ' + field.value.trim())
+      draft.value = [...lines, ...(lines.length ? [''] : []), text].join('\n')
+      download.disabled = false
+      el('#brief-review').hidden = false
+      draft.focus()
+    })
   brief.onclick = () =>
     task(async () => {
       if (!current || dirty || !editing || !items.length) return
@@ -116,6 +154,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
       el<HTMLButtonElement>(selector).disabled = dirty || (selector === '#present' && !items.length)
     el<HTMLAnchorElement>('#export').hidden = dirty
     brief.hidden = dirty || !editing || !items.length
+    composer.hidden = brief.hidden
     if (dirty) addEventListener('beforeunload', beforeUnload)
     else removeEventListener('beforeunload', beforeUnload)
   }
@@ -353,6 +392,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     )
   }
   function show(board: Board | null) {
+    resetDraft()
     current = board
     form.hidden = !board && !editing
     el('#no-boards').hidden = !!board || !editing
@@ -374,6 +414,7 @@ export function editor({ task, api, announce, ask, copy, afterTask }: Actions) {
     show(board)
   }
   function clear() {
+    resetDraft()
     change(false)
     current = null
     editing = false

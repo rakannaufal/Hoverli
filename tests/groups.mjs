@@ -30,8 +30,10 @@ async function run(lang, width) {
   const resultIds = () => page.locator('a.result').evaluateAll((items) => items.map((a) => a.dataset.id))
   const verify = async (action, wanted) => {
     await page.waitForFunction(
-      (n) => parseInt(document.querySelector('#total').textContent, 10) === n,
-      wanted.length,
+      ([n, size]) =>
+        parseInt(document.querySelector('#total').textContent, 10) === n &&
+        document.querySelectorAll('#results a.result').length === Math.min(n, size),
+      [wanted.length, PAGE_SIZE],
     )
     const shown = await resultIds()
     const totalPages = Math.ceil(wanted.length / PAGE_SIZE)

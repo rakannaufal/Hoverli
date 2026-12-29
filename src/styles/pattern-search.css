@@ -125,6 +125,15 @@
     padding-inline: 0.1rem;
   }
 }
+@container (16rem < width < 19rem) {
+  .list-filters .plain {
+    font-size: 0.79rem;
+    padding-inline: 0;
+  }
+  .list-filters .plain svg {
+    width: 14px;
+  }
+}
 @container (max-width:16rem) {
   .list-filters .plain {
     justify-content: space-between;
@@ -134,16 +143,21 @@
 }
 @media (max-width: 580px) {
   #filter-dialog {
-    padding: min(16px, 1rem);
+    --bottom: max(16px, env(safe-area-inset-bottom));
+    margin: auto 0 0;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding: 12px max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) var(--bottom);
   }
   #filter-form {
-    max-height: calc(90dvh - min(32px, 2rem));
+    max-height: calc(90dvh - 12px - var(--bottom));
   }
   #filter-form .line {
     gap: 0.4rem;
   }
-  .filter-options fieldset {
-    grid-template-columns: minmax(0, 1fr);
+  .filter-options {
+    border-block: 1px solid var(--line);
+    padding-block: 0.4rem;
   }
   .filter-options .filter-choice {
     padding-inline: 0.3rem;

@@ -12,6 +12,7 @@ import { pointers, access } from './access.mjs'
 import { commerce, collaboration } from './product.mjs'
 
 import { series } from './series/index.mjs'
+import { interactions } from './interactions/index.mjs'
 import { collection } from './v8/release.mjs'
 
 export const v7 = [
@@ -39,4 +40,4 @@ export const v7 = [
   ...series,
 ]
 
-export const examples = [...v7, ...collection]
+export const examples = [...v7, ...collection, ...interactions]

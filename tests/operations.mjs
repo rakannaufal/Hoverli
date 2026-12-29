@@ -189,6 +189,42 @@ try {
     [owner, owner + '@example.test'],
   )
   await q('SELECT id FROM "user" WHERE id=$1 FOR UPDATE', [owner])
+  const usage = randomUUID()
+  await q(
+    "INSERT INTO recognition_usage(owner_id,request_key,request_hash,result_hash,media_key,kind,period_start,tier) VALUES($1,$2,$3,$3,gen_random_uuid(),'image',now(),'free')",
+    [owner, usage, evidence],
+  )
+  const credit = (
+    await q(
+      "INSERT INTO credit_cases(owner_id,request_key,reason) VALUES($1,$2,'unavailable') RETURNING id",
+      [owner, usage],
+    )
+  ).rows[0].id
+  await denied(() => q("UPDATE credit_cases SET state='checked'"))
+  await as('editor')
+  await denied(() => act('credit-list'))
+  await as('support')
+  const issue = (await act('credit-list')).find((row) => row.id === credit)
+  assert.equal(issue.reason, 'unavailable')
+  assert.ok(!('owner_id' in issue || 'request_hash' in issue))
+  await denied(() => act('credit-approve', credit))
+  await act('credit-check', credit)
+  await as('finance')
+  await act('credit-propose', credit)
+  await denied(() => act('credit-approve', credit))
+  await as('reviewer')
+  await denied(() => act('credit-approve', credit))
+  await as('finance_reviewer')
+  await act('credit-approve', credit)
+  await denied(() => act('credit-approve', credit))
+  await as('auditor')
+  assert.equal((await act('credit-list')).find((row) => row.id === credit).state, 'approved')
+  await denied(() => act('credit-propose', credit))
+  await as('app')
+  assert.ok(
+    (await q('SELECT reversed_at FROM recognition_usage WHERE request_key=$1', [usage])).rows[0]
+      .reversed_at,
+  )
   const sub = (
     await q(
       "INSERT INTO subscriptions(owner_id,request_key,offer,amount,currency,status,renewal) VALUES($1,gen_random_uuid(),'local-monthly-1',69000,'IDR','pending','manual') RETURNING id",

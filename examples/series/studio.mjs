@@ -1,23 +1,26 @@
 import { study } from './study.mjs'
+// Keep the contour behind the marks. A photograph, video or shader owns its full surface.
+export const diagramGround =
+  'var(--canvas) var(--texture) center/100% 100% no-repeat'
 export const pick = (t, line) => t(...line.split('|'))
 export const palette = `main{--navy:var(--stage);--sea:var(--accent);--sky:var(--line);--aqua:var(--paper);--coral:#dbe4eb99;--butter:var(--canvas);--soft:var(--hover);--scene-height:clamp(168px,min(58vw,100svh - 118px),256px);display:grid;justify-items:center;gap:1rem}
-.stage{width:100%;position:relative;min-width:0;isolation:isolate;overflow:clip;border-radius:var(--radius);display:grid;place-items:center;min-height:var(--scene-height);background:var(--paper);outline:1px solid var(--line);outline-offset:-1px;padding:1.25rem}
+.stage{width:100%;position:relative;min-width:0;isolation:isolate;overflow:clip;border-radius:var(--radius);display:grid;place-items:center;min-height:var(--scene-height);background:var(--paper) var(--texture) center/100% 100% no-repeat;outline:1px solid var(--line);outline-offset:-1px;padding:1.25rem}
 .stage>*{min-width:0;max-width:100%}
 .stage svg{overflow:visible}
 .stage img{width:100%;height:100%;object-fit:cover}
 .stage strong{font-weight:700;letter-spacing:-.03em;line-height:1.18}
 .stage small{display:block;font-size:.86rem;font-weight:600;line-height:1.4}
 .stage p{margin:0}
-.stage .tile{background:var(--navy);color:white;padding:.85rem 1.25rem;border-radius:var(--field);font-weight:600}
+.stage .tile{background:var(--second);color:var(--accent-hover);box-shadow:inset 0 0 0 1px var(--line);padding:.85rem 1.25rem;border-radius:var(--radius);font-weight:700}
 .stage .stripe{height:10px;border-radius:20px;background:var(--soft)}
 .stage .line{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
 .stage .disc{border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
 .stage .big{font-size:clamp(1.5rem,7.5vw,2.35rem);font-weight:720;letter-spacing:-.035em;line-height:1.13}
 #go{justify-self:center}
-main>small{font-size:.875rem;color:var(--muted);text-align:center}
+main>small{font-weight:650;letter-spacing:-.012em;font-size:.875rem;color:var(--muted);text-align:center}
 main>label,main>.scrubber{width:100%;font-size:.94rem;line-height:22px;letter-spacing:-.015em}
 .scrubber>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.scrubber label{overflow-wrap:anywhere}main>label input,main>.scrubber input{display:block;width:100%}
-main>label output,main>.scrubber output{float:right;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+main>label output,main>.scrubber output{float:right;color:var(--accent-hover);background:var(--second);border-radius:999px;padding-inline:.65rem;font-weight:700;font-variant-numeric:tabular-nums}
 `
 export function specimen({
   id,

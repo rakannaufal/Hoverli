@@ -3,10 +3,10 @@ import { esc, repeat, slider } from './kit.mjs'
 // All inputs are simulated locally. These examples never request a microphone,
 // screen share or playback permissions, and never read personal media.
 const stage = `
-.sample{border-radius:var(--radius);background:var(--stage);color:white;position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;height:222px;font-size:clamp(.8rem,3vw,1rem);font-weight:650}
+.sample{border-radius:var(--radius);background:var(--canvas) var(--texture) center / 100% 100% no-repeat;outline:1px solid var(--line);outline-offset:-1px;color:var(--ink);position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;height:222px;font-size:clamp(.8rem,3vw,1rem);font-weight:650}
 .sample img{object-fit:cover;width:100%;height:100%;display:block;min-width:0;min-height:0}
 .sample>img{position:absolute;inset:0;z-index:-1}
-.sample .readout{position:absolute;bottom:12px;left:12px;background:var(--stage);color:white;padding:.3rem .7rem;border-radius:8px}
+.sample .readout{position:absolute;bottom:12px;left:12px;background:var(--paper);color:var(--accent);padding:.3rem .7rem;border-radius:8px}
 .sample .rule{position:absolute;height:5px;background:var(--line);left:6%;width:88%;border-radius:4px}
 .sample .rule::after{content:"";position:absolute;top:-5px;left:calc(var(--p)*(100% - 15px));width:15px;height:15px;background:var(--second);border-radius:50%;border:2px solid var(--stage)}
 @media(max-height:370px){.subject{gap:.5rem;margin-block:.5rem}.sample{height:172px}}
@@ -24,7 +24,7 @@ const bars =
       '%"></i>',
   ) +
   '</div>'
-const signal = `.bars{display:flex;align-items:center;justify-content:space-between;width:88%;height:60%}.bars i{width:2.3%;height:var(--amplitude);background:var(--signal);border-radius:8px}`
+const signal = `.bars{display:flex;align-items:center;justify-content:space-between;width:88%;height:60%}.bars i{width:2.3%;height:var(--amplitude);background:var(--contour-blue);border-radius:8px}`
 function surface(r, label, options, body, css, run = '', images = [], why = '') {
   const continuous =
     r.g === 4 ? [2, 7, 9].includes(r.n) : r.g === 5 ? [0, 1, 5, 7].includes(r.n) : r.n === 1
@@ -90,8 +90,8 @@ function video(r) {
       t('Jaringan', 'Network'),
       ['0.4 Mbps', '1.4 Mbps', '4 Mbps'],
       picture('coast') + '<div class="signal"><i></i><i></i><i></i></div>' + badge,
-      `.signal{position:absolute;right:14px;bottom:14px;display:flex;gap:5px;align-items:end;background:var(--stage);border-radius:8px;padding:10px}
-     .signal i{height:9px;width:10px;background:var(--signal)}.signal i:nth-child(2){height:18px}.signal i:nth-child(3){height:27px}
+      `.signal{position:absolute;right:14px;bottom:14px;display:flex;gap:5px;align-items:end;background:var(--second);border-radius:8px;padding:10px}
+     .signal i{height:9px;width:10px;background:var(--contour-blue)}.signal i:nth-child(2){height:18px}.signal i:nth-child(3){height:27px}
      [data-step="0"] i:nth-child(n+2),[data-step="1"] i:last-child{background:#ffffff44}.sample img{filter:blur(calc((1 - var(--p))*3px))}`,
       "sample.querySelector('.readout').textContent=['240p','480p','1080p'][index]",
       ['coast'],
@@ -119,7 +119,7 @@ function video(r) {
       t('Jeda', 'Latency'),
       ['900 ms', '400 ms', '120 ms'],
       '<div class="rule"></div><div class="delta"></div>' + badge,
-      '.sample .rule::after{left:94%;background:var(--signal)}.delta{position:absolute;right:10%;height:42px;border-inline:3px solid white;background:#ffffff35}.sample .readout{left:auto;bottom:14%}',
+      '.sample .rule::after{left:94%;background:var(--contour-blue)}.delta{position:absolute;right:10%;height:42px;border-inline:3px solid white;background:#ffffff35}.sample .readout{left:auto;bottom:14%}',
       `sample.querySelector('.delta').style.width=[72,32,9.6][index]+'%';${show}`,
       [],
       t(
@@ -133,7 +133,7 @@ function video(r) {
       t('Laju bingkai', 'Frame rate'),
       ['24 fps', '30 fps', '60 fps'],
       '<div class="frames">' + repeat(30, () => '<i></i>') + '</div>' + badge,
-      '.frames{width:90%;height:45%;display:flex;gap:2px;align-items:end}.frames i{flex:1;background:var(--signal);height:74%;border-radius:3px}.frames .missed{height:24%;background:var(--second)}',
+      '.frames{width:90%;height:45%;display:flex;gap:2px;align-items:end}.frames i{flex:1;background:var(--contour-blue);height:74%;border-radius:3px}.frames .missed{height:24%;background:var(--second)}',
       `const gap=[31,12,5][index]
       sample.querySelectorAll('i').forEach((bar,i)=>bar.classList.toggle('missed',(i+1)%gap===0))
       sample.querySelector('.readout').textContent=Math.floor(30/gap)+' / 30 '+${JSON.stringify(t('terlewat', 'dropped'))}`,
@@ -158,9 +158,9 @@ function video(r) {
       times,
       '<div class="rows">' + rows + '</div>' + track,
       `.sample{height:164px}.sample .rule{bottom:17px}.rows{display:grid;gap:4px;width:91%;margin-bottom:17px}.rows div{padding:3px 9px;border-radius:6px}
-       .rows b{color:var(--signal);margin-right:.65rem}.rows .current{color:var(--ink);background:var(--second)}.rows .current b{color:inherit}
+       .rows b{color:var(--accent);margin-right:.65rem}.rows .current{color:var(--ink);background:var(--second)}.rows .current b{color:inherit}
        .find{display:flex;align-items:center;gap:.8rem}.find input{flex:1}.subject{gap:.5rem;margin-block:.5rem}
-       ${transcript ? '.rows b{font-size:.78rem}.rows .current{border-left:6px solid var(--signal);color:white;background:#ffffff26}.rows .current b{color:var(--signal)}' : '.rows b{float:right;margin:0}.rows div{font-weight:750}'}
+       ${transcript ? '.rows b{font-size:.78rem}.rows .current{border-left:4px solid var(--accent);color:var(--ink);background:var(--second)}.rows .current b{color:var(--accent)}' : '.rows b{float:right;margin:0}.rows div{font-weight:750}'}
        @media(max-height:350px){.sample{height:136px}.rows div{padding-block:1px}}`,
       `sample.querySelectorAll('.rows div').forEach((node,i)=>node.classList.toggle('current',i===index))`,
     )
@@ -196,7 +196,7 @@ function video(r) {
       audio ? ['−200 ms', '0 ms', '+200 ms'] : ['−1 s', '0 s', '+1 s'],
       (audio ? bars : '<div class="cue">Aa</div>') + '<div class="line"></div>' + track,
       signal +
-        `.sample .rule{bottom:21%}.line{height:72%;width:2px;background:white;position:absolute;left:50%}.bars{transform:translateX(calc((var(--p) - .5)*50%))}.cue{position:absolute;left:calc(8% + var(--p)*52%);top:23%;width:32%;padding:1rem 0;background:var(--second);color:var(--ink);text-align:center;border-radius:10px;font-size:1.4rem}`,
+        `.sample .rule{bottom:21%}.line{height:72%;width:2px;background:var(--accent);position:absolute;left:50%}.bars{transform:translateX(calc((var(--p) - .5)*50%))}.cue{position:absolute;left:calc(8% + var(--p)*52%);top:23%;width:32%;padding:1rem 0;background:var(--second);color:var(--ink);text-align:center;border-radius:10px;font-size:1.4rem}`,
       `const shift=Math.round((p-.5)*${audio ? 400 : 2000})
        value.textContent=(shift>0?'+':'')+shift+' ms';control.setAttribute('aria-valuetext',value.textContent)`,
     )
@@ -206,7 +206,7 @@ function video(r) {
     t('Ukuran teks', 'Text size'),
     ['16 px', '24 px', '32 px'],
     picture('ridge') + '<b>' + t('Senja', 'Dusk') + '</b>',
-    '.sample b{background:#111626e8;color:white;padding:.2em .6em;align-self:end;margin-bottom:6%;border-radius:6px}',
+    '.sample b{background:#fffffff2;color:var(--accent-hover);padding:.2em .6em;align-self:end;margin-bottom:6%;border-radius:6px}',
     "sample.querySelector('b').style.fontSize=state.replace(' ','')",
     ['ridge'],
   )
@@ -225,7 +225,7 @@ function capture(r) {
       signal +
         (gate
           ? '.bars{align-items:end}.threshold{position:absolute;left:4%;width:92%;bottom:calc(20% + var(--p)*60%);height:2px;background:var(--second)}'
-          : '.bars{background:var(--stage);border-radius:10px;padding:8px}.sample .rule{bottom:11%}'),
+          : '.bars{background:var(--second);border-radius:10px;padding:8px}.sample .rule{bottom:11%}'),
       gate
         ? `const db=Math.round(-55+40*p)
        value.textContent=db+" dB";control.setAttribute('aria-valuetext',value.textContent)
@@ -276,11 +276,11 @@ function capture(r) {
       ['M1', 'M2', 'M3'],
       '<div class="points"><b>1</b><b>2</b><b>3</b></div>' + bars + track,
       signal +
-        '.sample .rule{bottom:12%}.points{position:absolute;inset:10% 6% auto;display:flex;justify-content:space-between}.points b{height:28px;width:28px;display:grid;place-items:center;background:var(--signal);color:var(--stage);border-radius:6px}',
+        '.sample .rule{bottom:12%}.points{position:absolute;inset:10% 6% auto;display:flex;justify-content:space-between}.points b{height:28px;width:28px;display:grid;place-items:center;background:var(--accent);color:white;border-radius:6px}',
       "sample.querySelectorAll('b').forEach((el,i)=>el.style.background=i===index?'var(--second)':'white')",
     )
   const subject = '<div class="subject-mask"><i></i></div>'
-  const figure = `.subject-mask{position:absolute;bottom:0;width:52%;height:88%;overflow:hidden}.subject-mask::after{content:"";position:absolute;top:49%;width:100%;height:100%;border-radius:50%;background:var(--stage)}
+  const figure = `.subject-mask{position:absolute;bottom:0;width:52%;height:88%;overflow:hidden}.subject-mask::after{content:"";position:absolute;top:49%;width:100%;height:100%;border-radius:50%;background:var(--second)}
    .subject-mask i{position:absolute;top:5%;left:31%;width:38%;height:47%;border-radius:50%;background:var(--second);border:5px solid var(--stage)}`
   if (n === 7)
     return surface(
@@ -341,7 +341,7 @@ function library(r) {
       t('Properti', 'Property'),
       ['ISO 100', '24 mm', 'f/2.8'],
       picture('district') + '<div class="meta"><b>ISO 100</b><b>24 mm</b><b>f/2.8</b></div>',
-      '.sample .meta{justify-self:end;display:grid;gap:.6rem;background:var(--stage);height:100%;padding:12px;align-items:center}.meta b{padding:.3rem .6rem;border-radius:6px}.meta b.current{background:var(--signal);color:var(--stage)}',
+      '.sample .meta{justify-self:end;display:grid;gap:.6rem;background:var(--second);height:100%;padding:12px;align-items:center}.meta b{padding:.3rem .6rem;border-radius:6px}.meta b.current{background:var(--accent);color:white}',
       "sample.querySelectorAll('b').forEach((el,i)=>el.classList.toggle('current',i===index))",
       ['district'],
     )

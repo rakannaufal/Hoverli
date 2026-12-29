@@ -25,7 +25,7 @@ import { BOARD_BYTES } from '../../lib/requests'
 import { privacy } from '../../server/privacy'
 import { refunds } from '../../server/refunds'
 import { boards } from '../../server/boards'
-import { signals, maxDuration, motionStep, segments } from '../../lib/motion-review'
+import { credits, recognize, reportUsage } from '../../server/credits'
 import {
   boundedJSON,
   privateHeaders,
@@ -86,7 +86,12 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     ensure(source === null || source === 'same-origin' || source === 'none', 403, 'origin')
     if (path === 'auth/status' && read) {
       const info = await status(request, headers)
-      return send(production ? { ...info, payments: paymentMode() } : info)
+      const statusData = production ? { ...info, payments: paymentMode() } : info
+      return send(
+        process.env.GUIDE_RECOGNITION === 'off'
+          ? { ...statusData, recognitionPaused: true }
+          : statusData,
+      )
     }
     if (path === 'auth/challenge' && read) return send(await challenge(request, headers, 'view'))
     if ((path === 'auth/code' || path === 'auth/google') && method === 'POST') {
@@ -180,22 +185,25 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     }
     if (path === 'me/subscription' && read)
       return send(await transaction(owner, (db) => membership(db, owner)))
-    if (path === 'me/motion' && method === 'POST') {
-      const input = z
-        .strictObject({
-          duration: z.int().min(500).max(maxDuration),
-          samples: z
-            .array(z.enum(signals))
-            .min(2)
-            .max(maxDuration / motionStep),
-        })
-        .parse(await boundedJSON(request, 1536))
-      ensure(input.samples.length === Math.ceil(input.duration / motionStep))
+    if (path === 'me/credits/report' && method === 'POST') {
+      await limit('credit-report', owner, 8)
+      const value = await boundedJSON(request, 240)
+      return send(await transaction(owner, (db) => reportUsage(db, owner, value)))
+    }
+    if (path === 'me/credits' && read)
       return send(
-        await transaction(owner, async (db) => {
-          ensure((await membership(db, owner)).active, 403, 'pro')
-          return segments(input.duration, input.samples)
-        }),
+        await transaction(owner, (db) =>
+          credits(db, owner, new URL(request.url).searchParams.get('history') === '1'),
+        ),
+      )
+    if (['me/image', 'me/motion'].includes(path) && method === 'POST') {
+      ensure(process.env.GUIDE_RECOGNITION !== 'off', 503, 'offline')
+      await limit('recognition', owner, 40)
+      const input = await boundedJSON(request, path === 'me/image' ? 384 : 1536)
+      return send(
+        await transaction(owner, (db) =>
+          recognize(db, owner, path === 'me/image' ? 'image' : 'video', input),
+        ),
       )
     }
     if (path === 'billing/quote' && method === 'POST') {

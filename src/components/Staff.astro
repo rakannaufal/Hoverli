@@ -21,6 +21,7 @@ const menu=[
  ['pending',t('Menunggu keputusan','Pending decisions'),'selector'],
  ['audit',t('Log aktivitas','Activity log'),'list'],
  ['vouchers',t('Voucher','Vouchers'),'ticket'],
+ ['credits',t('Koreksi kredit','Credit reviews'),'again'],
 ] as const
 ---
 <Site {lang} {title} section="admin" alternate={routes(other(lang))[login?'staffLogin':'admin']} noindex>

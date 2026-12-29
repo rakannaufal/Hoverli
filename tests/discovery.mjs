@@ -33,9 +33,19 @@ async function run(lang, width, height, full) {
     blocked = []
   p.on('request', (request) => {
     const path = new URL(request.url()).pathname
-    if (/\/finder[.-][^/]+\.css$/.test(path)) finderStyles.push(path)
+    if (request.resourceType() === 'stylesheet' && /\/finder(?:[.-][^/]+)?\.css$/.test(path))
+      finderStyles.push(path)
     if (/^\/(library\/index|guide\/(id|en))-[a-f\d]+\.json$/.test(path)) indexes.push(path)
-    if (request.method() !== 'GET') posts.push(new URL(request.url()).pathname)
+    if (path === '/api/usage' && request.method() === 'POST') {
+      const data = request.postDataJSON()
+      if (
+        Object.keys(data).join() !== 'event' ||
+        !/^(search_found|search_empty|demo:[a-t]\d{2,3}[a-z])$/.test(data.event) ||
+        request.url().includes('?') ||
+        request.headers().referer
+      )
+        blocked.push('Unexpected analytics content')
+    } else if (request.method() !== 'GET') posts.push(path)
     if (request.url().includes(ref.name)) blocked.push('Filename in URL')
   })
   p.on('response', (res) => {
@@ -311,8 +321,32 @@ async function run(lang, width, height, full) {
       await p.waitForSelector('.recording-sample figcaption button:focus')
     }
     await p.click('.finder-modes [value=image]')
-    assert.equal(await p.locator('.finder-status a').count(), 0)
     const file = p.locator('#finder input[type=file]')
+    await p.waitForSelector('#finder canvas')
+    assert.equal(await file.count(), 0)
+    await p.click('.crop-controls button')
+    await p.waitForSelector('.finder-answer h3')
+    assert.deepEqual(posts, [])
+    await p.click('.finder-modes [value=cues]')
+    const credits = { tier: 'free', remaining: { image: 20, video: 2 }, resetAt: '2027-02-01T00:00:00Z' }
+    await p.route('**/api/auth/status', (r) => r.fulfill({ json: { signedIn: true, mode: 'local' } }))
+    await p.route('**/api/me/credits', (r) => r.fulfill({ json: credits }))
+    await p.route('**/api/me/subscription', (r) => r.fulfill({ json: { active: false } }))
+    await p.route('**/api/me/image', (r) => {
+      const payload = r.request().postDataJSON()
+      assert.deepEqual(Object.keys(payload).sort(), ['mediaKey', 'observation', 'requestKey'])
+      assert.equal(payload.observation, 'aligned')
+      return r.fulfill({
+        json: {
+          ...credits,
+          remaining: { image: 19, video: 2 },
+          charged: true,
+          result: { patterns: ['G36', 'G03', 'G04'], scenes: [] },
+        },
+      })
+    })
+    await p.click('.finder-modes [value=image]')
+    await file.waitFor({ state: 'attached' })
     assert.ok(await file.isEnabled())
     assert.equal(await p.locator('#finder input[type=checkbox]').count(), 0)
     assert.equal(await p.getAttribute('.media-privacy a', 'href'), u.privacy + '#references')
@@ -351,11 +385,13 @@ async function run(lang, width, height, full) {
       assert.equal(await p.inputValue('.crop-controls select'), 'custom')
       assert.ok(Number(await p.locator('.bounds input').first().inputValue()) > 0)
       await p.click('.finder-modes [value=video]')
-      assert.ok(await p.locator('.recording-preview').isVisible())
+      await p.waitForSelector('#finder input[accept*="video"]', { state: 'attached' })
       assert.ok(await p.locator('.crop-frame').isHidden())
       await p.click('.finder-modes [value=image]')
-      assert.ok(await p.locator('#finder canvas').isVisible())
-      assert.equal(await p.inputValue('.crop-controls select'), 'custom')
+      await p.waitForSelector('#finder input[accept*="image"]', { state: 'attached' })
+      assert.equal(await file.inputValue(), '')
+      await file.setInputFiles(ref)
+      await p.waitForSelector('#finder canvas')
       assert.ok(await file.isEnabled())
       await p.selectOption('.crop-controls select', '0')
     }
@@ -444,7 +480,7 @@ async function run(lang, width, height, full) {
       })
       await check('zoom')
     }
-    assert.deepEqual(posts, [])
+    assert.deepEqual(posts, ['/api/me/image'])
     assert.deepEqual(blocked, [])
     assert.deepEqual(errors, [])
     console.log(tag, 'flows OK')
@@ -467,7 +503,7 @@ try {
       await run(lang, width, height, full)
     } catch (e) {
       failures.push([lang, width, String(e).slice(0, 460)])
-      console.error(String(e).slice(0, 460))
+      console.error((e.stack || String(e)).slice(0, 640))
     }
   }
 } finally {

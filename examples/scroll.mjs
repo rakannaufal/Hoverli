@@ -1,5 +1,5 @@
 import { range } from './helpers.mjs'
-import { guide, scrollScene, stepNames, track, art } from './recipes.mjs'
+import { guide, scrollScene, stepNames, art } from './recipes.mjs'
 const root = `body{display:block}main{margin:0;width:100%}section{min-height:100svh;display:grid;align-content:center;padding:8%}h1{font-size:clamp(2rem,8vw,5rem)}`
 const illustrations = [...art, 'coast.webp']
 const sections = (t, mode = '') => {
@@ -42,8 +42,11 @@ export const scroll = [
     'Hindari kepala terlalu tinggi pada layar pendek.|Avoid tall headers on short screens.',
     'Gunakan label per baris untuk tabel sempit.|Use row labels on narrow tables.',
     (t) => ({
-      html: `<main class="panel"><table aria-label="${t('Daftar stok per sudut warna', 'Inventory by hue angle')}"><thead><tr><th scope="col">${t('Warna', 'Color')}</th><th scope="col">${t('Jumlah', 'Count')}</th></tr></thead><tbody>${range(24, (i) => `<tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path transform="rotate(${i * 15} 12 12)" d="M12 12V2.5A9.5 9.5 0 0 1 18.72 5.28Z" fill="currentColor"/></svg>H${i * 15}°</span></td><td>${3 + i * 4}</td></tr>`)}</tbody></table></main>`,
-      css: `body{display:block}.panel{padding:clamp(14px,4vw,22px);margin-block:clamp(16px,6svh,30px)}table{table-layout:fixed;border-collapse:separate}th{position:sticky;top:0;z-index:1}th:first-child{width:64%}span{display:flex;gap:12px;align-items:center}`,
+      html: `<main class="panel"><table aria-label="${t('Daftar stok per sudut warna', 'Inventory by hue angle')}"><thead><tr><th scope="col">${t('Warna', 'Color')}</th><th scope="col">${t('Jumlah', 'Count')}</th></tr></thead><tbody>${range(24, (i) => `<tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9.5" fill="var(--second)" stroke="currentColor" stroke-width="1.6"/><path transform="rotate(${i * 15} 12 12)" d="M12 12V2.5A9.5 9.5 0 0 1 18.72 5.28Z" fill="currentColor"/></svg>H${i * 15}°</span></td><td>${3 + i * 4}</td></tr>`)}</tbody></table></main>`,
+      css: `body{display:block}.panel{padding:0;max-width:32rem;width:min(100% - 3rem,32rem);margin-block:clamp(16px,8svh,42px);border-radius:var(--radius);overflow:clip}
+      table{table-layout:fixed;border-collapse:separate;font-size:clamp(1.1rem,3.4vw,1.58rem);font-weight:650}
+      th,td{padding:.85em clamp(.75rem,4vw,1.6rem)}th{position:sticky;top:0;z-index:1}th:first-child{width:60%}th:last-child,td:last-child{text-align:right}tr:last-child td{border:0}
+      span{display:flex;gap:.55em;align-items:center}svg{color:var(--accent);width:1.15em;height:1.15em}`,
     }),
   ),
   guide(
@@ -57,11 +60,31 @@ export const scroll = [
     'Berikan jarak sebagai teks di tiap tahap.|Provide the distances as text at each stage.',
     (t) => ({
       aliases: 'garis jalan saat scroll line draws as you scroll',
-      html: `<main><div><h1>${t('Jalur pesisir', 'Coastal trail')}</h1>${track(t)}<p>0 km · 12 km</p></div></main>`,
-      css: `body{display:block}main{height:230svh;margin:0 auto}main>div{position:sticky;top:0;height:100svh;display:grid;align-content:center}svg{max-height:55svh}`,
+      html: `<main><div><header><h1>${t('Jalur pesisir', 'Coastal trail')}</h1><p><strong>12 km</strong> / 12 km</p></header>
+        <svg viewBox="40 103 520 174" fill="none" role="img" aria-label="${t('Jalur melengkung', 'Curved route')}">
+          <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="var(--contour-sky)"/><stop offset="1" stop-color="var(--second)" stop-opacity="0"/></linearGradient>
+          <path id="line" d="M65 217C141 217 133 123 236 177S346 213 407 154S468 136 535 133"/></defs>
+          <path d="M65 217C141 217 133 123 236 177S346 213 407 154S468 136 535 133V280H65Z" fill="url(#fade)"/>
+          <g stroke-linecap="round"><use href="#line" stroke="var(--contour-edge)" stroke-width="4" stroke-dasharray="3 10"/><use id="distance" href="#line" stroke="var(--contour-blue)" stroke-width="7"/></g>
+          <circle cx="65" cy="217" r="7" fill="var(--contour-blue)" stroke="white" stroke-width="3"/><circle cx="535" cy="133" r="7" fill="white" stroke="var(--accent)" stroke-width="3"/>
+          <g id="marker" transform="translate(535 133)"><circle r="20" fill="var(--contour-blue)" opacity=".18"/><circle r="11" stroke="white" stroke-width="4" fill="var(--contour-blue)"/></g>
+        </svg></div></main>`,
+      css: `body{display:block}main{height:230svh;width:min(88%,46rem);margin:0 auto}main>div{position:sticky;top:0;height:100svh;display:grid;align-content:center;gap:1.4rem}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4em;padding:0 4.8%}h1{margin:0;font-size:clamp(1.4rem,5vw,2.7rem);letter-spacing:-.045em}p{color:var(--muted);font-size:clamp(1rem,3.4vw,1.7rem);font-weight:600}strong{color:var(--accent);font-size:1.13em}svg{width:100%;max-height:55svh}@media(prefers-reduced-motion:reduce){main{height:auto}#marker{display:none}}`,
       ...scrollScene(
-        `const path=document.querySelector("path"),len=path.getTotalLength()
-    gsap.fromTo(path,{strokeDasharray:len,strokeDashoffset:len*.94},{strokeDashoffset:0,ease:"none",scrollTrigger:{trigger:"main",start:"top top",end:"bottom bottom",scrub:true}})`,
+        `const path=document.getElementById('line'),len=path.getTotalLength()
+    const count=document.querySelector('strong'),marker=document.getElementById('marker')
+    const number=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1,minimumFractionDigits:1})
+    const line=document.getElementById('distance')
+    line.style.strokeDasharray=len
+    function draw(progress){
+      const point=path.getPointAtLength(progress*len)
+      marker.setAttribute('transform','translate('+point.x+' '+point.y+')')
+      line.style.strokeDashoffset=len*(1-progress)
+      count.textContent=number.format(progress*12)+' km'
+    }
+    const trigger=ScrollTrigger.create({trigger:"main",start:"top top",end:"bottom bottom",onUpdate:self=>draw(self.progress)})
+    draw(trigger.progress)
+    return ()=>{line.removeAttribute('style');count.textContent='12 km'}`,
       ),
     }),
   ),
@@ -78,7 +101,7 @@ export const scroll = [
       html: `<main><section><h1>${t('Tujuh hari', 'Seven days')}</h1>${t('Gulir untuk melihat data ilustrasi', 'Scroll for illustrative data')}</section><section id="chart">${[14, 56, 32, 61, 37, 73, 49].map((n) => `<div>${n}<i style="height:${n * 0.8}vh"></i></div>`).join('')}</section></main>`,
       css:
         root +
-        `#chart{display:flex;align-items:end;justify-content:space-between;gap:2%;background:white}#chart div{flex:1;text-align:center}i{display:block;background:var(--ink);border-radius:6px 6px 0 0;transform-origin:bottom}`,
+        `#chart{display:flex;align-items:end;justify-content:space-between;gap:2%;background:var(--paper) var(--texture) center/100% 100% no-repeat}#chart div{flex:1;text-align:center;font-variant-numeric:tabular-nums}i{display:block;background:var(--contour-blue);border-radius:var(--field) var(--field) 0 0;transform-origin:bottom}`,
       ...scrollScene(
         `gsap.from("i",{scaleY:0,stagger:.075,duration:.52,scrollTrigger:{trigger:"#chart",start:"top 65%",toggleActions:"play none none reverse"}})`,
       ),

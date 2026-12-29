@@ -20,7 +20,7 @@ export const pictureLoading = [
     aliases: 'LQIP thumbnail progressive image loading decode',
     make: (t) => ({
       html: `<main class="stack"><figure><img src="ridge-small.webp" alt=""><img src="ridge.webp" alt="${t('Siluet bukit saat senja', 'Ridges at dusk')}"></figure><p role="status">${t('Ukuran penuh', 'Full size')}</p><button id="go">${t('Muat ulang', 'Reload')}</button></main>`,
-      css: `figure{position:relative;aspect-ratio:1.85;margin:0;overflow:hidden;background:var(--ink);border-radius:.75rem}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}button{justify-self:start}`,
+      css: `figure{position:relative;aspect-ratio:1.85;margin:0;overflow:hidden;background:var(--canvas) var(--texture) center/100% 100% no-repeat;border-radius:var(--radius)}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}button{justify-self:start}`,
       assets: ['ridge.webp', 'ridge-small.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));

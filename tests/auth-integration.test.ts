@@ -114,6 +114,40 @@ it.runIf(process.env.GUIDE_AUTH_FIXTURE === '1')(
         mode: 'production',
         email,
       })
+      const recognize = (path: string, data?: object) =>
+        ALL({
+          request: new Request(site + '/api/' + path, {
+            headers: {
+              origin: site,
+              host: new URL(site).host,
+              cookie: login.cookie,
+              'x-guide': '1',
+              'content-type': 'application/json',
+            },
+            method: data ? 'POST' : 'GET',
+            body: data ? JSON.stringify(data) : undefined,
+          }),
+          params: { path },
+          clientAddress: '127.0.0.1',
+        } as unknown as Parameters<typeof ALL>[0])
+      const image = { requestKey: randomUUID(), mediaKey: randomUUID(), observation: 'aligned' }
+      vi.stubEnv('GUIDE_RECOGNITION', 'off')
+      expect(await (await recognize('auth/status')).json()).toMatchObject({ recognitionPaused: true })
+      expect((await recognize('me/image', image)).status).toBe(503)
+      expect((await recognize('me/motion', {})).status).toBe(503)
+      expect(await (await recognize('me/credits')).json()).toMatchObject({
+        remaining: { image: 20, video: 2 },
+      })
+      vi.stubEnv('GUIDE_RECOGNITION', 'on')
+      expect(await (await recognize('me/image', image)).json()).toMatchObject({ charged: true })
+      expect(
+        (await recognize('me/credits/report', { id: image.requestKey, reason: 'unavailable' })).status,
+      ).toBe(200)
+      const ledger = await pool.query(
+        'SELECT u.request_key,c.state FROM recognition_usage u JOIN credit_cases c USING (request_key,owner_id) WHERE u.owner_id=$1',
+        [owner?.user.id],
+      )
+      expect(ledger.rows).toEqual([{ request_key: image.requestKey, state: 'open' }])
       const logout = await ALL({
         request: new Request(site + '/api/auth/logout-all', {
           method: 'POST',

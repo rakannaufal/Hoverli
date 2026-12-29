@@ -44,6 +44,23 @@ try {
       [role],
     )
     assert.deepEqual(access, { price: role === roles.app, manage: false, direct: false })
+    const {
+      rows: [credits],
+    } = await admin.query(
+      `SELECT has_function_privilege($1,'credit_operation(text,text,text,text)','EXECUTE') AS approve,
+      has_column_privilege($1,'credit_cases','state','UPDATE') AS decide,
+      has_column_privilege($1,'recognition_usage','tier','UPDATE') AS retier,
+      has_column_privilege($1,'recognition_usage','request_key','INSERT') AS debit,
+      has_table_privilege($1,'recognition_usage','DELETE') AS expire`,
+      [role],
+    )
+    assert.deepEqual(credits, {
+      approve: false,
+      decide: false,
+      retier: false,
+      debit: role === roles.app,
+      expire: role === roles.retention,
+    })
   }
   execFileSync(
     process.execPath,

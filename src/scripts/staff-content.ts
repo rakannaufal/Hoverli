@@ -3,6 +3,7 @@ import { patternKey } from '../lib/pattern-key.mjs'
 import { moment } from '../lib/pro'
 import { engines, isTerm, routes, simpleText, type Locale } from '../lib/shared'
 import { loadChoices } from './choices'
+import { projectReview } from './staff-projects'
 import { lang, node, safeID, t } from './dom'
 import { button, demoMode, field, link, notice, reference, table, type Run } from './staff-ui'
 
@@ -567,6 +568,7 @@ async function catalog(panel: HTMLElement, run: Run) {
   )
   type Entry = {
     id: string
+    versions: [string, string]
     title: string
     letter: string
     engine: string
@@ -683,6 +685,8 @@ async function catalog(panel: HTMLElement, run: Run) {
       ),
       back,
     )
+    if (safeID(item.id) && import.meta.env.PUBLIC_PROJECT_FILTERS !== '0')
+      back.before(projectReview(item.id, item.engine, item.versions))
     title.focus()
   }
   let entries: Entry[] = []
@@ -751,6 +755,7 @@ async function catalog(panel: HTMLElement, run: Run) {
       alternate.dataset.choices = choiceFiles[locale === 'en' ? 'id' : 'en']
       const list = await loadChoices(view)
       const translations = await loadChoices(alternate)
+      const paired = new Map(translations.map(([id, , version]) => [id, version]))
       other = new Map(
         translations.flatMap(([id, title, , keys, revisions]) =>
           keys.flatMap((engine, i) =>
@@ -759,13 +764,16 @@ async function catalog(panel: HTMLElement, run: Run) {
         ),
       )
       review.disabled = false
-      entries = list.flatMap(([id, title, , keys, revisions]) =>
+      entries = list.flatMap(([id, title, version, keys, revisions]) =>
         keys.map((engine, i) => {
           const revision = revisions[i]
           if (!(safeID(id) || isTerm(id)) || !revision || !/^[a-f0-9]{12}$/.test(revision))
             throw Error('invalid')
           return {
             id,
+            versions: (locale === 'id'
+              ? [version, paired.get(id) || '']
+              : [paired.get(id) || '', version]) as [string, string],
             title,
             letter: (safeID(id) ? patternKey(id) : id).charAt(0).toUpperCase(),
             engine,

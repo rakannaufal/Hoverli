@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import DeviceMark from './DeviceMark.astro'
 import {wheel} from '../../examples/helpers.mjs'
 import {getPinnedSnippet} from '../lib/pinned'
 import {gallery} from '../lib/data'
@@ -55,7 +56,7 @@ const modes=[
    {prompts.map(([d,clue])=><li>
     <a class="pick" href={u.detail(d.id)}>
      <span class="card-media" aria-hidden="true"><img src={imageFor(d,d.implementations[0]!)} width="900" height="480" alt="" decoding="async"/></span>
-     <span class="match"><strong lang="en">{d.name}</strong><span>“{clue}”</span></span>
+     <span class="match"><strong lang="en">{d.name} <DeviceMark demo={d}/></strong><span>“{clue}”</span></span>
      <Icon name="external" size={16}/>
     </a>
    </li>)}
@@ -94,7 +95,11 @@ const modes=[
    <li>{t('Tandai satu area, misalnya panel transparan di atas foto. Tekan Periksa area. Gambar tetap di perangkatmu.','Mark one area, such as a translucent panel over a photo. Select Inspect area. The image stays on your device.')}</li>
    <li>{t('Buka saran terdekat dan bandingkan dengan referensimu. Jika geraknya yang penting, gunakan Pilih ciri dan tentukan pemicunya.','Open the closest suggestion and compare it to your reference. If motion matters, use Choose a clue and select the relevant behavior.')}</li>
   </ol>
-  <p>{t('Satu gambar dan satu area bisa diperiksa gratis. Jika Pro aktif, kamu bisa memeriksa beberapa area dan rekaman pendek.','Inspect one area of one image for free. With active Pro access, you can inspect multiple areas and short recordings.')}</p>
+  <p>{t('Tanpa akun, coba gambar dan rekaman bawaan. Untuk berkas sendiri, masuk dahulu. Setiap bulan akun Gratis mendapat 20 kredit gambar dan 2 rekaman. Pro mendapat 100 dan 20 serta bisa memeriksa beberapa area per gambar.','Try the built-in image and clip as a guest. Sign in to use your own files. Free accounts get 20 image and 2 recording credits per month. Pro gets 100 and 20 and can inspect multiple areas per image.')}</p>
+  <p>{t('Satu area atau rekaman yang menghasilkan saran memakai satu kredit. Memilih berkas, mengubah konteks, memutar ulang, dan hasil kosong gratis. Saldo serta riwayat ada di Akun.','Each area or recording with suggestions uses one credit. File selection, context changes, replays and empty results are free. See Account for balances and history.')}</p>
+  <h3>{t('Cari pola untuk proyek','Find patterns for a project')}</h3>
+  <p>{t('Buka Semua filter. Pilih Corporate dan gerak Halus untuk mencari pola situs perusahaan. Gabungkan dengan Tujuan dan jenis input. Pilih Rekomendasi untuk melihat hingga tiga pola yang sudah diuji. Label proyek menjelaskan kecocokan visual. Hak penggunaan tetap mengikuti lisensi.','Open All filters. Choose Corporate and Subtle for a company site. Add a goal and input method. Choose Recommended for up to three tested patterns. A project tag describes design fit. Usage rights depend on the license.')}</p>
+  <p>{t('Di papan Pro, simpan pilihan lalu buka Susun brief proyek. Tambahkan tujuan, pengguna dan batasan. Sunting hasil dan unduh sebelum berpindah papan.','On a Pro board, save your choices and open Compose a project brief. Add goals, audience and constraints. Edit and download before switching boards.')}</p>
   <div class="group">
    <a class="action" href={u.gallery+'#identify'}><Icon name="image" size={17}/>{t('Coba Kenali pola','Try pattern matching')}</a>
    <a class="text-link" href={u.privacy+'#references'}>{t('Privasi gambar dan rekaman','Image and recording privacy')}</a>
@@ -163,11 +168,11 @@ const modes=[
  <section aria-labelledby="share">
   <h2 id="share" tabindex="-1">{headings.share}</h2>
   <dl class="guide-rows">
-   <div><dt><Icon name="bookmark" size={18}/>{t('Simpan di perangkat','Save on this device')}</dt><dd>{t('Temukan lagi contoh lewat filter Tersimpan di perangkat. Daftar ini hilang jika kamu menghapus data situs di browser tersebut.','Find it again with the Saved on this device filter. Clearing site data in that browser also clears your list.')}</dd></div>
+   <div><dt><Icon name="bookmark" size={18}/>{t('Simpan di perangkat','Save on this device')}</dt><dd>{t('Masuk gratis untuk menyimpan demo. Gunakan akun dan browser yang sama, lalu pilih filter Tersimpan di perangkat. Daftar ini hilang jika kamu menghapus data situs di browser tersebut.','Sign in for free to bookmark a demo. Use the same account and browser, then select the Saved on this device filter. Clearing site data in that browser also clears your list.')}</dd></div>
    <div><dt><Icon name="link" size={18}/>{t('Salin tautan','Copy link')}</dt><dd>{t('Bagikan contoh dengan bahasa, implementasi, dan tab yang sedang dibuka.','Share the example with your current language, implementation and tab.')}</dd></div>
    <div><dt><Icon name="pages" size={18}/>{t('Salin brief singkat','Copy short brief')}</dt><dd>{t('Di tab Penggunaan, salin nama, ciri, konteks, dan tautan satu pola untuk tim. Cukup butuh istilahnya? Pilih Salin nama.','In Usage, copy a pattern’s name, behavior, use case and link for your team. For just the term, choose Copy name.')}</dd></div>
   </dl>
-  <p>{t('Semua langkah di atas bisa dilakukan tanpa akun. Jika Pro aktif, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','All three actions work without an account. With active Pro access, a project board can hold up to 30 selections and instructions for your team.')}</p>
+  <p>{t('Tautan dan brief singkat bisa disalin tanpa akun. Jika Pro aktif, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','You can copy a link or a short brief without an account. With active Pro access, a project board can hold up to 30 selections and instructions for your team.')}</p>
   <div class="group"><a class="text-link" href={u.pro+'#sample'}>{t('Lihat contoh papan Pro','See a sample Pro board')}<Icon name="forward" size={16}/></a><a class="text-link" href={u.faq}>{t('Pertanyaan umum','FAQ')}</a></div>
  </section>
 </Reference>

@@ -98,17 +98,17 @@ const groups = [
       ],
       [
         'Blok penanda|Marker fill',
-        'const edge=(1-k)*50+"%",end=(1+k)*50+"%";s.background="linear-gradient(white "+edge+","+paper+" "+edge+" "+end+",white "+end+"),linear-gradient(transparent "+edge+","+primary+" "+edge+" "+end+",transparent "+end+")";s.backgroundClip="text,border-box";s.color="transparent"',
+        'const edge=(1-k)*50+"%",end=(1+k)*50+"%";s.background="linear-gradient("+ink+" "+edge+","+paper+" "+edge+" "+end+","+ink+" "+end+"),linear-gradient(transparent "+edge+","+primary+" "+edge+" "+end+",transparent "+end+")";s.backgroundClip="text,border-box";s.color="transparent"',
       ],
-      ['Kontur|Outline fill', 's.webkitTextStroke="1px "+primary;s.color="rgba(255,255,255,"+k+")"'],
+      ['Kontur|Outline fill', 's.webkitTextStroke="1px "+primary;s.color="rgb(19 32 51 / "+k+")"'],
       ['Bayangan cetak|Offset print', 's.textShadow=d*.14+"em "+d*.18+"em "+secondary'],
       [
         'Garis atas|Overline',
-        's.background="linear-gradient("+secondary+","+secondary+") right top / "+k*100+"% 7% no-repeat";s.color=k>.5?primary:"white"',
+        's.background="linear-gradient("+secondary+","+secondary+") right top / "+k*100+"% 7% no-repeat";s.color=k>.5?primary:ink',
       ],
       [
         'Pita tinta|Ink sweep',
-        's.backgroundImage="linear-gradient(90deg,"+primary+" "+k*100+"%,white "+k*100+"%)";s.backgroundClip="text";s.color="transparent"',
+        's.backgroundImage="linear-gradient(90deg,"+primary+" "+k*100+"%,"+ink+" "+k*100+"%)";s.backgroundClip="text";s.color="transparent"',
       ],
     ],
   ],
@@ -145,10 +145,7 @@ const groups = [
     'Penekanan judul responsif|Responsive headline emphasis',
     [
       ['Tebal bertahap|Weight ramp', 's.fontWeight=200+600*k'],
-      [
-        'Aksen bergerak|Weight pulse',
-        's.fontWeight=300+500*sin(k*PI);s.color=k>.2&&k<.8?primary:"white"',
-      ],
+      ['Aksen bergerak|Weight pulse', 's.fontWeight=300+500*sin(k*PI);s.color=k>.2&&k<.8?primary:ink'],
       ['Kontras terbalik|Reverse contrast', 's.fontWeight=800-580*k;s.webkitTextStroke=d*.035+"em"'],
       ['Huruf melebar|Width expansion', 's.fontWeight=240+520*k;s.transform="scaleX("+(.34+.66*k)+")"'],
       ['Judul miring|Oblique emphasis', 's.fontWeight=250+550*k;s.transform="skewX("+(d*24)+"deg)"'],
@@ -186,10 +183,11 @@ export const type = series({
     const words = t(['PAGI', 'JADI', 'CERAH'], ['DAWN', 'OVER', 'WATER'])
     const before = t('SOREKIANREDUP', 'DUSKINTOSTORM')
     return timeline(t, {
+      light: true,
       body: `<h1 aria-label="${words.join(' ')}">${words.map((w) => `<span aria-hidden="true">${Array.from(w, (ch) => `<b><i>${ch}</i></b>`).join('')}</span>`).join('')}</h1>`,
       css: `h1{font:800 clamp(2.2rem,13cqi,4.8rem)/1.06 var(--display);text-align:center;padding:.1em;margin:0}h1 span{display:flex;justify-content:center}b{display:inline-grid;place-items:center;width:.84em}i{font-style:normal;display:block;white-space:pre}`,
       js: `const {abs,cos,sin,floor,PI}=Math,TAU=PI*2
-const primary=getComputedStyle(scene).getPropertyValue('--signal'),secondary=getComputedStyle(scene).getPropertyValue('--second'),paper=getComputedStyle(scene).getPropertyValue('--stage')
+const ink='var(--ink)',primary='var(--accent)',secondary='var(--muted)',paper='var(--paper)'
 const glyphs=all('i'),letters=glyphs.map(el=>el.textContent),n=letters.length
 const rows=all('h1 span')
 function draw(p){let i=0

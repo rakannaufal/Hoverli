@@ -206,7 +206,7 @@ export const opticsLab = lab(
     void main(){
       float t=5.7*p;
       vec3 n=normalize(normalV)*(gl_FrontFacing?1.:-1.);
-      vec3 albedo=vec3(.44,.74,1.),warm=vec3(.99,.58,.22);
+      vec3 albedo=vec3(.44,.74,1.),warm=${['o93b','e73j','b51b','b45a','b38a','b57b'].includes(id) ? 'vec3(.055,.385,.665)' : 'vec3(.99,.58,.22)'};
       vec3 view=normalize(vec3(0.,0.,3.)-pos);
       vec3 light=normalize(vec3(.54,.58,.73));
       float diffuse=max(0.,dot(n,light));

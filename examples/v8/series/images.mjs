@@ -135,7 +135,7 @@ function draw(p){
  ${g === 2 ? 'ctx.translate(0,h/2);ctx.scale(1,.2+.8*k);ctx.translate(0,-h/2)' : g === 3 ? 'ctx.globalAlpha=.45+.55*k' : ''}
  ${act[2]}
  paintTile(image)
- ${g === 3 ? `ctx.fillStyle='rgba(255,215,139,'+(.58*(1-k))+')';ctx.fillRect(0,0,w,h)` : ''}
+ ${g === 3 ? `ctx.fillStyle='rgba(169,215,252,'+(.58*(1-k))+')';ctx.fillRect(0,0,w,h)` : ''}
  ctx.restore()}
  ${
    g === 5
@@ -248,7 +248,7 @@ let phase=.42
 function draw(p){
  phase=p;ctx.clearRect(0,0,720,400)
  ink.clearRect(0,0,720,400);ink.font='800 155px "Plus Jakarta Sans",sans-serif';ink.textAlign='center'
- ink.fillStyle='white';ink.fillText(word,360,255,620)
+ ink.fillStyle=token('ink');ink.fillText(word,360,255,620)
  const get=(i,u)=>(${act[2]})*(1-p)
  ${
    [
@@ -264,10 +264,10 @@ function draw(p){
  ${['ctx.translate(d*sin(i),d*cos(i))', 'ctx.globalAlpha=.46;ctx.drawImage(buffer,x,y,45,45,d,0,45,45);ctx.globalAlpha=1', 'ctx.translate(22,0);ctx.scale(cos(PI*d/76),1);ctx.translate(-22,0)'][b]}
  ctx.drawImage(buffer,x,y,45,45,0,0,45,45);ctx.restore()}`,
      `for(let i=0;i<60;i++){for(let k=8;k>=0;k--){const d=k*get(i,i/60)*17;ctx.globalAlpha=1/(k+1);ctx.drawImage(buffer,i*12,0,12,400,i*12+${b ? '0' : 'd'},${b ? 'd' : '0'},12,400)}}ctx.globalAlpha=1`,
-     `ctx.textAlign='center';ctx.font='bold 126px monospace'
+     `ctx.textAlign='center';ctx.font='800 120px "Plus Jakarta Sans",sans-serif'
  for(let i=0;i<6;i++){const d=get(i,i/6),x=105+i*102;ctx.fillStyle=secondary
  if(d>.03){ctx.globalAlpha=clamp(d*1.6);${['ctx.fillText("?#%&+!"[i],x,240-76*d)', 'ctx.fillText(word[(i+1)%6],x+50*d,239)', 'for(let j=0;j<3;j++)ctx.fillRect(x-33+j*24,170-d*130,18,120*d)'][b]}}
- ctx.globalAlpha=1-clamp(.9*d);ctx.fillStyle='white';ctx.fillText(word[i],x,240);ctx.globalAlpha=1}`,
+ ctx.globalAlpha=1-clamp(.9*d);ctx.fillStyle=token('ink');ctx.fillText(word[i],x,240);ctx.globalAlpha=1}`,
    ][g]
  }
 }

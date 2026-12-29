@@ -11,6 +11,7 @@ import { launch } from './browser.mjs'
 import { sha, json, packageName } from '../scripts/manifest.mjs'
 import { lessonRuntime } from '../scripts/bundles.mjs'
 import { termsFor } from '../scripts/credits.mjs'
+import { contour } from '../examples/hoverli.mjs'
 import { expectedColors, rgb } from './palette.mjs'
 const readJSON = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
@@ -144,6 +145,9 @@ async function testCase(page, { detail, impl }, errors) {
       loaded: faces.length > 0 && faces.every((face) => face.status === 'loaded'),
       canvas: style.backgroundColor,
       image: style.backgroundImage,
+      textureSize: style.backgroundSize,
+      height: innerHeight,
+      repeat: style.backgroundRepeat,
     }
   })
   assert.equal(theme.family, 'Plus Jakarta Sans', group)
@@ -152,7 +156,9 @@ async function testCase(page, { detail, impl }, errors) {
   // The frosted pane needs a photograph. The raised switch and its backing share a relief surface.
   if (id === 'n01a') assert.match(theme.image, /ridge\.webp/, group)
   else {
-    assert.equal(theme.image, 'none', group)
+    assert.equal(theme.image, 'url("' + contour + '")', group)
+    assert.equal(theme.textureSize, '100% ' + theme.height + 'px', group)
+    assert.equal(theme.repeat, 'no-repeat', group)
     if (id === 'n03a')
       assert.equal(
         await page.locator('button').evaluate((button) => getComputedStyle(button).backgroundColor),

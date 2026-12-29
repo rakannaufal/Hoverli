@@ -148,7 +148,7 @@ assembly.push(
     'Desain dan cetak|Design and print',
     'Pemeriksaan separasi tinta|Ink separation review',
     'Geser batas horizontal untuk membandingkan bentang warna dengan arsiran cetak.|Move the horizontal boundary to compare flat colors and print hatching.',
-    '<svg viewBox="0 0 360 172" data-scroll-sample=".48"><defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle r="2" cx="3" cy="3" fill="var(--butter)"/></pattern><path id="shape" d="M50 149L165 19L195 60L234 22L314 149Z"/></defs><use href="#shape" fill="var(--coral)"/><g class="item"><rect width="360" height="172" fill="var(--navy)"/><use href="#shape" fill="url(#dots)"/></g></svg>',
+    '<svg viewBox="0 0 360 172" data-scroll-sample=".48"><defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle r="2" cx="3" cy="3" fill="var(--accent)"/></pattern><path id="shape" d="M50 149L165 19L195 60L234 22L314 149Z"/></defs><use href="#shape" fill="var(--coral)"/><g class="item"><rect width="360" height="172" rx="18" fill="var(--second)"/><use href="#shape" fill="url(#dots)"/></g></svg>',
     '.item{clip-path:inset(0 0 48%)}',
     'from{clip-path:inset(0 0 100%)}to{clip-path:inset(0 0 0%)}',
     'image',

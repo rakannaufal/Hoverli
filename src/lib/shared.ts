@@ -252,9 +252,10 @@ export function relevance(query: string, name: string, aliases: string, title: s
                   ? 50
                   : 10
 }
-export function getSaved(redirects: Record<string, string> = {}): string[] {
+export const bookmarkKey = (owner: string) => 'saved:' + owner
+export function getSaved(key: string, redirects: Record<string, string> = {}): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem('saved') || '[]') as unknown
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]') as unknown
     if (!Array.isArray(parsed)) return []
     const saved = new Set<string>()
     for (const id of parsed) {

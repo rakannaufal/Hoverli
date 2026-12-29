@@ -6,14 +6,22 @@ import { cardViewport } from '../examples/engines.mjs'
 import { engines, folder, routes, PAGE_SIZE } from '../src/lib/shared.ts'
 import { centerResult, checkBatch, checkLocales, context, launch } from './browser.mjs'
 
-const catalog = JSON.parse(readFileSync('.generated/examples.json'))
+const subset = process.env.ONLY_EXAMPLES && new RegExp(process.env.ONLY_EXAMPLES)
+const catalog = JSON.parse(readFileSync('.generated/examples.json')).filter(
+  ({ detail }) => !subset || subset.test(detail.id),
+)
+assert.ok(catalog.length, 'No matching examples')
 const records = new Map(catalog.map(({ detail }) => [detail.locale + '/' + detail.id, detail]))
 const demos = new Set(catalog.map(({ detail }) => detail.id))
 const count = Math.ceil(demos.size / PAGE_SIZE)
 const pilot = process.argv.includes('--pilot')
-const pages = pilot
-  ? new Set([1, Math.ceil(count / 2), count])
-  : Array.from({ length: count }, (_, i) => i + 1)
+assert.ok(!pilot || !subset, 'Choose either --pilot or ONLY_EXAMPLES')
+// Filtered runs find each card by ID, independent of the order of the full gallery.
+const pages = subset
+  ? []
+  : pilot
+    ? new Set([1, Math.ceil(count / 2), count])
+    : Array.from({ length: count }, (_, i) => i + 1)
 
 async function measure(video) {
   const start = video.currentTime
@@ -218,7 +226,8 @@ try {
         console.error(failure)
       }
     }
-    if (!pilot && !failures.some((failure) => failure.locale === locale)) assert.deepEqual(seen, demos)
+    if (!pilot && !subset && !failures.some((failure) => failure.locale === locale))
+      assert.deepEqual(seen, demos)
     await checkVariants(locale)
   })
   assert.deepEqual(failures, [])
@@ -229,7 +238,7 @@ try {
   const revisions = new Set(all.map(({ revision }) => revision))
   assert.equal(revisions.size, all.length)
   if (!pilot) {
-    assert.equal(report.cards.length, 2 * demos.size)
+    assert.equal(report.cards.length, subset ? 0 : 2 * demos.size)
     assert.deepEqual(
       revisions,
       new Set(catalog.flatMap(({ detail }) => detail.implementations.map((impl) => impl.revision))),
@@ -237,7 +246,7 @@ try {
   }
   mkdirSync('test-results', { recursive: true })
   writeFileSync(
-    'test-results/playback-' + report.engine + (pilot ? '-pilot' : '') + '.json',
+    'test-results/playback-' + report.engine + (pilot ? '-pilot' : subset ? '-subset' : '') + '.json',
     JSON.stringify(report),
   )
   console.log(report.cards.length, 'cards and', report.variants.length, 'variants played and released')

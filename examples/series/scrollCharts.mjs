@@ -100,7 +100,7 @@ const style =
   `
 body{display:block;min-height:240svh}
 main{position:sticky;top:max(8px,50svh - var(--scene-height)/2 - 26px);margin:auto;gap:12px}
-.stage{padding:0;background:var(--navy)}
+.stage{padding:0;background:var(--canvas) var(--texture) center/100% 100% no-repeat;--sky:var(--accent);--aqua:var(--contour-blue);--butter:var(--ink);--coral:var(--contour-edge)}
 .stage svg{width:90%}
 .mark{transform-box:fill-box;transform-origin:center}
 small{font-weight:600}

@@ -60,7 +60,7 @@ const panes = [
 ]
 
 const panelCSS = `
-.desk{display:grid;gap:7px;background:var(--stage);border-radius:16px;overflow:hidden;height:214px;padding:10px;position:relative;isolation:isolate;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+.desk{display:grid;gap:7px;background:var(--second);border-radius:16px;overflow:hidden;height:214px;padding:10px;position:relative;isolation:isolate;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
 .pane{position:relative;min-width:0;background:white;border-radius:8px;display:grid;align-content:center;gap:.5rem;padding:10px;font-size:clamp(.75rem,2.7vw,.875rem);font-weight:700;overflow:hidden}
 .pane b{font-size:.82rem;line-height:1.3}
 .pane i{display:block;height:5px;border-radius:4px;background:var(--line)}
@@ -112,8 +112,8 @@ function workspace(r) {
         '</b></div>' +
         photo +
         '<div class="sketch"></div>',
-      `.desk{grid-template-rows:auto 1fr}.tabs{display:flex;gap:.5rem;font-size:.85rem}.tabs b{color:white;padding:4px 12px;border-radius:7px}
-      main:not(.active) .tabs b:first-child,.active .tabs b:last-child{color:var(--ink);background:var(--second)}
+      `.desk{grid-template-rows:auto 1fr}.tabs{display:flex;gap:.5rem;font-size:.85rem}.tabs b{color:var(--accent-hover);padding:4px 12px;border-radius:10px}
+      main:not(.active) .tabs b:first-child,.active .tabs b:last-child{color:white;background:var(--accent);text-decoration:underline;text-underline-offset:.18em}
       .sketch{background:white url(coast.webp) center/cover;filter:grayscale(1) contrast(2);border-radius:8px}
       main:not(.active) .sketch,.active .photo{display:none}`,
     ],
@@ -259,7 +259,7 @@ function viewport(r) {
   const [html, css] = [
     [
       '<div class="cut"></div><b>Atlas</b>' + shot,
-      `.cut{background:var(--stage);position:absolute;width:44%;height:22px;left:28%;top:0;border-radius:0 0 12px 12px}.device b{text-align:center;background:white;display:block;padding:4px 0;position:relative;z-index:1}.land{flex:1}.active .device{padding-top:22px}.active .cut{outline:2px solid var(--second)}`,
+      `.cut{background:var(--second);position:absolute;width:44%;height:22px;left:28%;top:0;border-radius:0 0 12px 12px}.device b{text-align:center;background:white;display:block;padding:4px 0;position:relative;z-index:1}.land{flex:1}.active .device{padding-top:22px}.active .cut{outline:2px solid var(--second)}`,
     ],
     [
       shot + '<b class="marker">100dvh</b>' + strip,
@@ -283,11 +283,11 @@ function viewport(r) {
     ],
     [
       shot + '<div class="hinge"></div>' + shot,
-      `.device{display:grid;grid-template-columns:1fr 10px 1fr;width:min(248px,100%);height:185px}.hinge{background:var(--stage)}.land:last-child{background-position:80% center}.active .device{width:100%;height:160px}`,
+      `.device{display:grid;grid-template-columns:1fr 10px 1fr;width:min(248px,100%);height:185px}.hinge{background:var(--second)}.land:last-child{background-position:80% center}.active .device{width:100%;height:160px}`,
     ],
     [
       dotbar + '<div class="hinge"></div>' + shot,
-      `.device{display:grid;width:min(342px,100%);grid-template-columns:1fr 8px 2fr;height:166px}.dots{display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:center;background:white}.dots i{height:18px;width:60%;background:var(--line);border-radius:5px}.dots i:first-child{background:var(--accent)}.hinge{background:var(--stage)}.active .device{grid-template-columns:2fr 8px 1fr}.active .dots{grid-area:1/3}.active .land{grid-area:1/1}.active .hinge{grid-area:1/2}`,
+      `.device{display:grid;width:min(342px,100%);grid-template-columns:1fr 8px 2fr;height:166px}.dots{display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:center;background:white}.dots i{height:18px;width:60%;background:var(--line);border-radius:5px}.dots i:first-child{background:var(--accent)}.hinge{background:var(--second)}.active .device{grid-template-columns:2fr 8px 1fr}.active .dots{grid-area:1/3}.active .land{grid-area:1/1}.active .hinge{grid-area:1/2}`,
     ],
     [
       shot + dotbar,

@@ -6,6 +6,7 @@ import { engines } from '../examples/engines.mjs'
 import { topics } from '../examples/topics.mjs'
 import { components } from '../examples/components.mjs'
 import { projections } from '../examples/expansion/model.mjs'
+import { interactions } from '../examples/interactions/index.mjs'
 import { examples } from '../examples/index.mjs'
 import { published, retired } from '../examples/selection.mjs'
 import { curated, collection } from '../examples/v8/release.mjs'
@@ -18,6 +19,7 @@ const localized = new Map(entries.map(({ id, detail }) => [id, detail]))
 const original = new Set(['css', 'js', 'motion', 'gsap', 'animejs'])
 const folder = 'outputs/galeri-gerak/'
 const selected = new Set(curated.map((item) => item.id))
+const interactionIds = new Set(interactions.map(({ id }) => id))
 const newScenarios = new Set(collection.map((item) => item.id))
 const headers = [
   'ID',
@@ -44,6 +46,7 @@ const headers = [
 const byId = new Map(projections.map((item) => [item.id, item]))
 const all = [headers],
   series = [headers],
+  interactionRows = [headers],
   highlights = [headers],
   expansion = [['ID usulan', 'Bagian', 'Kelompok', 'Mode', 'Instruksi demo', ...headers]],
   added = [headers]
@@ -92,6 +95,10 @@ for (const { detail: d } of entries) {
     ...links,
   ]
   all.push(row)
+  if (interactionIds.has(d.id)) {
+    interactionRows.push(row)
+    continue
+  }
   if (newScenarios.has(d.id)) {
     series.push(row)
     if (selected.has(d.id)) highlights.push(row)
@@ -241,6 +248,7 @@ assert.equal(highlights.length - 1, curated.length)
 assert.equal(expansion.length - 1, 2100)
 assert.equal(new Set(expansion.slice(1).map(([key]) => key)).size, byId.size)
 assert.equal(added.length - 1, 567)
+assert.equal(interactionRows.length - 1, interactions.length)
 const redirects = [['ID lama', 'ID aktif', 'Pola', 'Judul lama', 'Demo aktif', 'Teknologi', 'Tautan']]
 for (const item of examples) {
   const target = retired[item.id]
@@ -264,6 +272,7 @@ for (const [name, rows] of [
   ['demo-teknologi', added],
   ['demo-2100', expansion],
   ['demo-v8', series],
+  ['demo-interaksi', interactionRows],
   ['demo-pilihan', highlights],
   ['pola-' + byPattern.size, patterns],
   ['kategori', categoryRows],

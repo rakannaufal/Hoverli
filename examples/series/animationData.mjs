@@ -32,7 +32,7 @@ const tracks = [
     'b104b',
     'Garis menjadi bidang|Stroke to fill',
     'Bidang dasar terisi setelah kontur selesai.|The base fills in after the outline is complete.',
-    'trim.e=keys([[0,0],[21,100]]);if(!i)shapes.push({ty:"fl",c:fixed([.035,.373,.573,1]),o:keys([[20,0],[47,95]]),r:1})',
+    'trim.e=keys([[0,0],[21,100]]);if(fill)fill.o=keys([[20,0],[47,100]])',
   ],
   [
     'b138b',
@@ -101,7 +101,9 @@ export const animationData = lab(tracks, emblems, (id, [title, why, build], [nam
           '</main>',
         css:
           palette +
-          '.stage{background:var(--navy);padding:0;height:var(--scene-height)}.stage svg{display:block;position:absolute;inset:0;width:100%;height:100%}',
+          `.stage{background:var(--canvas) var(--texture) center / 100% 100%;padding:0;height:var(--scene-height);outline:0}
+          .stage:before{content:"";height:75%;aspect-ratio:1;border-radius:50%;background:white;border:1px solid var(--line)}
+          .stage svg{display:block;position:absolute;inset:0;width:100%;height:100%}`,
         js: `
 const paths=${JSON.stringify(paths)}
 const count=paths.length
@@ -109,23 +111,38 @@ const fixed=k=>({a:0,k})
 function keys(steps,hold=false){
  return {a:1,k:steps.map(([t,v],i)=>({t,s:Array.isArray(v)?v:[v],...(i===steps.length-1?{}:hold?{h:1}:{i:{x:.44,y:1},o:{x:.22,y:0}})}))}
 }
-function stroke(points,i){
+const ink=[9/255,95/255,146/255,1], sky=[22/255,125/255,232/255,1]
+const faces=${
+          name.startsWith('Paket|')
+            ? `[
+  [paths[0],0,[1,1,1,1]],
+  [[paths[0][5],paths[0][0],paths[1][1],paths[0][4]],0,[.875,.94,.99,1]],
+  [[paths[0][4],paths[1][1],paths[0][2],paths[0][3]],0,[.63,.83,1,1]],
+  [paths[1],1], [paths[2],2],
+  [[[24,19.5],[36,13.6],[78,34.5],[78,55],[71,54],[65,61],[65,41]],3,sky],
+  [[[18,61],[29,66.5]],2], [[[18,67],[34,75]],2]
+]`
+            : 'paths.map((points,i)=>[points,i,i===0?[.63,.83,1,1]:null])'
+        }
+function stroke([points,i,color],index){
  // The SVG renderer converts relative tangents to absolute coordinates in place.
  const tangents=()=>points.map(()=>[0,0])
  const ks={p:fixed([125,88,0]),a:fixed([50,50,0]),s:fixed([100,100,100]),r:fixed(0),o:fixed(100)}
  const trim={ty:'tm',s:fixed(0),e:fixed(100),o:fixed(0),m:1}
  const shapes=[
- {ty:'sh',ks:fixed({i:tangents(),o:tangents(),v:points,c:false})},
- {ty:'st',c:fixed(i?[.89,.945,.98,1]:[.443,.737,1,1]),o:fixed(100),w:fixed(5),lc:2,lj:2},
- trim]
- const layer={ty:4,ind:i+1,ip:0,op:52,st:0,sr:1,ks,shapes}
+ {ty:'sh',ks:fixed({i:tangents(),o:tangents(),v:points.map(p=>p.slice()),c:!!color})},
+ {ty:'st',c:fixed(ink),o:fixed(100),w:fixed(i===3?1.5:2.6),lc:2,lj:2}]
+ const fill=color&&{ty:'fl',c:fixed(color),o:fixed(100),r:1}
+ if(fill)shapes.push(fill)
+ shapes.push(trim)
+ const layer={ty:4,ind:index+1,ip:0,op:52,st:0,sr:1,ks,shapes}
  ${build}
  return layer
 }
-const animationData={v:'5.13.0',fr:30,ip:0,op:52,w:250,h:176,assets:[],layers:paths.map(stroke).reverse()}
+const animationData={v:'5.13.0',fr:30,ip:0,op:52,w:250,h:176,assets:[],layers:faces.map(stroke).reverse()}
 const media=matchMedia('(prefers-reduced-motion:reduce)')
 const clip=lottie.loadAnimation({container:document.querySelector('.stage'),renderer:'svg',loop:false,autoplay:false,animationData})
-clip.goToAndStop(location.hash==='#poster'?23:51,true)
+clip.goToAndStop(location.hash==='#poster'?${{ b155b: 17, b104b: 17, b138b: 29 }[id] ?? 23}:51,true)
 let finish
 setupPlayback(()=>new Promise(resolve=>{
  finish?.()

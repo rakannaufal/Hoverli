@@ -12,12 +12,12 @@ const shots = [
     'tracks(.28)',
     'tracks(.74)',
     'const step=min(3,floor(4*p));line(50,210,430,210,3,light);row(4,i=>{dot(76+110*i,210,5,light);if(i===step)dot(76+110*i,175,27,"#fff")})',
-    'if(p<.5){box(0,0,480,256,"#13142d");row(13,i=>dot(i*37,128+3*cos(a+i),3,light));ring(X,Y,30,2,light)}else{box(0,0,480,256,light);row(24,i=>polygon(X+190*cos(i),Y+116*sin(i),98,3,i+.2*a,"#242245"));dot(X,Y,52,"#13142d")}',
-    'const cover=480-1060*p;box(cover,0,580,256,"#1b2849");row(6,i=>line(cover+30+92*i,0,cover+30+92*i,256,3,dim))',
+    'if(p<.5){box(0,0,480,256,"#dcf0ff");row(13,i=>dot(i*37,128+3*cos(a+i),3,light));ring(X,Y,30,2,light)}else{box(0,0,480,256,light);row(24,i=>polygon(X+190*cos(i),Y+116*sin(i),98,3,i+.2*a,"#398dd9"));dot(X,Y,52,"#dcf0ff")}',
+    'const cover=480-1060*p;box(cover,0,580,256,"#acd6f8");row(6,i=>line(cover+30+92*i,0,cover+30+92*i,256,3,dim))',
     'dot(40+400*p,80+94*s,28)',
     'row(2,i=>tile(127+225*i,Y,164,135,0,floor(p*6)%2===i?light:blue))',
     'ctx.filter="blur(4px)";tile(X,Y,220,140);ctx.filter="none";tile(94,Y,120,170);tile(387,Y,117,155)',
-    'box(0,0,480,256,"#182438");rect(127,193,226,10,dim);if(p>.52)polygon(X,136,54,5,-Math.PI/2,light);else dot(X,142,50,blue);row(4,i=>{const x=i%2?427:53,y=i<2?42:214;line(x,y,x+(i%2?-24:24),y,3);line(x,y,x,y+(i<2?24:-24),3)})',
+    'box(0,0,480,256,"#e8f4ff");rect(127,193,226,10,dim);if(p>.52)polygon(X,136,54,5,-Math.PI/2,light);else dot(X,142,50,blue);row(4,i=>{const x=i%2?427:53,y=i<2?42:214;line(x,y,x+(i%2?-24:24),y,3);line(x,y,x,y+(i<2?24:-24),3)})',
   ],
   [
     'row(25,i=>box(20+i*18,311-p*338+sin(i)*54,16,300))',
@@ -43,7 +43,7 @@ const shots = [
     'row(31,i=>{if(i<=31*p)rect(X+i*7*cos(i*1.57),Y+i*5*sin(i*1.57),51,51)})',
   ],
   [
-    'box(0,0,480,u*127,"#132033");box(0,256-u*127,480,128*u,"#132033")',
+    'box(0,0,480,u*127,"#cde9fd");box(0,256-u*127,480,128*u,"#cde9fd")',
     'row(24,i=>box(80*sin(a*2+i),11*i,460,4,dim))',
     'row(46,i=>box(sin(i*41+a)*240+215,i*6,120,5))',
     'row(90,i=>box(210+sin(a+i)*210,i*3,89,4,i%2?blue:dim))',
@@ -52,7 +52,7 @@ const shots = [
     'row(64,i=>box(0,i*4,u*480,2,dim))',
     'row(24,i=>box((i%2?480:-480)*(1-u),i*11,480,9))',
     `row(28,i=>{if(i>=round(28*s))return
-     box(i*17,0,18,256,"#132033")
+     box(i*17,0,18,256,"#daedfc")
      row(11,j=>label("01+@"[(i+j+floor(p*8))%4],10+i*17,16+j*22,14))
     })`,
     'row(32,i=>box(15*i,52*cos(i*.2+a),8,170,dim))',
@@ -91,7 +91,7 @@ const shots = [
   ],
   [
     'ctx.setLineDash([20,10]);ctx.lineDashOffset=-a*15;ring(X,Y,86,8)',
-    'ctx.setLineDash([7,7]);ctx.lineDashOffset=a*7;ctx.strokeStyle=blue;ctx.strokeRect(115,45,250,165)',
+    'ctx.setLineDash([10,8]);ctx.lineDashOffset=-36*u;ctx.strokeStyle="#095f92";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(115,45,250,165,13);ctx.stroke()',
     'polygon(240+138*cos(a),128+80*sin(a),29,3,a+1.57,light)',
     'const gradient=ctx.createLinearGradient(30,0,460,0);gradient.addColorStop(p,blue);gradient.addColorStop(1-p,dim);ring(X,Y,86,22,gradient)',
     'row(160,i=>dot(40+i*2.5,Y+39*sin(i/11+a)+11*cos(i+a*3),4))',
@@ -110,7 +110,7 @@ export function cinema(r) {
       'step=51*sin(a*3);dy=-11*abs(sin(3*a))',
       'dy=6*sin(a)',
       'eye=.4+5*abs(cos(a))',
-      'look=8*cos(a)',
+      'look=8*cos(a);dot(240+150*cos(a),48,10,blue)',
       'look=11*sin(a);lean=9*sin(a)',
       'mouth=1+10*abs(sin(4*a))',
       'lean=18*sin(a)',
@@ -122,11 +122,11 @@ export function cinema(r) {
       `let step=0,dy=0,look=0,eye=5,mouth=2,lean=0,reach=0;${action}
  line(80,229,400,229,2,dim);ctx.translate(240+lean,dy)
  row(2,i=>{const k=i?1:-1;line(11*k,164,16*k+step*k,218-max(0,k*step*.43),15);line(20*k,125,40*k-k*step+k*reach,159-reach*.65,14)})
- rect(-33,102,66,77,dim,26);dot(0,80,44,blue);row(2,i=>dot((i?14:-14)+look,76,eye,"#132033"));dot(look,95,mouth,"#132033");${n === 9 ? 'dot(114,126,15,light)' : ''}`,
+ rect(-33,102,66,77,dim,26);dot(0,80,44,blue);${n === 4 ? 'row(2,i=>dot(i?15:-15,76,13,"white"));' : ''}row(2,i=>dot((i?14:-14)+look,76,eye,"#132033"));dot(look,95,mouth,"#132033");${n === 9 ? 'dot(114,126,15,light)' : ''}`,
     )
   }
   const landscape =
-    'function scene(c){box(-240,-128,480,256,c?dim:"#254668");dot(c?118:-112,-51,36,light);polygon(c?-32:24,98,163,3,-1.57,c?"#132033":blue);polygon(156,108,101,3,-1.57,c?blue:dim)}'
+    'function scene(c){box(-240,-128,480,256,c?dim:"#e6f4ff");dot(c?118:-112,-51,36,light);polygon(c?-32:24,98,163,3,-1.57,c?"#388edc":blue);polygon(156,108,101,3,-1.57,c?blue:dim)}'
   const effect = shots[g][n]
   if (g === 1 && n < 2) {
     // The wave is a diagram of the edit. The browser never plays audio.
@@ -137,7 +137,7 @@ export function cinema(r) {
       ctx.save();ctx.translate(X,96);ctx.scale(1,.75);scene(p>.5);ctx.restore()
       function tracks(split){
         const edit=40+400*split
-        box(0,181,480,75,"#192540")
+        box(0,181,480,75,"#c4e4fd")
         rect(40,192,199,13,blue,4);rect(241,192,199,13,light,4)
         row(80,(i,f)=>{const x=40+f*400,h=x<edit?4+10*abs(sin(19*f)):5+9*abs(cos(45*f));line(x,229-h,x,229+h,3,x<edit?blue:light)})
         line(240,183,240,211,2,"#fff");line(240,211,edit,211,2,"#fff");line(edit,211,edit,247,2,"#fff")

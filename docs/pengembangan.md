@@ -42,7 +42,7 @@ Perubahan token, fondasi atau tema dapat mengganti revisi seluruh paket. Ikuti u
 
 1. Jalankan `npm run review:curation` dan `npm run content:check`. Periksa [rekap pemilihan](../outputs/galeri-v8/seleksi.md) dan `test-results/content-revisions.json`.
 2. Jalankan `npm run test:curated -- --source` untuk menguji ZIP pilihan sebelum build.
-3. Jalankan `npm run content:media` dengan Chrome dan FFmpeg. Proses bertahap memisahkan V7, koleksi lama, dan pilihan V8. Ulangi perintah yang sama jika terputus. Untuk satu bagian, gunakan `npm run content:media -- expansion`, `-- legacy` atau `-- curated`. Pada perangkat dengan memori terbatas, gunakan `CLIP_WORKERS=1 POSTER_WORKERS=1 EXPANSION_WORKERS=1 npm run content:media`.
+3. Jalankan `npm run content:media` dengan Chrome dan FFmpeg. Proses bertahap memisahkan V7, koleksi lama, pilihan V8, dan interaksi. Ulangi perintah yang sama jika terputus. Untuk satu bagian, gunakan `npm run content:media -- expansion`, `-- legacy`, `-- curated` atau `-- interactions`. Pada perangkat dengan memori terbatas, gunakan `CLIP_WORKERS=1 POSTER_WORKERS=1 EXPANSION_WORKERS=1 npm run content:media`.
 4. Jalankan `npm run test:clips -- --planned` sebelum mengganti galeri. Daftar revisi wajib mencakup setiap implementasi dalam kedua bahasa. Sharp membuka kedua poster, memeriksa dimensi, ukuran dan catatan sumber. FFmpeg membaca 32 bingkai per klip, termasuk bagian yang terlihat di kartu berukuran 270 × 144. Tes menolak klip diam, gerak yang hanya terjadi di luar kartu, serta urutan bingkai kartu yang identik pada pola berbeda dalam bahasa yang sama. Periksa `test-results/planned-clips.json` untuk hasil tiap revisi. Jika lulus, jalankan `npm run build`. Revisi tanpa klip atau dengan klip di atas 160 KiB menghentikan build.
 5. Jalankan `npm run test:series`, `node tests/series-v8.mjs --published`, `npm run test:clips` dan `npm run content:inventory`. Uji seri membaca sumber yang dibangun dan memeriksa perubahan keadaan saat berinteraksi. Sesudah `npm run preview`, jalankan `npm run test:curated`, `npm run test:demo-design`, `npm run test:e2e`, `npm run test:release-browser` dan `npm run test:library` di terminal kedua untuk memeriksa navigasi, perpindahan skenario, dan kesesuaian unduhan.
 6. Hitung halaman Galeri memakai jumlah pola yang bisa dicoba. Hitung klip dan ZIP memakai jumlah implementasi per bahasa. Sebagai contoh, pencarian `play to pause` membuka satu kartu SVG Path Morph. Pilihan suara tetap tersedia lewat pemilih skenario dalam detail.
@@ -52,7 +52,9 @@ Untuk memperbaiki gerakan yang direkam ketika kode contoh belum berubah, jalanka
 
 Untuk tampilan kartu, sesuaikan `cardViewport` di [engines.mjs](../examples/engines.mjs). Galeri memakai batas yang sama untuk foto dan video. Build membandingkan area kartu dengan data di `.generated/sizes.json` agar perubahan potongan memicu pembuatan gambar kartu baru meskipun ZIP tetap. Periksa label, objek utama dan tepi kontrol lewat `npm run test:demo-design`. Jika revisi sudah beredar melalui CDN, buat URL media baru sebelum mengganti aset yang tersimpan di cache.
 
-Pengujian `test:library` dan `test:playback` di Chrome menjalankan bahasa Indonesia dan Inggris dalam dua konteks terpisah pada satu browser. Untuk komputer yang kekurangan memori gunakan `LOCALE_WORKERS=1 npm run test:library` dan `LOCALE_WORKERS=1 npm run test:playback` agar kedua bahasa berjalan bergantian. Keduanya tetap memeriksa seluruh revisi.
+Pengujian `test:library` dan `test:playback` di Chrome menjalankan bahasa Indonesia dan Inggris dalam dua konteks terpisah pada satu browser. Untuk komputer yang kekurangan memori gunakan `LOCALE_WORKERS=1 npm run test:library` dan `LOCALE_WORKERS=1 npm run test:playback` agar kedua bahasa berjalan bergantian.
+
+Untuk memeriksa perubahan tertentu, gunakan misalnya `ONLY_EXAMPLES='^(f32a|h71a)$' npm run test:playback`. Pengujian ini mencari kartu berdasarkan ID dan teknologi, lalu memeriksa gambar, pemutaran, area potong dan penghentian video. Hasilnya disimpan terpisah dengan akhiran `-subset`. Jalankan tanpa filter untuk memeriksa seluruh halaman dan urutan kartu sebelum publikasi.
 
 Jika Playwright kehabisan waktu tanpa galat halaman yang tercatat, kedua pengujian ini mencatat `Rechecking timed out batch` dan mengulang seluruh kelompok terkait satu kali di konteks baru, dengan batas waktu yang sama. Hanya kelompok lengkap yang masuk laporan. Kesalahan pemeriksaan, galat halaman, atau batas waktu kedua tetap menggagalkan pengujian.
 
@@ -72,14 +74,14 @@ Di bagian **Apa nama efek ini?**, bandingkan Pinned Section, Staggered Entrance,
 2. Beralih dari HTML / CSS ke GSAP untuk membandingkan implementasi. Buka [SVG Path Morph](http://localhost:4321/id/contoh/b01a?impl=gsap), lalu tekan Putar dan Jeda. **Lihat tanpa gerak** menampilkan urutan perubahan.
 3. Pada [tab Kode](http://localhost:4321/id/contoh/b01a?tab=code&impl=gsap), pilih berkas untuk disalin atau unduh ZIP. Setelah ekstraksi, ikuti `README.md` dan `LICENSE.txt` di dalamnya. Untuk Pinned Section, versi HTML / CSS bisa dibuka langsung. Versi GSAP menyertakan lockfile dan memerlukan `npm ci --ignore-scripts` sebelum membuka `index.html`.
 4. Buka **Penggunaan** untuk melihat alasan, batasan, alternatif, aksesibilitas dan istilah terkait. Salin tautan untuk membagikan contoh, tab dan teknologinya. Teks pencarian dan catatan pribadi tidak disertakan.
-5. Gunakan `/` untuk pencarian, panah kiri atau kanan untuk memilih tab, Enter untuk membuka, dan Escape untuk menutup menu atau dialog. Di ponsel, tombol kembali mengembalikan hasil ke posisi terakhir. Favorit disimpan di browser perangkat ini.
+5. Gunakan `/` untuk pencarian, panah kiri atau kanan untuk memilih tab, Enter untuk membuka, dan Escape untuk menutup menu atau dialog. Di ponsel, tombol kembali mengembalikan hasil ke posisi terakhir. Favorit memerlukan login dan disimpan per akun di browser perangkat ini.
 
 ### Menemukan nama dari ciri atau gambar
 
 - Di [Galeri](http://localhost:4321/id/galeri#search), coba `fotonya diam saat teks bergulir`, `kotak beda ukuran` atau `a transparent card with a blurry background`. Cocokkan hingga tiga pola dengan ciri pembeda. Buka tab Penggunaan untuk menyalin nama, brief singkat dan tautan. Panduan tanpa demo tetap bisa menjadi jawaban.
 - Buka [Kenali pola](http://localhost:4321/id/galeri#identify) atau [Identify patterns](http://localhost:4321/en/gallery#identify). Pilih salah satu dari sembilan ciri. Sorot satu contoh atau gunakan Tab untuk melihat cuplikan bisu jika pengaturan gerak dan data mengizinkan. Pilih **Coba demo** atau **Baca panduan** untuk memeriksa detail. Tekan **Pilih pola** untuk menyalin nama atau brief singkat. Mengosongkan pencarian di panel ini mengembalikan hasil terakhir dari ciri atau acuan.
 - Untuk membandingkan gambar, pilih **Gambar** lalu tandai satu area. Gunakan PNG, JPEG atau WebP statis berizin yang sudah disamarkan, maksimal 8 MiB dan 16 megapiksel. Alternatif seret tersedia lewat pemilih area dan penggeser persen. Periksa hasil atau cari istilah lain sebelum memilih.
-- Pencocokan lokal menggunakan kata kunci, warna, tepi dan susunan bidang. Tidak ada unggahan gambar, pembacaan teks pada gambar, pengenalan identitas atau layanan AI eksternal. Kandidat perlu ditinjau sendiri. Teknologi contoh menunjukkan salah satu cara penerapan.
+- Tamu memakai contoh bawaan. Setelah masuk, [saldo bulanan](kredit-proyek.md) membatasi hasil resmi untuk berkas sendiri. Pemrosesan lokal menggunakan warna, tepi dan susunan bidang. Server menerima dua ID acak serta kategori visual atau durasi dan kategori gerak. Berkas tetap di perangkat. Tidak ada pembacaan teks pada gambar, pengenalan identitas atau layanan AI. Kandidat perlu ditinjau sendiri. Teknologi contoh menunjukkan salah satu cara penerapan.
 - Dari [Pro](http://localhost:4321/id/pro), unduh contoh brief tanpa akun. Pada simulasi aktif, gunakan beberapa pilihan, beri arahan dan simpan proyek. Rekaman MP4 atau WebM yang didukung browser dibatasi 0,5–15 detik, 20 MiB dan 2.073.600 piksel. Browser mengirim durasi dan rangkaian kategori gerak dengan interval sampel 250 ms ke server aplikasi. Berkas, nama, audio dan piksel tetap di perangkat. Pilih [konteks](../src/lib/reference-context.ts) yang sesuai dengan pemicu atau jenis tampilan untuk menyaring kandidat dari gambar dan rekaman. Jika bukti kurang, gunakan ciri lain. Tutup pembanding atau hapus berkas untuk melepaskan pratinjau.
 
 ### Hak pakai
@@ -137,22 +139,34 @@ Katalog JSON di `/api/v1/` dapat diakses tanpa autentikasi. Di loopback, pembata
 
 | Isi                     | Jumlah | Cara menghitung                                                                                                                                        |
 | ----------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Istilah Galeri          |  4.134 | ID unik dalam [katalog awal](../examples/catalog.json), [tambahan V7](../examples/expansion/catalog.json) dan [pilihan V8](../examples/v8/release.mjs) |
-| Panduan teks            |  1.300 | Istilah yang belum memiliki demo                                                                                                                       |
-| Kartu per bahasa        |  4.134 | 2.834 pola dan 1.300 panduan teks, maksimal 40 kartu per halaman                                                                                       |
-| Kategori                |     20 | Kelompok A sampai T                                                                                                                                    |
-| Komponen Galeri         |     22 | [Satu komponen utama per skenario](../examples/components.mjs)                                                                                         |
-| Topik Galeri            |     13 | [Perilaku utama](../examples/topics.mjs), terpisah dari komponen dan teknologi                                                                         |
-| Pola dengan demo        |  2.834 | Nama pola berbeda berdasarkan ID                                                                                                                       |
-| Skenario                |  8.160 | 5.722 interaktif, 1.984 otomatis sekali, 454 statis                                                                                                      |
-| Implementasi per bahasa |  8.165 | 8.160 skenario, lima di antaranya memiliki dua implementasi                                                                                            |
-| ZIP                     | 16.330 | 8.165 implementasi dalam dua bahasa                                                                                                                    |
+| Istilah Galeri | 4.170 | ID pola dalam [katalog awal](../examples/catalog.json), [V7](../examples/expansion/catalog.json), [V8](../examples/v8/release.mjs) dan [interaksi](../examples/interactions/index.mjs) |
+| Panduan teks | 1.131 | Istilah yang belum memiliki demo |
+| Kartu per bahasa | 6.575 | 5.444 demo dan 1.131 panduan teks |
+| Kategori | 20 | Kelompok A sampai T |
+| Komponen Galeri | 22 | [Satu komponen utama per skenario](../examples/components.mjs) |
+| Topik Galeri | 13 | [Perilaku utama](../examples/topics.mjs) |
+| Pola dengan demo | 3.039 | Nama pola berbeda berdasarkan ID |
+| Demo aktif | 5.444 | 3.336 interaktif, 1.654 otomatis sekali, 454 statis |
+| Implementasi per bahasa | 5.449 | Lima demo memiliki dua implementasi |
+| ZIP | 10.898 | Seluruh implementasi dalam dua bahasa |
 
 [Daftar teknologi](../examples/engines.mjs) · [Sumber logo dan atribusi](../public/technology-marks.txt) · [Ikon dan filter](../src/lib/filter-icons.ts)
 
 Satu skenario dapat memiliki beberapa implementasi. Bahasa dan pilihan teknologi tidak menambah hitungan contoh. Halaman menampilkan maksimal 40 hasil sekaligus. Lihat [sumber contoh](../examples/index.mjs), [konteks penggunaan](../examples/contexts.mjs), dan [proses pengemasan](../scripts/manifest.mjs).
 
 Nama situs mengikuti [nama merek](../src/lib/brand.mjs). ZIP demo mempertahankan atribusi asli UI/UX Guide di `LICENSE.txt` agar revisi, poster dan rekaman yang sudah ada tetap cocok. Ketentuan penggunaan tetap sama.
+
+### Interaksi di galeri utama
+
+Seri [40 alur interaktif](../examples/studies/journeys.txt) memakai fungsi per pola dari [enam modul](../examples/studies/journeys.js). Setiap fungsi mengelola data simulasi selama satu sesi demo. Tombol ulangi mengembalikan keadaan awal. Jalankan `npm run test:demo-journeys` untuk menguji ZIP tanpa akses jaringan. [Uji tiap alur](../tests/demo-journeys.mjs) mencakup tindakan sentuh, keyboard, keadaan galat, dan pemeriksaan aksesibilitas otomatis.
+
+Untuk 140 [studi](../examples/studies/index.mjs), setiap baris [katalog](../examples/studies/catalog.txt) memilih satu fungsi dalam modul kategori A sampai T. Pengemasan hanya mengambil fungsi itu dan pendukungnya. Jalankan `node tests/studies.mjs` untuk menguji tampilan dan perubahan keadaan, atau `node tests/studies.mjs '^H71$'` untuk satu studi. Jalankan juga pengujian paket dan pratinjau di bawah untuk memeriksa hasil yang diterima pengguna.
+
+[Daftar interaksi](../examples/interactions/index.mjs) menyimpan pemicu, tujuan dan uraian dua bahasa. Gunakan ID Kamus yang sudah ada bila polanya cocok. Satu ID demo memiliki satu perilaku yang bisa dicoba. Kontrol berjalan di dokumen demo terisolasi, tanpa jaringan atau penyimpanan data contoh.
+
+Rekam dengan `npm run content:media -- interactions`, lalu kemas dengan `npm run content:build`. Bila proses rekaman besar masih berjalan, `npm run content:build -- --wait-for-media` menunggu klip beserta dua poster pada revisi yang sesuai. Batas tunggu satu klip 20 menit. Bila perekaman gagal, perbaiki demo dan ulangi. Hindari menjalankan dua proses pengemasan sekaligus.
+
+Jalankan `npm run test:demo-theme` untuk mencocokkan warna, ZIP, berkas demo, poster dan klip. Hasil per bahasa ditulis ke `outputs/hoverli/audit-warna-demo.csv`. Pemeriksaan interaksi disertakan dalam `npm run test:frames`. Jalankan pengukuran dan [pemeriksaan proyek](kredit-proyek.md) saat revisi berubah.
 
 ### Menyiapkan tambahan Galeri V7
 

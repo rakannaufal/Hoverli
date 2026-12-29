@@ -86,7 +86,7 @@ export function buttonShape(r, head) {
     [
       '<em>' + t('Buka', 'Open') + '</em><i aria-hidden="true"></i>',
       layer +
-        'strong{border:none;overflow:hidden;background:var(--line)}strong i{background:var(--stage)}strong i:after{content:"";position:absolute;right:21px;width:6px;height:21px;border-inline:2px solid white}strong em{padding-left:50%;font-size:1.18rem}',
+        'strong{border:none;overflow:hidden;background:var(--line)}strong i{background:var(--accent)}strong i:after{content:"";position:absolute;right:21px;width:6px;height:21px;border-inline:2px solid white}strong em{padding-left:50%;font-size:1.18rem}',
       'find("i").style.transform="translateX("+(-50*s)+"%) rotate("+(-9*s)+"deg)"',
       t(
         'Lapisan depan bergeser dan berputar untuk menampilkan aksi kedua.',
@@ -302,7 +302,7 @@ export function linkArt(r, head) {
     [
       '<i>1</i>',
       line +
-        'strong i{position:absolute;left:105%;top:-10px;font-size:.72em;font-weight:750;color:var(--accent)}',
+        'strong i{position:absolute;left:103%;top:-.55em;font:750 .68em/1 var(--display);color:var(--accent-hover);display:grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;background:var(--second);border:1px solid var(--contour-edge)}',
       'find("i").style.transform="translateY("+(14-14*p)+"px) scale("+Math.sqrt(p)+")"',
       t(
         'Nomor catatan muncul tanpa menggeser kalimat.',

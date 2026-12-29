@@ -80,7 +80,7 @@ section{display:grid;place-items:center;min-height:206px;overflow:hidden;padding
     ],
     [
       '<i><b>0%</b></i>',
-      '.form{width:80%;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--point),var(--line) var(--point))}.form i{position:absolute;left:var(--point);transform:translateX(-50%);width:22px;height:22px;top:-7px;background:var(--accent);border:2px solid white;border-radius:50%}.form b{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:var(--stage);color:white;border-radius:8px;padding:.4rem .6rem;font-size:.9rem}',
+      '.form{width:80%;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--point),var(--line) var(--point))}.form i{position:absolute;left:var(--point);transform:translateX(-50%);width:22px;height:22px;top:-7px;background:var(--accent);border:2px solid white;border-radius:50%}.form b{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:max-content;min-width:4.2rem;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;background:var(--paper);border:1px solid var(--contour-edge);color:var(--accent-hover);border-radius:99px;padding:.35rem .55rem;font-size:.9rem}',
       'const v=Math.round(p*100)+"%";form.style.setProperty("--point",v);form.querySelector("b").textContent=v',
       t(
         'Angka mengikuti posisi penggeser dan tetap di atas jari.',

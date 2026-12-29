@@ -183,7 +183,7 @@ align()`,
     aliases: 'luma wipe luminance threshold lighting contour reveal cahaya',
     make: (t) => ({
       html: `<main class="stack"><canvas role="img" width="400" height="238" aria-label="${t('Bola dan bayangan dengan sorotan samping', 'Sphere and shadow lit from one side')}"></canvas><label for="level">${t('Bagian terbuka', 'Reveal level')} · <output></output></label><input id="level" type="range" value="64"><label class="row"><input id="invert" type="checkbox">${t('Bayangan lebih dulu', 'Shadows first')}</label></main>`,
-      css: `canvas{display:block;width:100%;background:var(--ink);border-radius:.8rem}input[type=range]{width:100%;margin:0}input[type=checkbox]{width:1.25rem;margin:0}`,
+      css: `canvas{display:block;width:100%;background:var(--canvas) var(--texture) center/100% 100% no-repeat;border-radius:var(--radius)}input[type=range]{width:100%;margin:0}input[type=checkbox]{width:1.25rem;margin:0}`,
       js: `const one = selector => document.querySelector(selector);
 const canvas=one("canvas"),ctx=canvas.getContext("2d")
 const field=one("#level"),invert=one("#invert")

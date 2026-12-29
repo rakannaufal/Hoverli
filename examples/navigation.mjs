@@ -29,7 +29,7 @@ export const layouts = [
     (t) => ({
       assets: art,
       html: `<main class="stack"><div class="stage">${[1, 2, 3, 4, 5, 6].map((i) => `<div>0${i}</div>`).join('')}</div>${button(t, t('2 atau 3 kolom', '2 or 3 columns'))}</main>`,
-      css: `.stage{columns:3;column-gap:.6rem}.active{columns:2}.stage div{break-inside:avoid;margin-bottom:.6rem;padding:.65rem;font:650 2rem var(--display);background:linear-gradient(#101214aa,transparent),url(ridge.webp) center/cover;color:white;height:105px}.stage div:nth-child(2n){height:138px;background-color:var(--ink);background-image:none}.stage div:nth-child(3n){height:80px;background-image:linear-gradient(#101214aa,transparent),url(valley.webp)}`,
+      css: `.stage{columns:3;column-gap:.6rem}.active{columns:2}.stage div{break-inside:avoid;margin-bottom:.6rem;padding:.65rem;font:650 2rem var(--display);background:linear-gradient(#101214aa,transparent),url(ridge.webp) center/cover;color:white;height:105px}.stage div:nth-child(2n){height:138px;background:var(--second);color:var(--ink)}.stage div:nth-child(3n){height:80px;background-image:linear-gradient(#101214aa,transparent),url(valley.webp)}`,
       js: change,
     }),
   ),

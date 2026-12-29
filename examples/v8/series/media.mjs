@@ -157,12 +157,12 @@ export const media = series({
       body: `<canvas width="720" height="${film && g === 0 ? 304 : 400}" role="img" aria-label="${label}" ${focus ? 'tabindex="0"' : ''}></canvas><output></output>`,
       css:
         objectStyle +
-        `.scene{min-height:0;padding:.7rem;gap:.75rem}.scene canvas{border-radius:9px;height:auto}.scene output{color:white;line-height:1.6}canvas[tabindex]{cursor:crosshair}`,
+        `.scene{min-height:0;padding:.7rem;gap:.75rem}.scene canvas{border-radius:9px;height:auto}.scene output{color:var(--accent);line-height:1.6}canvas[tabindex]{cursor:crosshair}`,
       controls:
         range(label, 40) +
         `<div class="tools">${action(l(tasks[a][0]))}${action(l(tasks[a][1]), 'restore')}${action(t('Atur ulang', 'Reset'), 'reset')}</div>`,
       js: `const canvas=one('canvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,level=one('#level')
- const style=getComputedStyle(scene),hot=style.getPropertyValue('--second'),cold=style.getPropertyValue('--signal')
+ const style=getComputedStyle(scene),hot=style.getPropertyValue('--accent'),cold=style.getPropertyValue('--contour-blue')
  const sources=${JSON.stringify(assets)}.map(src=>{const el=new Image();el.src=src;return el}),[first,second]=sources,stack=[]
  let saved=0,p=.4,x=.5,y=.5,ready=false
  ${film ? 'function frame(n,x,y,w,h){ctx.drawImage(first,0,152*n,360,152,x,y,w,h)}' : ''}

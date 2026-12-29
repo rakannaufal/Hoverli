@@ -117,9 +117,15 @@ try {
     assert.ok(
       await controls.evaluateAll((buttons) =>
         buttons.every((button) => {
-          const text = button.parentElement.querySelector('.result-text').getBoundingClientRect()
+          const card = button.parentElement.querySelector('a.result')
+          const box = card.getBoundingClientRect()
           const icon = button.getBoundingClientRect()
-          return text.right <= icon.left && icon.width >= 44 && icon.height >= 44
+          const clear = [...card.querySelectorAll('.card-media, .result-text > *')].every((el) => {
+            const text = el.getBoundingClientRect()
+            return text.right <= icon.left || text.bottom <= icon.top
+          })
+          return clear && icon.right <= box.right && icon.bottom <= box.bottom &&
+            icon.width >= 44 && icon.height >= 44
         }),
       ),
       'Compare targets must stay clear of wrapped captions',
@@ -148,6 +154,7 @@ try {
     await p.click('#compare-open')
     await p.waitForSelector('#compare-dialog[open] article:nth-child(2)')
     assert.equal(await p.locator('#compare-dialog article').count(), 2)
+    assert.equal(await p.locator('#compare-dialog article .device-mark').count(), 2)
     await p.keyboard.press('Escape')
     await p.waitForSelector('#compare-open:focus')
     await controls.nth(1).click()
@@ -197,6 +204,22 @@ try {
     )
     assert.equal(await p.locator('.finder-answer [data-chosen]').count(), 0)
     await p.click('#compare-clear')
+    await p.goto(urls.gallery)
+    if (await p.locator('#sort option[value="recommended"]').count()) {
+      await p.selectOption('#sort', 'recommended')
+      await p.waitForSelector('.project-reason')
+      assert.ok(
+        await p.locator('.project-reason').evaluateAll((notes) =>
+          notes.every((note) => {
+            const item = note.parentElement
+            const bottom = item.querySelector('[data-compare]').getBoundingClientRect().bottom
+            return bottom <= item.querySelector('a.result').getBoundingClientRect().bottom &&
+              bottom < note.getBoundingClientRect().top
+          }),
+        ),
+        'Project notes stay outside the card and below the compare target',
+      )
+    }
     await p.route('**/api/auth/status', (route) =>
       route.fulfill({ json: { mode: 'disabled', signedIn: false } }),
     )

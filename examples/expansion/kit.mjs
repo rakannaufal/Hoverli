@@ -165,11 +165,22 @@ export function canvas(
   const html =
     intro +
     `<div class="art"${region}><canvas role="img" aria-label="${esc(name)}" width="960" height="512"></canvas></div>`
-  const css = '.art{background:' + (dark ? 'var(--stage)' : '#fff') + '}'
   const colors = r.colors
-  const primary = dark ? colors?.signal || '#dbe4ebbf' : colors?.accent || '#101214b3'
-  const highlight = dark ? colors?.second || '#ffffff' : colors?.ink || '#101214'
-  const track = dark ? '#dbe4eb55' : colors?.line || '#dbe4eb'
+  // Keep the artwork transparent. CSS draws the engraved corners once,
+  // behind the animation, including while the canvas is being cleared.
+  const contour = colors?.key === 'hoverli'
+  const ground = contour
+    ? 'var(--canvas) var(--texture) center / 100% 100% no-repeat'
+    : dark ? 'var(--stage)' : '#fff'
+  const css = '.art{background:' + ground + ';outline:1px solid var(--line);outline-offset:-1px}'
+  const type = r.chapter === 4 || r.chapter === 1
+  const primary = contour
+    ? type ? colors.accent : drawsText ? '#65b8fa' : '#167de8'
+    : dark ? colors?.signal || '#dbe4ebbf' : colors?.accent || '#101214b3'
+  const highlight = contour
+    ? type ? colors.ink : '#9bcff9'
+    : dark ? colors?.second || '#ffffff' : colors?.ink || '#101214'
+  const track = contour ? '#c4dfef' : dark ? '#dbe4eb55' : colors?.line || '#dbe4eb'
   // Canvas pixels do not reflow when the local font arrives. Keep the latest
   // input while it loads and draw with the system fallback on a load error.
   const fontSetup = drawsText

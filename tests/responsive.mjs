@@ -210,6 +210,13 @@ try {
     await scan(p, prefix + 'home', audit)
     assert.equal(await p.locator('.gallery,iframe').count(), 0)
     assert.equal(await p.locator('.pick').count(), 3)
+    if (width <= 600) {
+      const [lead, second, third] = await p.locator('.pick').evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()),
+      )
+      assert.ok(lead.bottom < second.top && second.top === third.top && second.right < third.left)
+      assert.ok(await p.locator('.mast .find').isVisible())
+    }
     assert.equal(await p.locator('.hero').evaluate((e) => e.clientWidth), width)
     const navBox = await p.locator('.mast').boundingBox()
     assert.equal(navBox.y, 0)
@@ -281,8 +288,20 @@ try {
         .locator('.result-group ul')
         .first()
         .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length),
-      bodyWidth >= 960 ? 3 : bodyWidth >= 608 ? 2 : 1,
+      bodyWidth >= 960 ? 3 : bodyWidth >= 272 ? 2 : 1,
     )
+    if (width <= 600) {
+      const firstRow = await p.locator('#results a.result').evaluateAll((cards) =>
+        cards.slice(0, 2).map((card) => {
+          const { left, right, top, bottom } = card.getBoundingClientRect()
+          const meta = card.querySelector('.result-meta').getBoundingClientRect()
+          return { left, right, top, bottom, devices: meta.height, metaBottom: meta.bottom }
+        }),
+      )
+      const [left, right] = firstRow
+      assert.ok(left.right < right.left && left.top === right.top && left.bottom === right.bottom)
+      assert.ok(left.devices >= 44 && left.metaBottom === right.metaBottom)
+    }
     await p.goto('/id/kategori/animasi')
     await scan(p, prefix + 'animation-category', audit)
     await checkNavigation()
@@ -479,6 +498,15 @@ try {
         }
         await scan(p, prefix + '2x' + path)
         if (path === '/en/gallery') {
+          if (width === 320) {
+            assert.equal(
+              await p.locator('.result-group ul').first().evaluate(
+                (ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length,
+              ),
+              1,
+              'Enlarged captions need the full phone width',
+            )
+          }
           await p.click('#topics')
           await p.waitForSelector('#filter-dialog[open]')
           const split = await p

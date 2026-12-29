@@ -173,14 +173,14 @@ window.onpagehide=()=>split?.revert()`,
       'Batas warna maju dan mundur mengikuti posisi paragraf.|The color boundary moves in both directions with the paragraph.',
     aliases: 'gsap text fill scrolltrigger reading paragraph',
     make: (t) => ({
-      html: `<main><h1>${t('Di tepian', 'At the edge')}</h1><p>${t('Jembatan itu mengikuti lekuk sungai. Di pagi hari, bayangan pepohonan memanjang sampai ke anak tangga terakhir. Air tenang memantulkan warna langit. Di seberang, perahu pertama mulai bergerak.', 'The bridge follows the river bend. In the morning, shadows reach the last step. Calm water reflects the sky. On the opposite bank, the first boat begins to move.')}</p><footer>${t('Akhir catatan', 'End of note')}</footer></main>`,
-      css: `body{display:block}h1{padding-top:14svh}p{margin-block:28svh 60svh;font:650 clamp(1.6rem,5vw,2.35rem)/1.48 var(--display);color:var(--ink)}@supports(background-clip:text){@media(prefers-reduced-motion:no-preference){p{background:linear-gradient(var(--ink) 0 var(--read,0%),var(--ink) var(--read,0%));background-clip:text;color:transparent}}}@media(forced-colors:active){p{color:CanvasText;background:none}}`,
+      html: `<main><h1>${t('Di tepian', 'At the edge')}</h1><p>${t('Jembatan itu mengikuti lekuk sungai. Di pagi hari, bayangan pepohonan memanjang sampai ke anak tangga terakhir.', 'The bridge follows the river bend. In the morning, shadows reach the last step.')}</p><footer>${t('Akhir catatan', 'End of note')}</footer></main>`,
+      css: `body{display:block}h1{padding-top:12svh;color:var(--accent);font-size:1.45rem}p{margin-block:14svh 60svh;font:780 clamp(1.6rem,5vw,2.5rem)/1.24 var(--display);letter-spacing:-.04em;color:var(--ink)}@supports(background-clip:text){@media(prefers-reduced-motion:no-preference){p{background:linear-gradient(var(--accent) 0 var(--read,0%),var(--muted) var(--read,0%));background-clip:text;color:transparent}}}@media(forced-colors:active){p{color:CanvasText;background:none}}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `const one = selector => document.querySelector(selector);
 gsap.registerPlugin(ScrollTrigger)
 const paragraph=one("p")
-const scroll=ScrollTrigger.create({trigger:paragraph,start:"top center",end:"bottom center",onUpdate:self=>paragraph.style.setProperty("--read",self.progress*100+"%")})
+const scroll=ScrollTrigger.create({trigger:paragraph,start:"clamp(top center)",end:"bottom center",onUpdate:self=>paragraph.style.setProperty("--read",self.progress*100+"%")})
 window.onpagehide=()=>scroll.kill()`,
     }),
   }),

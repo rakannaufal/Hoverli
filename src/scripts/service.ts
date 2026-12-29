@@ -2,8 +2,17 @@ import { lang, t, safeID } from './dom'
 import { engines, isTerm, routes, type Locale } from '../lib/shared'
 import { plans, type Destination } from '../lib/pro'
 import { boardRequest, boardAttempts, BOARD_BYTES } from '../lib/requests'
+import { pendingBookmark } from './bookmark-intent'
 
 const messages = {
+  reversed: t(
+    'Kredit dikembalikan karena hasil sebelumnya tidak tersedia. Coba lagi.',
+    'Credit restored because the previous result is unavailable. Try again.',
+  ),
+  credits: t(
+    'Kredit ini habis. Pilih ciri atau gunakan jenis media lain.',
+    'Out of credits for this media. Try clues or another media type.',
+  ),
   suspended: t(
     'Akses masuk ditangguhkan. Hubungi dukungan Hoverli untuk peninjauan.',
     'Sign-in is suspended. Contact Hoverli support to request a review.',
@@ -143,7 +152,7 @@ export async function api<T>(path: string, method = 'GET', data?: unknown): Prom
   const body = await result.json()
   if (!result.ok) throw Error(body.error || 'invalid')
   if (requestKey) attempts.finish(actor, path, requestKey)
-  if (path.split('?')[0] === 'auth/status') {
+  if (path === 'auth/status' || path === 'auth/status?flow=access') {
     if (owner !== body.owner) attempts.clear()
     owner = body.owner
   }
@@ -161,9 +170,13 @@ export function message(err: unknown) {
   const code = err instanceof Error ? err.message : ''
   return Object.hasOwn(messages, code) ? messages[code as keyof typeof messages] : messages.offline
 }
-export function destination() {
+export function destination(): Destination {
   const params = new URLSearchParams(location.search),
     dest: Destination = {}
+  const bookmark = params.get('bookmark')
+  const identify = params.get('identify')
+  if (identify === 'image' || identify === 'video') return { identify }
+  if (bookmark && pendingBookmark(bookmark)) return { bookmark }
   const plan = plans.find((p) => String(p.months) === params.get('months'))
   const add = params.get('add'),
     impl = params.get('impl'),
@@ -187,6 +200,11 @@ export function withIntent(path: string, intent: Destination) {
 }
 export function nextPath(intent: Destination, locale: Locale = lang) {
   const u = routes(locale)
+  if (intent.identify) return u.gallery + '?identify=' + intent.identify + '#identify'
+  if (intent.bookmark) {
+    const pending = pendingBookmark(intent.bookmark)
+    if (pending) return u.detail(pending.id, pending.tab, pending.engine) + '#bookmark=' + pending.token
+  }
   if (intent.order) return withIntent(u.status, intent)
   if (intent.months) return withIntent(u.checkout, intent)
   return (

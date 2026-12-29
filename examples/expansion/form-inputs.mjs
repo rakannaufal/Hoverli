@@ -144,7 +144,7 @@ region.addEventListener('change',update)`,
     return field(r, t('Nomor kendaraan contoh', 'Sample license plate'), 'B1234UI', 'D 80 ABC', {
       body: headline,
       limit: 11,
-      css: '.sample .value{padding:.6rem .85rem;text-align:center;background:var(--ink);color:white;border:2px solid white;border-radius:.5rem;letter-spacing:.1em;justify-self:center}',
+      css: '.sample .value{padding:.6rem .85rem;text-align:center;background:var(--paper);color:var(--accent-hover);border:2px solid var(--contour-edge);border-radius:.75rem;letter-spacing:.1em;justify-self:center}',
       draw: `const parts=/^([A-Z]{1,2})\\s*([0-9]{1,4})\\s*([A-Z]{1,3})$/.exec(v.toUpperCase())
  show(parts?${q(t('Wilayah · angka · seri', 'Region · number · series'))}:${q(t('Contoh B 1234 UI', 'Example B 1234 UI'))},!!parts,parts?parts.slice(1).join(' '):'')`,
     })

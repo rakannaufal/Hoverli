@@ -43,7 +43,11 @@ function stagedEntries() {
   }
   return [...groups.values()]
 }
-const entries = planned ? stagedEntries() : JSON.parse(readFileSync('.generated/examples.json'))
+const subset = process.env.ONLY_EXAMPLES && new RegExp(process.env.ONLY_EXAMPLES)
+if (subset) assert.ok(activeOnly, 'Select --active or --planned when testing specific demos')
+const catalog = planned ? stagedEntries() : JSON.parse(readFileSync('.generated/examples.json'))
+const entries = subset ? catalog.filter(({ detail }) => subset.test(detail.id)) : catalog
+assert.ok(entries.length, 'No matching demos')
 const release = entries.flatMap(({ detail }) =>
   detail.implementations.map(({ revision }) => revision + '.mp4'),
 )
@@ -194,7 +198,7 @@ console.log({
 })
 assert.deepEqual(issues, [])
 writeFileSync(
-  planned ? 'test-results/planned-clips.json' : 'test-results/current-clips.json',
+  'test-results/' + (planned ? 'planned' : 'current') + '-clips' + (subset ? '-subset' : '') + '.json',
   JSON.stringify(
     release.map((name) => byFile.get(name)),
     null,

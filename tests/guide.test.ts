@@ -19,12 +19,14 @@ import {
   routes,
   exampleTitle,
   getSaved,
+  bookmarkKey,
   type Row,
 } from '../src/lib/shared'
 import { publicItems } from '../src/lib/pro'
 import { boundary } from '../src/server/period'
 import { validate, localize, buildPackage } from '../scripts/manifest.mjs'
 import { examples } from '../examples/index.mjs'
+import { journeys } from '../examples/studies/index.mjs'
 import { cardViewport } from '../examples/engines.mjs'
 import { studyAliases } from '../examples/v8/aliases.mjs'
 import { referenceLabels } from '../examples/v8/reference-labels.mjs'
@@ -158,6 +160,31 @@ it('distinguishes bilingual page titles even for names shared across languages',
   expect(exampleTitle('id', 'Dolly Zoom', 'Dolly zoom · Torus')).toMatch(/^Dolly Zoom · Torus /)
 })
 const ranked = (q: string) => search(index, q, {}, [])
+it.each(['id', 'en'] as const)('finds all onboarding and form journeys in %s', (lang) => {
+  const packed = readIndex(config.indexFiles[lang])
+  const records = prepare(unpackIndex(packed, lang), packed.facts)
+  expect(journeys).toHaveLength(40)
+  for (const { id, name } of journeys) {
+    expect(search(records, name, {}, [])[0]?.id, name).toBe(id)
+  }
+  for (const [id, indonesian, english] of [
+    ['m13a', 'tur yang harus diklik', 'click through a tour'],
+    ['c971a', 'tanda baru hilang setelah dipakai', 'new badge disappears after use'],
+    ['j97a', 'kolom muncul kalau dipilih', 'field appears after selection'],
+    ['j10a', 'klik error langsung ke isian', 'click error to focus field'],
+  ] as const) {
+    const query = lang === 'id' ? indonesian : english
+    expect(search(records, query, {}, [])[0]?.id, query).toBe(id)
+  }
+  for (const [query, id] of [
+    ['onboarding', 'm13a'],
+    ['pengenalan fitur', 'i34a'],
+    ['formulir', 'j97a'],
+    ['formulir chat', 'j971a'],
+  ] as const) {
+    expect(search(records, query, {}, []).map((row) => row.id), query).toContain(id)
+  }
+})
 it('finds every active V8 demo, with highlights on page one', () => {
   expect(collection).toHaveLength(3000)
   const ids = collection
@@ -326,9 +353,13 @@ describe('grouped gallery', () => {
   it('keeps every saved card and merges old bookmarks after a reload', () => {
     const ids = rows.map((row) => row.id)
     const stored = JSON.stringify([null, '../bad', ids[0], ...ids])
-    vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'saved' ? stored : null) })
+    const key = bookmarkKey('customer')
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => (name === key ? stored : null),
+    })
     try {
-      const saved = getSaved()
+      const saved = getSaved(key)
+      expect(getSaved(bookmarkKey('other'))).toEqual([])
       expect(saved).toHaveLength(ids.length)
       expect(saved).toEqual(ids)
       const kept = search(index, '', { saved: ['yes'] }, saved)
@@ -336,7 +367,7 @@ describe('grouped gallery', () => {
       vi.stubGlobal('localStorage', {
         getItem: () => JSON.stringify(['a03f', 'a03c', 'a03b', 'a32c', 'a32n']),
       })
-      expect(getSaved(config.retired)).toEqual(['a03b', 'a32b', 'a32n'])
+      expect(getSaved(key, config.retired)).toEqual(['a03b', 'a32b', 'a32n'])
     } finally {
       vi.unstubAllGlobals()
     }

@@ -61,7 +61,7 @@ reduce.onchange=()=>gsap.getTweensOf("#cloud,#rays").forEach(tween=>tween.progre
       'Pada nilai maksimum masing-masing sisi mencapai setengah panjang jalur tanpa celah.|At the maximum each trace covers half the path without a gap.',
     aliases: 'drawsvg gsap dual route path trim dua ujung',
     make: (t) => ({
-      html: `<main class="panel stack"><svg viewBox="0 0 360 150" role="img" aria-label="${t('Jalur dua tim', 'Two-team route')}"><path id="road" d="M20 112C68 4 96 142 171 72S252 138 340 35" stroke="#bdcfe0"/><path id="left" stroke="#0e50b3"/><path id="right" stroke="#ba5016"/></svg><label for="trace">${t('Jarak gabungan', 'Combined distance')} · <output>68%</output></label><input id="trace" type="range" value="68" min="0" max="100"></main>`,
+      html: `<main class="panel stack"><svg viewBox="0 0 360 150" role="img" aria-label="${t('Jalur dua tim', 'Two-team route')}"><path id="road" d="M20 112C68 4 96 142 171 72S252 138 340 35" stroke="#bdcfe0"/><path id="left" stroke="#0e50b3"/><path id="right" stroke="#167de8"/></svg><label for="trace">${t('Jarak gabungan', 'Combined distance')} · <output>68%</output></label><input id="trace" type="range" value="68" min="0" max="100"></main>`,
       css: `svg{width:100%;fill:none;stroke-width:12;stroke-linecap:round}input{width:100%;margin:0}`,
       engine: 'gsap',
       plugins: ['DrawSVGPlugin'],

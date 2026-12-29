@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkInteraction, isInteraction } from './interaction-outcomes.mjs'
 import { variations } from '../examples/v8/release.mjs'
 const series = new Map(variations.filter((d) => !d.pilot).map((d) => [d.id, d]))
 
@@ -171,6 +172,17 @@ export async function exerciseControls(p, { id, trigger, mode }) {
     assert.equal(await p.evaluate(() => scrollY), 0)
     await track.evaluate((el) => (el.scrollTop = 0))
     await p.waitForFunction(() => document.querySelector('#level').value === '0')
+  } else if (trigger === 'scroll' && isInteraction(id)) {
+    // The new lessons scroll a nested panel, leaving the outer preview stationary.
+    const panel = p.locator('.scroll').first()
+    await panel.evaluate((el) => {
+      if (el.scrollHeight <= el.clientHeight) throw Error('Missing scrollable content')
+      const start = el.scrollTop
+      // The first scroll-snap point can be a few pixels below zero due to padding.
+      el.scrollTop = start > (el.scrollHeight - el.clientHeight) / 2 ? 0 : el.scrollHeight
+      if (el.scrollTop === start) throw Error('Panel did not scroll')
+      el.scrollTop = start
+    })
   } else if (trigger === 'scroll') {
     await p.evaluate(async () => {
       scrollTo(0, document.documentElement.scrollHeight)
@@ -205,7 +217,9 @@ export async function exerciseControls(p, { id, trigger, mode }) {
   }
   // These variations replace nodes when selection, filtering or history changes.
   // Locate each button again after a state transition.
-  if (item?.series === 'R4') {
+  if (isInteraction(id)) {
+    actions = await checkInteraction(p, id)
+  } else if (item?.series === 'R4') {
     if (await p.locator('#open').count()) {
       await p.click('#open')
       actions++
@@ -233,7 +247,8 @@ export async function exerciseControls(p, { id, trigger, mode }) {
       await p.click('#reset')
       actions += 3
     }
-  } else if (item && (item.section === 'X1.03' || item.section === 'X5.03')) {
+  } else if (['X1.01', 'X1.03', 'X5.03'].includes(item?.section)) {
+    // Each selection rebuilds the strip, so resolve the next button by key.
     const timeline = () => p.locator('.strip button').allTextContents()
     for (const n of [0, 1, 2, 3]) {
       const option = p.locator('.strip [data-key="' + n + '"]')
@@ -244,13 +259,22 @@ export async function exerciseControls(p, { id, trigger, mode }) {
     if (item.section === 'X1.03') {
       await activate(p.locator('#level'), id)
       actions++
-    } else {
+    } else if (item.section === 'X5.03') {
       await p.click('#play')
       await p.locator('.strip button').first().focus()
       actions++
     }
     const before = await timeline()
-    await p.click('#action')
+    if (item.section === 'X1.01') {
+      assert.equal(total, 6)
+      const action = p.locator('#action')
+      await action.press('Enter')
+      assert.ok(await p.locator('#undo').isDisabled())
+      assert.deepEqual(await timeline(), before)
+      await action.press('Enter', { delay: 1250 })
+      assert.notDeepEqual(await timeline(), before)
+      actions++
+    } else await p.click('#action')
     assert.ok(await p.locator('#undo').isEnabled())
     await p.click('#undo')
     assert.deepEqual(await timeline(), before)

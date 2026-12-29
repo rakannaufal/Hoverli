@@ -94,6 +94,9 @@ try {
     { add: '', impl: '' },
     { order: randomUUID(), months: 1 },
     { months: 25 },
+    { bookmark: 'https://example.org/' },
+    { bookmark: randomUUID(), months: 1 },
+    { bookmark: randomUUID(), add: 'a01a', impl: 'gsap' },
   ]) {
     await a.send('auth/code', { ...signup, destination }, 400)
   }

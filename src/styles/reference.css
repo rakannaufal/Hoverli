@@ -230,7 +230,7 @@
   margin-top: 0.32rem;
   line-height: 1.5;
 }
-.reference .pick svg {
+.reference .pick > svg {
   margin-top: 0.2rem;
   color: var(--muted);
 }
@@ -513,7 +513,7 @@
     font-size: 0.88rem;
     margin-top: 0.2rem;
   }
-  .reference .pick svg {
+  .reference .pick > svg {
     width: 15px;
     margin: 0;
   }

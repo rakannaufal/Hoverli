@@ -1,4 +1,4 @@
-import { specimen, palette, pick, limits } from './studio.mjs'
+import { specimen, palette, pick, limits, diagramGround } from './studio.mjs'
 
 export function vector(id, title, where, result, source, component = 'path', fullID = false) {
   return specimen({
@@ -29,7 +29,9 @@ export function vector(id, title, where, result, source, component = 'path', ful
         html: `<main><div class="stage" role="img" aria-label="${pick(t, result)}"></div><label for="position">${t('Posisi', 'Position')}<output for="position"></output><input type="range" id="position" min="0" max="100" value="35"></label></main>`,
         css:
           palette +
-          '.stage{background:var(--navy);padding:1rem}.stage>svg{width:100%;height:auto;max-height:216px}',
+          '.stage{background:' +
+          diagramGround +
+          ';padding:1rem}.stage>svg{width:100%;height:auto;max-height:216px}',
         js: `const slider=document.querySelector('#position')
 const output=document.querySelector('output')
 const art=SVG().addTo('.stage').viewbox(0,0,360,180)
@@ -108,7 +110,7 @@ export const vectors = [
     'Diagram donat|Donut chart',
     'Ringkasan proporsi|Proportion summary',
     'Lubang tengah membuka ruang untuk total tanpa mengubah sudut tiap sektor.|The central hole reveals the total while preserving sector angles.',
-    'art.circle(150).center(180,90).fill(mint);art.path("M180 90V15A75 75 0 0 1 255 90Z").fill(red);const hole=art.circle().center(180,90).fill(ink);const total=art.text("100").font({size:23,weight:700}).center(180,90).fill(sky);function draw(p){hole.radius(52*p);total.opacity(Math.max(0,3*p-2))}',
+    'art.circle(150).center(180,90).fill(mint);art.path("M180 90V15A75 75 0 0 1 255 90Z").fill(red);const hole=art.circle().center(180,90).fill("#f2f8fc");const total=art.text("100").font({size:23,weight:700}).center(180,90).fill(sea);function draw(p){hole.radius(52*p);total.opacity(Math.max(0,3*p-2))}',
     'chart',
   ),
   vector(
@@ -190,7 +192,7 @@ export const vectors = [
     'Siang dan malam|Day and night',
     'Pemilih tema|Theme selector',
     'Sinar memendek dan cakram berubah menjadi bulan sabit.|Rays shorten and the disk becomes a crescent.',
-    'const rays=list(10,()=>art.line().stroke(stroke(6,gold)));art.circle(93).center(180,90).fill(gold);const mask=art.circle(90).fill(ink);function draw(p){rays.forEach((l,i)=>{const a=i*PI/5,x=cos(a),y=sin(a),r=75-20*p;l.plot(180+55*x,90+55*y,180+r*x,90+r*y).opacity(1-p)});mask.center(320-113*p,63)}',
+    'const rays=list(10,()=>art.line().stroke(stroke(6,sea)));art.circle(93).center(180,90).fill(sky);const mask=art.circle(90).fill("#ffffff").stroke(stroke(2,sea));function draw(p){rays.forEach((l,i)=>{const a=i*PI/5,x=cos(a),y=sin(a),r=75-20*p;l.plot(180+55*x,90+55*y,180+r*x,90+r*y).opacity(1-p)});mask.center(320-113*p,63)}',
     'switch',
   ),
   vector(

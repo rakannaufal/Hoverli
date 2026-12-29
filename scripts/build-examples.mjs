@@ -417,17 +417,33 @@ async function buildPosters() {
           })
           // Scroll timelines have no wall clock. Sample a representative in-between
           // state instead of flattening every layer to its final pose.
-          const scrollSample = await page.evaluate(async () => {
+          const scrollSample = await page.evaluate(async (id) => {
             if (document.querySelector('canvas')?.hidden) throw Error('Demo renderer unavailable')
             const art = document.querySelector('[data-scroll-sample]')
-            if (!art || !CSS.supports('animation-timeline:scroll(root block)')) return false
-            scrollTo(
-              0,
-              (document.documentElement.scrollHeight - innerHeight) * Number(art.dataset.scrollSample),
-            )
+            const progress = { a01b: 0.5, a03a: 0.61, a33a: 0.61, a38a: 0.12, a62a: 1 }[id]
+            if (id === 'a10a') {
+              const last = document.querySelector('article:last-child')
+              scrollBy(0, last.getBoundingClientRect().top - innerHeight * 0.28)
+            } else if (id === 'a02a') {
+              document.querySelector('tbody tr:nth-child(4)').scrollIntoView()
+            } else if (id === 'c29b' || id === 'c84a') {
+              document.querySelector('#go').click()
+            } else {
+              if (
+                progress === undefined &&
+                (!art || !CSS.supports('animation-timeline:scroll(root block)'))
+              )
+                return false
+              scrollTo(
+                0,
+                (document.documentElement.scrollHeight - innerHeight) *
+                  (progress ?? Number(art.dataset.scrollSample)),
+              )
+            }
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            if (id === 'a01b') for (const a of document.getAnimations()) a.finish()
             return true
-          })
+          }, job.id)
           // Reveal what differs between navigation transitions, not their common resting view.
           if (job.engine === 'barba') {
             await page.evaluate(async () => {

@@ -15,10 +15,10 @@ const included=t('Termasuk','Included')
 const benefits=[
  ['search',t('Cari dari ciri, bandingkan pola, dan salin brief satu pola','Search by description, compare patterns and copy a single brief'),included,included],
  ['code',t('Semua contoh, kode, ZIP, dan panduan','All examples, code, ZIPs and guides'),included,included],
- ['image',t('Kenali gaya dari gambar','Image style matching'),t('Satu area','One area'),t('Beberapa area dan gambar','Multiple areas and images')],
- ['motion',t('Analisis gerak dalam rekaman','Recording review'),t('Pilih ciri secara manual','Choose clues manually'),t('Saran berdasarkan waktu, hingga 15 detik','Timed suggestions for up to 15 seconds')],
+ ['image',t('Kredit gambar per bulan','Monthly image credits'),t('20 · satu area per gambar','20 · one area per image'),t('100 · beberapa area per gambar','100 · multiple areas per image')],
+ ['motion',t('Kredit rekaman per bulan','Monthly recording credits'),t('2 · hingga 15 detik','2 · up to 15 seconds'),t('20 · hingga 15 detik','20 · up to 15 seconds')],
  ['pages',t('Brief proyek','Project brief'),t('Satu pola','One pattern'),t('Hingga 30 pola, ekspor dalam bahasa Indonesia atau Inggris','Up to 30 patterns, export in Indonesian or English')],
- ['bookmark',t('Simpan pilihan','Save selections'),t('Di perangkat ini','On this device'),t('Di papan akun','On your account boards')],
+ ['bookmark',t('Simpan pilihan','Save selections'),t('Di browser setelah masuk','In this browser after sign-in'),t('Di papan akun','On your account boards')],
  ['board',t('Papan proyek dan catatan privat','Project boards and private notes'),t('Tidak tersedia','Unavailable'),t('Susun, salin, dan ekspor','Organize, duplicate and export')],
  ['link',t('Presentasi untuk klien','Client presentations'),t('Hanya melihat','View only'),t('Bagikan tautan baca yang bisa dicabut','Share revocable read-only links')],
 ] as const
@@ -38,8 +38,10 @@ const comparison=board.items.find(item=>item.id==='e01a')
 const preview=comparison&&card(comparison)
 const exampleBrief='data:text/plain;charset=utf-8,'+encodeURIComponent(projectBrief(board,lang).text)
 const questions=[
+ [t('Bagaimana kredit dihitung?','How do credits work?'),
+ t('Satu area atau satu rekaman memakai satu kredit jika ada saran. Contoh bawaan, hasil kosong dan pemeriksaan ulang area yang sama selama masih terbuka gratis. Kuota Gratis diperbarui setiap tanggal 1 WIB. Pro mengikuti waktu mulai paket setiap bulan. Sisa tidak diakumulasi atau ditagihkan.','One area or recording costs one credit when suggestions appear. Built-in samples, empty results and revisiting an open result are free. Free balances renew on the first of each month in Jakarta. Pro renews monthly from activation. No rollover or overage charges.')],
  [t('Apakah gambar dan video saya diunggah?','Are my images and videos uploaded?'),
-  t('Keduanya tetap di perangkatmu. Untuk rekaman, Pro hanya mengirim durasi dan kategori gerak ke Hoverli. Cocokkan saran dengan contoh sebelum menyimpan pilihan.','Both stay on your device. For recordings, Pro only sends the duration and motion categories to Hoverli. Check suggestions against examples before saving.')],
+  t('Berkas tetap di perangkatmu. Setelah masuk, pemeriksaan mengirim kategori visual atau durasi dan kategori gerak ke Hoverli. Aturan pencocokan tidak menggunakan AI.','Files stay on your device. Signed-in checks send a visual category or the duration and motion categories to Hoverli. Matching uses rules without AI.')],
  [t('Apa yang bisa dilihat klien?','What can clients see?'),
   t('Klien bisa melihat pilihan yang kamu bagikan lewat tautan baca. Tautan berlaku maksimal 14 hari dan bisa kamu cabut lebih awal. Catatan privat hanya ikut dalam ekspor JSON pemilik.','Clients can view your selections through a read-only link. Links last up to 14 days and you can revoke them sooner. Only the owner’s JSON export includes private notes.')],
  [t('Bagian mana yang bisa diekspor dalam dua bahasa?','What can I export in two languages?'),

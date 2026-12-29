@@ -1,9 +1,9 @@
 import { engineNames, type Row } from '../lib/shared'
+import { deviceMark, recommendationFor } from './gallery-icon'
 import type { Facet } from '../lib/search'
 import { all, el, lang, node, t } from './dom'
 import { pendingPreview, setPreviewImage } from './preview-image'
 import { selectedDemos as picks } from './compare-control'
-import '../styles/demo-comparison.css'
 
 type Options = {
   load: () => Promise<Row[]>
@@ -179,11 +179,16 @@ export function setup({ load, inspect, pause, label }: Options) {
       box.append(node('span', key), node('p', value))
       return box
     }
+    const device = info(t('Perangkat yang cocok', 'Recommended devices'), recommendationFor(row).label)
+    const icon = deviceMark(row)
+    icon.setAttribute('aria-hidden', 'true')
+    el('p', device).prepend(icon)
     card.append(
       title,
       media,
       controls,
       notice,
+      device,
       info(t('Pemicu', 'Trigger'), label('trigger', row.trigger)),
       info(t('Komponen', 'Component'), label('component', row.component)),
       info(t('Teknologi', 'Technology'), engineNames([engine])),

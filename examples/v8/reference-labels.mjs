@@ -48,7 +48,7 @@ export const referenceLabels = [
   ['c311a', 'Infinity Trail', 'jejak cahaya angka delapan'],
   ['c317a', 'Flipping Square', 'kotak loading berputar'],
   ['c11a', 'Gradient Ring', 'cincin gradien berputar'],
-  ['C40', 'Typing Dots', 'titik orang sedang mengetik'],
+  ['c40a', 'Typing Dots', 'titik orang sedang mengetik'],
   ['c641a', 'Spoke Spinner', 'loading seperti jari-jari roda'],
   ['c03a', 'Percent Bar', 'bilah persentase memuat'],
   ['c334a', 'Chasing Squares', 'kotak kecil saling mengejar'],

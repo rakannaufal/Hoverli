@@ -1,76 +1,51 @@
 import { appearance } from '../lib/visual'
 import { referenceCandidates } from '../lib/reference-context'
-import type { Segment, Signal } from '../lib/motion-review'
+import { segments, type Signal } from '../lib/motion-review'
+import { imagePatterns, type Balance, type Receipt } from '../lib/credits'
+import { balanceLine } from './credit-display'
 import { full, picture, recording, sampleFrame, type Crop } from './reference-media'
 import { node, t, lang } from './dom'
-import { galleryIcon } from './compare'
+import { galleryIcon } from './gallery-icon'
 import { routes } from '../lib/shared'
 import { api, message } from './service'
 
-const surfaces: Record<ReturnType<typeof appearance>, [string, string[]]> = {
-  plain: [
-    t(
-      'Warnanya hampir rata. Pilih area dengan lebih banyak detail.',
-      'Almost uniform color. Select an area with more detail.',
-    ),
-    [],
-  ],
-  aligned: [
-    t(
-      'Beberapa bidang punya tepi sejajar. Apakah ada yang merentang dua petak?',
-      'Several blocks line up. Do some span two cells?',
-    ),
-    ['G36', 'G03', 'G04'],
-  ],
-  uneven: [
-    t(
-      'Tepi bidang tidak sejajar. Apakah foto mengisi celah per kolom?',
-      'Blocks end at different heights. Do photos fill gaps by column?',
-    ),
-    ['G03', 'G36', 'G04'],
-  ],
-  placeholder: [
-    t(
-      'Ada beberapa bidang abu-abu. Apakah bidang ini muncul saat memuat?',
-      'Several gray shapes. Do they appear during loading?',
-    ),
-    ['C02', 'G36', 'C26'],
-  ],
-  contrast: [
-    t(
-      'Warna kuat berdampingan dengan tepi gelap. Periksa bentuk bayangannya.',
-      'Strong colors meet dark edges. Check the shadows.',
-    ),
-    ['N06', 'N03', 'E09'],
-  ],
-  soft: [
-    t(
-      'Warna berdekatan dengan transisi lembut. Apakah tombolnya tampak timbul?',
-      'Similar colors and soft transitions. Do controls look raised?',
-    ),
-    ['N03', 'N51', 'N07'],
-  ],
-  blend: [
-    t(
-      'Warna berbaur secara bertahap. Periksa batas antarlapisan.',
-      'Colors blend gradually. Check where layers meet.',
-    ),
-    ['N08', 'N01'],
-  ],
-  blur: [
-    t(
-      'Ada detail tajam dan area lembut. Apakah latar di balik panel buram?',
-      'Sharp details meet soft areas. Is the background behind a panel blurred?',
-    ),
-    ['N01', 'N51', 'N08'],
-  ],
-  unknown: [
-    t(
-      'Ciri visual belum cukup jelas. Persempit area atau ketik ciri lain.',
-      'Not enough visual evidence. Narrow the area or describe another feature.',
-    ),
-    [],
-  ],
+const surfaces: Record<ReturnType<typeof appearance>, string> = {
+  plain: t(
+    'Warnanya hampir rata. Pilih area dengan lebih banyak detail.',
+    'Almost uniform color. Select an area with more detail.',
+  ),
+  aligned: t(
+    'Beberapa bidang punya tepi sejajar. Apakah ada yang merentang dua petak?',
+    'Several blocks line up. Do some span two cells?',
+  ),
+  uneven: t(
+    'Tepi bidang tidak sejajar. Apakah foto mengisi celah per kolom?',
+    'Blocks end at different heights. Do photos fill gaps by column?',
+  ),
+  placeholder: t(
+    'Ada beberapa bidang abu-abu. Apakah bidang ini muncul saat memuat?',
+    'Several gray shapes. Do they appear during loading?',
+  ),
+  contrast: t(
+    'Warna kuat berdampingan dengan tepi gelap. Periksa bentuk bayangannya.',
+    'Strong colors meet dark edges. Check the shadows.',
+  ),
+  soft: t(
+    'Warna berdekatan dengan transisi lembut. Apakah tombolnya tampak timbul?',
+    'Similar colors and soft transitions. Do controls look raised?',
+  ),
+  blend: t(
+    'Warna berbaur secara bertahap. Periksa batas antarlapisan.',
+    'Colors blend gradually. Check where layers meet.',
+  ),
+  blur: t(
+    'Ada detail tajam dan area lembut. Apakah latar di balik panel buram?',
+    'Sharp details meet soft areas. Is the background behind a panel blurred?',
+  ),
+  unknown: t(
+    'Ciri visual belum cukup jelas. Persempit area atau ketik ciri lain.',
+    'Not enough visual evidence. Narrow the area or describe another feature.',
+  ),
 }
 const descriptions: Record<Signal, string> = {
   still: t('Tidak terlihat gerakan', 'No motion detected'),
@@ -195,7 +170,14 @@ export function mediaPanel(
   unlock: (next: () => void) => Promise<void>,
   references: { image: number; video: number },
   artwork: HTMLElement,
+  initial: Balance | null,
+  sample?: () => Promise<File>,
 ) {
+  const balance = node('div')
+  balance.role = 'status'
+  if (initial) balanceLine(balance, initial)
+  const kind = isVideo ? 'video' : 'image'
+  let credits = initial
   const limits = node(
     'p',
     isVideo
@@ -216,12 +198,12 @@ export function mediaPanel(
     'span',
     isVideo
       ? t(
-          'Dengan menambahkan rekaman, kamu setuju mengirim durasi dan jenis gerakan tiap ¼ detik ke server untuk dianalisis. Video tetap di perangkat ini.',
-          'By adding a recording, you agree to send its duration and motion types sampled every ¼ second to the server for analysis. The video stays on this device.',
+          'Video tetap di perangkat ini. Saat dianalisis, hanya durasi dan jenis gerakan tiap ¼ detik yang dikirim. Satu kredit untuk seluruh rekaman jika ada hasil.',
+          'Video stays on this device. Analysis sends only duration and motion types every ¼ second. One credit covers the entire recording if there are results.',
         )
       : t(
-          'Dengan menambahkan gambar, kamu setuju Hoverli memprosesnya di perangkat ini.',
-          'By adding an image, you agree to let Hoverli process it on this device.',
+          'Gambar tetap di perangkat ini. Saat diperiksa, hanya kategori visual yang dikirim. Satu kredit per area yang menghasilkan saran.',
+          'Images stay on this device. A check sends only a visual category. One credit per area with suggestions.',
         ),
   )
   notice.id = 'media-notice'
@@ -267,31 +249,54 @@ export function mediaPanel(
   const picker = node('div', '', 'group media-actions')
   picker.append(pick, source, cancel)
   drop.append(artwork, intro, picker)
-  const refinement = node('label', t('Apa yang terlihat atau memicu perubahan?', 'What do you see or what triggers the change?'))
+  const refinement = node(
+    'label',
+    t('Apa yang terlihat atau memicu perubahan?', 'What do you see or what triggers the change?'),
+  )
   const context = node('select')
   const options = {
     any: t('Belum yakin', 'Not sure yet'),
     photo: t('Foto atau galeri', 'Photo or gallery'),
     press: t('Tombol atau ketukan', 'Button or tap'),
     loading: t('Saat memuat', 'During loading'),
-    ...(isVideo ? {
-      type: t('Teks bergerak', 'Moving text'),
-      scroll: t('Saat menggulir', 'While scrolling'),
-      pointer: t('Saat kursor bergerak', 'When the pointer moves'),
-    } : { layout: t('Susunan panel', 'Panel layout') }),
+    ...(isVideo
+      ? {
+          type: t('Teks bergerak', 'Moving text'),
+          scroll: t('Saat menggulir', 'While scrolling'),
+          pointer: t('Saat kursor bergerak', 'When the pointer moves'),
+        }
+      : { layout: t('Susunan panel', 'Panel layout') }),
   }
-  for (const [value, label] of Object.entries(options)) context.add(new Option(label, value === 'any' ? '' : value))
+  for (const [value, label] of Object.entries(options))
+    context.add(new Option(label, value === 'any' ? '' : value))
   refinement.append(context)
   refinement.hidden = true
-  host.append(drop, note, status, body, disclaimer, refinement)
-  function suggest(observation: Signal | ReturnType<typeof appearance>, prompt: string, ids: string[], source: string) {
+  if (sample) {
+    notice.textContent = t(
+      'Contoh bawaan gratis. Berkas contoh tetap di perangkat ini.',
+      'Built-in samples are free. The sample file stays on this device.',
+    )
+    const reset = node('button', t('Muat ulang contoh', 'Reload sample'), 'plain')
+    reset.type = 'button'
+    reset.onclick = () => void loadSample()
+    host.append(note, reset, status, body, disclaimer, refinement)
+  } else host.append(balance, drop, note, status, body, disclaimer, refinement)
+  function suggest(
+    observation: Signal | ReturnType<typeof appearance>,
+    prompt: string,
+    ids: string[],
+    source: string,
+  ) {
     refinement.hidden = !ids.length
     const show = () => {
       const choices = referenceCandidates(observation, ids, context.value)
-      const question = choices.length || !ids.length ? prompt : t(
-        'Belum cukup bukti untuk konteks ini. Coba ciri lain.',
-        'Not enough evidence for this context. Try another clue.',
-      )
+      const question =
+        choices.length || !ids.length
+          ? prompt
+          : t(
+              'Belum cukup bukti untuk konteks ini. Coba ciri lain.',
+              'Not enough evidence for this context. Try another clue.',
+            )
       present(question, choices, source)
     }
     context.onchange = show
@@ -319,6 +324,7 @@ export function mediaPanel(
   let controller: AbortController | undefined, player: HTMLVideoElement | undefined
   function clear() {
     controller?.abort()
+    body.inert = false
     context.value = ''
     context.onchange = null
     refinement.hidden = true
@@ -336,12 +342,128 @@ export function mediaPanel(
     source.value = ''
     pick.focus()
   }
-  source.onchange = async () => {
+  source.onchange = () => {
     const file = source.files?.[0]
-    if (!file) return
+    if (file) void load(file)
+  }
+  async function loadSample() {
+    if (!sample) return
+    status.textContent = t('Menyiapkan contoh…', 'Loading sample…')
+    try {
+      const file = await sample()
+      if (host.contains(body)) await load(file)
+    } catch {
+      status.textContent = t(
+        'Contoh tidak dapat dimuat. Coba lagi.',
+        'Could not load the sample. Try again.',
+      )
+    }
+  }
+  if (sample) void loadSample()
+  async function load(file: File) {
     clear()
     controller = new AbortController()
     const { signal } = controller
+    const mediaKey = crypto.randomUUID()
+    const requests = new Map<string, string>()
+    const completed = new Map<string, Receipt['result']>()
+    const analyze = node('button', '', 'action primary')
+    analyze.type = 'button'
+    const cost = sample ? t(' · Gratis', ' · Free') : t(' · 1 kredit', ' · 1 credit')
+    const label = isVideo
+      ? t('Analisis rekaman', 'Analyze recording')
+      : t('Periksa area', 'Inspect area')
+    let selectedKey = ''
+    body.addEventListener(
+      'balance',
+      () => {
+        if (selectedKey && !body.inert) update(selectedKey)
+      },
+      { signal },
+    )
+    function update(key: string) {
+      selectedKey = key
+      const known = completed.has(key)
+      const exhausted = credits?.remaining[kind] === 0 && !known && !requests.has(key)
+      analyze.disabled = exhausted
+      const upgrade = !sample && !isVideo && !active() && completed.size > 0 && !known
+      analyze.textContent = known
+        ? t('Lihat hasil', 'View result')
+        : upgrade
+          ? t('Area berikutnya · Pro', 'Another area · Pro')
+          : label + cost
+      if (exhausted && credits) {
+        const date = new Date(credits.resetAt).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-GB', {
+          timeZone: 'Asia/Jakarta',
+          day: 'numeric',
+          month: 'long',
+        })
+        status.textContent =
+          (isVideo
+            ? t('Kredit rekaman habis.', 'Recording credits exhausted.')
+            : t('Kredit gambar habis.', 'Image credits exhausted.')) +
+          t(' Periode berakhir ', ' Period ends ') +
+          date +
+          t(' WIB. Pencarian lewat ciri tetap gratis.', ' Jakarta time. Clue search is still free.')
+      }
+    }
+    async function run(
+      key: string,
+      input: { observation: ReturnType<typeof appearance> } | Awaited<ReturnType<typeof recording>>,
+      show: (result: Receipt['result']) => void,
+    ) {
+      if (signal.aborted || analyze.disabled) return
+      const existing = completed.get(key)
+      if (existing) {
+        show(existing)
+        return
+      }
+      analyze.disabled = true
+      body.inert = true
+      status.classList.remove('error')
+      status.textContent = t('Memeriksa…', 'Checking…')
+      try {
+        const requestKey = requests.get(key) ?? crypto.randomUUID()
+        requests.set(key, requestKey)
+        let result: Receipt['result']
+        if (sample) {
+          result =
+            'observation' in input
+              ? { patterns: imagePatterns[input.observation], scenes: [] }
+              : { patterns: [], scenes: segments(input.duration, input.samples) }
+        } else {
+          const receipt = await api<Receipt>(isVideo ? 'me/motion' : 'me/image', 'POST', {
+            mediaKey,
+            requestKey,
+            ...input,
+          })
+          if (signal.aborted) return
+          credits = receipt
+          balanceLine(balance, receipt)
+          if (receipt.reversed) throw Error('reversed')
+          result = receipt.result
+        }
+        if (result.patterns.length || result.scenes.length) completed.set(key, result)
+        requests.delete(key)
+        status.textContent = completed.has(key)
+          ? ''
+          : t('Tanpa hasil. Kredit tidak berkurang.', 'No results. No credit used.')
+        show(result)
+      } catch (error) {
+        if (signal.aborted) return
+        if (error instanceof Error && ['credits', 'reversed'].includes(error.message)) {
+          requests.delete(key)
+          await refresh()
+        }
+        status.classList.add('error')
+        status.textContent = message(error)
+      } finally {
+        if (!signal.aborted) {
+          body.inert = false
+          update(key)
+        }
+      }
+    }
     cancel.hidden = false
     drop.setAttribute('data-picked', '')
     caption.textContent = isVideo
@@ -350,7 +472,6 @@ export function mediaPanel(
     status.textContent = t('Membaca berkas…', 'Reading file…')
     try {
       if (isVideo) {
-        if (!active()) throw Error('pro')
         const video = node('video')
         player = video
         video.ariaLabel = t('Rekaman lokal', 'Local recording')
@@ -358,39 +479,49 @@ export function mediaPanel(
           status.textContent = t('Membaca gerak · ', 'Reading motion · ') + progress + '%'
         })
         signal.throwIfAborted()
-        const scenes = await api<Segment[]>('me/motion', 'POST', input)
-        if (signal.aborted) return
+        video.controls = true
+        video.currentTime = 0
+        status.textContent = ''
+        update('video')
+        body.append(video, analyze)
         const reference = ++references.video
         const timeline = node('div', '', 'segments')
-        for (const scene of scenes) {
-          const when = stamp(scene.from) + '–' + stamp(scene.to)
-          const seek = node('button', when + ' · ' + descriptions[scene.signal])
-          seek.type = 'button'
-          seek.onclick = () => {
-            for (const other of timeline.children)
-              other.setAttribute('aria-pressed', String(other === seek))
-            video.pause()
-            video.currentTime = scene.from / 1000
-            suggest(
-              scene.signal,
-              descriptions[scene.signal] + '. ' + t('Gerakan mana yang sesuai?', 'Which movement fits?'),
-              scene.patterns,
-              t('Rekaman ', 'Recording ') + reference + ' · ' + when,
-            )
-          }
-          timeline.append(seek)
-        }
-        body.append(video, timeline)
-        timeline.querySelector('button')?.click()
-        status.textContent = scenes.length
-          ? t(
-              'Pilih interval untuk memeriksa kandidat. Waktu bersifat perkiraan.',
-              'Select an interval to review suggestions. Times are approximate.',
-            )
-          : t(
-              'Belum terlihat perubahan yang cukup. Coba bagian lain atau pilih ciri.',
-              'Too little motion detected. Try another section or select a clue.',
-            )
+        analyze.onclick = () =>
+          run('video', input, ({ scenes }) => {
+            timeline.replaceChildren()
+            for (const scene of scenes) {
+              const when = stamp(scene.from) + '–' + stamp(scene.to)
+              const seek = node('button', when + ' · ' + descriptions[scene.signal])
+              seek.type = 'button'
+              seek.onclick = () => {
+                for (const other of timeline.children)
+                  other.setAttribute('aria-pressed', String(other === seek))
+                video.pause()
+                video.currentTime = scene.from / 1000
+                suggest(
+                  scene.signal,
+                  descriptions[scene.signal] +
+                    '. ' +
+                    t('Gerakan mana yang sesuai?', 'Which movement fits?'),
+                  scene.patterns,
+                  t('Rekaman ', 'Recording ') + reference + ' · ' + when,
+                )
+              }
+              timeline.append(seek)
+            }
+            body.append(timeline)
+            body.inert = false
+            timeline.querySelector('button')?.click()
+            status.textContent = scenes.length
+              ? t(
+                  'Pilih interval untuk memeriksa kandidat. Waktu bersifat perkiraan.',
+                  'Select an interval to review suggestions. Times are approximate.',
+                )
+              : t(
+                  'Gerak tidak terdeteksi. Kredit tidak berkurang.',
+                  'No movement detected. No credit used.',
+                )
+          })
       } else {
         const canvas = await picture(file, signal)
         if (signal.aborted) return
@@ -398,37 +529,38 @@ export function mediaPanel(
         const reference = ++references.image
         canvas.setAttribute('role', 'img')
         canvas.ariaLabel = t('Gambar lokal', 'Local image')
-        let crop = full,
-          number = 0
+        let crop = full
+        const areas = new Map<string, number>()
         const controls = cropControls(canvas, body, (value) => {
           crop = value
           refinement.hidden = true
           context.onchange = null
           present('', [])
           status.textContent = ''
+          update(JSON.stringify(crop))
         })
-        const analyze = node('button', t('Periksa area', 'Inspect area'), 'action primary')
-        analyze.type = 'button'
-        const run = () => {
+        const inspect = () => {
           if (signal.aborted) return
           const observation = appearance(sampleFrame(canvas, crop))
-          const [text, ids] = surfaces[observation]
-          if (ids.length) number++
-          suggest(
-            observation,
-            text,
-            ids,
-            t('Gambar ', 'Image ') + reference + t(' · Area ', ' · Area ') + (number || 1),
-          )
-          if (number && !active()) analyze.textContent = t('Area berikutnya · Pro', 'Another area · Pro')
-          else analyze.textContent = t('Periksa area', 'Inspect area')
-          document.querySelector<HTMLElement>('.finder-answer h3')?.focus()
+          const key = JSON.stringify(crop)
+          void run(key, { observation }, ({ patterns: ids }) => {
+            if (ids.length && !areas.has(key)) areas.set(key, areas.size + 1)
+            suggest(
+              observation,
+              surfaces[observation],
+              ids,
+              t('Gambar ', 'Image ') + reference + t(' · Area ', ' · Area ') + (areas.get(key) || 1),
+            )
+            document.querySelector<HTMLElement>('.finder-answer h3')?.focus()
+          })
         }
         analyze.onclick = () => {
-          if (number && !active()) void unlock(run)
-          else run()
+          if (!sample && areas.size && !areas.has(JSON.stringify(crop)) && !active())
+            void unlock(inspect)
+          else inspect()
         }
         controls.append(analyze)
+        update(JSON.stringify(crop))
       }
     } catch (error) {
       if (signal.aborted) return
@@ -457,7 +589,20 @@ export function mediaPanel(
                 : message(error)
     }
   }
+  async function refresh() {
+    if (sample) return
+    try {
+      credits = await api<Balance>('me/credits')
+      if (host.contains(body)) {
+        balanceLine(balance, credits)
+        body.dispatchEvent(new Event('balance'))
+      }
+    } catch (error) {
+      balance.textContent = message(error)
+    }
+  }
   return {
+    refresh,
     pause: () => player?.pause(),
     close: () => {
       clear()

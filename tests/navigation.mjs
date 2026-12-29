@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { launch, context } from './browser.mjs'
+import { launch, context, bookmarkSession } from './browser.mjs'
 import { unzipSync } from 'fflate'
 import { PAGE_SIZE, routes } from '../src/lib/shared.ts'
 
@@ -116,7 +116,9 @@ try {
   await p.click('a.result[data-id=a01a][href*="impl=gsap"]')
   await p.waitForFunction(() => document.querySelector('#implementation').value === 'gsap')
   assert.ok((await p.getAttribute('[data-id=b01a]', 'href')).includes('impl=gsap'))
+  await bookmarkSession(p)
   await p.click('#save')
+  await p.waitForSelector('#save[aria-pressed=true]')
   await p.click('#back')
   await p.waitForSelector('a.result:focus')
   await p.click('#filters')
@@ -297,6 +299,7 @@ try {
     (route) => route.fulfill({ status: 503, json: { error: 'offline' } }),
     { times: 1 },
   )
+  await ctx.clearCookies({ name: 'guide_active' })
   await p.goto('/en/account')
   await p.waitForSelector('#recover:visible')
   await p.click('#recover')

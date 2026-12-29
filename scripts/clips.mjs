@@ -7,8 +7,12 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { cardViewport } from '../examples/engines.mjs'
+import { interactions } from '../examples/interactions/index.mjs'
 import { curated } from '../examples/v8/release.mjs'
 
+import { exercise } from '../examples/interactions/exercise.mjs'
+
+const interactionKeys = new Map(interactions.map(({ id, key }) => [id, key]))
 const root = 'examples/clips'
 const previews = process.env.CLIP_PREVIEWS || '.preview'
 function saveClip(file, bytes) {
@@ -70,6 +74,7 @@ const actions = {
   j30a: { 3: 'button:nth-of-type(2)', 14: 'button:nth-of-type(3)', 25: 'button' },
   k01a: { 3: 'input', 15: 'label:nth-of-type(2) input' },
   l04a: { 3: 'li input', 15: '#all', 25: '#all' },
+  m77a: { 3: '#go', 8: '#connection' },
   r05a: { 3: '#go', 16: '#go' },
   s12a: { 2: '#go', 16: '#go' },
   t25a: { 3: '[data-point=p1]', 15: '[data-point=p2]' },
@@ -220,12 +225,17 @@ async function capture() {
     const job = jobs.shift()
     const { id, locale, revision, trigger, previewMode, file } = job
     const scene = selected.has(id)
+    const interaction = interactionKeys.get(id)
     errors.length = 0
     try {
       // Drive short JS timelines with frame time instead of losing frames when
       // the encoder shares CPU with Chrome. Leave native CSS timing alone.
       const clocked =
-        id === 'c628a' || ['lottie', 'mojs', 'spring', 'tweenjs', 'typedjs'].includes(job.engine)
+        Boolean(interaction) ||
+        id === 'c628a' ||
+        id === 'm77a' ||
+        (job.engine === 'gsap' && previewMode === 'auto') ||
+        ['animejs', 'lottie', 'mojs', 'popmotion', 'spring', 'tweenjs', 'typedjs'].includes(job.engine)
       const keyframes = job.engine === 'animatecss'
       if (clocked && !paused) {
         if (!installed) {
@@ -246,7 +256,7 @@ async function capture() {
         await document.fonts.ready
         await Promise.all([...document.images].filter((img) => img.src).map((img) => img.decode()))
       })
-      const shots = scene ? [] : await recordCanvas(p, job.engine)
+      const shots = scene || interaction ? [] : await recordCanvas(p, job.engine)
       const draggable = ['f01a', 'f46a', 'f47a'].includes(id)
       const drag = draggable ? await dragPath(p, id) : undefined
       if (job.engine === 'barba' || keyframes) {
@@ -264,7 +274,12 @@ async function capture() {
       const start = performance.now()
       for (let i = 0; shots.length < frames; i++) {
         const t = Math.min(1, Math.max(0, (i - 2) / (frames - 7)))
-        if (id === 'p09a') {
+        if (interaction) {
+          // Map the full sequence to the clip without skipping discrete inputs.
+          const end = Math.round(((i + 1) * 90) / frames)
+          for (let sample = Math.round((i * 90) / frames); sample < end; sample++)
+            await p.evaluate(exercise, { engine: interaction, i: sample })
+        } else if (id === 'p09a') {
           // A programmatic click is a keyboard activation and resets to the center.
           if (coordinates[i]) {
             const [x, y] = coordinates[i]
@@ -322,7 +337,13 @@ async function capture() {
               ({ trigger, t, i, id }) => {
                 if (trigger === 'scroll') {
                   const height = document.documentElement.scrollHeight - innerHeight
-                  scrollTo({ top: (height * (1 - Math.cos(t * Math.PI))) / 2, behavior: 'instant' })
+                  // Chat history begins at the newest message. Returning to the top loads older rows.
+                  if (id === 'a77a' && t > 0.6) return
+                  const position = id === 'a77a' ? 1 - Math.min(1, t * 1.8) : t
+                  scrollTo({
+                    top: (height * (1 - Math.cos(position * Math.PI))) / 2,
+                    behavior: 'instant',
+                  })
                   return
                 }
                 const find = (sel) =>
@@ -389,6 +410,13 @@ async function capture() {
         }
         if (clocked)
           await p.clock.runFor(Math.round(((i + 1) * 1000) / fps) - Math.round((i * 1000) / fps))
+        if (id === 'm77a' && i === frames - 1) {
+          assert.equal(await p.locator('#connection').getAttribute('aria-pressed'), 'true')
+          assert.deepEqual(
+            await p.locator('ol li').allTextContents(),
+            Array(2).fill(locale === 'id' ? 'Terkirim di demo' : 'Sent in demo'),
+          )
+        }
         if (id === 'c628a' && [6, 12, 16, 29].includes(i)) {
           assert.equal(
             await p.locator('progress').evaluate((bar) => bar.value),

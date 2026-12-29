@@ -16,7 +16,7 @@ export const controls = [
     (t) => ({
       body: `<div><b>${t('Sketsa', 'Sketch')}.svg</b><button id="hold">${t('Tahan 1 detik', 'Hold for 1 second')}</button><progress max="100" value="0" aria-label="${t('Durasi', 'Duration')}"></progress><output></output></div>`,
       controls: action(t('Atur ulang', 'Reset')),
-      css: `.scene div{display:grid;justify-items:center;gap:.9rem}progress{width:100%;accent-color:var(--signal)}output{min-height:1.5em}#hold{user-select:none;touch-action:none}`,
+      css: `.scene div{display:grid;justify-items:center;gap:.9rem}progress{width:100%;accent-color:var(--accent)}output{min-height:1.5em}#hold{user-select:none;touch-action:none}`,
       js: `const hold=one('#hold'),meter=one('progress'),status=one('output')
  let active='',raf,archived=false
  function cancel(){if(!active)return;active='';cancelAnimationFrame(raf);meter.value=0;status.textContent='${t('Dibatalkan', 'Cancelled')}'}
@@ -122,7 +122,7 @@ export const controls = [
     (t) => ({
       body: `<div class="slots"><div><b>${t('Warna', 'Colour')}</b></div><div><b id="layer">${t('Lapisan', 'Layers')}</b></div><div><b>${t('Kuas', 'Brush')}</b></div></div><aside></aside><output></output>`,
       controls: `<div class="tools">${action(t('Lepas', 'Undock'))}${action(t('Tutup warna', 'Close colour'), 'close')}${action(t('Atur ulang', 'Reset'), 'reset')}</div>`,
-      css: `.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:94%;margin-top:.6rem}.slots div,aside{min-height:4rem;border:1px dashed var(--signal);border-radius:12px}b{display:grid;place-items:center;text-align:center;min-height:4rem;color:var(--ink);background:var(--signal);border-radius:12px;font-size:clamp(.8rem,4cqi,1rem)}aside{width:52%;border-color:transparent}#layer{background:var(--second)}output{font-size:.9rem}`,
+      css: `.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:94%;margin-top:.6rem}.slots div,aside{min-height:4rem;border:1px dashed var(--contour-edge);border-radius:12px}b{display:grid;place-items:center;text-align:center;min-height:4rem;color:var(--ink);background:var(--signal);border-radius:12px;font-size:clamp(.8rem,4cqi,1rem)}aside{width:52%;border-color:transparent}#layer{background:var(--second)}output{font-size:.9rem}`,
       js: `const slots=all('.slots div'),floating=one('aside'),layer=one('#layer'),colour=one('.slots b'),button=one('#action')
  function dock(target){target.append(layer);const free=target===floating
  button.textContent=free?'${t('Pasang', 'Dock')}':'${t('Lepas', 'Undock')}'

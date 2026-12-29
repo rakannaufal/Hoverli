@@ -1,9 +1,11 @@
 import { organize } from './gallery-list'
+import { deviceGuides } from './demo-devices'
 import { getCollection } from 'astro:content'
 import config from '../../.generated/config.json'
 import { readFileSync } from 'node:fs'
 import { choose, reading, routes, type Locale, type TermEntry } from './shared'
 export { config }
+export const deviceAdvice = { id: deviceGuides(choose('id')), en: deviceGuides(choose('en')) }
 export const galleryOnly = process.env.GUIDE_RELEASE === 'gallery'
 export const indexable =
   import.meta.env.PUBLIC_INDEXABLE === '1' &&

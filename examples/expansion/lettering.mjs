@@ -317,7 +317,7 @@ function effect({ t, n }) {
       return [
         outline(
           t('Huruf H pada ruang putih di antara empat bidang', 'White H between four shapes'),
-          '<path d="M10 9H71V107H10Q0 107 0 97V19Q0 9 10 9ZM169 9H230Q240 9 240 19V97Q240 107 230 107H169Z"/><path class="detail" d="M94 9H146V48H94ZM94 68H146V107H94Z"/>',
+          '<path style="fill:var(--contour-blue)" d="M10 9H71V107H10Q0 107 0 97V19Q0 9 10 9ZM169 9H230Q240 9 240 19V97Q240 107 230 107H169Z"/><path class="detail" d="M94 9H146V48H94ZM94 68H146V107H94Z"/>',
         ),
         '',
         t(

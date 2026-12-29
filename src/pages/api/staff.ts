@@ -52,6 +52,11 @@ const input = z.union([
   z.strictObject({
     action: z.enum([
       'vouchers',
+      'credit-list',
+      'credit-check',
+      'credit-propose',
+      'credit-approve',
+      'credit-decline',
       'voucher-create',
       'voucher-approve',
       'voucher-reject',
@@ -222,7 +227,9 @@ export const ALL: APIRoute = async ({ request, clientAddress, cookies }) => {
     ensure('binding' in data && verifyToken(data.binding, binding), 401)
     const { action, target } = data
     let decision = data.decision
-    if (action === 'vouchers' || action.startsWith('voucher-')) {
+    if (action.startsWith('credit-')) {
+      ensure(!decision && (action === 'credit-list' ? !target : z.uuid().safeParse(target).success))
+    } else if (action === 'vouchers' || action.startsWith('voucher-')) {
       const valid = /^[A-Z0-9][A-Z0-9-]{3,23}$/.test(target)
       if (action === 'vouchers') ensure((!target || valid) && /^\d{1,5}$/.test(decision))
       else if (action === 'voucher-create')

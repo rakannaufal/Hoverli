@@ -81,7 +81,7 @@ field.oninput()`,
     aliases: 'voronoi glass polygon reveal shards',
     make: (t) => ({
       html: `<main class="stack"><section class="stage" role="img" aria-label="${t('Sampul album Bukit', 'Ridge album cover')}"><img src="ridge.webp" alt=""><b>01<br>${t('Bukit', 'Ridge')}</b></section><button id="go" aria-pressed="false">${t('Tampilkan ilustrasi', 'Show artwork')}</button></main>`,
-      css: `section{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.7;border-radius:.7rem;background:var(--ink)}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}b{position:absolute;bottom:.75rem;left:.75rem;background:white;padding:.65rem 1.1rem;font:650 1.5rem var(--display);z-index:2}button{justify-self:start}section>img{visibility:hidden}.open>img{visibility:visible}section.open i{display:none}i{position:absolute;inset:0}`,
+      css: `section{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.7;border-radius:.7rem;background:var(--canvas) var(--texture) center/100% 100% no-repeat}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}b{position:absolute;bottom:.75rem;left:.75rem;background:white;padding:.65rem 1.1rem;font:650 1.5rem var(--display);z-index:2}button{justify-self:start}section>img{visibility:hidden}.open>img{visibility:visible}section.open i{display:none}i{position:absolute;inset:0}`,
       assets: ['ridge.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);

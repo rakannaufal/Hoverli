@@ -1,6 +1,6 @@
 import { lab, pair } from './lab.mjs'
 import { emblems, outline } from './emblems.mjs'
-import { pick, palette, specimen, replay, limits } from './studio.mjs'
+import { pick, palette, specimen, replay, limits, diagramGround } from './studio.mjs'
 
 const effects = [
   [
@@ -84,7 +84,9 @@ export const accents = lab(effects, emblems, (id, [title, why, position], [name,
           '</main>',
         css:
           palette +
-          'body>div{position:absolute}.stage{background:var(--navy);padding:0}.stage svg{width:100%;height:232px}',
+          'body>div{position:absolute}.stage{background:' +
+          diagramGround +
+          ';padding:0}.stage svg{width:100%;height:232px}',
         js: `
 const outline=document.querySelector('path')
 const at=f=>outline.getPointAtLength(outline.getTotalLength()*f)

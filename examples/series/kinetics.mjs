@@ -1,10 +1,10 @@
 import { lab, pair } from './lab.mjs'
-import { pick, palette, specimen, replay, limits } from './studio.mjs'
+import { pick, palette, specimen, replay, limits, diagramGround } from './studio.mjs'
 const travel = [
   [
     'Indikator tab|Tab indicator',
     'Navigasi tab|Tab navigation',
-    '<rect x="20" y="53" width="320" height="65" rx="19" fill="#25405a"/><path d="M76 65v37M170 65v37M276 65v37" stroke="var(--sky)" stroke-width="25" stroke-linecap="round"/>',
+    '<rect x="20" y="53" width="320" height="65" rx="19" fill="#a9d7fc"/><path d="M76 65v37M170 65v37M276 65v37" stroke="var(--sky)" stroke-width="25" stroke-linecap="round"/>',
     '<rect x="-32" y="121" width="64" height="6" rx="3"/>',
     'translate(276 0)',
     'move(76+200*p,0)',
@@ -12,7 +12,7 @@ const travel = [
   [
     'Kenop putar|Rotary dial',
     'Panel audio|Audio panels',
-    '<circle cx="180" cy="86" r="71" fill="#234764"/><circle cx="180" cy="86" r="54" fill="var(--navy)"/>',
+    '<circle cx="180" cy="86" r="71" fill="#6bb9f5"/><circle cx="180" cy="86" r="54" fill="var(--canvas)"/>',
     '<path d="M-4 4V-54L0 -65L4 -54V4Z"/><circle r="10"/>',
     'translate(180 86) rotate(85)',
     'move(180,86,-85+170*p)',
@@ -90,6 +90,83 @@ const springs = [
     'inertia',
   ],
 ]
+// The graph samples the same spring as the tab underline, including overshoot.
+function tabSpring(t, why, options) {
+  const labels = t(['Awal', 'Tengah', 'Akhir'], ['Start', 'Middle', 'End'])
+  return {
+    engine: 'popmotion',
+    technique: 'Popmotion · spring',
+    html: `<main><div class="stage"><svg viewBox="0 0 600 196" role="img" aria-label="${pick(t, why)}">
+      <path d="M55 57H545" stroke="#88b6d7" stroke-width="2" stroke-dasharray="4 9"/>
+      <path id="curve" stroke="var(--contour-blue)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="55" cy="155" r="6" fill="var(--accent)"/>
+      <g id="point"><circle r="19" fill="#167de826"/><circle r="11" fill="var(--contour-blue)" stroke="white" stroke-width="3"/></g>
+      </svg><div class="positions" role="group" aria-label="${t('Posisi', 'Position')}">
+      ${labels.map((text) => '<button type="button">' + text + '</button>').join('')}<i></i></div></div>${replay(t)}</main>`,
+    css:
+      palette +
+      `
+      .stage{outline:0;padding:0;align-content:center;gap:.5rem;background:var(--canvas) var(--texture) center/100% 100%}
+      svg,.positions{width:84%}
+      .positions{display:flex;position:relative;background:white;border-radius:100px;border:1px solid var(--line)}
+      .positions button{flex:1;border:0;background:none;padding:.25rem 0 .55rem;min-width:0;min-height:clamp(46px,12vw,64px);font-size:clamp(.85rem,4vw,1.22rem);color:var(--muted)}
+      .positions button[aria-pressed=true]{color:var(--accent);font-weight:800}
+      .positions button:focus-visible{outline-offset:-4px}
+      .positions i{position:absolute;bottom:12%;height:4px;width:12%;left:10.6667%;border-radius:1rem;background:var(--contour-blue);pointer-events:none}`,
+    js: `
+const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+const sample=popmotion.spring({from:0,to:1000,${options},restSpeed:.001,restDelta:.001})
+const buttons=[...document.querySelectorAll('.positions button')]
+const rail=document.querySelector('.positions i'),point=document.querySelector('#point')
+const response=ms=>sample.next(ms).value/1000
+function at(ms){return [55+490*ms/1200,155-98*response(ms)]}
+document.querySelector('#curve').setAttribute('d','M'+Array.from({length:121},(_,i)=>at(i*10).join(' ')).join(' L'))
+let current=0,target,frame,resolveMove
+function draw(ms,from,to){
+ current=ms===1200?to:from+(to-from)*response(ms)
+ rail.style.transform='translateX('+current*100/3/.12+'%)'
+ point.setAttribute('transform','translate('+at(ms).join(' ')+')')
+ if(target!==to)buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===to)))
+ target=to
+}
+function stop(){
+ cancelAnimationFrame(frame)
+ resolveMove?.()
+ resolveMove=null
+}
+function play(to,from=current){
+ stop()
+ if(reduced.matches){draw(1200,from,to);return}
+ return new Promise(resolve=>{
+   resolveMove=resolve
+   const start=performance.now()
+   function tick(now){
+     const ms=Math.max(0,Math.min(1200,now-start))
+     draw(ms,from,to)
+     if(ms<1200)frame=requestAnimationFrame(tick)
+     else stop()
+   }
+   tick(start)
+ })
+}
+buttons.forEach((button,i)=>{
+ button.onclick=()=>play(i)
+ button.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const next=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowLeft'?2:1))%3
+   buttons[next].focus()
+   play(next)
+ }
+})
+draw(location.hash==='#poster'&&!reduced.matches?265:1200,0,2)
+setupPlayback(()=>play(2,0))
+function settle(){stop();draw(1200,current,target)}
+reduced.onchange=settle
+document.addEventListener('visibilitychange',()=>{if(document.hidden)settle()})
+addEventListener('pagehide',settle)`,
+  }
+}
 function lesson(engine, id, title, why, [subject, where, track, piece, final, render], expression) {
   return specimen({
     id,
@@ -102,6 +179,7 @@ function lesson(engine, id, title, why, [subject, where, track, piece, final, re
     advice: limits.spatial,
     task: 'Amati cara gerak berhenti di tujuan.|Watch how motion settles at the target.',
     make(t) {
+      if (['b120b', 'b119b', 'b121b'].includes(id)) return tabSpring(t, why, expression)
       return {
         engine,
         technique: engine === 'popmotion' ? 'Popmotion · animate' : 'Velocity · tween',
@@ -117,7 +195,7 @@ function lesson(engine, id, title, why, [subject, where, track, piece, final, re
           '</g></svg></div>' +
           replay(t) +
           '</main>',
-        css: palette + '.stage{background:var(--navy)}svg{width:98%}',
+        css: palette + '.stage{background:' + diagramGround + '}svg{width:98%}',
         js: `
 const part=document.querySelector('#part')
 const media=matchMedia('(prefers-reduced-motion:reduce)')

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { routes, other, zipFor, imageFor } from '../src/lib/shared.ts'
 import { collection, curated } from '../examples/v8/release.mjs'
-import { centerResult, context, launch } from './browser.mjs'
+import { centerResult, context, launch, bookmarkSession, waitForSearchRows } from './browser.mjs'
 import { capture } from './capture.mjs'
 
 const browser = await launch()
@@ -168,6 +168,7 @@ async function gallery(lang, width) {
     hasTouch: touch,
     reducedMotion: touch ? 'reduce' : 'no-preference',
   })
+  await bookmarkSession(page)
   page.setDefaultTimeout(12000)
   const click = (selector) => (touch ? page.tap(selector) : page.click(selector))
   const u = routes(lang)
@@ -182,6 +183,7 @@ async function gallery(lang, width) {
     await page.goto(u.gallery)
     await page.fill('#search', 'V8')
     await page.waitForSelector(card('a601a'))
+    await waitForSearchRows(page)
     const curatedCards = await page
       .locator('#results a.result')
       .evaluateAll((anchors) => anchors.map((anchor) => anchor.dataset.id))
@@ -248,6 +250,7 @@ async function gallery(lang, width) {
     }
     await page.fill('#search', 'A52')
     await page.waitForSelector(card('a52a'))
+    await waitForSearchRows(page)
     assert.equal(await page.locator('#results a.result').count(), 40)
     assert.equal(parseInt(await page.textContent('#total'), 10), 63)
     await page.fill('#search', 'p684a')
@@ -285,6 +288,7 @@ async function gallery(lang, width) {
         (id) => document.querySelector('#results a.result')?.dataset.id === id,
         id,
       )
+      await waitForSearchRows(page)
       const ids = await page
         .locator('#results a.result')
         .evaluateAll((nodes) => nodes.map((el) => el.dataset.id))
@@ -352,7 +356,8 @@ async function gallery(lang, width) {
     await page.selectOption('#implementation', 'gsap')
     await checkScenario(page, lang, 'a01a', 'code', 'gsap')
     await click('#save')
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('saved'))), [
+    await page.waitForSelector('#save[aria-pressed=true]')
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('saved:gallery-test'))), [
       'a01a',
       'a01b',
     ])
@@ -373,13 +378,15 @@ async function gallery(lang, width) {
     await click('#save')
     await page.waitForSelector('#search:focus')
     assert.equal(await page.locator('#results a.result').count(), 1)
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('saved'))), ['a01b'])
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('saved:gallery-test'))), [
+      'a01b',
+    ])
     if (!touch) {
       // Saving all variations must not silently discard the oldest ones on the next edit.
       const ids = [...details.values()].filter((item) => item.locale === lang).map((item) => item.id)
       const last = ids.at(-1)
       assert.ok(ids.length > 5000)
-      await page.evaluate((ids) => localStorage.setItem('saved', JSON.stringify(ids)), ids)
+      await page.evaluate((ids) => localStorage.setItem('saved:gallery-test', JSON.stringify(ids)), ids)
       await page.reload()
       await page.waitForSelector('#chips button')
       await page.fill('#search', last)
@@ -389,7 +396,7 @@ async function gallery(lang, width) {
       await click('#save')
       await page.waitForSelector('#viewer', { state: 'hidden' })
       assert.deepEqual(
-        await page.evaluate(() => JSON.parse(localStorage.getItem('saved'))),
+        await page.evaluate(() => JSON.parse(localStorage.getItem('saved:gallery-test'))),
         ids.slice(0, -1),
       )
     }
@@ -428,6 +435,7 @@ async function searchRecovery(lang) {
 }
 async function recovery(lang) {
   const { page, ctx, errors } = await context(browser, 390, 844)
+  await bookmarkSession(page)
   page.setDefaultTimeout(12000)
   const u = routes(lang)
   try {
@@ -459,7 +467,7 @@ async function recovery(lang) {
       await checkScenario(page, lang, id, 'code')
     }
     await page.evaluate(() =>
-      localStorage.setItem('saved', JSON.stringify(['a03b', 'a03c', 'a03f', 'a32c'])),
+      localStorage.setItem('saved:gallery-test', JSON.stringify(['a03b', 'a03c', 'a03f', 'a32c'])),
     )
     await page.goto(u.gallery + '#saved')
     await page.waitForSelector('#chips button')

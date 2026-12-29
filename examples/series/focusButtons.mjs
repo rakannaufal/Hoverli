@@ -136,7 +136,15 @@ go.onclick=()=>{
     aliases: 'sticky submit form button scroll',
     make: (t) => ({
       html: `<main><h1>${t('Draf perjalanan', 'Trip draft')}</h1><label>${t('Tujuan', 'Destination')}<input value="Bandung" maxlength="32"></label><label>${t('Catatan', 'Note')}<textarea>${t('Pagi hari', 'Early morning')}</textarea></label><footer><button id="go">${t('Simpan simulasi', 'Simulate save')}</button><p role="status"></p></footer><aside><span id="boundary"></span>${t('Data hanya ada di contoh ini.', 'The data stays in this example.')}</aside></main>`,
-      css: `body{display:block;--gap:.5rem}label{margin-bottom:44svh}input,textarea{display:block;margin-top:.4rem;scroll-margin-bottom:8rem}#boundary{position:absolute;top:var(--gap);left:0;width:1px;height:1px}footer{position:sticky;bottom:var(--gap);padding:.6rem;border:1px solid var(--line);background:white;border-radius:.9rem;box-shadow:0 -12px 30px #10121417}footer.settled{box-shadow:none}button{width:100%}p{overflow-wrap:anywhere;margin-top:.4rem;min-height:1lh}aside{position:relative;padding-block:1rem 40svh}@media(max-height:16rem){footer{position:static;box-shadow:none}}`,
+      css: `body{display:block}main{max-width:25rem;padding:1.5rem;border-radius:var(--radius);background:white;border:1px solid var(--line)}
+ h1{font-size:clamp(1.5rem,5vw,2rem)}label{color:var(--accent);margin-bottom:clamp(2rem,10svh,4rem)}label:last-of-type{margin-bottom:100svh}
+ input,textarea{display:block;margin-top:.4rem;scroll-margin-bottom:8rem}
+ footer{position:sticky;bottom:0;padding:.85rem 0;background:white}
+ button{background:var(--accent);color:white;border-color:var(--accent);width:100%;font-size:1.1rem}
+ button:enabled:hover{background:var(--accent-hover)}
+ footer p{overflow-wrap:anywhere;margin-top:.4rem;min-height:1.5rem;text-align:center}
+ aside{position:relative;padding-block:1rem 40svh}#boundary{position:absolute;top:.5rem;left:0;width:1px;height:1px}
+ @media(max-height:16rem){footer{position:static}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -164,7 +172,13 @@ go.onclick=()=>statusLine.textContent="${t('Draf lokal', 'Local draft')} · "+(o
     aliases: 'inset focus outline button toolbar',
     make: (t) => ({
       html: `<main class="stack"><div><button>${t('Kecil', 'Small')}</button><button>${t('Sedang', 'Medium')}</button><button>${t('Besar', 'Large')}</button></div><p>${t('Ukuran huruf', 'Type size')}</p></main>`,
-      css: `div{display:flex;gap:.35rem;overflow:clip;flex-wrap:wrap}button{flex:1;min-height:50px;padding:.6rem;font-size:.9rem}button:focus-visible{outline:3px solid currentColor;outline-offset:-6px;box-shadow:none}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}p{font-size:1.3rem;text-align:center}@media(forced-colors:active){button:focus-visible{outline-color:Highlight}}`,
+      css: `main{max-width:26rem;gap:2rem}div{display:flex;gap:.9rem;flex-wrap:wrap}
+ button{flex:1;min-height:52px;padding:.6rem;font-size:1rem;border-color:var(--contour-edge);background:white}
+ @media(prefers-reduced-motion:no-preference){button{transition:box-shadow .2s var(--ease-out),scale .18s var(--ease-out)}button:active{scale:.97}}
+ button:focus-visible{outline:3px solid currentColor;outline-offset:-6px;box-shadow:none}
+ button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:white;box-shadow:0 0 0 3px white,0 0 0 5px var(--accent)}
+ p{font-size:1.3rem;text-align:center;font-weight:800;line-height:1.25;letter-spacing:-.035em;grid-row:1;margin:0;min-height:2.3rem}
+ @media(forced-colors:active){button:focus-visible{outline-color:Highlight}button[aria-pressed=true]{text-decoration:underline}}`,
       js: `const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const buttons=all("button")

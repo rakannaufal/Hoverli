@@ -28,14 +28,15 @@ export async function applyRoles(db, roles) {
       public.subscriptions, public.cycles, public.receipts, public.boards, public.board_items,
       public.shares, public.request_counts, public.price_catalog, public.payment_reviews,
       public.local_identities, public.login_challenges, public.identity_profiles, public.oauth_challenges, public.customer_access,
-      public.board_requests, public.support_tickets, public.privacy_requests, public.operations_staff,
-      public.vouchers, public.gallery_daily, public.release_checks, public.support_escalations,
+      public.board_requests, public.recognition_usage, public.support_tickets, public.privacy_requests, public.operations_staff,
+      public.vouchers, public.credit_cases, public.gallery_daily, public.release_checks, public.support_escalations,
       public.workspace_refunds, public.workspace_reviews, public.workspace_unsettled,
       public.operations_proposals, public.operations_audit, public.operations_mfa, public.refund_requests
       FROM PUBLIC, ${app}, ${web}, ${job};
     REVOKE ALL ON FUNCTION public.operate(text,text,text,text), public.release_approved(text,text,text),
       public.refund_operation(text,text,text,text), public.customer_operation(text,text,text), public.check_customer_session(),
       public.voucher_operation(text,text,text,text,text), public.voucher_price(text,text,text,text,boolean),
+      public.credit_operation(text,text,text,text),
       public.count_gallery(text),public.business_summary(text,integer),public.finance_work(text,text,timestamptz,integer)
       FROM PUBLIC, ${app}, ${web}, ${job};
     GRANT EXECUTE ON FUNCTION public.count_gallery(text), public.release_approved(text,text,text) TO ${web};
@@ -50,6 +51,10 @@ export async function applyRoles(db, roles) {
     GRANT SELECT,INSERT,UPDATE(revoked_at) ON shares TO ${app};
     GRANT SELECT,INSERT,UPDATE(cancelled_at) ON privacy_requests TO ${app};
     GRANT SELECT,INSERT ON board_requests,receipts TO ${app};
+    GRANT SELECT,INSERT(owner_id,request_key,request_hash,result_hash,media_key,kind,period_start,tier),
+      UPDATE(reversed_at) ON recognition_usage TO ${app};
+    GRANT SELECT(owner_id,request_key,created_at),DELETE ON recognition_usage TO ${job};
+    GRANT SELECT(id,owner_id,request_key,state,reason),INSERT(owner_id,request_key,reason) ON credit_cases TO ${app};
     GRANT EXECUTE ON FUNCTION voucher_price(text,text,text,text,boolean) TO ${app};
     GRANT SELECT ON price_catalog TO ${app};
     GRANT SELECT(id,order_id,request_key,amount,reason,status,created_at,decided_at,rejection),

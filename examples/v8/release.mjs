@@ -130,6 +130,23 @@ const notes = {
 // Keep the artwork in the same position in the poster, clip and live preview.
 // On narrow screens the controls wrap below the artwork in DOM order.
 // Swapping ink and fill through the same midpoint erases the label mid-transition.
+// The card is a crop of the lesson. Keep the contours inside its visible bounds.
+// Existing light charts and type studies already paint this same surface.
+function publishedSurface({ html }) {
+  if (html.includes('class="scene light"') && /<h1 aria-label|id="(?:bars|inline|chunks)"|class="strip"|<svg[^>]*role="img"/.test(html)) return ''
+  return `
+  .scene,.scene.light{
+    background:var(--canvas) var(--texture) center/100% 100% no-repeat;
+    color:var(--ink);outline:1px solid var(--line);outline-offset:-1px;
+    border-radius:var(--radius)
+  }
+  .scene output{color:var(--accent);font-variant-numeric:tabular-nums}
+  .scene :is(figure,img,canvas){border-radius:var(--field)}
+  .scene :focus-visible{outline-color:var(--accent)}
+  @media(forced-colors:active){.scene,.scene.light{background-image:none}}
+  `
+}
+
 const layout = `
 main{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:start;gap:.75rem}
 main>.scene{flex:0 0 100%}
@@ -170,7 +187,7 @@ export const curated = selection.map(([sourceId, name, aliases, descriptionEn, e
     ...(id === 'f710a' ? { topic: 'gesture', component: 'slider', trigger: 'input' } : {}),
     render(t) {
       const data = render(t)
-      data.css += layout + (adjustments[id] || '')
+      data.css += publishedSurface(data) + layout + (adjustments[id] || '')
       data.aliases = [existing && name, aliases, descriptionEn, 'V8'].filter(Boolean).join(' ')
       if (notes[sourceId]) {
         const [title, instruction, where, why, caution, alt] = notes[sourceId].map((line) =>
@@ -263,7 +280,7 @@ export const variations = drafts
           )
           data.stages = [data.title, data.instruction, data.why]
         }
-        data.css += layout + variationLayout(draft)
+        data.css += publishedSurface(data) + layout + variationLayout(draft)
         data.aliases = draftTerm.name + ' V8'
         return data
       },

@@ -43,7 +43,7 @@ export function scrubber(
           '"></div></main>',
         css:
           palette +
-          '.stage{background:var(--navy);padding:0;height:var(--scene-height);color:white}.stage>canvas,.stage>svg{width:100%;height:auto;max-height:100%;object-fit:contain}.stage>p{padding:16px}' +
+          '.stage{padding:0;height:var(--scene-height);color:var(--ink)}.stage>canvas,.stage>svg{width:100%;height:auto;max-height:100%;object-fit:contain}.stage>p{padding:16px}' +
           (options.css || ''),
         js: `const slider=document.querySelector('#amount')
  const meter=document.querySelector('output')

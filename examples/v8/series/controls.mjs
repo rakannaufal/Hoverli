@@ -324,9 +324,18 @@ function build(access) {
         [controls, body, js, style] = control(opts, access),
         multi = !access && g === 3
       return {
+        light: true,
         body: `${body}<div class="strip"></div><output></output>`,
         controls: `<div class="controls">${controls}</div>`,
-        css: commonCSS + style,
+        css:
+          commonCSS +
+          (body.includes('id="gauge"') ? '.scene.light #gauge b{background:var(--paper);color:var(--accent-hover);border:1px solid var(--contour-edge);border-radius:99px;font-variant-numeric:tabular-nums}' : '') +
+          style +
+          `
+          .scene.light .strip button{background:var(--canvas);border:1px solid var(--contour-edge);border-radius:1.15rem}
+          .scene.light .strip button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+          .scene.light #gauge{--signal:var(--contour-blue);--second:var(--accent);border-color:var(--line)}
+        `,
         js: `const strip=one('.strip'),output=one('output'),past=[],name=k=>k<26?String.fromCharCode(65+k):'#'+(k+1)
  let items=[0,1,2,3],selected=2,serial=3,widths=[2,4,3,2],silent=false,chosen=new Set([2])
  function draw(){

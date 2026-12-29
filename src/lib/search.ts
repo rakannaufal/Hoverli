@@ -5,6 +5,8 @@ import { studyAliases } from '../../examples/v8/aliases.mjs'
 import { referenceLabels } from '../../examples/v8/reference-labels.mjs'
 import { describedPatterns } from './cues'
 import { patternKey } from './gallery-list'
+import { projectKeys, eligibleProfiles, hasProjectFilters } from './project-data'
+import type { ProjectFacet } from './project-options'
 import {
   simpleText,
   isTerm,
@@ -18,9 +20,18 @@ import {
   type Reading,
 } from './shared'
 export { describedPatterns }
-export type Facet = 'engines' | 'trigger' | 'goal' | 'letter' | 'component' | 'topic' | 'saved'
+export type Facet =
+  'engines' | 'trigger' | 'goal' | 'letter' | 'component' | 'topic' | 'saved' | ProjectFacet
 export type Filters = Partial<Record<Facet, string[]>>
-export type SearchRecord = { row: Row; name: string; aliases: string; title: string; text: string }
+export type SearchRecord = {
+  row: Row
+  name: string
+  aliases: string
+  title: string
+  idTitle: string
+  enTitle: string
+  text: string
+}
 // A full scenario title can contain a technology name without using that runtime.
 // Keep each locale's exact matches with the prepared list so a new index invalidates them.
 const exactPhrases = new WeakMap<SearchRecord[], Map<string, Row[]>>()
@@ -58,7 +69,9 @@ export function prepare(list: Row[], terms: TermEntry[] = []) {
       else exact.set(phrase, [row])
     }
     const aliases = simpleText([row.aliases, id.alias, ...(studyAliases[row.id] ?? [])].join(' '))
-    const title = simpleText(id.title + ' ' + en.title)
+    const idTitle = simpleText(id.title)
+    const enTitle = simpleText(en.title)
+    const title = (idTitle + ' ' + enTitle).trim()
     const meanings = labels.flatMap((f) => [
       f.goal[row.goal as keyof typeof f.goal],
       f.trigger[row.trigger as keyof typeof f.trigger],
@@ -89,7 +102,7 @@ export function prepare(list: Row[], terms: TermEntry[] = []) {
         ...row.engines.map((engine) => engines[engine]),
       ].join(' '),
     )
-    return { row, name, aliases, title, text }
+    return { row, name, aliases, title, idTitle, enTitle, text }
   })
   exactPhrases.set(records, exact)
   return records
@@ -156,11 +169,16 @@ export function searchReadings(
     .sort((a, b) => b.weight - a.weight)
     .map((item) => item.term)
 }
-export function matches(item: Row, picks: Filters, saved: ReadonlySet<string>) {
+function profileKey(key: Facet): key is ProjectFacet {
+  return projectKeys.some((k) => k === key)
+}
+export function matches(item: Row, picks: Filters, saved: ReadonlySet<string>, engine = '') {
+  if (hasProjectFilters(picks) && !eligibleProfiles(item.id, picks, engine).length) return false
   return (Object.keys(picks) as Facet[]).every((key) => {
     const selected = picks[key]
     if (!selected?.length) return true
     if (key === 'saved') return saved.has(item.id)
+    if (profileKey(key)) return true
     if (key === 'engines') return selected.some((engine) => item.engines.includes(engine))
     return selected.includes(item[key])
   })
@@ -185,9 +203,15 @@ export function facetCounts(
   }
   if (engine && other.engines?.length && !other.engines.includes(engine)) return counts
   for (const row of rows) {
-    if (!matches(row, other, saved)) continue
+    if (!matches(row, other, saved, engine)) continue
     if (key === 'engines') {
-      for (const value of row.engines) if (!engine || engine === value) add(value, row)
+      const options = hasProjectFilters(other)
+        ? eligibleProfiles(row.id, other, engine).map((p) => p.engine)
+        : row.engines
+      for (const value of options) if (!engine || engine === value) add(value, row)
+    } else if (profileKey(key)) {
+      for (const profile of eligibleProfiles(row.id, other, engine))
+        for (const value of profile[key]) add(value, row)
     } else if (key === 'saved') {
       if (saved.has(row.id)) add('yes', row)
     } else add(row[key], row)
@@ -364,14 +388,12 @@ export function search(
       if (first && !text.includes(first)) continue
       if (words.length > 1 && !words.every((part, i) => i === 0 || text.includes(part))) continue
     }
-    if (filtered && !matches(row, filters, bookmarks)) continue
+    if (filtered && !matches(row, filters, bookmarks, engine)) continue
     if (!ranked) {
       found.push(row)
       continue
     }
-    const exactTitle =
-      item.title.includes(query) &&
-      (simpleText(row.copy.id.title) === query || simpleText(row.copy.en.title) === query)
+    const exactTitle = item.idTitle === query || item.enTitle === query
     const weight =
       row.id === preferred
         ? 102

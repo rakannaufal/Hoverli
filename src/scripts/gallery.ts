@@ -1,8 +1,8 @@
 import { compareControl } from './compare-control'
+import { deviceMark, recommendationFor } from './gallery-icon'
 import {
   routes,
   other,
-  getSaved,
   shapeFor,
   engineNames,
   exampleTitle,
@@ -18,6 +18,15 @@ import {
   type Implementation,
 } from '../lib/shared'
 import type { Facet, Filters, prepare, prepareReadings } from '../lib/search'
+import {
+  eligibleProfiles,
+  hasProjectFilters,
+  loadProjects,
+  projectKeys,
+  projectProfiles,
+  recommend,
+  type Profile,
+} from '../lib/project-data'
 import { patternKey, organize, sections, type Listing } from '../lib/gallery-list'
 import { unpackIndex, loadIndex, loadVersion, hasRevisions } from '../lib/search-index.mjs'
 import { setPreviewImage } from './preview-image'
@@ -42,6 +51,8 @@ import { source, cancelCode, hash } from './source'
 import { patternId, shortBrief } from '../lib/recognition'
 import { simpleText } from '../lib/shared'
 import finderCSS from '../styles/finder.css?url'
+import comparisonCSS from '../styles/demo-comparison.css?url&no-inline'
+import suggestionsCSS from '../styles/compare.css?url&no-inline'
 
 const urls = routes(lang),
   alternate = routes(other(lang)),
@@ -70,7 +81,7 @@ const pickers = all<HTMLInputElement>('input', form)
 const menus = all<HTMLButtonElement>('[data-facet]', box)
 const filterButton = el('#filters')
 const filterLabel = filterButton.title
-const bookmark = el('#save'),
+const bookmark = el<HTMLButtonElement>('#save'),
   queryStatus = el('#query-status')
 const params = new URLSearchParams(location.search)
 const firstPage = Number(box.dataset.page)
@@ -126,17 +137,22 @@ let generation = 0,
 let active = current.id
 let pendingEngine = ''
 let fromList = false
-let saved = getSaved()
-const bookmarksReady = saved.length
-  ? import('../lib/demo-ids')
-      .then(({ redirects }) => {
-        saved = getSaved(redirects)
-        if (isDetail()) marks()
-      })
-      .catch(() => {
-        // Keep stored IDs intact if the visitor opens a cached detail offline.
-      })
-  : undefined
+let saved: string[] = []
+let savedKey: string | undefined
+let sessionCheck = 0
+let watchingSession = false
+const resumeToken = location.hash.match(/^#bookmark=([a-f0-9-]{36})$/)?.[1]
+function sessionHint() {
+  try {
+    return document.cookie.split('; ').includes('guide_active=1')
+  } catch {
+    return false
+  }
+}
+const bookmarksReady =
+  !bookmark.hidden && (resumeToken || sessionHint() || location.hash === '#saved')
+    ? refreshBookmarks(resumeToken)
+    : undefined
 let version = dataAttr(box, 'version')
 const isDetail = () => box.classList.contains('is-detail')
 const index = (kind: Format = format) => {
@@ -346,12 +362,15 @@ function link() {
   history.replaceState(state(), '', href())
 }
 let typedEngine = ''
-function preferredEngine(engines?: string[]) {
+let recommendations = new Map<string, Profile>()
+function preferredEngine(engines?: string[], id = '') {
+  if (id && recommendations.has(id)) return recommendations.get(id)?.engine
+  if (id && hasProjectFilters(filters)) return eligibleProfiles(id, filters, typedEngine)[0]?.engine
   if (typedEngine && engines?.includes(typedEngine)) return typedEngine
   return filters.engines?.find((engine) => engines?.includes(engine))
 }
 function resultHref(id: string, engines?: string[]) {
-  const preferred = preferredEngine(engines)
+  const preferred = preferredEngine(engines, id)
   return urls.detail(id, 'preview', preferred && preferred !== engines?.[0] ? preferred : '')
 }
 function hidePanel(status: string, name = '', scenario = '') {
@@ -380,14 +399,69 @@ function marks() {
   bookmark.setAttribute('aria-pressed', String(selected))
   bookmark.title = selected
     ? t('Hapus dari tersimpan', 'Remove bookmark')
-    : t('Simpan di perangkat', 'Save on this device')
-  bookmark.setAttribute('aria-label', t('Simpan di perangkat', 'Save on this device'))
+    : savedKey
+      ? t('Simpan di perangkat', 'Save on this device')
+      : t('Masuk untuk menyimpan', 'Sign in to bookmark')
+  bookmark.setAttribute(
+    'aria-label',
+    savedKey ? t('Simpan di perangkat', 'Save on this device') : bookmark.title,
+  )
   el('.pinned-actions').hidden = !selected
   const selection = '?add=' + current.id + '&impl=' + impl.engine
   const board = document.querySelector<HTMLAnchorElement>('#add-board')
   if (board) board.href = urls.account + selection
   el<HTMLAnchorElement>('#correction-link').href =
     urls.about + '?example=' + current.id + '&impl=' + impl.engine + '#correction'
+}
+function summary(profile: Profile) {
+  return [
+    ...profile.project.map((p) => label('project', p)),
+    ...profile.style.map((s) => label('style', s)),
+    ...profile.intensity.map((v) => label('intensity', v)),
+    Math.ceil(profile.bytes / 1024) + ' KiB',
+  ].join(' · ')
+}
+async function usageFacts(id: string, engine: string) {
+  const host = el('#project-fit')
+  host.hidden = true
+  try {
+    await loadProjects()
+  } catch {
+    return
+  }
+  if (readingDetail || tab !== 'usage' || current.id !== id || impl.engine !== engine) return
+  const profile = projectProfiles(id).find((p) => p.engine === engine)
+  if (!profile) return
+  const devices = profile.tested.map((d) => label('device', d)).join(', ')
+  host.replaceChildren(
+    node('strong', summary(profile)),
+    node(
+      'small',
+      profile.project.length
+        ? t(
+            'Tinjauan visual untuk desain. Periksa lisensi sebelum publikasi.',
+            'Visual design review. Check licensing before publishing.',
+          )
+        : t('Proyek dan gaya belum ditinjau.', 'Project and style awaiting review.'),
+    ),
+    node(
+      'small',
+      t(
+        'Estimasi gerak dari pratinjau. Ukuran versi bahasa terbesar, bukan ukuran kelancaran.',
+        'Motion estimated from preview. Largest language build shown. File size does not measure smoothness.',
+      ),
+    ),
+    node(
+      'small',
+      devices
+        ? t('Kontrol awal diuji di Chromium · ', 'Initial control tested in Chromium · ') + devices
+        : t(
+            'Kontrol belum terverifikasi pada perangkat uji.',
+            'Controls not yet verified on test devices.',
+          ),
+    ),
+  )
+  host.hidden = false
 }
 function paint() {
   resetCopy(el('#share'))
@@ -401,6 +475,8 @@ function paint() {
   })
   if (tab === 'preview') renderPreview(current, impl)
   if (tab === 'code') void source(current, impl)
+  if (tab === 'usage' && import.meta.env.PUBLIC_PROJECT_FILTERS !== '0')
+    void usageFacts(current.id, impl.engine)
   feedback('')
 }
 function selectTab(next: Tab) {
@@ -503,6 +579,11 @@ function show(detail: Detail, engine: string) {
   el('#pattern-name').textContent = current.name
   el('#scenario').textContent = current.title
   showMeaning(current)
+  const fit = recommendationFor(current)
+  el('#device-label').textContent = fit.label
+  el('#device-reason').textContent = fit.reason
+  for (const mark of all('#device-fit .device-mark, [data-usage] .device-mark'))
+    mark.replaceWith(deviceMark(current))
   el('#related').hidden = !['B01', 'B02', 'B105', 'B196', 'B04'].includes(current.pattern)
   for (const field of all('[data-field]'))
     field.textContent = current[field.dataset.field as 'why' | 'caution' | 'alt' | 'access' | 'where']
@@ -539,7 +620,7 @@ async function select(id: string, revision: string, opts: Options = {}) {
   if (!guide && (!safeID(id) || (revision && !/^[0-9a-f]{12}$/.test(revision)))) return
   const row = listing.items.find((r) => r.id === id) ?? rows.find((r) => r.id === id)
   const versions = row && 'engines' in row ? row.engines : undefined
-  const engine = opts.engine ?? preferredEngine(versions) ?? ''
+  const engine = opts.engine ?? preferredEngine(versions, id) ?? ''
   const choice = engine === versions?.[0] ? '' : engine
   const anchor = list.querySelector<HTMLAnchorElement>(`a.result[data-id="${id}"]`)
   if (opts.push) {
@@ -588,6 +669,7 @@ async function select(id: string, revision: string, opts: Options = {}) {
     else viewer.show()
   }
   if (guide) {
+    el('#project-fit').hidden = true
     panel.hidden = false
     switching.hidden = true
     viewer.setAttribute('aria-labelledby', 'pattern-name')
@@ -649,6 +731,10 @@ async function select(id: string, revision: string, opts: Options = {}) {
   }
 }
 function matchingEngines(row: Row) {
+  const recommended = recommendations.get(row.id)
+  if (recommended) return [recommended.engine]
+  if (hasProjectFilters(filters))
+    return eligibleProfiles(row.id, filters, typedEngine).map((p) => p.engine)
   if (typedEngine && row.engines.includes(typedEngine)) return [typedEngine]
   const selected = filters.engines
   return selected?.length ? row.engines.filter((engine) => selected.includes(engine)) : row.engines
@@ -660,23 +746,26 @@ const suggested = el('#suggested')
 let discover: ReturnType<typeof import('./finder').startFinder> | undefined
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let fold: Animation | undefined
-let finderStyles: Promise<void> | undefined
+const styles = new Map<string, Promise<void>>()
 
 // Astro hoists static CSS imports from the lazy module into every gallery page.
-function loadFinderStyles() {
-  finderStyles ??= new Promise<void>((resolve, reject) => {
+function loadStyles(url: string) {
+  const loaded = styles.get(url)
+  if (loaded) return loaded
+  const ready = new Promise<void>((resolve, reject) => {
     const link = node('link')
     link.rel = 'stylesheet'
-    link.href = finderCSS
+    link.href = url
     link.onload = () => resolve()
     link.onerror = () => {
       link.remove()
-      finderStyles = undefined
-      reject(new Error('Finder stylesheet unavailable'))
+      styles.delete(url)
+      reject(new Error('Gallery stylesheet unavailable'))
     }
     document.head.append(link)
   })
-  return finderStyles
+  styles.set(url, ready)
+  return ready
 }
 
 function settleFinder() {
@@ -727,7 +816,7 @@ function inspect(item: Row | Reading) {
   void select(item.id, 'copy' in item ? item.copy[lang].version : '', {
     push: true,
     focus: true,
-    engine: 'copy' in item && finder.inert ? preferredEngine(item.engines) : '',
+    engine: 'copy' in item && finder.inert ? preferredEngine(item.engines, item.id) : '',
   })
 }
 function setFinderOpen(open: boolean) {
@@ -762,7 +851,12 @@ async function openFinder() {
     finder.replaceChildren(request)
   }, direct)
   try {
-    const [module] = await Promise.all([import('./finder'), index('demo'), loadFinderStyles()])
+    const [module] = await Promise.all([
+      import('./finder'),
+      index('demo'),
+      loadStyles(suggestionsCSS),
+      loadStyles(finderCSS),
+    ])
     if (!request.isConnected || finder.inert) return
     resizeFinder(() => {
       discover = module.startFinder(
@@ -813,7 +907,7 @@ async function suggestPatterns() {
   }
   if (!ids.length) return
   try {
-    const { compare, catalogOf } = await import('./compare')
+    const [{ compare, catalogOf }] = await Promise.all([import('./compare'), loadStyles(suggestionsCSS)])
     if (ticket !== suggestionTicket || !finder.inert) return
     const pool =
       restricted || format === 'text'
@@ -839,6 +933,8 @@ function collectResults() {
   const { queryEngine, searchReadings, search } = lookup
   typedEngine = queryEngine(input.value)
   const mode = sort.value
+  recommendations.clear()
+  el('#ranking-note').hidden = mode !== 'recommended' || format !== 'demo'
   const alphabetical = mode === 'az' || mode === 'za'
   const browsing = !input.value.trim()
   const bySubject = mode === 'component' || (mode === 'rank' && filters.component?.length === 1)
@@ -849,6 +945,12 @@ function collectResults() {
     return listing.items
   }
   const found = search(records, input.value, filters, saved, alphabetical ? mode : 'rank')
+  if (mode === 'recommended') {
+    const ranked = recommend(found, filters, typedEngine)
+    recommendations = ranked.chosen
+    listing = organize(ranked.rows, () => '', false)
+    return listing.items
+  }
   if (browsing && bySubject) found.sort((a, b) => a.componentOrder - b.componentOrder)
   listing = organize(
     found,
@@ -884,9 +986,11 @@ function resultRow(r: Row | Reading) {
     li.append(a)
     return li
   }
-  const preferred = preferredEngine(r.engines)
+  const preferred = preferredEngine(r.engines, r.id)
+  const recommendation = recommendations.get(r.id)
   const technologies = matchingEngines(r)
-  const key = r.id + '/' + (preferred || '') + '/' + technologies.join(',')
+  const key =
+    r.id + '/' + (preferred || '') + '/' + technologies.join(',') + (recommendation ? '/pick' : '')
   const previous = recentCards.get(key)
   if (previous) {
     recentCards.delete(key)
@@ -894,7 +998,7 @@ function resultRow(r: Row | Reading) {
     const anchor = el('a', previous)
     if (isDetail() && r.id === active) anchor.setAttribute('aria-current', 'true')
     else anchor.removeAttribute('aria-current')
-    compareControl(previous, r.id, r.name)
+    compareControl(previous, r.id, r.name, preferred || r.engines[0])
     return previous
   }
   const a = template.cloneNode(true) as HTMLAnchorElement
@@ -909,7 +1013,8 @@ function resultRow(r: Row | Reading) {
   setPreviewImage(image, r, lang, preferred ? r.engines.indexOf(preferred) : 0)
   el('strong', a).textContent = r.name
   el('.result-scenario', a).textContent = copy.title
-  el('.result-tech', a).textContent = '· ' + engineNames(technologies)
+  el('.result-tech > span:last-child', a).textContent = engineNames(technologies)
+  el('.device-mark', a).replaceWith(deviceMark(r))
   const thumb = el('.thumb', a)
   thumb.dataset.shape = r.glyph ? 'topic' : shapeFor(r.id)
   thumb.dataset.topic = r.topic
@@ -921,6 +1026,12 @@ function resultRow(r: Row | Reading) {
   const li = node('li')
   li.append(a)
   compareControl(li, r.id, r.name, preferred || r.engines[0])
+  if (recommendation?.notes) {
+    const [where, caution] = recommendation.notes[lang]
+    const reason = node('p', '', 'project-reason')
+    reason.append(node('strong', summary(recommendation)), node('br'), where, node('br'), caution)
+    li.append(reason)
+  }
   recentCards.set(key, li)
   if (recentCards.size > 2 * PAGE_SIZE) {
     const oldest = recentCards.keys().next().value
@@ -928,9 +1039,31 @@ function resultRow(r: Row | Reading) {
   }
   return li
 }
-function results() {
+// A new keystroke cancels work below the viewport. Focus and scroll always
+// finish the current page before the next row can be reached.
+let pendingRows: (() => void) | undefined
+let settleSearch = 0
+function finishRows() {
+  window.clearTimeout(settleSearch)
+  const append = pendingRows
+  pendingRows = undefined
+  append?.()
+}
+input.addEventListener('blur', finishRows)
+list.addEventListener('focusin', finishRows)
+window.addEventListener('scroll', finishRows, { passive: true })
+function results(typing = false) {
   const { search, searchReadings, suggestion } = lookup
   stopClip()
+  window.clearTimeout(settleSearch)
+  pendingRows = undefined
+  const pending: (() => void)[] = []
+  // Technology queries change the destination of multi-engine cards. Keep
+  // every implementation link on the current page immediately available.
+  let remaining =
+    typing && !typedEngine && format === 'demo' && input.value.trim()
+      ? (innerWidth < 640 ? 1 : innerWidth < 1000 ? 2 : 3) * Math.ceil(innerHeight / 270)
+      : PAGE_SIZE
   const count = listing.items.length,
     total = Math.max(1, Math.ceil(count / PAGE_SIZE))
   page = Math.max(1, Math.min(page, total))
@@ -954,12 +1087,65 @@ function results() {
         ul.setAttribute('aria-labelledby', title.id)
         block.append(title)
       }
-      ul.append(...items.map(resultRow))
+      const initial = items.slice(0, remaining)
+      ul.append(...initial.map(resultRow))
+      remaining -= initial.length
+      if (items.length > initial.length) {
+        block.hidden = !initial.length
+        pending.push(() => {
+          ul.append(...items.slice(initial.length).map(resultRow))
+          block.hidden = false
+        })
+      }
       block.append(ul)
       return block
     }),
   )
+  if (pending.length) {
+    pendingRows = () => {
+      for (const append of pending) append()
+    }
+    settleSearch = window.setTimeout(finishRows, 160)
+  }
   el('#empty').hidden = count > 0
+  const relax = el<HTMLButtonElement>('#relax-filter')
+  relax.hidden = true
+  if (!count && format === 'demo') {
+    let best = 0
+    for (const key of Object.keys(filters) as Facet[]) {
+      if (!filters[key]?.length || key === 'saved') continue
+      const draft = { ...filters }
+      delete draft[key]
+      const alternatives = search(records, input.value, draft, saved)
+      const n =
+        sort.value === 'recommended'
+          ? recommend(alternatives, draft, typedEngine).rows.length
+          : alternatives.length
+      if (n <= best) continue
+      best = n
+      relax.hidden = false
+      relax.textContent =
+        t('Lepas ', 'Remove ') +
+        filters[key]?.map((v) => label(key, v)).join(', ') +
+        ' · ' +
+        n +
+        t(' hasil', ' results')
+      relax.onclick = () => {
+        filters = draft
+        input.focus()
+        void find()
+      }
+    }
+    if (!best && sort.value === 'recommended') {
+      relax.hidden = false
+      relax.textContent = t('Lihat semua hasil yang cocok', 'See all matches')
+      relax.onclick = () => {
+        sort.value = 'rank'
+        input.focus()
+        void find()
+      }
+    }
+  }
   const related = lookup.referenceTarget(input.value)
   const hasGuide =
     format === 'demo' &&
@@ -968,22 +1154,30 @@ function results() {
     !Object.values(filters).some((values) => values?.length)
   if (!count) {
     const noBookmarks = !!filters.saved?.length && saved.length === 0
-    el('#empty h3').textContent = noBookmarks
-      ? t('Belum ada contoh tersimpan', 'No bookmarks yet')
-      : hasGuide
-        ? t('Ada panduan di Kamus', 'There’s a glossary guide')
-        : t('Belum ada hasil', 'No results yet')
-    el('#empty p').textContent = noBookmarks
+    const needsLogin = noBookmarks && !savedKey && !bookmark.hidden
+    el('#empty h3').textContent = needsLogin
+      ? t('Masuk untuk melihat favorit', 'Sign in to see your bookmarks')
+      : noBookmarks
+        ? t('Belum ada contoh tersimpan', 'No bookmarks yet')
+        : hasGuide
+          ? t('Ada panduan di Kamus', 'There’s a glossary guide')
+          : t('Belum ada hasil', 'No results yet')
+    el('#empty p').textContent = needsLogin
       ? t(
-          'Buka contoh di galeri lalu pilih ikon penanda untuk menyimpannya di perangkat ini.',
-          'Open an example and select the bookmark icon to save it on this device.',
+          'Gunakan akun dan browser yang sama saat menyimpan demo.',
+          'Use the same account and browser you used to bookmark demos.',
         )
-      : hasGuide
+      : noBookmarks
         ? t(
-            'Baca cara kerjanya dan kapan pola ini cocok digunakan.',
-            'Read how the pattern works and when to use it.',
+            'Buka contoh di galeri lalu pilih ikon penanda untuk menyimpannya di perangkat ini.',
+            'Open an example and select the bookmark icon to save it on this device.',
           )
-        : t('Coba istilah lain atau hapus satu filter.', 'Try another term or remove a filter.')
+        : hasGuide
+          ? t(
+              'Baca cara kerjanya dan kapan pola ini cocok digunakan.',
+              'Read how the pattern works and when to use it.',
+            )
+          : t('Coba istilah lain atau hapus satu filter.', 'Try another term or remove a filter.')
   }
   const suggest = el('#suggestion')
   const other = el<HTMLButtonElement>('#other-format')
@@ -1120,9 +1314,10 @@ function paintPicks() {
 }
 async function find(action: 'change' | 'typing' | 'restore' = 'change') {
   const ticket = ++searchID
-  if (!hasIndex(format)) {
+  const needProfiles = sort.value === 'recommended' || hasProjectFilters(filters)
+  if (!hasIndex(format) || needProfiles) {
     try {
-      await index()
+      await Promise.all([index(), needProfiles ? loadProjects() : undefined])
     } catch {
       if (searchID === ticket) indexError()
       return
@@ -1142,7 +1337,7 @@ async function find(action: 'change' | 'typing' | 'restore' = 'change') {
       if (searchID === ticket) recordUsage(listing.items.length ? 'search_found' : 'search_empty')
     }, 1000)
   paintPicks()
-  const comparisons = results()
+  const comparisons = results(action === 'typing')
   if (action === 'change') revealResults(list)
   listLinks(action !== 'restore')
   if (action === 'restore') await comparisons
@@ -1167,7 +1362,7 @@ function countPicks() {
   const countMatches = (candidate: Filters) =>
     engine && candidate.engines?.length && !candidate.engines.includes(engine)
       ? 0
-      : options.filter((r) => matches(r, candidate, bookmarks)).length +
+      : options.filter((r) => matches(r, candidate, bookmarks, engine)).length +
         readings.filter((r) => matchesReading(r, candidate)).length
   const counts = new Map<Facet, Map<string, number>>()
   for (const check of pickers) {
@@ -1183,13 +1378,19 @@ function countPicks() {
       : countMatches({ ...picks, [key]: [check.value] })
     if (check.parentElement) el('small', check.parentElement).textContent = String(count)
   }
-  const count = countMatches(picks)
+  const count =
+    sort.value === 'recommended'
+      ? recommend(search(records, input.value, picks, saved), picks, engine).rows.length
+      : countMatches(picks)
   el('#apply').textContent =
     t('Tampilkan ', 'Show ') + count + t(' hasil', count === 1 ? ' result' : ' results')
 }
 async function openFilters(opener = filterButton) {
   const only = opener.dataset.facet as Facet | undefined
-  if (!hasIndex(format)) {
+  const needProfiles =
+    import.meta.env.PUBLIC_PROJECT_FILTERS !== '0' &&
+    (!only || only === 'project' || hasProjectFilters(filters) || sort.value === 'recommended')
+  if (!hasIndex(format) || needProfiles) {
     // Cancel only this menu intent. A later search or menu can reuse the same download.
     const intent = new AbortController()
     const cancel = () => intent.abort()
@@ -1199,7 +1400,7 @@ async function openFilters(opener = filterButton) {
         signal: intent.signal,
       })
     try {
-      await index()
+      await Promise.all([index(), needProfiles ? loadProjects() : undefined])
       if (intent.signal.aborted) return
     } catch {
       if (!intent.signal.aborted) indexError(() => openFilters(opener))
@@ -1210,7 +1411,7 @@ async function openFilters(opener = filterButton) {
   }
   if (dialog.open) return
   for (const check of pickers) check.checked = !!filters[check.name as Facet]?.includes(check.value)
-  el('[data-saved]').hidden = !!only
+  el('[data-saved]').hidden = !!only || bookmark.hidden
   let title = t('Saring pola', 'Filter patterns')
   for (const group of all('[data-group]', form)) {
     group.hidden = !!only && group.dataset.group !== only
@@ -1243,6 +1444,7 @@ filterButton.onclick = () => openFilters()
 el('[data-cancel]').onclick = () => dialog.close()
 el('#clear-search').onclick = () => {
   filters = {}
+  sort.value = 'rank'
   input.value = ''
   input.focus()
   void find()
@@ -1279,7 +1481,7 @@ el('.list-area').addEventListener('click', async (event) => {
   const control = (event.target as Element).closest<HTMLElement>('[data-compare]')
   if (!control) return
   try {
-    comparison ??= import('./demo-comparison').then(({ setup }) =>
+    comparison ??= Promise.all([import('./demo-comparison'), loadStyles(comparisonCSS)]).then(([{ setup }]) =>
       setup({
         load: async () => {
           await index('demo')
@@ -1383,24 +1585,96 @@ selector.onchange = () => {
   marks()
   link()
 }
-bookmark.onclick = async () => {
-  await bookmarksReady
-  const next = saved.includes(current.id)
-    ? saved.filter((id) => id !== current.id)
-    : [current.id, ...saved]
+function displayBookmarks(key?: string, ids: string[] = []) {
+  const changed = savedKey !== key || saved.join() !== ids.join()
+  savedKey = key
+  saved = ids
+  if (isDetail() && !readingDetail) marks()
+  if (changed && dialog.open) countPicks()
+  if (changed && filters.saved?.length && !isDetail() && hasIndex(format)) void find('restore')
+}
+async function refreshBookmarks(token?: string, click = false) {
+  const ticket = ++sessionCheck
+  const id = current.id
+  const previousKey = savedKey
+  const add = !!token || !saved.includes(id)
+  const action = click || !!token
+  if (action) bookmark.disabled = true
+  let storage = false
   try {
-    localStorage.setItem('saved', JSON.stringify(next))
-    saved = next
-    marks()
-    feedback(saved.includes(current.id) ? '' : t('Dihapus dari tersimpan.', 'Bookmark removed.'))
-    if (filters.saved?.length && fromList && !saved.includes(current.id)) history.back()
+    const module = await import('./bookmarks')
+    if (!watchingSession) {
+      watchingSession = true
+      module.onSessionChange(() => {
+        displayBookmarks()
+        void refreshBookmarks()
+      })
+    }
+    const account = await module.verifiedBookmarks()
+    if (ticket !== sessionCheck) return
+    if (
+      !action ||
+      !isDetail() ||
+      readingDetail ||
+      current.id !== id ||
+      panel.hidden ||
+      (token && !module.consumeBookmark(token, id))
+    ) {
+      displayBookmarks(account?.key, account?.read())
+      return
+    }
+    if (!account) {
+      displayBookmarks()
+      storage = true
+      if (click) module.loginForBookmark(id, tab, impl === primary(current) ? '' : impl.engine)
+      else feedback(t('Sesi berakhir. Masuk kembali.', 'Session expired. Sign in again.'), true)
+      return
+    }
+    if (previousKey && previousKey !== account.key) {
+      displayBookmarks(account.key, account.read())
+      feedback(
+        t('Akun berubah. Periksa pilihanmu lagi.', 'Account changed. Check your selection again.'),
+        true,
+      )
+      return
+    }
+    storage = true
+    const next = await account.set(id, add)
+    if (ticket !== sessionCheck) return
+    displayBookmarks(account.key, next)
+    if (current.id !== id || !isDetail()) return
+    feedback(add ? '' : t('Dihapus dari tersimpan.', 'Bookmark removed.'))
+    if (filters.saved?.length && fromList && !add) history.back()
   } catch {
-    feedback(
-      t('Penyimpanan diblokir. Gunakan Salin tautan.', 'Storage is blocked. Use Copy link.'),
-      true,
-    )
+    if (ticket !== sessionCheck) return
+    if (!storage) displayBookmarks()
+    if (action && current.id === id)
+      feedback(
+        storage
+          ? t('Penyimpanan diblokir. Gunakan Salin tautan.', 'Storage is blocked. Use Copy link.')
+          : t(
+              'Sesi belum bisa diperiksa. Coba simpan lagi.',
+              'Could not check your session. Try saving again.',
+            ),
+        true,
+      )
+  } finally {
+    if (action) bookmark.disabled = false
   }
 }
+bookmark.onclick = () => void refreshBookmarks(undefined, true)
+addEventListener('storage', (event) => {
+  if (savedKey && (!event.key || event.key === savedKey) && !bookmark.disabled) void refreshBookmarks()
+})
+function syncBookmarks() {
+  if (!bookmark.hidden && !bookmark.disabled && (savedKey || sessionHint())) void refreshBookmarks()
+}
+addEventListener('pageshow', (event) => {
+  if (event.persisted) syncBookmarks()
+})
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncBookmarks()
+})
 el('#share').onclick = async () => {
   if (panel.hidden) return
   feedback('')
@@ -1596,7 +1870,11 @@ async function restore(s: SavedView) {
   clearDetail()
   input.value = s.query
   sort.value = s.sort
-  filters = s.filters || {}
+  filters = { ...s.filters }
+  if (import.meta.env.PUBLIC_PROJECT_FILTERS === '0') {
+    for (const key of projectKeys) delete filters[key]
+    if (s.sort === 'recommended') sort.value = 'rank'
+  }
   format = s.format === 'text' ? 'text' : 'demo'
   page = s.page
   tab = s.detail ? s.tab : 'preview'
@@ -1654,6 +1932,7 @@ addEventListener('popstate', (e) => {
   cancelSave()
   const term = location.hash.slice(1).toUpperCase()
   if (e.state?.guides) void restore(e.state)
+  else if (term === 'IDENTIFY' && !isDetail() && finder.inert) void openFinder()
   else if (term === 'V8') openV8()
   else if (isTerm(term)) {
     if (isDetail()) clearDetail()

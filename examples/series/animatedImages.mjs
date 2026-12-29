@@ -21,7 +21,7 @@ export const animatedImages = [
     aliases: 'image trail cursor hover gallery',
     make: (t) => ({
       html: `<main><button class="stage" id="go" aria-label="${t('Tampilkan foto berikutnya', 'Show next photo')}"><img src="ridge.webp" alt=""><img src="valley.webp" alt=""><img src="ridge.webp" alt=""><img src="valley.webp" alt=""></button><p role="status">${t('Bukit', 'Ridge')}</p></main>`,
-      css: `main{text-align:center}button{display:block;position:relative;height:15rem;border-radius:var(--radius);overflow:hidden;cursor:crosshair;width:100%;background:var(--ink);color:white}button img{width:36%;aspect-ratio:1.45;object-fit:cover;position:absolute;left:50%;top:50%;translate:-50% -50%;opacity:0;pointer-events:none;border:4px solid white}img:first-child{opacity:1}p{margin-top:.7rem}`,
+      css: `main{text-align:center}button{display:block;position:relative;height:15rem;border-radius:var(--radius);overflow:hidden;cursor:crosshair;width:100%;background:var(--second);color:var(--accent-hover)}button img{width:36%;aspect-ratio:1.45;object-fit:cover;position:absolute;left:50%;top:50%;translate:-50% -50%;opacity:0;pointer-events:none;border:4px solid white}img:first-child{opacity:1}p{margin-top:.7rem}`,
       assets: ['ridge.webp', 'valley.webp'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -197,7 +197,7 @@ reduce.onchange=()=>fanTween?.progress(1)`,
     aliases: 'image accordion flex grow gallery',
     make: (t) => ({
       html: `<main><button aria-pressed="true"><img src="ridge.webp" alt=""><span>${t('Bukit', 'Ridge')}</span></button><button aria-pressed="false"><img src="valley.webp" alt=""><span>${t('Danau', 'Lake')}</span></button></main>`,
-      css: `main{display:flex;gap:.65rem;flex-wrap:wrap}button{flex:1 0 5.6rem;position:relative;height:14rem;border-radius:var(--radius);overflow:hidden;display:grid;align-items:end;padding:.4rem;transition:flex-grow .5s}button[aria-pressed=true]{flex-grow:5}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}span{position:relative;padding:.45rem .2rem;background:var(--ink);color:white;border-radius:.4rem;font-size:.875rem}[aria-pressed=true] span{text-decoration:underline}`,
+      css: `main{display:flex;gap:.65rem;flex-wrap:wrap}button{flex:1 0 5.6rem;position:relative;height:14rem;border-radius:var(--radius);overflow:hidden;display:grid;align-items:end;padding:.4rem;transition:flex-grow .5s}button[aria-pressed=true]{flex-grow:5}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}span{position:relative;padding:.45rem .2rem;background:var(--second);color:var(--accent-hover);border-radius:.4rem;font-size:.875rem}[aria-pressed=true] span{text-decoration:underline}`,
       assets: ['ridge.webp', 'valley.webp'],
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 all("button").forEach(btn=>btn.onclick=()=>all("button").forEach(item=>item.setAttribute("aria-pressed",String(btn===item))))`,

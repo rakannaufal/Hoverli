@@ -21,7 +21,7 @@ export const buttonFeedback = [
     aliases: 'add to cart fly gsap flip belanja',
     make: (t) => ({
       html: `<main class="panel stack"><div>${t('Keranjang demo', 'Demo basket')} · <output>0</output></div><svg viewBox="0 0 150 120" role="img" aria-label="${t('Mug biru', 'Blue mug')}"><path d="M90 34C145 9 152 89 98 77" fill="none" stroke="#143577" stroke-width="13"/><path d="M16 17H108V79Q108 105 62 105Q16 105 16 79Z" fill="#234dae"/><ellipse cx="62" cy="17" rx="46" ry="10" fill="#92bfee"/><path d="M27 44L46 69L66 44L84 69L101 44" fill="none" stroke="#ffe7a1" stroke-width="7"/></svg><button id="go">${t('Tambah mug', 'Add mug')}</button></main>`,
-      css: `main{max-width:24rem}div{justify-self:end}output{display:inline-grid;place-items:center;border-radius:50%;background:var(--ink);color:white;min-width:2rem;min-height:2rem}svg{width:8rem}.ghost{pointer-events:none;position:fixed;z-index:2}`,
+      css: `main{max-width:24rem}div{justify-self:end}output{display:inline-grid;place-items:center;border-radius:50%;background:var(--second);color:var(--accent-hover);min-width:2rem;min-height:2rem}svg{width:8rem}.ghost{pointer-events:none;position:fixed;z-index:2}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -139,7 +139,7 @@ go.onclick=()=>{
     aliases: 'tilt contact pressure button',
     make: (t) => ({
       html: `<main class="stack"><button id="go"><span>${t('Ketuk', 'Tap')}</span></button><output>0 ${t('ketukan', 'taps')}</output></main>`,
-      css: `main{justify-items:center}button{padding:0;background:var(--ink);perspective:400px;touch-action:manipulation;user-select:none;color:white}span{display:grid;place-items:center;width:min(58vw,11rem);aspect-ratio:1;border-radius:.75rem;background:var(--ink);border:4px solid var(--ink);transition:transform .16s}button:active span{background:var(--ink);color:white}@media(prefers-reduced-motion:reduce){span{transform:none!important}}`,
+      css: `main{justify-items:center}button{padding:0;background:var(--second);perspective:400px;touch-action:manipulation;user-select:none;color:var(--accent-hover)}span{display:grid;place-items:center;width:min(58vw,11rem);aspect-ratio:1;border-radius:.75rem;background:var(--paper);border:1px solid var(--line);transition:transform .16s}button:active span{background:var(--second);color:var(--accent-hover)}@media(prefers-reduced-motion:reduce){span{transform:none!important}}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const face=one("span")

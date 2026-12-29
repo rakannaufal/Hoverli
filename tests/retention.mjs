@@ -34,6 +34,7 @@ try {
     '006-billing-xendit',
     '007-boards-requests',
     '008-operations',
+    '020-recognition',
   ])
     await db.query(readFileSync('scripts/migrations/' + file + '.sql', 'utf8'))
   const blocked = randomUUID()
@@ -87,6 +88,9 @@ try {
       VALUES('old','state','login','{}','id',now()-interval '10 minutes');
     INSERT INTO board_requests(owner_id,request_key,request_hash,board_id,created_at)
       VALUES('active',gen_random_uuid(),'x',gen_random_uuid(),now()-interval '30 days');
+    INSERT INTO recognition_usage(owner_id,request_key,request_hash,result_hash,media_key,kind,period_start,tier,created_at)
+      SELECT 'active',gen_random_uuid(),repeat('a',64),repeat('b',64),gen_random_uuid(),'video',date_trunc('month',stamp),'free',stamp
+      FROM (VALUES(now()-interval '90 days'),(now()-interval '89 days')) v(stamp);
   `)
   await assert.rejects(runRetention(db, key, false, 101), /config/)
   await assert.rejects(runRetention(db, 'invalid', true), /config/)
@@ -108,6 +112,7 @@ try {
   assert.equal(await count('payment_reviews'), 1)
   assert.equal(await count('cycles'), 1)
   assert.equal(await count('support_tickets'), 1)
+  assert.equal(await count('recognition_usage'), 1)
   assert.equal(await count('request_counts'), 1)
   assert.deepEqual(
     (await db.query('SELECT owner_id FROM privacy_requests WHERE completed_at IS NOT NULL')).rows,

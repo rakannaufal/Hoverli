@@ -12,7 +12,7 @@ import { digest, ensure, type DB, transaction } from './core'
 import { origin, production, services } from './local.mjs'
 import { membership } from './billing'
 import entries from '../../.generated/examples.json'
-import { choose, engines, reading, routes, type Locale, type Reading } from '../lib/shared'
+import { choose, engines, facets, reading, routes, type Locale, type Reading } from '../lib/shared'
 import inventory from '../../examples/catalog.json'
 
 const catalog = new Map(entries.map((entry) => [entry.id, entry.detail]))
@@ -219,6 +219,7 @@ export function projectBrief(board: Presentation, lang: Locale) {
   const u = routes(lang)
   const title = singleLine(board.title)
   const lines = [title, t('Brief desain · Hoverli', 'Design brief · Hoverli')]
+  const triggers: Record<string, string> = facets(t).trigger
   for (const [i, item] of board.items.entries()) {
     ensure(card(item)?.revision === item.revision, 409, 'revision')
     const data = item.engine === 'guide' ? guides[lang].get(item.id) : catalog.get(lang + '-' + item.id)
@@ -235,6 +236,8 @@ export function projectBrief(board: Presentation, lang: Locale) {
       const impl = data.implementations.find((impl) => impl.engine === item.engine)
       ensure(impl, 409, 'revision')
       lines.push(
+        t('Pemicu · ', 'Trigger · ') + triggers[data.trigger],
+        t('Alasan · ', 'Rationale · ') + data.why,
         t('Perhatian · ', 'Caution · ') + data.caution,
         t('Alternatif · ', 'Alternative · ') + data.alt,
         t('Contoh Hoverli · ', 'Hoverli example · ') +
@@ -254,6 +257,19 @@ export function projectBrief(board: Presentation, lang: Locale) {
   }
   lines.push(
     '',
+    t('Kriteria penerimaan', 'Acceptance criteria'),
+    t(
+      '[ ] Tugas utama bisa diselesaikan dengan sentuhan dan keyboard tanpa mengandalkan hover.',
+      '[ ] Complete the main task with touch and keyboard without relying on hover.',
+    ),
+    t(
+      '[ ] Pada lebar 320 px, isi utama dan tombol tetap terbaca dan terjangkau.',
+      '[ ] At 320 px wide, key content and controls remain readable and reachable.',
+    ),
+    t(
+      '[ ] Mengurangi gerakan tidak menyembunyikan informasi atau menghalangi tindakan.',
+      '[ ] Reduced motion preserves information and actions.',
+    ),
     t(
       'Periksa di desktop dan ponsel. Pastikan urutan baca dan fokus tetap jelas saat gerak dikurangi.',
       'Check desktop and mobile. Preserve reading order and visible focus with reduced motion.',

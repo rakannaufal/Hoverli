@@ -6,8 +6,10 @@ import Icon from './Icon.astro'
 import PatternSearch from './PatternSearch.astro'
 import {routes,choose,other,imageFor,zipFor,PAGE_SIZE,pageNumbers,exampleTitle,pageTitle,type Locale} from '../lib/shared'
 import GalleryCard from './GalleryCard.astro'
+import DeviceMark from './DeviceMark.astro'
+import {deviceFit} from '../lib/demo-devices'
 import {organize,sections} from '../lib/gallery-list'
-import {config,gallery,galleryOnly,readings} from '../lib/data'
+import {config,deviceAdvice,gallery,galleryOnly,readings} from '../lib/data'
 import '../styles/gallery.css'
 
 interface Props {lang:Locale;example?:string;page?:number;category?:string}
@@ -27,6 +29,7 @@ if(!initial)throw Error('Gallery route does not have a matching example')
 const current=Math.floor(position/PAGE_SIZE)+1
 const list=sections(listing,current)
 const d=initial.detail, active=d.implementations[0]
+const fit=deviceFit(d,t,deviceAdvice[lang])
 if(!active)throw Error('Missing default implementation for '+d.id)
 const cat=categories.find(c=>c.letter===category)
 const listURL=(u:ReturnType<typeof routes>,n:number)=>category?u.category(category,n):u.list(n)
@@ -49,7 +52,7 @@ const tabIcons={preview:'eye',code:'code',usage:'book'} as const
 const more=Math.ceil(listing.items.length/PAGE_SIZE)
 const filterLabel=t('Semua filter','All filters')
 const previewOrigin=new URL(import.meta.env.PUBLIC_PREVIEW_URL||'http://127.0.0.1:4322').origin
-const useFields=[['where',t('Dalam demo ini','In this demo')],['why',t('Alasannya','Why it works')],['caution',t('Hindari saat','When to avoid')],['alt',t('Alternatif','Alternative')],['access',t('Aksesibilitas','Accessibility')]] as const
+const useFields=[['why',t('Alasannya','Why it works')],['caution',t('Hindari saat','When to avoid')],['alt',t('Alternatif','Alternative')],['access',t('Aksesibilitas','Accessibility')]] as const
 const contrastIds=['b01a','b105a','b196a','b02a']
 const contrasts=[
  t('Kontur ikon berubah.','The icon changes shape.'),
@@ -91,6 +94,7 @@ const contrasts=[
         <span id="total" role="status">{listing.items.length+' '+t('hasil','results')}</span>
         <select id="sort" aria-label={t('Kelompokkan atau urutkan','Group or sort')}>
          <option value="rank">{t('Per kategori','By category')}</option>
+         {import.meta.env.PUBLIC_PROJECT_FILTERS!=='0'&&<option value="recommended">{t('Rekomendasi','Recommended')}</option>}
          <option value="topic">{t('Per topik','By topic')}</option>
          <option value="technology">{t('Per teknologi','By technology')}</option>
          <option value="component">{t('Per komponen','By component')}</option>
@@ -114,6 +118,7 @@ const contrasts=[
        </button>
       </template>
       <section id="suggested" hidden aria-labelledby="suggested-title"></section>
+      <p id="ranking-note" class="notice" hidden>{t('Maksimal tiga pola yang ditinjau dan diuji. Gunakan filter proyek dan tujuan untuk mempersempit pilihan. Gerak paling ringan dan ukuran terkecil didahulukan.','Up to three reviewed and tested patterns. Filter by project and goal to refine the list. Lower motion and smaller files come first.')}</p>
       {!list.some(group=>group.items.some(item=>'detail' in item))&&<template id="demo-template"><GalleryCard entry={initial}/></template>}
       <template id="reading-template">
        <a class="result reading-card" aria-haspopup="dialog">
@@ -141,6 +146,7 @@ const contrasts=[
         <h3>{t('Belum ada hasil','No results yet')}</h3>
         <p>{t('Coba istilah lain atau hapus satu filter.','Try another term or remove a filter.')}</p>
         <button class="plain" id="suggestion" hidden></button>
+        <button class="plain" id="relax-filter" hidden></button>
         <button class="plain" id="other-format" hidden></button>
         <button class="text-link" id="clear-search">{t('Hapus pencarian dan filter','Clear search and filters')}</button>
       </div>
@@ -166,7 +172,7 @@ const contrasts=[
          {tabs.map(([tab,name])=><button role="tab" id={'tab-'+tab} data-tab={tab} aria-controls={tab} aria-selected={tab==='preview'?'true':'false'} tabindex={tab==='preview'?0:-1}><Icon name={tabIcons[tab]} size={18}/>{name}</button>)}
         </nav>
         <div class="actions">
-         <button class="icon-btn" id="save" aria-label={labels.save} title={labels.save} aria-pressed="false"><Icon name="bookmark"/></button>
+         <button class="icon-btn" id="save" hidden={galleryOnly} aria-label={labels.save} title={labels.save} aria-pressed="false"><Icon name="bookmark"/></button>
          <button class="icon-btn" id="share" aria-label={labels.share} title={labels.share}><Icon name="link"/></button>
          <button class="icon-btn" id="expand" aria-label={labels.expand} title={labels.expand}><Icon name="expand"/></button>
         </div>
@@ -214,7 +220,7 @@ const contrasts=[
          <p class="error" id="demo-error" role="alert" hidden></p>
          <div class="line preview-bottom">
           <button class="text-link" id="still" tabindex="0" aria-expanded="false" aria-controls="stages">{t('Lihat tanpa gerak','View without motion')}</button>
-          <button class="text-link" tabindex="0" data-usage>{t('Arti dan penggunaan','Meaning and usage')}</button>
+          <button class="text-link" tabindex="0" data-usage><DeviceMark demo={d} sprite/>{t('Perangkat dan penggunaan','Devices and usage')}</button>
          </div>
          <noscript><p>{t('Gambar diam. Aktifkan JavaScript untuk mencoba contoh.', 'Still image. Enable JavaScript to try this example.')}</p></noscript>
          <ol class="steps" id="stages" hidden>{d.stages.map(step=><li>{step}</li>)}</ol>
@@ -244,6 +250,12 @@ const contrasts=[
          <div class="reading-label"><Icon name="book" size={17}/><span id="term-code">{d.pattern} · {categories.find(c=>c.letter===d.letter)?.name}</span></div>
          <strong id="term-alias" hidden={d.alias===d.name}>{d.alias}</strong>
          <p id="description">{d.description}</p>
+         <section id="device-fit" aria-labelledby="device-label">
+          <h3><span aria-hidden="true"><DeviceMark demo={d} sprite/></span><span id="device-label">{fit.label}</span></h3>
+          <p id="device-reason">{fit.reason}</p>
+          <div><h4>{t('Dalam demo ini','In this demo')}</h4><p data-field="where">{d.where}</p></div>
+         </section>
+         <div id="project-fit" hidden></div>
          <div class="group brief-actions">
            <button type="button" id="copy-name"><Icon name="copy" size={17}/>{t('Salin nama','Copy name')}</button>
            <button type="button" id="copy-brief"><Icon name="pages" size={17}/>{t('Salin brief singkat','Copy short brief')}</button>
@@ -273,6 +285,7 @@ const contrasts=[
        </div>
        <noscript>
          <h3>{d.pattern} · {d.alias}</h3><p>{d.description}. {d.application} · {d.technique}</p>
+         <h3>{fit.label}</h3><p>{fit.reason}</p>
          <h3>{t('Penggunaan','Usage')}</h3><p>{d.where}. {d.why} {d.caution} {d.alt}</p>
          {d.implementations.map(impl=><p><a href={zipFor(d,impl)} class="text-link" download>{t('Unduh kode','Download code')} · {impl.label}</a></p>)}
        </noscript>
@@ -281,6 +294,7 @@ const contrasts=[
     </div>
   </section>
  </main>
+ <script id="device-advice" is:inline type="application/json" set:html={JSON.stringify(deviceAdvice[lang]).replaceAll('<','\\u003c')}/>
  <script id="initial" is:inline type="application/json" set:html={JSON.stringify(d).replaceAll('<','\\u003c')}/>
  <script>import '../scripts/gallery'</script>
 </Site>

@@ -77,7 +77,7 @@ update()`,
     aliases: 'streaming table import header fixed loading baris tabel',
     make: (t) => ({
       html: `<main class="panel stack"><div class="row"><button id="go">${t('Mulai impor', 'Start import')}</button><button class="soft" id="stop" disabled>${t('Hentikan', 'Stop')}</button></div><div class="stage" role="region" tabindex="0" aria-label="${t('Data impor simulasi', 'Simulated import data')}"><table><thead><tr><th scope="col">${t('Kota', 'City')}</th><th scope="col">${t('Unit', 'Units')}</th></tr></thead><tbody></tbody></table></div><p role="status">${t('Sampel lokal', 'Local sample')}</p></main>`,
-      css: `.stage{max-height:12rem;overflow:auto;scrollbar-gutter:stable;min-height:8rem}table{width:100%;table-layout:fixed;text-align:left;border-spacing:0}th,td{padding:.75rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--paper)}th:last-child,td:last-child{width:36%;text-align:right;font-variant-numeric:tabular-nums}button{padding-inline:.8rem}`,
+      css: `.stage{max-height:12rem;overflow:auto;scrollbar-gutter:stable;min-height:8rem}table{width:100%;table-layout:fixed;text-align:left;border-spacing:0}th,td{padding:.75rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--second)}th:last-child,td:last-child{width:36%;text-align:right;font-variant-numeric:tabular-nums}button{padding-inline:.8rem}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

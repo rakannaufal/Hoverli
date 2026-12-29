@@ -343,7 +343,8 @@ async function inspect(lang, width) {
     assert.deepEqual(await targets('.references a'), [urls.gallery + '#identify', urls.docs])
     assert.deepEqual(await targets('.directory-intro a'), [urls.gallery + '#v8'])
     assert.equal(await page.locator('a[href$="/api"]').count(), 0)
-    const expectedVisibleLinks = (touch ? 69 : 67) - (galleryOnly ? (touch ? 6 : 3) : 0)
+    assert.ok(await page.locator('.mast .find[href$="#search"]').isVisible())
+    const expectedVisibleLinks = (touch ? 70 : 67) - (galleryOnly ? (touch ? 6 : 3) : 0)
     assert.equal(list.filter((link) => !link.social).length, expectedVisibleLinks)
     for (const { index, group, label, href, skip, social } of list) {
       await open()

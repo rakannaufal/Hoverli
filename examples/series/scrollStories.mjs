@@ -31,14 +31,25 @@ export const scrollStories = [
       'Jalur terisi saat membaca dan terhapus ketika gulir dibalik.|The trace advances on scroll and reverses on return.',
     aliases: 'draw path scroll svg progress rute',
     make: (t) => ({
-      html: `<main><figure><svg viewBox="0 0 400 140" role="img" aria-label="${t('Rute bukit menuju danau', 'Ridge to lake route')}"><path id="base" pathLength="1" d="M20 110C65 -21 130 163 194 70S303 155 380 31"/><use href="#base"/><circle cx="20" cy="110" r="9"/><circle cx="380" cy="31" r="9"/></svg></figure><section>01 · ${t('Bukit', 'Ridge')}</section><section>02 · ${t('Sungai', 'River')}</section><section>03 · ${t('Danau', 'Lake')}</section></main>`,
-      css: `body{display:block}figure{margin:0;position:sticky;top:0;background:#fff;border-radius:.7rem}svg{width:100%;height:38svh;stroke:var(--line);stroke-width:8;stroke-linecap:round;fill:none}use{stroke:var(--ink);stroke-dasharray:1}circle{stroke:white;stroke-width:3;fill:var(--ink)}section{display:grid;align-items:center;height:62svh;font:650 2rem var(--display)}@media(prefers-reduced-motion:reduce){figure{position:static}}`,
+      html: `<main><figure><svg viewBox="0 0 400 160" role="img" aria-label="${t('Rute bukit menuju danau', 'Ridge to lake route')}">
+        <defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="var(--contour-sky)"/><stop offset="1" stop-color="var(--canvas)" stop-opacity="0"/></linearGradient><path id="base" pathLength="1" d="M20 110C65 -21 130 163 194 70S303 155 380 31"/></defs>
+        <path d="M20 110C65 -21 130 163 194 70S303 155 380 31V160H20Z" fill="url(#wash)" stroke="none"/>
+        <path d="M20 110C65 -21 130 163 194 70S303 155 380 31" stroke="#7faac9" stroke-dasharray="3 10"/>
+        <use href="#base"/><circle cx="20" cy="110" r="7"/><circle cx="194" cy="70" r="7"/><circle cx="380" cy="31" r="7"/>
+        <g id="point"><circle r="17"/><circle r="10"/></g>
+        </svg><figcaption><span>01 ${t('Bukit', 'Ridge')}</span><span>02 ${t('Sungai', 'River')}</span><span>03 ${t('Danau', 'Lake')}</span></figcaption></figure></main>`,
+      css: `body{display:block}main{height:250svh;margin:auto}figure{margin:0;position:sticky;top:0;height:100svh;display:grid;align-content:center;gap:1rem}svg{width:100%;height:50svh;stroke-width:4;stroke-linecap:round;fill:none}use{stroke:var(--contour-blue);stroke-width:6;stroke-dasharray:1}circle{stroke:var(--accent);stroke-width:3;fill:white}#point circle{fill:var(--contour-blue);stroke:white}#point circle:first-child{opacity:.2;stroke:none}figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:clamp(1rem,4vw,1.35rem);font-weight:750}span[aria-current]{color:var(--accent);text-decoration:underline;text-underline-offset:.35em}@media(prefers-reduced-motion:reduce){main{height:auto}}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
+const route=one('#base'),lengthOfRoute=route.getTotalLength()
+const stops=[...document.querySelectorAll("figcaption span")]
 function trace(){
  const distance=document.documentElement.scrollHeight-innerHeight
  const portion=Math.min(1,Math.max(0,scrollY/Math.max(1,distance)))
  one("use").style.strokeDashoffset=reduce.matches?0:1-portion
+ const point=route.getPointAtLength((reduce.matches?1:portion)*lengthOfRoute)
+ one('#point').setAttribute('transform','translate('+point.x+' '+point.y+')')
+ stops.forEach((node,i)=>i===Math.round(portion*2)&&!reduce.matches?node.setAttribute('aria-current','step'):node.removeAttribute('aria-current'))
 }
 window.addEventListener("scroll",trace,{passive:true})
 window.addEventListener("resize",trace)
@@ -66,7 +77,7 @@ trace()`,
     aliases: 'gsap scrolltrigger canvas sequence scrub product spin',
     make: (t) => ({
       html: `<main><figure><canvas width="480" height="320" role="img" aria-label="${t('Kemasan teh silinder', 'Cylindrical tea tin')}"></canvas><figcaption>01 / 72</figcaption></figure><div>01 · ${t('Depan · Teh gunung', 'Front · Mountain tea')}</div><div>02 · ${t('Sisi · 80 g', 'Side · 80 g')}</div><div>03 · ${t('Belakang · Seduh 3 menit', 'Back · Brew for 3 minutes')}</div></main>`,
-      css: `body{display:block}figure{position:sticky;top:0;background:#f6f9fb;margin:0;text-align:center;font-variant-numeric:tabular-nums}canvas{max-width:100%;height:50svh;object-fit:contain}div{min-height:48svh;padding-top:14svh;font-weight:650;text-align:center}@media(prefers-reduced-motion:reduce){figure{position:static}}`,
+      css: `body{display:block}figure{position:sticky;top:0;margin:0;text-align:center;font-variant-numeric:tabular-nums;background:var(--canvas) var(--texture) center top/100vw 100svh no-repeat}canvas{display:block;width:100%;height:59svh;object-fit:contain}figcaption{display:inline-block;background:var(--paper);color:var(--accent);font-size:.95rem;font-weight:750;padding:.38em 1em;border:1px solid var(--line);border-radius:999px}div{min-height:48svh;padding-top:10svh;font-weight:650;text-align:center}@media(prefers-reduced-motion:reduce){figure{position:static}}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -86,14 +97,21 @@ function frame(n){
  ctx.lineTo(-90,-114)
  ctx.lineTo(90,-114)
  ctx.closePath()
- ctx.fillStyle="#054369"
+ ctx.fillStyle="#bde2ff"
  ctx.fill()
+ ctx.strokeStyle="#6caddc";ctx.lineWidth=1.6;ctx.stroke()
  ctx.clip()
  for(let i=0;i<36;i++){
   const angle=i*Math.PI/18-turn
   if(Math.cos(angle)<0)continue
   ctx.fillStyle="#ffffff17"
   ctx.fillRect(Math.sin(angle)*90,-120,2*Math.cos(angle),270)
+ }
+ for(let i=0;i<7;i++){
+   ctx.beginPath()
+   ctx.moveTo(-96,72+6*i)
+   for(let x=-96;x<=96;x+=3)ctx.lineTo(x,72+6*i+12*Math.sin(x/31-turn*2+i*.12))
+   ctx.strokeStyle="#3386ce";ctx.stroke()
  }
  const labels=["Nusa","80 g","3 min"]
  for(let i=0;i<labels.length;i++){
@@ -102,18 +120,19 @@ function frame(n){
    ctx.save()
    ctx.translate(Math.sin(angle)*90,14)
    ctx.scale(Math.cos(angle),1)
-   ctx.fillStyle="#e3f1fa"
+   ctx.fillStyle="#104575"
    ctx.textAlign="center"
-   ctx.font='700 38px "Plus Jakarta Sans", sans-serif'
+   ctx.font='800 43px "Plus Jakarta Sans", sans-serif'
    ctx.fillText(labels[i],0,0)
    ctx.restore()
  }
  const shine=ctx.createLinearGradient(-90,0,90,0)
- shine.addColorStop(0,"#07160aa0");shine.addColorStop(.42,"#ffffff21");shine.addColorStop(1,"#07160aa0")
+ shine.addColorStop(0,"#167de845");shine.addColorStop(.21,"#ffffff50");shine.addColorStop(.6,"#ffffff00");shine.addColorStop(1,"#167de845")
  ctx.fillStyle=shine;ctx.fillRect(-90,-120,180,260)
  ctx.restore()
- ctx.fillStyle="#71bcff"
- ctx.beginPath();ctx.ellipse(240,46,90,18,0,0,2*Math.PI);ctx.fill()
+ ctx.fillStyle="#edf8ff";ctx.strokeStyle="#69aadf";ctx.lineWidth=2
+ ctx.beginPath();ctx.ellipse(240,46,90,18,0,0,2*Math.PI);ctx.fill();ctx.stroke()
+ ctx.beginPath();ctx.ellipse(240,46,76,12,0,0,2*Math.PI);ctx.stroke()
  one("figcaption").textContent=String(n+1).padStart(2,"0")+" / 72"
 }
 frame(0)
@@ -174,11 +193,12 @@ reveal()`,
       'Kemiringan dibatasi lima derajat. Poster kembali tegak saat gerak berakhir.|Tilt stays within five degrees. The posters settle upright at rest.',
     aliases: 'scrolltrigger velocity tilt skew gallery poster',
     make: (t) => ({
-      html: `<main>${[t('Suara', 'Sound'), t('Garis', 'Line'), t('Ruang', 'Space')].map((name, i) => `<article><header><h2>${name}</h2><span>0${i + 1} / 03</span></header><svg aria-hidden="true" viewBox="0 0 740 220" preserveAspectRatio="xMidYMid slice" fill="none" stroke="white" stroke-width="1.45">${lineArt(i)}</svg></article>`).join('')}</main>`,
-      css: `body{display:block;overflow-x:clip}main{width:min(82%,620px);margin:12svh auto}article{min-height:76svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transform-origin:center;margin-bottom:12svh;background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);color:white}
+      html: `<main>${[t('Suara', 'Sound'), t('Garis', 'Line'), t('Ruang', 'Space')].map((name, i) => `<article><header><h2>${name}</h2><span>0${i + 1} / 03</span></header><svg aria-hidden="true" viewBox="0 0 740 220" preserveAspectRatio="xMidYMid slice" fill="none" stroke="var(--contour-blue)" stroke-width="1.8">${lineArt(i)}</svg></article>`).join('')}</main>`,
+      css: `body{display:block;overflow-x:clip}main{width:min(82%,620px);margin:12svh auto}article{min-height:76svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transform-origin:center;margin-bottom:12svh;background:var(--paper) var(--texture) center/100% 100% no-repeat;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink)}
  header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:clamp(20px,4.6vw,38px) clamp(18px,5vw,42px) 0}
  h2{font-size:clamp(2.25rem,8vw,4.5rem);line-height:1.08;letter-spacing:-.036em;margin:0}
- span{white-space:nowrap;font-size:clamp(.875rem,2.1vw,1rem);font-weight:600;margin-top:5px}
+ span{white-space:nowrap;align-self:center;border:1px solid var(--line);padding:.38rem .9rem;border-radius:99px;background:var(--canvas);color:var(--accent);font-size:.9rem;font-weight:700;font-variant-numeric:tabular-nums}
+ path:nth-child(3n){stroke:var(--accent)}path:nth-child(3n+1){stroke:#81bff2}
  svg{width:100%;flex:1;min-height:130px;max-height:235px;margin:10px 0}`,
       engine: 'gsap',
       plugins: ['ScrollTrigger'],

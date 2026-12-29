@@ -121,7 +121,7 @@ reduce.onchange=()=>Flip.killFlipsOf([card,one("img")])`,
     aliases: 'gsap flip toolbar axis horizontal vertical',
     make: (t) => ({
       html: `<main class="stack"><button id="go" aria-pressed="false">${t('Susun vertikal', 'Vertical layout')}</button><div><button aria-pressed="true">${t('Pena', 'Pen')}</button><button aria-pressed="false">${t('Kuas', 'Brush')}</button><button aria-pressed="false">${t('Garis', 'Line')}</button></div></main>`,
-      css: `main{max-width:23rem;min-height:19rem;align-content:start}div{display:flex;align-items:flex-start;gap:.4rem;flex-wrap:wrap;background:white;padding:.5rem;min-height:12rem;border-radius:1rem;align-content:start}.column{flex-direction:column}div button{padding:.5rem .72rem;background:var(--line);color:var(--ink)}div [aria-pressed=true]{background:var(--ink);color:white;text-decoration:underline}`,
+      css: `main{max-width:23rem;min-height:19rem;align-content:start}div{display:flex;align-items:flex-start;gap:.4rem;flex-wrap:wrap;background:white;padding:.5rem;min-height:12rem;border-radius:1rem;align-content:start}.column{flex-direction:column}div button{padding:.5rem .72rem;background:var(--line);color:var(--ink)}div [aria-pressed=true]{background:var(--second);color:var(--accent-hover);text-decoration:underline}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -159,7 +159,7 @@ reduce.onchange=()=>Flip.killFlipsOf(tools)`,
     aliases: 'responsive container query resize observer',
     make: (t) => ({
       html: `<main class="stack"><label for="width">${t('Lebar panel', 'Pane width')} · <output></output></label><input type="range" id="width" min="38" max="100" value="100"><section><article><img src="ridge.webp" alt="${t('Bukit', 'Ridge')}"><div><strong>${t('Senja', 'Dusk')}</strong><button id="go" aria-pressed="false">${t('Pilih', 'Select')}</button></div></article></section></main>`,
-      css: `section{container-type:inline-size;min-width:min(100%,10rem)}article{display:grid;align-items:center;gap:.8rem;padding:.8rem;background:white;border:1px solid var(--line);border-radius:var(--radius)}img{width:100%;aspect-ratio:1.6;object-fit:cover}strong{display:block;margin-bottom:.6rem}input{width:100%;margin:0}button[aria-pressed=true]{background:var(--ink);text-decoration:underline;color:white}@container(min-width:300px){article{grid-template-columns:1.25fr 1fr}}`,
+      css: `section{container-type:inline-size;min-width:min(100%,10rem)}article{display:grid;align-items:center;gap:.8rem;padding:.8rem;background:var(--paper) var(--texture) center/100% 100% no-repeat;border:1px solid var(--line);border-radius:var(--radius)}img{width:100%;aspect-ratio:1.6;object-fit:cover}strong{display:block;margin-bottom:.6rem}input{width:100%;margin:0}button[aria-pressed=true]{background:var(--accent);text-decoration:underline;color:white}@container(min-width:300px){article{grid-template-columns:1.25fr 1fr}}`,
       assets: ['ridge.webp'],
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");

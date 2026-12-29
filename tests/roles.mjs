@@ -11,14 +11,18 @@ assert.ok(['http://localhost:4321/id/masuk', 'http://localhost:4333/id/masuk'].i
 const accounts = new Map(rows.slice(5).map((line) => line.split(' | ').slice(1)))
 assert.equal(accounts.size, 12)
 const staff = {
-  support: ['support', null, ['tickets', 'vouchers']],
-  finance: ['finance', null, ['report', 'refunds', 'reviews', 'vouchers']],
-  'review-finance': ['reviewer', 'finance', ['pending', 'report', 'refunds', 'reviews', 'vouchers']],
+  support: ['support', null, ['tickets', 'vouchers', 'credits']],
+  finance: ['finance', null, ['report', 'refunds', 'reviews', 'vouchers', 'credits']],
+  'review-finance': [
+    'reviewer',
+    'finance',
+    ['pending', 'report', 'refunds', 'reviews', 'vouchers', 'credits'],
+  ],
   editor: ['editor', null, ['catalog']],
   'review-release': ['reviewer', 'release', ['pending']],
   access: ['access', null, ['customers', 'staff', 'pending']],
   'access-2': ['access', null, ['customers', 'staff', 'pending']],
-  auditor: ['auditor', null, ['audit', 'vouchers']],
+  auditor: ['auditor', null, ['audit', 'vouchers', 'credits']],
   owner: ['owner', null, ['business', 'vouchers']],
 }
 const states = { free: 'free', pro: 'paid', expired: 'expired' }
@@ -196,11 +200,37 @@ async function exercise() {
           ).status(),
           403,
         )
-        if (id === 'editor') await page.waitForSelector('#staff-query:enabled')
+        if (id === 'editor') {
+          await page.waitForSelector('#staff-query:enabled')
+          await page.fill('#staff-query', 'a01a')
+          await page.locator('[data-op="compare"]').first().click()
+          await page.click('.catalog-comparison details summary')
+          await page.locator('.catalog-comparison input[value=saas]').check()
+          await page.click('[data-op=prepare-tags]')
+          const row = JSON.parse(await page.inputValue('.catalog-comparison textarea'))
+          assert.equal(row[0], 'a01a')
+          const review = JSON.parse(readFileSync('examples/project-reviews.json')).find(
+            (r) => r[0] === 'a01a',
+          )
+          assert.deepEqual(row.slice(1, 3), review.slice(1, 3))
+          assert.ok(row[3].includes('saas'))
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+        }
         if (id === 'support')
           assert.equal((await staffCall({ action: 'tickets', binding })).status(), 200)
         if (id === 'finance')
           assert.equal((await staffCall({ action: 'refund-list', binding })).status(), 200)
+        if (menu.includes('credits')) {
+          await page.click('#staff-nav a[href="#credits"]')
+          await page.waitForFunction(() =>
+            /Menampilkan|Showing|Tidak ada tiket|No cases/.test(
+              document.querySelector('#credit-feedback')?.textContent ?? '',
+            ),
+          )
+          if (id === 'auditor') assert.equal(await page.locator('[data-op^="credit-"]').count(), 0)
+        } else {
+          assert.equal((await staffCall({ action: 'credit-list', binding })).status(), 403)
+        }
         await page.click('#staff-logout')
         await page.waitForSelector('#role-login')
         assert.equal((await staffCall({ action: 'session' })).status(), 401)
@@ -211,6 +241,9 @@ async function exercise() {
         assert.equal(sub.state, states[id])
         assert.equal(sub.active, id === 'pro')
         assert.equal(sub.readable, id !== 'free')
+        const credits = await request.get('/api/me/credits')
+        assert.equal(credits.status(), 200)
+        assert.equal((await credits.json()).tier, id === 'pro' ? 'pro' : 'free')
         assert.equal((await staffCall({ action: 'session' })).status(), 401)
         const boards = await request.get('/api/boards')
         assert.equal(boards.status(), id === 'free' ? 403 : 200)
@@ -220,14 +253,19 @@ async function exercise() {
           await page.waitForSelector('#preview-items a')
           await page.click('#board-preview a[href="#board-name"]')
           await page.waitForSelector('#board-name:focus')
-          await page.evaluate(() => localStorage.setItem('saved', JSON.stringify(['a01a', 'b01a'])))
+          const { owner } = await (await request.get('/api/auth/status')).json()
+          assert.ok(owner)
+          await page.evaluate(
+            (id) => localStorage.setItem('saved:' + id, JSON.stringify(['a01a', 'b01a'])),
+            owner,
+          )
           await page.goto('/en/account')
           await page.waitForFunction(() => document.querySelector('#saved-count')?.textContent === '2')
           await page.click('.gallery-tools a[href$="#saved"]')
           await page.waitForFunction(() => document.querySelector('#total')?.textContent === '2 results')
           await page.reload()
           await page.waitForFunction(() => document.querySelector('#total')?.textContent === '2 results')
-          await page.evaluate(() => localStorage.removeItem('saved'))
+          await page.evaluate((id) => localStorage.removeItem('saved:' + id), owner)
           await page.reload()
           await page.waitForSelector('#empty:visible')
           assert.match(await page.innerText('#empty'), /No bookmarks yet/)

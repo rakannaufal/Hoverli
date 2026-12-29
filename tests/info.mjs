@@ -31,6 +31,29 @@ try {
     const { ctx, page: p, errors } = await context(browser, lang === 'en' ? 390 : 1280, 842)
     const urls = routes(lang),
       other = routes(lang === 'en' ? 'id' : 'en')
+    // The counters can finish before navigation and the layout checks resolve.
+    // Observe a real intermediate state from the start of this document.
+    await p.addInitScript((about) => {
+      if (location.pathname !== about) return
+      const observer = new MutationObserver(() => {
+        const values = [...document.querySelectorAll('.stats [data-total]')]
+        if (
+          values.length === 3 &&
+          values.every((el) => {
+            const current = Number(el.textContent.replace(/\D/g, ''))
+            return (
+              current > 0 &&
+              current < Number(el.dataset.total) &&
+              el.getAttribute('aria-hidden') === 'true'
+            )
+          })
+        ) {
+          window.sawCounterStep = true
+          observer.disconnect()
+        }
+      })
+      observer.observe(document, { childList: true, subtree: true })
+    }, urls.about)
     const sent = []
     p.on('request', (r) => {
       if (r.method() !== 'GET') sent.push(r.method())
@@ -99,16 +122,7 @@ try {
           await animated.evaluateAll((els) => els.map((el) => Number(el.dataset.total))),
           counts,
         )
-        await p.waitForFunction(() =>
-          [...document.querySelectorAll('.stats [data-total]')].every((el) => {
-            const current = Number(el.textContent.replace(/\D/g, ''))
-            return (
-              current > 0 &&
-              current < Number(el.dataset.total) &&
-              el.getAttribute('aria-hidden') === 'true'
-            )
-          }),
-        )
+        await p.waitForFunction(() => window.sawCounterStep === true)
         await p.waitForFunction(() => !document.querySelector('.stats [data-total]:not(:empty)'))
         assert.deepEqual(
           await p.locator('.stats strong').allInnerTexts(),

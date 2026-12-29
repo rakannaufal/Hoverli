@@ -74,6 +74,11 @@ const date = (v: string) => moment(v, lang)
 const actor = t('Identitas staf', 'Staff identity')
 const customerActions: Record<string, string> = {
   vouchers: t('Lihat voucher', 'View vouchers'),
+  'credit-list': t('Lihat tiket kredit', 'View credit cases'),
+  'credit-check': t('Periksa kredit', 'Check credit'),
+  'credit-propose': t('Ajukan koreksi', 'Propose reversal'),
+  'credit-approve': t('Kembalikan kredit', 'Reverse credit'),
+  'credit-decline': t('Tolak koreksi', 'Decline reversal'),
   'voucher-create': t('Ajukan voucher', 'Submit voucher'),
   'voucher-approve': t('Setujui voucher', 'Approve voucher'),
   'voucher-reject': t('Tolak voucher', 'Reject voucher'),

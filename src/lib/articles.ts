@@ -183,8 +183,8 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
           'saved',
           t('Di mana contoh yang saya simpan?', 'Where are my saved examples?'),
           t(
-            'Buka Galeri di browser dan perangkat yang sama, lalu pilih filter Tersimpan di perangkat. Favorit akan hilang jika kamu menghapus data situs. Untuk menyimpan tautan di tempat lain, buka detail contoh lalu pilih Salin tautan.',
-            'Open the Gallery in the same browser on the same device. Choose the Saved on this device filter. Clearing site data removes these bookmarks. To keep a separate reference, open the example and choose Copy link.',
+            'Masuk dengan akun yang sama di browser tempat kamu menyimpan contoh. Buka Galeri dan pilih filter Tersimpan di perangkat. Favorit akan hilang jika kamu menghapus data situs. Untuk menyimpan tautan di tempat lain, buka detail contoh lalu pilih Salin tautan.',
+            'Sign in to the same account in the browser you used to save the example. Open the Gallery and choose the Saved on this device filter. Clearing site data removes these bookmarks. To keep a separate reference, open the example and choose Copy link.',
           ),
           u.gallery,
           t('Buka Galeri', 'Open the Gallery'),
@@ -225,8 +225,8 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
           'free',
           t('Apa yang gratis tanpa akun?', 'What can I do for free without an account?'),
           t(
-            'Cari dan bandingkan pola, periksa satu area gambar, coba demo, baca kode, unduh ZIP latihan, salin brief satu pola dan simpan favorit. Saat tersedia, Pro membantu meninjau beberapa area dan rekaman pendek, lalu menyusun hasilnya dalam brief dan papan proyek yang bisa dipresentasikan.',
-            'Search and compare patterns, inspect one image area, try demos, read code, download practice ZIPs, copy a single-pattern brief and save bookmarks. When available, Pro helps you review multiple areas and short recordings, then organize your findings into briefs and project boards you can present.',
+            'Cari, saring dan bandingkan pola, coba contoh bawaan, baca kode, unduh ZIP latihan dan salin brief satu pola. Untuk berkas sendiri dan favorit, masuk dahulu. Bila layanan akun aktif, Gratis mendapat 20 kredit gambar dan 2 rekaman per bulan. Pro mendapat 100 dan 20, pemeriksaan beberapa area, papan dan ekspor brief.',
+            'Search, filter and compare patterns, try built-in samples, read code, download practice ZIPs and copy one brief. Sign in for your own files and bookmarks. When accounts are enabled, Free includes 20 image and 2 recording credits per month. Pro includes 100 and 20, multiple areas, boards and brief exports.',
           ),
           u.pro + '#compare',
           t('Bandingkan Gratis dan Pro', 'Compare Free and Pro'),
@@ -378,19 +378,19 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
         'browser',
         t('Pencarian dan favorit di perangkat', 'Search and bookmarks on your device'),
         t(
-          'Galeri dan FAQ memproses pencarian di browser. Riwayat tab Galeri menyimpan pencarian, filter, dan posisi agar kamu bisa kembali ke hasil yang sama. Browser memuat berkas demo dari alamat terpisah.\nJika statistik aktif, Hoverli menghitung pembukaan demo dan pencarian dengan atau tanpa hasil per hari. Statistik tidak menyimpan kata pencarian atau identitas pengunjung. Sinyal Do Not Track dan Global Privacy Control dihormati.\nFavorit disimpan di browser pada perangkat ini. Untuk menghapus satu pilihan, buka contoh yang tersimpan dan batalkan penyimpanan. Menghapus data situs menghapus seluruh favorit lokal.',
-          'The Gallery and FAQ process searches in your browser. Gallery tab history stores your query, filters, and position so you can return to the results. The browser loads demo files from a separate origin.\nWhen enabled, daily statistics count demo opens and searches with or without results. No search terms or visitor identities are saved in these counts. We respect Do Not Track and Global Privacy Control.\nBookmarks stay in this browser on this device. Open a saved example to remove its bookmark. Clearing site data removes all local bookmarks.',
+          'Galeri dan FAQ memproses pencarian di browser. Riwayat tab Galeri menyimpan pencarian, filter, dan posisi agar kamu bisa kembali ke hasil yang sama. Browser memuat berkas demo dari alamat terpisah.\nJika statistik aktif, Hoverli menghitung pembukaan demo dan pencarian dengan atau tanpa hasil per hari. Statistik tidak menyimpan kata pencarian atau identitas pengunjung. Sinyal Do Not Track dan Global Privacy Control dihormati.\nSetelah kamu masuk, favorit disimpan terpisah per akun di browser ini. Saat kamu memilih Simpan sebelum masuk, tab ini mengingat pilihanmu selama 15 menit agar demo otomatis tersimpan setelah kamu masuk. Favorit tidak disinkronkan ke perangkat lain. Untuk menghapus satu pilihan, buka contoh yang tersimpan dan batalkan penyimpanan. Menghapus data situs menghapus seluruh favorit lokal.',
+          'The Gallery and FAQ process searches in your browser. Gallery tab history stores your query, filters, and position so you can return to the results. The browser loads demo files from a separate origin.\nWhen enabled, daily statistics count demo opens and searches with or without results. No search terms or visitor identities are saved in these counts. We respect Do Not Track and Global Privacy Control.\nAfter sign-in, bookmarks are stored separately for each account in this browser. If you select Save before signing in, this tab remembers your choice for 15 minutes and saves it automatically after sign-in. Bookmarks do not sync across devices. Open a saved example to remove its bookmark. Clearing site data removes all local bookmarks.',
         ),
       ],
       [
         'references',
         t('Gambar dan rekaman acuan', 'Reference images and recordings'),
         galleryOnly ? t(
-          'Samarkan data pribadi sebelum memilih gambar. Browser membaca dan memeriksa gambar di perangkatmu. Fitur analisis rekaman Pro belum tersedia di Galeri publik.',
-          'Hide personal details before choosing an image. Your browser reads and inspects the image on your device. Pro recording analysis is currently closed in the public Gallery.',
+          'Coba contoh bawaan di perangkatmu. Pemeriksaan berkas pribadi memerlukan layanan akun aktif.',
+          'Try the built-in examples locally. Checking personal files requires active account services.',
         ) : t(
-          'Samarkan data pribadi sebelum memilih berkas. Browser membaca gambar dan video di perangkat. Berkas, nama berkas, audio, dan piksel tetap di perangkat.\nUntuk menganalisis rekaman Pro, browser mengirim durasi dan jenis gerak per seperempat detik ke server. Server tidak menyimpan sampel ini. Jika kamu memilih Simpan proyek, pilihan yang dikonfirmasi beserta penanda waktunya dapat masuk ke papan.',
-          'Hide personal details before choosing a file. Your browser reads images and videos on this device. Files, filenames, audio, and pixels stay on this device.\nFor Pro recording analysis, the browser sends duration and motion categories at quarter-second intervals to the server. The server does not retain these samples. Save project can add confirmed choices and their timestamps to a board.',
+          'Samarkan data pribadi. Berkas, nama berkas, audio dan piksel tetap di perangkat. Saat kamu meminta saran, browser mengirim kategori visual atau durasi dan jenis gerak tiap ¼ detik serta dua ID acak. Server mencocokkannya dengan aturan tanpa AI dan tidak menyimpan kategori atau sampel mentah.\nUntuk menghitung kredit dan mencegah debit ganda, bukti pemeriksaan memuat akun, paket, periode, ID acak, jenis, waktu, kode pemeriksaan dan koreksi. Bukti dijadwalkan dihapus setelah 90 hari. Akun menampilkan 30 transaksi terakhir. Pilihan dan penanda waktu masuk ke papan hanya jika kamu menyimpannya.',
+          'Hide personal details. Files, filenames, audio and pixels stay on your device. Requesting suggestions sends a visual category or duration and motion types every ¼ second plus two random IDs. Matching uses rules without AI. The server does not retain raw categories or samples.\nFor credit accounting and duplicate prevention, receipts contain the account, plan, period, random IDs, type, time, verification codes and reversals. Receipts are scheduled for deletion after 90 days. Account shows the last 30 entries. Selections and timestamps enter a board only if you save them.',
         ),
         u.license,
         t('Periksa hak pakai', 'Review rights'),
@@ -455,8 +455,8 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
         'scope',
         t('Ruang lingkup', 'Scope'),
         t(
-          `${siteName} dikelola secara mandiri oleh perorangan. Galeri, unduhan latihan, dan favorit lokal tersedia gratis tanpa akun. Jika pembelian Pro belum dibuka, pratinjau pembayaran tidak menagih uang atau mengaktifkan langganan.`,
-          `${siteName} is independently run by an individual. The Gallery, practice downloads and local bookmarks are free without an account. When Pro sales are closed, checkout previews do not collect payment or activate a subscription.`,
+          `${siteName} dikelola secara mandiri oleh perorangan. Galeri dan unduhan latihan tersedia gratis tanpa akun. Menyimpan favorit memerlukan akun gratis. Jika pembelian Pro belum dibuka, pratinjau pembayaran tidak menagih uang atau mengaktifkan langganan.`,
+          `${siteName} is independently run by an individual. The Gallery and practice downloads are free without an account. Saving bookmarks requires a free account. When Pro sales are closed, checkout previews do not collect payment or activate a subscription.`,
         ),
       ],
       [
@@ -476,8 +476,8 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
           'Pembelian Pro belum dibuka. Kamu dapat melihat contoh brief dan simulasi pembayaran tanpa membuat pesanan nyata atau mengirim data pembayaran.',
           'Pro purchases are closed. You can view a sample brief and try checkout without creating a real order or submitting payment details.',
         ) : t(
-          'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Pembayaran melalui DOKU berlaku satu periode tanpa debit otomatis. Periksa durasi, potongan, dan total yang harus dibayar sebelum menyetujui.',
-          'All Pro plans include the same features for 1, 6, or 12 months. DOKU payments cover one term without automatic renewal. Check the term, discount and total before confirming.',
+          'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Pembayaran melalui DOKU berlaku satu periode tanpa debit otomatis. Periksa durasi, potongan dan total sebelum menyetujui.\nGratis mendapat 20 kredit gambar dan 2 rekaman setiap tanggal 1 pukul 00.00 WIB. Pro mendapat 100 dan 20 setiap bulan sejak aktivasi. Satu kredit dipakai per area atau rekaman yang menghasilkan saran. Kuota tidak diakumulasi, dipertukarkan atau ditagih saat habis. Setelah Pro berakhir, sisa Gratis bulan berjalan berlaku kembali.',
+          'All Pro plans include the same features for 1, 6 or 12 months. DOKU payments cover one term without automatic renewal. Check the term, discount and total before confirming.\nFree includes 20 image and 2 recording credits on the first of each month at midnight in Jakarta. Pro includes 100 and 20 monthly from activation. One credit per area or recording with suggestions. No rollover, conversion or overage charges. When Pro ends, the remaining Free balance for the current month resumes.',
         ),
         u.help,
         t('Bantuan langganan', 'Subscription help'),

@@ -2,6 +2,9 @@ import { lab, pair } from './lab.mjs'
 import { emblems, outline } from './emblems.mjs'
 import { scrubber } from './scrubber.mjs'
 
+// Show the artwork before a staggered exit and after the panel has lifted.
+const initialPosition = { b20a: 72, b152b: 14 }
+
 const shots = [
   [
     'b20a',
@@ -9,7 +12,7 @@ const shots = [
     'Batas panel membuka ikon sambil mendorong bidang atas.|The panel edge unveils the icon and displaces the top region.',
     [0, 0.19, 0.82, 1],
     'frame.setAttribute("transform","translate(0 "+(-150*p)+")")',
-    '<rect id="frame" x="-180" y="-120" width="360" height="240" rx="24" fill="#264765"/><path d="M-16 0H16" stroke="white" stroke-width="4"/>',
+    '<rect id="frame" x="-180" y="-120" width="360" height="240" rx="24" fill="#d4eafa" stroke="#95bedc"/><path d="M-16 0H16" stroke="#095f92" stroke-linecap="round" stroke-width="4"/>',
   ],
   [
     'b22b',
@@ -102,7 +105,7 @@ const symbol = ([, , paths], i) =>
   '"><g transform="translate(-50 -50)" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' +
   paths
     .map(
-      (part, k) => '<path stroke="var(--' + (k ? 'butter' : 'aqua') + ')" d="' + outline(part) + '"/>',
+      (part, k) => '<path stroke="var(--' + (k ? 'contour-blue' : 'accent') + ')" d="' + outline(part) + '"/>',
     )
     .join('') +
   '</g></g>'
@@ -118,12 +121,12 @@ export const timelines = lab(
       icon[1],
       'Posisi waktu|Playhead position',
       why,
-      '<svg viewBox="-180 -90 360 180"><circle id="back" r="70" fill="#224362"/><g id="actor">' +
+      '<svg viewBox="-180 -90 360 180"><circle id="back" r="70" fill="#e2f0fb" stroke="#9cbfd9"/><g id="actor">' +
         symbol(icon, 0) +
         symbol(emblems[5 + i], 1) +
         '</g>' +
         cover +
-        '<path d="M-157 78H157" stroke="#628297" stroke-width="2"/><circle id="cursor" cy="78" r="5" fill="var(--coral)"/></svg>',
+        '<path d="M-157 78H157" stroke="#628297" stroke-width="2"/><circle id="cursor" cy="78" r="5" fill="var(--accent)"/></svg>',
       `
  const keyframes=${JSON.stringify(values)}.map((value,i)=>({
   id:'pose'+i,value,position:i,handles:[.58,1,.42,0],connectedRight:true,type:'${id.startsWith('b129') ? 'hold' : 'bezier'}'
@@ -149,6 +152,10 @@ export const timelines = lab(
  }
  destroy=()=>sheet.sequence.pause()
  `,
-      { topic: 'motion', component: 'timeline', start: id.startsWith('b24') ? 41 : 54 },
+      {
+        topic: 'motion',
+        component: 'timeline',
+        start: initialPosition[id] ?? (id.startsWith('b24') ? 41 : 54),
+      },
     ),
 )

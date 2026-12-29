@@ -189,7 +189,7 @@ export const fields = lab(
  }
  const label=document.createElement('small')
  label.textContent='Canvas 2D'
- label.style.cssText='position:absolute;bottom:8px;right:10px;font-size:14px;line-height:20px;padding:2px 8px;background:var(--ink);color:white;border-radius:8px'
+ label.style.cssText='position:absolute;bottom:8px;right:10px;font-size:14px;line-height:20px;padding:2px 9px;background:var(--paper);border:1px solid var(--line);color:var(--accent-hover);border-radius:99px'
  stage.append(label)
  setup().catch(()=>{drawGPU=undefined;device?.destroy();software()})
  destroy=()=>{active=false;buffer?.destroy();device?.destroy()}

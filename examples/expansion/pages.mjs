@@ -61,8 +61,8 @@ function travelCard(r) {
       </article>`,
       `.ticket{background:white;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden}
       header,.route,dl{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:1rem clamp(.9rem,5vw,1.6rem);font-size:.88rem}
-      header{flex-wrap:wrap;background:var(--stage);color:white}
-      header span{color:var(--second)}
+      header{flex-wrap:wrap;background:var(--second);color:var(--accent-hover)}
+      header span{color:var(--accent);font-weight:650}
       .route{font-weight:600}
       .route svg{flex:1;min-width:18px;max-width:8rem;color:var(--accent)}
       .route b{display:block;line-height:1.2;font-size:clamp(1.8rem,9vw,2.65rem);letter-spacing:-.045em}
@@ -200,8 +200,11 @@ export function pages(r) {
       ...slider(
         r,
         head +
-          '<section class="surface"><strong class="lead" id="total"></strong><div><meter min="0" max="20"></meter></div></section>',
-        'meter{width:100%;height:28px}',
+          `<section class="surface"><strong class="lead" id="total"></strong><div><meter aria-label="${label}" min="0" max="20"></meter></div></section>`,
+        `meter{width:100%;height:14px;margin-block:7px;border:0;border-radius:99px;overflow:hidden;background:var(--second);appearance:none}
+         meter::-webkit-meter-bar{border:none;border-radius:99px;background:var(--second);height:100%}
+         meter::-webkit-meter-optimum-value{background:var(--accent);border-radius:99px}
+         meter::-moz-meter-bar{background:var(--accent);border-radius:99px}`,
         `function paint(p){const k=1+Math.round(p*19),{min}=Math;value.textContent=k;document.querySelector("meter").value=k;document.querySelector("#total").textContent="${unit}"+Math.round(${formula}).toLocaleString("${t('id-ID', 'en-US')}")}`,
         label,
       ),
@@ -232,7 +235,7 @@ export function pages(r) {
     : g === 1 || (g === 5 && [0, 2, 5, 6].includes(n))
   const assets = photo ? ['ridge.webp'] : []
   const hero = photo ? '<img src="ridge.webp" alt="">' : ''
-  const css = `section{display:grid;gap:14px}img{display:block;width:100%;height:105px;object-fit:cover;border-radius:10px}article{min-width:0;display:${grid ? 'flex;flex-wrap:wrap' : 'grid'};gap:.5rem}article span{min-width:0;padding:.55rem .85rem;background:var(--canvas);border:1px solid var(--line);border-radius:12px;font-weight:600}article span:first-child{background:var(--stage);color:#fff;${!grid ? 'font-size:1.2rem' : ''}}.active img{filter:contrast(1.15) saturate(1.6)}.active article span:last-child{background:var(--success);color:white}aside{display:none;color:var(--success);font-weight:bold}.active aside{display:block}${r.id === 'g455a' ? '@media(max-height:380px){.subject{gap:.5rem;margin-block:.45rem}.surface{gap:.5rem;padding:.8rem}img{height:86px}article span{padding:.35rem .6rem}}' : ''}`
+  const css = `section{display:grid;gap:14px}img{display:block;width:100%;height:105px;object-fit:cover;border-radius:10px}article{min-width:0;display:${grid ? 'flex;flex-wrap:wrap' : 'grid'};gap:.5rem}article span{min-width:0;padding:.55rem .85rem;background:var(--canvas);border:1px solid var(--line);border-radius:12px;font-weight:600}article span:first-child{background:var(--second);color:var(--accent-hover);${!grid ? 'font-size:1.2rem' : ''}}.active img{filter:contrast(1.15) saturate(1.6)}.active article span:last-child{background:var(--success);color:white}aside{display:none;color:var(--success);font-weight:bold}.active aside{display:block}${r.id === 'g455a' ? '@media(max-height:380px){.subject{gap:.5rem;margin-block:.45rem}.surface{gap:.5rem;padding:.8rem}img{height:86px}article span{padding:.35rem .6rem}}' : ''}`
   const start = head + '<section class="surface">' + hero + '<article>' + entries + '</article>'
   if (type === 'S') return still(r, start + '</section>', css, assets)
   const outcome = site

@@ -8,6 +8,14 @@ const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
 import { readIndex } from '../scripts/read-index.mjs'
 const rows = unpackIndex(readIndex(config.indexFiles.id), 'id')
+const profiles = JSON.parse(readFileSync('examples/project-index.json'))
+const profileFields = {
+  intensity: (p) => [p[2]],
+  device: (p) => p[3],
+  project: (p) => p[4],
+  style: (p) => p[5],
+  weight: (p) => [p[1] <= 51200 ? 'small' : p[1] <= 153600 ? 'medium' : 'large'],
+}
 const cards = rows
 const browser = await launch()
 // On macOS WebKit, Option+Tab includes buttons when Full Keyboard Access is off.
@@ -62,6 +70,7 @@ try {
     await page.click('[data-format=demo]')
     await page.waitForSelector('[data-format=demo][aria-pressed=true]')
     await page.locator('#filters').press('Enter')
+    await page.waitForSelector('#filter-dialog[open]')
     const options = await page
       .locator('#filter-dialog input')
       .evaluateAll((items) =>
@@ -75,12 +84,23 @@ try {
         config.components.length +
         config.categories.length +
         8 +
-        topics.length,
+        topics.length +
+        5 +
+        4 +
+        6 +
+        3 +
+        3,
     )
     for (const [name, v, label] of options) {
       const input = page.locator('input[name="' + name + '"][value="' + v + '"]')
       const list = rows.filter((r) =>
-        name === 'saved' ? false : name === 'engines' ? r.engines.includes(v) : r[name] === v,
+        name === 'saved'
+          ? false
+          : name === 'engines'
+            ? r.engines.includes(v)
+            : Object.hasOwn(profileFields, name)
+              ? profiles[r.id].some((p) => profileFields[name](p).includes(v))
+              : r[name] === v,
       )
       const count = await input.evaluate((el) => Number(el.labels[0].querySelector('small').textContent))
       assert.equal(count, list.length, name + ':' + label)
@@ -103,6 +123,11 @@ try {
         const glyph = page.locator('label:has([name=topic][value="' + v + '"]) use')
         assert.equal(await glyph.getAttribute('href'), '#topic-' + topics.find(([key]) => key === v)[3])
         assert.ok(await glyph.evaluate((el) => el.getBBox().width > 4))
+      }
+      if (name === 'style' && !list.length) {
+        assert.equal(count, 0)
+        assert.equal(await input.isDisabled(), true)
+        continue
       }
       await input.check()
       assert.equal(
@@ -146,7 +171,7 @@ try {
       ['c44a', 'again'],
       ['m66a', 'close'],
     ]) {
-      const symbol = page.locator('a.result[data-id=' + id + '] use')
+      const symbol = page.locator('a.result[data-id=' + id + '] .thumb use')
       assert.equal(await symbol.getAttribute('href'), '#topic-' + icon)
       assert.ok(await symbol.evaluate((el) => el.getBBox().height > 2))
     }

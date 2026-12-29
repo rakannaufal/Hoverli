@@ -98,7 +98,7 @@ field.oninput=split`,
     aliases: 'double exposure blend photo collage',
     make: (t) => ({
       html: `<main class="panel stack"><figure><img src="valley.webp" alt="${t('Danau', 'Lake')}"><img src="ridge.webp" alt="${t('Bukit', 'Ridge')}"></figure><label for="blend">${t('Intensitas bukit', 'Ridge intensity')} · <output>50%</output></label><input id="blend" type="range" value="50"></main>`,
-      css: `figure{width:min(100%,15rem);margin:auto;isolation:isolate;position:relative;aspect-ratio:1;clip-path:circle(49%);background:var(--ink)}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img+img{mix-blend-mode:screen;opacity:.5}input{width:100%;margin:0}`,
+      css: `figure{width:min(100%,15rem);margin:auto;isolation:isolate;position:relative;aspect-ratio:1;clip-path:circle(49%);background:var(--canvas) var(--texture) center/100% 100% no-repeat}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img+img{mix-blend-mode:screen;opacity:.5}input{width:100%;margin:0}`,
       assets: ['ridge.webp', 'valley.webp'],
       js: `const one = selector => document.querySelector(selector);
 const field=one("input")

@@ -1,0 +1,8457 @@
+{
+ "a01a/css/d81865a4765c/f47b031cee8f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01a/gsap/6ef47398f193/9a75ae690e72": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a02a/css/cec45ebb16f4/b37aa5d1b0d2": {
+  "both": true,
+  "devices": []
+ },
+ "a03b/lenis/9685d1e0c774/716bbbb9ef93": {
+  "both": true,
+  "devices": []
+ },
+ "a04b/aos/0daf2d69929e/fafc49d42a7e": {
+  "both": true,
+  "devices": []
+ },
+ "a05b/rellax/b6a9c24f6172/5087d6cfcda6": {
+  "both": true,
+  "devices": []
+ },
+ "a22a/scrollcss/adc0c9d43945/1f9c679cd22c": {
+  "both": true,
+  "devices": []
+ },
+ "a300a/canvas/0366b71a8d84/be4ddd8ed32d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a31n/locomotive/47aaa9d4e38d/d262b0f3afe5": {
+  "both": true,
+  "devices": []
+ },
+ "a41n/locomotive/34c148db2f69/5022352d2d52": {
+  "both": true,
+  "devices": []
+ },
+ "a47n/rellax/94132f0b96f8/4018226cab48": {
+  "both": true,
+  "devices": []
+ },
+ "a53a/sal/88063816e413/06c65e9ab5e0": {
+  "both": true,
+  "devices": []
+ },
+ "a54a/sal/13f342864286/3dd567ed5ff6": {
+  "both": true,
+  "devices": []
+ },
+ "a56b/scrollmagic/fd47dfea7826/6cb7513a8417": {
+  "both": true,
+  "devices": []
+ },
+ "a59a/aos/9a9c597d18a9/7810519171ba": {
+  "both": true,
+  "devices": []
+ },
+ "b01a/gsap/3039ef48dd35/d41c44bb56dd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b01a/js/48f433e4ed44/5aa19ebb8f24": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/gsap/5f42485d3e0c/0f063e5d1d14": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "b02a/js/549a982218cd/29b70eaadae2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "b06b/barba/99cecc6b9704/0e659f2facf7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b103l/lottie/d00bbf81595b/f484c491a14b": {
+  "both": true,
+  "devices": []
+ },
+ "b111a/tweenjs/63e40c1b0307/ac9fb729381e": {
+  "both": true,
+  "devices": []
+ },
+ "b118b/spring/22c7b21bf2e8/5b39d31da58e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119b/popmotion/53079d64e59c/7b5fa8874628": {
+  "both": true,
+  "devices": []
+ },
+ "b119i/spring/18bcb29835d4/b93a0986432e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b120b/popmotion/7d490ee75ac4/36e3dce292cb": {
+  "both": true,
+  "devices": []
+ },
+ "b126b/velocity/e21f1c74a6c8/9df58f1760a3": {
+  "both": true,
+  "devices": []
+ },
+ "b128b/velocity/810b2a5f2dca/33dfc3e444e4": {
+  "both": true,
+  "devices": []
+ },
+ "b168a/matterjs/57ff5d6dc0ea/30808b8ef040": {
+  "both": true,
+  "devices": []
+ },
+ "b173a/particles/b0247820e76b/0a8589e8f24e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b174a/particles/f7780031ad7d/e598ac839c66": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b175a/matterjs/ecb5e4f25240/b37764e4180e": {
+  "both": true,
+  "devices": []
+ },
+ "b20a/theatre/c06cc32dbc77/2baf5df8228f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b22b/theatre/f041d46c862a/a8323c654162": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b313a/canvas/b1f142cab078/94750e513847": {
+  "both": true,
+  "devices": []
+ },
+ "b42a/curtains/9cce95a436a3/346bfa38d26c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b638a/waapi/c8a0ce01de6a/839b64d1d270": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "c01a/js/be03603be534/24ce43c13e26": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "c02a/js/4803db7a1a0d/c7d0b46f949c": {
+  "both": true,
+  "devices": []
+ },
+ "c11a/js/096a1b0830fb/b62f62e47c8b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c300a/css/5cf815a35c7a/6587a28c58c0": {
+  "both": true,
+  "devices": []
+ },
+ "c32a/animatecss/6d0d46d21bc1/6381968cde18": {
+  "both": true,
+  "devices": []
+ },
+ "c52a/js/3639af42a1c0/a5d35886cb2a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d08a/gsap/62b84a709ab6/7d4efc8b56fc": {
+  "both": true,
+  "devices": []
+ },
+ "d14a/gsap/72cf3535a705/bce022efe0bb": {
+  "both": true,
+  "devices": []
+ },
+ "d20a/animejs/58190f18859a/6d3a11a62f68": {
+  "both": true,
+  "devices": []
+ },
+ "d395a/js/4caaf0f751dc/fc5cce95b196": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d411a/css/03d5d8682def/83dd045dda72": {
+  "both": true,
+  "devices": []
+ },
+ "e01a/js/cbb5ca7b0c8a/d746054f0246": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e11a/js/7a46ebbcdc56/ae8030417929": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "e300a/observer/156fd73035b3/9d844e599d1e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e32a/glsl/5ac3c9fea28c/1a5eed2207ab": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e349a/css/7c50b4d3abd4/5bd5c0025e5e": {
+  "both": true,
+  "devices": []
+ },
+ "e402a/canvas/bc25e101c2fc/e0e739bc8b52": {
+  "both": true,
+  "devices": []
+ },
+ "e73j/ogl/589cdc7d70f2/e057ab60ff35": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f01a/gsap/c1bacad71ce8/c9452930bd50": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "f300a/canvas/c466b2a7bb7c/afe24bb293fc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f310a/canvas/74f845c9c194/d0b607792b24": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f33a/js/70ef0eb0c46e/93dc69f707b1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f74a/pixi/8e0c2bbedbf3/01e22cf9f644": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g01a/js/ad52385d5a4a/63e97257aaac": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g03a/js/95ba6d53b152/25d1cefd2405": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g05a/css/62a4dae01fc1/2d3de216563c": {
+  "both": true,
+  "devices": []
+ },
+ "g118b/js/689df69b4f3b/5c4be53b64bc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g403a/canvas/9c3a11a7e85c/43661cc7da9d": {
+  "both": true,
+  "devices": []
+ },
+ "g44a/js/aa0e84664187/6cb4b83c1825": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h02a/js/6f3015d42a8c/c5b706b23304": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "h06a/js/262f358107c7/6b4e6a11edd7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h301a/css/80fa69c6895f/474f2a92b8d9": {
+  "both": true,
+  "devices": []
+ },
+ "h310a/js/d435ce1ebd47/6573ec5f97d1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "h335a/canvas/3a097d94a87e/50b67f19f890": {
+  "both": true,
+  "devices": []
+ },
+ "h44a/js/6a4fe6c8f173/ec4cc7e4d3e4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i01a/css/8b5667e7ed1b/ed6f5899367c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i02a/js/41578ad15977/d4f9fb99c29c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i04a/js/ed5dd0c5c1f6/39009b497525": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i300a/canvas/03327ace9b8f/b4d43eba1e16": {
+  "both": true,
+  "devices": []
+ },
+ "i60a/motion/78906885bf96/29bc3ac29bef": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j01a/js/c6b233da92ed/dc7c14645a36": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j03a/js/efa06d3438ed/05c584a7a51b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j05a/typedjs/71048df0bb33/d8259661763d": {
+  "both": true,
+  "devices": []
+ },
+ "j29a/js/5895d5656ced/2f66edb6bf3c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j30a/motion/e6b28597aee5/8fb6a8e8768d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j92a/js/a5354c54e2cf/40bf3a830f6e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k01a/js/f5137b29cae2/4c508e1c6e93": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k06b/autoanimate/22eb90346849/503ba0e69cf4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k337a/canvas/ea115807c9f1/4bc842d28428": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k354a/canvas/2119eefd998c/8d430eead405": {
+  "both": true,
+  "devices": []
+ },
+ "k58a/typedjs/ecbf17056cf2/72d966ac0a71": {
+  "both": true,
+  "devices": []
+ },
+ "k78a/js/5d48a07ca543/60f0ebbb6262": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l01a/js/fba491b2b4d4/34cd830510ed": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l04a/js/4a441b2f8f3f/da5fc0a2e5c4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l05a/svgjs/2263b1ad33dc/5686e23c37fe": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l337a/css/ab5d0ba75a89/632e5bdd6e7a": {
+  "both": true,
+  "devices": []
+ },
+ "l386a/canvas/cf64909c4035/b26d734638b3": {
+  "both": true,
+  "devices": []
+ },
+ "m01a/js/55a5bdb2b325/589badf4fd68": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m02a/js/78f3c6922eb5/b5326415afa6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "m300a/js/4e40f6686dd6/f72ab450e0f9": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m310a/js/e91c7ffc3613/6b12ca5a15d5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m383a/js/66a8e34cb657/a7e492a3ea62": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m402a/canvas/145972f82df4/6ef2657f2e99": {
+  "both": true,
+  "devices": []
+ },
+ "n01a/js/fc75d497315a/392657c047e7": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n02a/css/bc1e7856fcf4/5948d3263b93": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n03a/js/4ba2464178c2/a441e27473aa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n05a/css/73b07d7f8450/c366ce0e316f": {
+  "both": true,
+  "devices": []
+ },
+ "n06a/js/f11362489af3/154ed1602732": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n456a/js/31d42f70cda3/17a66b7a2755": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n617a/js/2088036371bf/760727f3d00a": {
+  "both": true,
+  "devices": []
+ },
+ "o05a/three/1095ccd7880b/242d9889de55": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o100a/babylon/e3462f0d604e/d34857cca6dd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o300a/canvas/ceab163b7b76/3dcd613c53f5": {
+  "both": true,
+  "devices": []
+ },
+ "o348a/canvas/f9ce5404e170/85749169e7a2": {
+  "both": true,
+  "devices": []
+ },
+ "o364a/canvas/e33125babb11/d68ea8d0c170": {
+  "both": true,
+  "devices": []
+ },
+ "o77a/babylon/1d6315dc816a/c3aee34e2982": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87a/webgpu/3ee7de2f6dc5/0c8249aa2fe2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o88k/webgl/49cded99ca15/3dae57bcbc15": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p02a/gsap/df07cc096caf/a414e20f3711": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p08a/js/0b27c56bd688/7b6178d6e976": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p61a/js/f35854df6198/a6a85807b713": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "p66a/motion/009f66821a78/22dc3937e3e1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p685a/js/6ae870fb8e02/c5e8cb2c06c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p69a/mojs/94345ceee3df/7b1e731b3ffe": {
+  "both": true,
+  "devices": []
+ },
+ "q01a/js/690427616834/4363b3ea1b4a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q06a/js/35ecb5c58b88/490d51f02330": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "q300a/css/b94ac51ae0ac/5162a67a60bf": {
+  "both": true,
+  "devices": []
+ },
+ "q310a/js/ea8b47839c23/66534baf2afd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r04a/js/96f26a9bcaff/25e9fe241421": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r05a/js/746e7501b984/52a1d15fb3e9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r06a/js/af23414fe389/7784b3704543": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r389a/canvas/e39e2156ce54/06086307fef1": {
+  "both": true,
+  "devices": []
+ },
+ "r59a/js/138dc5f6bd58/b87d077d3aa9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s01a/js/7cb24d523e63/76fea5229872": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s02a/typedjs/d913685cfa30/9b041930e562": {
+  "both": true,
+  "devices": []
+ },
+ "s06a/js/f18b12944ac0/6aca0215ef73": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s12a/js/7b26e9419f47/58b4691ec64b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard"
+  ]
+ },
+ "s352a/js/0c3862de3138/14569f02ba1c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t01a/gsap/6b71b37cdafc/9e6a1b61cd72": {
+  "both": true,
+  "devices": []
+ },
+ "t24a/gsap/32de110b7268/1efdd67bedbc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t29a/gsap/7156069fd8fe/d5b8f8b78a3e": {
+  "both": true,
+  "devices": []
+ },
+ "t43a/gsap/637193b11052/6cf32be180e9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t59a/gsap/5a19acc97088/26f140bda756": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b93a/js/7d2f9748edfe/8e9b50a341ab": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c69a/js/e732c8224afb/edcb4e6f4fe8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d393a/css/e4e2b7e3bb7a/08386ac7e387": {
+  "both": true,
+  "devices": [
+   "pointer"
+  ]
+ },
+ "g319a/js/8bd1c8a6cc87/95ff829dd550": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g321a/css/abaecd9d2cc1/27e1387889ce": {
+  "both": true,
+  "devices": []
+ },
+ "g324a/js/db9d1aec9f4d/91334b65ab1c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g343a/css/6e16fff82dfc/cb55a186607b": {
+  "both": true,
+  "devices": []
+ },
+ "g448a/js/955556abe947/b3c94f3bdd82": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h300a/js/e12fb2000005/2a1d27665747": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h305a/js/512313204ec2/f2b2a6c2cb58": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h307a/js/15d2cac3a11f/520704b08b72": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h321a/js/f6f845c273c3/85ed0efd1ed4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l303a/js/56d8cca72b10/95ffd1471507": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l307a/js/8fd74781c168/79d64bce9b69": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l308a/js/3bdd78bf6a25/27ed9fd5fa55": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l327a/js/b4c59ae7283d/321876f7b676": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l331a/js/bea48c65ce06/91ff85f1b21d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l332a/js/d07dd1d0d308/334cb3b64c07": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l357a/js/48aecc18c79b/bb992d755007": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l358a/js/b6ef1287288c/ec606e997e88": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l360a/js/2805cd2cee38/4033fa849f0a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l363a/js/77393710ee4b/b05f489676aa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l364a/js/334df4a2efc0/47eb8634ca24": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m312a/js/ed448fdadbe0/68834fba49d6": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m326a/js/2223fcb9cc8b/c234c55b7724": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m333a/js/a9feba9691d8/a73ed319f6b6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m341a/js/8e65539a0d17/c7df25e71ad6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m342a/js/dcb739bdc20c/1861c488f4ef": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m347a/js/46e4d9e4726d/db2da501492d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m355a/js/17e781bde2e5/904aa8bd38f9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m356a/js/c41f4bb94145/289c510898c4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m366a/js/6cbf95031510/eaea3c93d911": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m463a/js/34b8a2e34e90/e66a21ce6115": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m465a/js/b26216e15b00/2b65a576a12d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m467a/js/92ca5ca6405d/179945a6d2bc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m481a/js/21cd46a5bdae/88f4fc4d6c5e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m486a/js/a5dabd9a326f/381ee3a96b5a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m487a/js/fce9b53d254b/ce8f136b1fce": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r369a/js/0f8799eb19b2/70d045649c39": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r370a/js/f3507c87a0b9/4d040c5e0b40": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r372a/js/5b6ccfdd03a2/0f567611d7a4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r377a/js/e18f071bdd52/16d61a789d44": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01a/css/da59056d11e2/4a2e0687f20f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01a/gsap/8407559b1497/8c5d464d230a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a02a/css/5a4a275bb6af/bb718075bd71": {
+  "both": true,
+  "devices": []
+ },
+ "a03b/lenis/1c6a34d8e951/855b6976fd2c": {
+  "both": true,
+  "devices": []
+ },
+ "a04b/aos/3dc7cea91b09/41abf9a40725": {
+  "both": true,
+  "devices": []
+ },
+ "a05b/rellax/34b7c5e1bd5f/b7417989b9a1": {
+  "both": true,
+  "devices": []
+ },
+ "a22a/scrollcss/d139632a8b46/7c2ec80ff96c": {
+  "both": true,
+  "devices": []
+ },
+ "a300a/canvas/1c6d8481901b/d7452c4d2009": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a31n/locomotive/18c683d8c324/a87f1565ebf9": {
+  "both": true,
+  "devices": []
+ },
+ "a41n/locomotive/cee58c6133cf/9abf88417b43": {
+  "both": true,
+  "devices": []
+ },
+ "a47n/rellax/adf1998c7040/11334a399a0c": {
+  "both": true,
+  "devices": []
+ },
+ "a53a/sal/0e2e28fd629b/45fcbac7be2d": {
+  "both": true,
+  "devices": []
+ },
+ "a54a/sal/885151a5570e/da9ee2edae5b": {
+  "both": true,
+  "devices": []
+ },
+ "a56b/scrollmagic/9f4804086d02/14efd510f4f9": {
+  "both": true,
+  "devices": []
+ },
+ "a59a/aos/182c400d9b9b/4e7991c0067f": {
+  "both": true,
+  "devices": []
+ },
+ "b01a/gsap/006af0d40dfd/75116b0d3076": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b01a/js/ea010afa1f18/a34a31ea9f27": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/gsap/c68d0112ad9a/c44a6afc8270": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/js/0f5e85673a43/d554a416c363": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b06b/barba/37801f306eff/f56715f43f3c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b103l/lottie/d0cba8d2ab6a/38e9e6a14ab9": {
+  "both": true,
+  "devices": []
+ },
+ "b111a/tweenjs/7a499fa4ce25/994912828123": {
+  "both": true,
+  "devices": []
+ },
+ "b118b/spring/75769e5c549f/fafeeba2844a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119b/popmotion/01ac57880702/63e972af07ac": {
+  "both": true,
+  "devices": []
+ },
+ "b119i/spring/d801d37ede0f/20c48dbbaef0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b120b/popmotion/2600cc014ff1/76b3dfc8788f": {
+  "both": true,
+  "devices": []
+ },
+ "b126b/velocity/fb15e8564e3c/147bdd6883bf": {
+  "both": true,
+  "devices": []
+ },
+ "b128b/velocity/033ccf796efc/9dfeb61357b5": {
+  "both": true,
+  "devices": []
+ },
+ "b168a/matterjs/8b2f91d09f88/d0b6c43a2603": {
+  "both": true,
+  "devices": []
+ },
+ "b173a/particles/8592a2de15f3/d7774fb48ba1": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b174a/particles/ea3dda6b0729/424930e9919f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b175a/matterjs/93b841466871/d14725cd7dc1": {
+  "both": true,
+  "devices": []
+ },
+ "b20a/theatre/fb00744dfcac/823db7e29a85": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b22b/theatre/942fcfd4b9ad/a192790ff2b7": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b313a/canvas/d38f8bae03a3/8714a2f87a6d": {
+  "both": true,
+  "devices": []
+ },
+ "b42a/curtains/9fcf0028112c/9997e23a8683": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b638a/waapi/c4230fb9e23c/8c6c7173a1b2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b93a/js/be1c87e0bb12/7ab91ddd2a03": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c01a/js/2a4cb75b1ac4/2691f357edbd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c02a/js/aa54e7ab7a9c/f2457cc47237": {
+  "both": true,
+  "devices": []
+ },
+ "c11a/js/7c2af71af5a6/862d6bf25a8a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c300a/css/91c8edcd9096/2b2f15e72e2f": {
+  "both": true,
+  "devices": []
+ },
+ "c32a/animatecss/9e89aac00a0f/87f97546db8b": {
+  "both": true,
+  "devices": []
+ },
+ "c52a/js/1f3fcf102fde/f67ada1bf897": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c69a/js/596bc1a0e58d/f6aca2efda07": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d08a/gsap/20e6ebe7fbcb/cefa5060af81": {
+  "both": true,
+  "devices": []
+ },
+ "d14a/gsap/dd2e2f9bc9ba/d5a0786f9845": {
+  "both": true,
+  "devices": []
+ },
+ "d20a/animejs/8f2cdf4380c8/6efbeede95b2": {
+  "both": true,
+  "devices": []
+ },
+ "d393a/css/172b4cbc42b6/d937210bb9a9": {
+  "both": true,
+  "devices": [
+   "pointer"
+  ]
+ },
+ "d395a/js/5b6906a7290a/b1a181c17920": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d411a/css/944628dd24ad/46d08a009d29": {
+  "both": true,
+  "devices": []
+ },
+ "e01a/js/bf200b21ac91/a4bab5b47303": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e11a/js/b97af49c84fe/0a3d06aeacda": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e300a/observer/92916bfd2f56/5b6b1f75f249": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e32a/glsl/4d2458f448a7/2562a496079e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e349a/css/cef472157175/6ad5655d64fb": {
+  "both": true,
+  "devices": []
+ },
+ "e402a/canvas/83fb3d9181e2/818d13f202ce": {
+  "both": true,
+  "devices": []
+ },
+ "e73j/ogl/08e8d53d32ea/00d3f2d6355e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f01a/gsap/288652a472d0/ebd525693ad3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f02a/js/649ee7318326/1ec47e914707": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f28a/js/172419ba87ed/fed1e402286a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f300a/canvas/a0d716968159/d96f5e176bd4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f310a/canvas/f97817bffa3d/89ecb95fad8d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f33a/js/c7be0b15dd5d/dd6036a52a7a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f74a/pixi/aa217445535c/70bb850c9637": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f75a/js/f017f588d5f3/c51dfe47c62f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f799a/js/5a1740430dff/a811e421a763": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g01a/js/18a877b5eebb/5dc28ca2c6b9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g03a/js/007dcbc60c41/b712a7ef85fe": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g05a/css/c6e8c3468fbe/0357244ccb41": {
+  "both": true,
+  "devices": []
+ },
+ "g118b/js/2b0304a751d6/6947a1788baa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g319a/js/498d01345d62/5b5b0ae31906": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g321a/css/e4ee1c54a107/9d0126710c7f": {
+  "both": true,
+  "devices": []
+ },
+ "g324a/js/141e1594e92a/a7f734187809": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g343a/css/1eaf1aa506c9/5de042bccfdb": {
+  "both": true,
+  "devices": []
+ },
+ "g403a/canvas/dd442ce53edf/1b6d3d27c168": {
+  "both": true,
+  "devices": []
+ },
+ "g448a/js/a421c9f3bb39/7a6462d2d7ac": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g44a/js/9d940036e7cc/a2321f3a904d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h02a/js/ea19bb594357/2e06b1340147": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h06a/js/7ee5cc96435e/6a1a83174fc9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h300a/js/3cd110440457/8cb521ea8e17": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h301a/css/17cafd5dd9e4/8bb98bbc2d9d": {
+  "both": true,
+  "devices": []
+ },
+ "h305a/js/80eb944073f6/e09c5cfc8469": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h307a/js/e3e192f7de68/cc1b950ecee8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h310a/js/7d1219f80694/8d50dea68ccc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h321a/js/a9e74ecd9c2c/31b9ff323a6b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h335a/canvas/77cdd2aed5bb/d3591e2e874a": {
+  "both": true,
+  "devices": []
+ },
+ "h44a/js/5aee66c01799/127e3b65dfd3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i01a/css/7d9760fdbbee/5c01293c8190": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i02a/js/118b5b660dfd/b44a21a903c9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i04a/js/331592582882/ec58f0ccceb4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i300a/canvas/72318662380d/56205f0cf62f": {
+  "both": true,
+  "devices": []
+ },
+ "i57a/js/70a26b2e107c/609e3df4847c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i60a/motion/bb752c498660/257b1b52b59a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j01a/js/7049deb84cd0/e017a5ad1140": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j03a/js/42088cebcc1a/72be8ad9d3cd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j05a/typedjs/b695ca0e44c0/d91c9f607612": {
+  "both": true,
+  "devices": []
+ },
+ "j15a/js/5230a5149a5e/c7bf1d78ecd3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j29a/js/ea3015ff54d6/4b44810ea1ab": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j30a/motion/691d8555187c/b50e581059a9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j37a/js/9c31c3ea71e3/dd69007e634e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j401a/js/0b73bd78feec/21a2a8b78af6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j402a/js/c8c7baf22447/83b4cf2674d2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j57a/js/53f9fa48c942/8fa7813cc0df": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j58a/js/09b7181d04c6/155c65e49d7b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j70a/js/968cef5d8182/213c9ca2eff3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j75a/js/286e6de3f3e4/c110e78002a7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j79a/js/cfdc118178e5/29809c06c443": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j82a/canvas/34a6b713bbac/73884394bd42": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j92a/js/f506a21b96d4/e6d6fd00b5d8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j93a/js/5aeb7a9e901b/021cdf6399cc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k01a/js/0bd3a4f0dc67/d5db39ac4895": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k06b/autoanimate/3582ec8a63b8/d1915033efa5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k337a/canvas/8f16be0368ed/11bf2378ecb1": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k354a/canvas/0e81adb32174/9d3c0a4ed36c": {
+  "both": true,
+  "devices": []
+ },
+ "k58a/typedjs/da2360842b1c/ecea60eabe82": {
+  "both": true,
+  "devices": []
+ },
+ "k78a/js/90402f1d9e40/046116ead764": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l01a/js/c23035dc82d2/4b82826c5562": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l04a/js/96db31717687/8a839b96ed6a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l05a/svgjs/3a918b4b175b/8dc6f993dff0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l303a/js/df183b4bf734/ba6d8ef6de09": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l307a/js/ad18935eb300/ac82122747da": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l308a/js/91c550659a32/fe3697a1abc2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l327a/js/499c121295b2/90b87cb7d94b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l331a/js/e40885f0af7c/1a09e314c7cc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l332a/js/fea07c8a0e5d/66e66c9e3c0d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l337a/css/8546b55fe391/d062cfca965c": {
+  "both": true,
+  "devices": []
+ },
+ "l357a/js/114821484dab/629014c86e8d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l358a/js/640b141a261d/8cf1c4d21f42": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l360a/js/624c6e82c2c0/d43b7198e00f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l363a/js/8a72ae0d9dcf/97b2e4b6d614": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l364a/js/cb50529e3a7e/af0faca305fa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l386a/canvas/3dec13645027/f83b9a3c4068": {
+  "both": true,
+  "devices": []
+ },
+ "l960a/js/67d420ebbf07/d053364d3071": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l96a/js/afef1d19a3ac/faf25ea77663": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m01a/js/00358aa3c8f5/c5839071acb1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m02a/js/bf55884dde4d/1a060553ca9e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m03a/js/907763aa6192/5834ea65dd8a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m08a/js/b12475bf062a/ab8c41efd372": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m12a/js/9bfb7efc7463/3bf369742449": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m300a/js/61724cef239c/2c1230c2ed04": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m310a/js/9bd6a01f9f38/58a9d0611cd8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m312a/js/aa556fffc5be/92a0f35bb07d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m326a/js/49e769825f32/cb90e90fd3fd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m333a/js/f50010acb622/5b55c617e10a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m341a/js/7125d4644448/9b3d81c05459": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m342a/js/b249d10866c6/b32e1a26e842": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m347a/js/363c8463bfb1/6c89b0546332": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m355a/js/a0154b7f4efc/792bd182aba2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m356a/js/e98e98393d7c/d4a52d24c57f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m366a/js/7510440b5aa2/38b6ade91fd8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m383a/js/b1f82c2854e2/c74f33279c84": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m402a/canvas/9b9832be6fe1/c789641c4ef2": {
+  "both": true,
+  "devices": []
+ },
+ "m463a/js/0962eba8ea73/fe0bd729f108": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m465a/js/8b0518d0bc27/1768ff670bc1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m467a/js/cb4c07211eaf/87b98e41f57b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m481a/js/bf24348bd426/4cd4bbad56a0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m486a/js/a5dc08ac0980/1a328a7d1303": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m487a/js/eeca171e56e5/187feff67e58": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m60a/js/a46dde23105d/afff8649d32e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n01a/js/eb0684b1784a/be477e637691": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n02a/css/cf7629a4b007/9a737a6d9bf1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n03a/js/9f0d0f6f7bbc/7412ca6666a7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n05a/css/e8e2731fcb2e/26f9e6186e9a": {
+  "both": true,
+  "devices": []
+ },
+ "n06a/js/9348ba221180/7c12f9622a10": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n456a/js/fc74e4276aa1/c7f700380aff": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n617a/js/9ad47daa5a21/df0f3de65ad8": {
+  "both": true,
+  "devices": []
+ },
+ "o05a/three/bd71fb830f6e/26aa828e17b1": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o100a/babylon/989b5fe0051f/83b1397df7f4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o300a/canvas/6ab41a9b7ded/02a3d0146661": {
+  "both": true,
+  "devices": []
+ },
+ "o348a/canvas/66457ee20ea5/448cc48ab647": {
+  "both": true,
+  "devices": []
+ },
+ "o364a/canvas/98f64500b70c/280ac6f83c55": {
+  "both": true,
+  "devices": []
+ },
+ "o77a/babylon/483aa2756c0f/9ce7d832948e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87a/webgpu/c22ab77d5c28/8bfc7ad183dc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o88k/webgl/942998265295/9e236168ed6c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p02a/gsap/60e72439f5db/034e01218efa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p08a/js/ad116ba72634/ebef0c4ea0e2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p411a/js/e7efd8381e0e/271ded4db34d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p61a/js/32181807d768/afbb0d9775df": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p66a/motion/4adb688d9972/63a16ca2b31c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p685a/js/1eacb47f0293/9017f1f42e0d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p69a/mojs/a631e13402a9/c8ed91e04f31": {
+  "both": true,
+  "devices": []
+ },
+ "q01a/js/ab6e01a0d6a8/9d4d1d651035": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q06a/js/ca1df56de877/6eb9e4c66b28": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q300a/css/2d3eec3c9fc3/30af839c8d44": {
+  "both": true,
+  "devices": []
+ },
+ "q310a/js/f9f85844a303/8092c5065383": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r04a/js/2286e927c1eb/659f9592dd6e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r05a/js/9c23c6c2b301/ed08bc75c088": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r06a/js/7549c9f60c49/947b8d2fdd9c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r369a/js/62cb70429c48/dc1d4f691ded": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r370a/js/282e4389df69/e17bda61eaa1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r372a/js/d495e38e5805/eedc4635f7a5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r377a/js/813806037ebb/f4ed77105b6b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r389a/canvas/6a66d0fafb9c/07fa79002ce8": {
+  "both": true,
+  "devices": []
+ },
+ "r398a/js/53e8dd710fc2/6e6b6825629b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r59a/js/12cb08fa682d/3c3115c592f6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s01a/js/9b45af141d70/2d1137e82080": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s02a/typedjs/22e94a21b635/d87a7f07a005": {
+  "both": true,
+  "devices": []
+ },
+ "s06a/js/08ed1573ddd7/5ce9affd7f04": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s12a/js/c7f08483e75d/ac39b357dd68": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s352a/js/ab695b726357/f7ef02e3d461": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s538a/js/f19bdac33a5a/db60d705cdf2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t01a/gsap/6795551e8301/3b5defe27d7c": {
+  "both": true,
+  "devices": []
+ },
+ "t24a/gsap/75559bcddb40/7891b3d706ec": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t29a/gsap/8d5ad6995bf1/066e13244447": {
+  "both": true,
+  "devices": []
+ },
+ "t43a/gsap/6606e82f0dc6/eca3ade1fbf7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t59a/gsap/71d64f90f48c/204b6fede400": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01a/css/dff78627f232/c0129f0315fd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01a/gsap/8149701190e8/9fbca2d0e330": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a02a/css/365bde60c9a6/62ca4ca1c33f": {
+  "both": true,
+  "devices": []
+ },
+ "a03b/lenis/b2d3f8920624/ded4ceb524cc": {
+  "both": true,
+  "devices": []
+ },
+ "a04b/aos/14917e30acfa/d3ec839caca3": {
+  "both": true,
+  "devices": []
+ },
+ "a05b/rellax/80e60b38eb45/ce4fb252d02c": {
+  "both": true,
+  "devices": []
+ },
+ "a09a/gsap/ac68c99f3add/750fa119ba71": {
+  "both": true,
+  "devices": []
+ },
+ "a22a/scrollcss/9ccb2054d5ac/b50f3956cf64": {
+  "both": true,
+  "devices": []
+ },
+ "a300a/canvas/62a7ad975e88/bf2994fa66db": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a31n/locomotive/937f64af5a8d/c119c646c2c9": {
+  "both": true,
+  "devices": []
+ },
+ "a41n/locomotive/ada580f17d58/b1b51b7d002f": {
+  "both": true,
+  "devices": []
+ },
+ "a47n/rellax/7b26f60df352/c3e369f98ea6": {
+  "both": true,
+  "devices": []
+ },
+ "a53a/sal/dda53161e426/83a164b3dfd2": {
+  "both": true,
+  "devices": []
+ },
+ "a54a/sal/67be56a9b42a/4e8b65463602": {
+  "both": true,
+  "devices": []
+ },
+ "a56b/scrollmagic/93314029b8f0/b86dce09431b": {
+  "both": true,
+  "devices": []
+ },
+ "a59a/aos/b1a451abfcd6/639249961fd3": {
+  "both": true,
+  "devices": []
+ },
+ "b01a/gsap/72af82e1338e/f3a83de8e3b1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b01a/js/5058336d8526/75b3ab2d27fc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/gsap/6033c39c102b/50d9bb88ec46": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/js/56cff262d1dd/ff06db7ef2d6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b06b/barba/1bc25a55d81d/651b54c1c917": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b103l/lottie/04c71fe51fa1/aa8b79113466": {
+  "both": true,
+  "devices": []
+ },
+ "b111a/tweenjs/eccb5dd649dc/046a884d1c7d": {
+  "both": true,
+  "devices": []
+ },
+ "b118b/spring/3ffc7837e4f6/89f2fca52459": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119b/popmotion/e8bb618880ac/4dee80392f0a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119i/spring/865fd154a7ca/c8c7696a1bc4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b120b/popmotion/cbc4aed33f88/9d069a8e3b9a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b126b/velocity/2e350fd86dc4/ea116cbcc70c": {
+  "both": true,
+  "devices": []
+ },
+ "b128b/velocity/f14cda697ec0/7daee322d74d": {
+  "both": true,
+  "devices": []
+ },
+ "b168a/matterjs/f72835059f60/4803e4b6519c": {
+  "both": true,
+  "devices": []
+ },
+ "b173a/particles/e4072070b654/564333e584d4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b174a/particles/3ac4646975a9/fa43b8963957": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b175a/matterjs/31842b9cc31b/d8d219279c8a": {
+  "both": true,
+  "devices": []
+ },
+ "b20a/theatre/41e0aba6a51d/40249fa24980": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b22b/theatre/0b9840094a32/0096eb24b7a6": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b313a/canvas/2a205954c9b1/7596111b5151": {
+  "both": true,
+  "devices": []
+ },
+ "b42a/curtains/91d2f9ee9f96/25067e911b8e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b638a/waapi/f44a4a46012c/1a2699311b25": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c01a/js/c76a5671e5c9/fa94ac281481": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c02a/js/d8bf47b55efd/5564692839cd": {
+  "both": true,
+  "devices": []
+ },
+ "c11a/js/6d435c17b5e7/df09b52bcdd1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m383a/js/88a97157afef/72b2c21be474": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s02a/typedjs/ede03a837b29/3ee7338b5f8e": {
+  "both": true,
+  "devices": []
+ },
+ "c300a/css/a7ee37d8a650/d7ca53d69451": {
+  "both": true,
+  "devices": []
+ },
+ "c32a/animatecss/c8408024e48e/729a68880edd": {
+  "both": true,
+  "devices": []
+ },
+ "c52a/js/5c1e04681945/ab769978f7b8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d08a/gsap/8f01613bf5e4/7a0bcc1b927e": {
+  "both": true,
+  "devices": []
+ },
+ "d14a/gsap/8a09c19529dd/d5b64cd5ad35": {
+  "both": true,
+  "devices": []
+ },
+ "d20a/animejs/5be855c58f77/0790e8bfa28b": {
+  "both": true,
+  "devices": []
+ },
+ "d395a/js/e97e6f175c74/6a8bd10391c6": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d411a/css/59f1e1c12ae0/13e265feb05f": {
+  "both": true,
+  "devices": []
+ },
+ "e01a/js/a096ced36cb4/76bc42553275": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e11a/js/82cb579ceefe/d49748367a19": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e300a/observer/6fe24b384a7c/bf5b085b3e04": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e32a/glsl/724ca5edd5c2/903d44e93be0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e349a/css/7fc128fa8ef9/523a12e21e75": {
+  "both": true,
+  "devices": []
+ },
+ "e402a/canvas/cb90e423a084/cadbd2d5be32": {
+  "both": true,
+  "devices": []
+ },
+ "e73j/ogl/95714fb1963e/42f042f801a4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f01a/gsap/d464af5e82c4/1c6597417f94": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f300a/canvas/241e9de52649/c883ec9fb5f4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f310a/canvas/5b7246b91840/783c7f907036": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f33a/js/d2af6708f100/f364c4329129": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f74a/pixi/fad7b7412954/616d0030b2a5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g01a/js/d5ea6e86ad43/b4d684a02abe": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g03a/js/54c08c13a22a/88e58fdc607e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g05a/css/42f5e29f6823/28541f404dbd": {
+  "both": true,
+  "devices": []
+ },
+ "g118b/js/5997c68375c3/21ef99ba5776": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g403a/canvas/729de34f6181/f3a9b6669a33": {
+  "both": true,
+  "devices": []
+ },
+ "g44a/js/e275187ae87b/448c528a2617": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h02a/js/466acce7a208/b3f6efd1af97": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h06a/js/bdcfe7414007/99b226a9ecde": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h301a/css/d42758a87f52/3fba70a5f948": {
+  "both": true,
+  "devices": []
+ },
+ "h310a/js/455e35885dde/81659aff8b6f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h335a/canvas/affba160577d/92f183796d11": {
+  "both": true,
+  "devices": []
+ },
+ "h44a/js/859000e00804/bf0706ecc0b0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i01a/css/0b1e1ab82931/35b4df4b1dcb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i02a/js/697fa2be44a5/e5e95872c3a8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i04a/js/118b771e8772/54abcea55de3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i300a/canvas/a0c48c2e6a16/85a80a58969e": {
+  "both": true,
+  "devices": []
+ },
+ "i60a/motion/9deadbb05ce1/ff9dfe6d4c9c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j01a/js/f1cc0e082796/cccb55581891": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j03a/js/008e8698573b/7d9de056f999": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j05a/typedjs/5eb60df3472c/4a454e297139": {
+  "both": true,
+  "devices": []
+ },
+ "j29a/js/56779605f67a/9fc6cebf592a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j30a/motion/628b32846fa8/60ebd230a1f2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j92a/js/69fd2bf8e757/cac66c3ad062": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k01a/js/1c72afd39e85/9bbcd303637f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k06b/autoanimate/6413584327a2/cd45f4eeb23a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k337a/canvas/384b9b21d3d5/fe44a081f53b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k354a/canvas/ec5e425694c6/31497702528c": {
+  "both": true,
+  "devices": []
+ },
+ "k58a/typedjs/24344b426d30/dfc653ed510a": {
+  "both": true,
+  "devices": []
+ },
+ "k78a/js/4c79da0d243a/745ef73a841d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l01a/js/3938cb965ca9/6be2792d4ce1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l04a/js/0ba0bb514d61/d0c46753deb6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l05a/svgjs/16d0cf14e606/6853aedc605a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l337a/css/52635eb9e398/92fb23449378": {
+  "both": true,
+  "devices": []
+ },
+ "l386a/canvas/ed02d041bdcf/2afedd9975e4": {
+  "both": true,
+  "devices": []
+ },
+ "m01a/js/bac4ae6aee12/9436b0011304": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m02a/js/b6421bdab263/9875f3c7a990": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m300a/js/2fbe0a5cfc83/85317f6942c8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m310a/js/adf221f59865/fcebd20212f0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m402a/canvas/931df7a4bf4d/ef46a2456b7c": {
+  "both": true,
+  "devices": []
+ },
+ "n01a/js/e0c7b48b3611/efe92397e36c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n02a/css/f811b00be1ba/75653805a2c5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n03a/js/ccc922a97867/d75689632cda": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n05a/css/16aa4b868990/d7f37618fa73": {
+  "both": true,
+  "devices": []
+ },
+ "n06a/js/020c1e84e144/ec2b428d121b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n456a/js/67908b877290/0b2f5cf48641": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n617a/js/b7c964f9940c/2da038dd9d29": {
+  "both": true,
+  "devices": []
+ },
+ "o05a/three/00cf4b0e1f8b/601cf961d27d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o100a/babylon/8c11059dffbc/da7b0af4c1c8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o300a/canvas/20e2a17d6ce3/aacd438380bd": {
+  "both": true,
+  "devices": []
+ },
+ "o348a/canvas/cfb3f337c92b/b7d80fc9dd45": {
+  "both": true,
+  "devices": []
+ },
+ "o364a/canvas/f430841d290f/c8b9b7b82789": {
+  "both": true,
+  "devices": []
+ },
+ "o77a/babylon/d808fefe27d2/ba46a9a321e2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87a/webgpu/9f4d4551aba1/f8da759094e3": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o88k/webgl/fd0fa21d99b8/47d06f01a837": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p02a/gsap/dccd16db8c52/ce626db7bafc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p08a/js/eed9799a2f13/4437ef1da6d5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p61a/js/f66703bde7c6/0f94f89b919e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p66a/motion/ff6c82b7e13d/7070ea2c7271": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p685a/js/3192fa362ccf/b88b3eac5816": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p69a/mojs/0bc606f97a71/ac3f9989e4b2": {
+  "both": true,
+  "devices": []
+ },
+ "b93a/js/d6d47c9d6bc5/f160ffcc5ac1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c69a/js/fcd191088b4b/211d10e1234e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d393a/css/17aff00ef2c5/2a766c143112": {
+  "both": true,
+  "devices": [
+   "pointer"
+  ]
+ },
+ "g319a/js/2c9330acfb49/5d463c83687f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g321a/css/0640ac8eb321/92acb96ade87": {
+  "both": true,
+  "devices": []
+ },
+ "g324a/js/88bc31e2aa12/a96e73a34c66": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g343a/css/d3e5016c1666/32ff7087123f": {
+  "both": true,
+  "devices": []
+ },
+ "g448a/js/b069726aa836/a56c02ed354d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h300a/js/55d829b47ba1/b90c80673a22": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h305a/js/20d5ac5af655/e67b3b272bc5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h307a/js/e9470fc93bbb/a1b383c715fc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h321a/js/91d1956b1ab3/bd26290c3549": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l303a/js/bda6b1872a72/b3a74ae6ad48": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l307a/js/ccbc8eef9e83/7e01a2e336b6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l308a/js/465883cf3145/b87fd341807f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l327a/js/9317dd3c9842/51c234b7fa16": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l331a/js/37f2dff61fd7/080dabe8e764": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l332a/js/38119fa2cccf/f8952c2c06b0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l357a/js/dd3276a718b0/795f58b85c7c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l358a/js/e62d7aea8bee/2e481acfd614": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l360a/js/ccaf497d7c5b/a5fc22ec9aeb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l363a/js/02cedef469fd/16e045676ac1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q01a/js/9963becdd8cf/0f1c90538700": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q06a/js/5feb79597cfb/79d046c5adc6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q300a/css/d2d594e1e228/d9c7482ac53d": {
+  "both": true,
+  "devices": []
+ },
+ "q310a/js/18ef0725b3ba/b6d64df46f3a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r04a/js/b8a8e7755139/2c9440e3ebdf": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r05a/js/30c31577275e/ef6104b53c56": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r06a/js/511a077b38e2/66d3608e1c7e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r389a/canvas/dc378e6fc420/63a4e21364af": {
+  "both": true,
+  "devices": []
+ },
+ "r59a/js/30802ef951b2/bc2fada672c4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s01a/js/2e036ba6da00/5f6a74196599": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s06a/js/2b967b879dcb/45c23615d519": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s12a/js/0f94df9c820e/6734cedcff53": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s352a/js/913f3f0f29b9/09e824cc44ae": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t01a/gsap/02a255c884d9/94742c2d376d": {
+  "both": true,
+  "devices": []
+ },
+ "t24a/gsap/d3e00a94cf73/da1faa4d1e65": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t29a/gsap/a40406f991e8/2ff4d0931e55": {
+  "both": true,
+  "devices": []
+ },
+ "t43a/gsap/2e817e74ed7f/73283fbb412a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t59a/gsap/6741c4dd0ffe/ee41004dd81b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f02a/js/22d1453a17cd/a2d8342e1b9b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f28a/js/7342d4f9fdfc/e92f999fb9bf": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f75a/js/4146c607c0e0/9654b7a49565": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f799a/js/da2efe6da793/133f09c880ce": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i57a/js/a823d665c7bd/eac26a47f725": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j15a/js/a8a993b4b4ed/eb946d3f1380": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j37a/js/28e38516ac7b/7edb69b633ca": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j401a/js/ebf2ded544d6/781cda11a1b0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j402a/js/d8bf91de1639/35530ba77b34": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j57a/js/7a1c2fab00a4/80a5eedd3078": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j58a/js/61fc8a315531/b95db4c9538d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j70a/js/4b03060270c7/2e87c6c42148": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j75a/js/f102717ada2c/7d64b0518601": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j79a/js/a672e2236d33/d142898bcbd8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j82a/canvas/53ff0dbfc196/24744459746b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j93a/js/4752ee930357/141299c411d7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l364a/js/22fba3b93bb7/c80578457a79": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l960a/js/813e9aa6c5e7/d86569e33945": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l96a/js/0ded37c0eebe/af2bc02adffe": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m03a/js/fab31413e2b9/605578d2a031": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m08a/js/5b6b730d7914/af44f2542bd5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m312a/js/faab0072c843/da13c7a53066": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m326a/js/2eee2e32f21b/9ffd87c512f1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m333a/js/5ef9b2dbda69/64ce97a3def2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m341a/js/d848bc037cdc/1018d280043c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m342a/js/3d84e826f00f/8e020205007e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m347a/js/a4b38f8d5b34/ce7c5c69e7d2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m355a/js/8b8a6a1a6b77/f120a295ce2c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m356a/js/c6d0c96c49cc/8adafdbd8840": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m366a/js/556a33a467ed/991a59bea7e0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m463a/js/1b6bb955fca9/4e910917dbd9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m465a/js/f592bc1af9c1/72b8c09e7cd6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m467a/js/7430abddd7b6/0a1e63d12d85": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m481a/js/5742d1871909/074f3eee1740": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m486a/js/1dc5cc806148/d6a5af137ffb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m487a/js/b59cd84e95d7/7adc42e175af": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r369a/js/20dbc77f8b1f/c1db01b20076": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r370a/js/832ebbdecf0d/600f0983cec9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r372a/js/5ac7446c3ac3/dcb85afdd246": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r377a/js/30a1dcbd3668/48aa2e01305d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a01b/js/f5cf67702e0e/113c9f246379": {
+  "both": true,
+  "devices": []
+ },
+ "a03a/gsap/b12ca5ee16dd/c5a7f73cac79": {
+  "both": true,
+  "devices": []
+ },
+ "a05a/gsap/c2ff05056913/90626058142f": {
+  "both": true,
+  "devices": []
+ },
+ "a10a/css/4fcc32e691c7/46794a5d895a": {
+  "both": true,
+  "devices": []
+ },
+ "a12a/js/2e6406330e3c/3354276de082": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a33a/js/0d589f6002b3/248ca5f54b32": {
+  "both": true,
+  "devices": []
+ },
+ "a38a/gsap/6584ec993032/846ea4d46ef2": {
+  "both": true,
+  "devices": []
+ },
+ "a60a/gsap/979d2f59a776/08b9e3199350": {
+  "both": true,
+  "devices": []
+ },
+ "a62a/js/93909827b99b/e55fdffd6cb2": {
+  "both": true,
+  "devices": []
+ },
+ "a77a/js/5c6b3460cd86/ad5ed95fb183": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a85a/js/d912dfb309a9/65e4e39a6320": {
+  "both": true,
+  "devices": []
+ },
+ "b104b/lottie/32a0eb02479f/6f8427230602": {
+  "both": true,
+  "devices": []
+ },
+ "b121b/popmotion/bcdabd5b2df9/b758bb176933": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b138b/lottie/392bfd43bcf3/b558ac499556": {
+  "both": true,
+  "devices": []
+ },
+ "b155b/lottie/9a2f58ffe517/57f4150c8433": {
+  "both": true,
+  "devices": []
+ },
+ "c29b/js/bdb4da3517c8/aa04827cf506": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c54a/js/d539656814b8/9e05db3738c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c84a/js/f9b43728d337/215313eaf496": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m12a/js/c18ddc2218bc/a9efb5d7812c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m60a/js/2c56a33c2556/7181b45b1fb3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p411a/js/6a9be0529824/9421ea07de6f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r398a/js/e9ab3ca802c5/9a05016aebfe": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s538a/js/a20aab8ee1c1/fc09443516c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b06b/barba/4531cd086fd7/7d7ebe1d10fa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b13b/barba/b7c34f327edc/9041c744f982": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b15b/barba/a12dbd4edd93/2ae3db0a96ff": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b16a/barba/d5c546bbda53/626eb0fda95f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b17a/barba/b4485604835e/5b1b8b4ea4ed": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b18a/barba/b1e753f113d5/84397284f659": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b19a/barba/0f11bfe58e13/295a7e594097": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b21b/barba/edf66e187b0d/7d3ef420df45": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b23b/barba/da1d0df20d38/6990c7031eea": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b32a/barba/8f514172622e/4a9bb8da5d7a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b36a/barba/f0ef19ad58ec/8b2dd567a679": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b37b/barba/110c7efc3598/040a3ba0c372": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b46a/barba/5905b2faec4e/f070181d3039": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a03b/lenis/b7dc0bb52961/9e9e76117eaf": {
+  "both": true,
+  "devices": []
+ },
+ "a04b/aos/5fff674173ea/80eb4e54a1af": {
+  "both": true,
+  "devices": []
+ },
+ "a05b/rellax/c0199f7b06dd/5f86c00e8f88": {
+  "both": true,
+  "devices": []
+ },
+ "a22a/scrollcss/fa5a0febcae4/b3e1f8542356": {
+  "both": true,
+  "devices": []
+ },
+ "a300a/canvas/d769ca61503f/756d36b91acb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a31n/locomotive/7e4d06d081af/eed98eb99c72": {
+  "both": true,
+  "devices": []
+ },
+ "a41n/locomotive/4f7b3471ac20/69113d72ecbf": {
+  "both": true,
+  "devices": []
+ },
+ "a47n/rellax/60d4643c21f8/dcc0c71c526d": {
+  "both": true,
+  "devices": []
+ },
+ "a53a/sal/b5f9e493d81e/bbf6340a9261": {
+  "both": true,
+  "devices": []
+ },
+ "a54a/sal/fccf8348e3d7/717196be75e3": {
+  "both": true,
+  "devices": []
+ },
+ "a56b/scrollmagic/30afac09698a/395e350d40c6": {
+  "both": true,
+  "devices": []
+ },
+ "a59a/aos/03761d2b3a3c/a69c967a1457": {
+  "both": true,
+  "devices": []
+ },
+ "b01a/gsap/189b04c5a773/3277b53d36cd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b01a/js/2ce8cd90bc87/6e3a362a0d32": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/gsap/4b13a3ef3bcb/c6bf0a2391f3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b02a/js/ceef4dc596b4/eea2ad04d14d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b103l/lottie/0575c201402a/e1e9da34ab9e": {
+  "both": true,
+  "devices": []
+ },
+ "b104b/lottie/834c6d8be889/e3df2a471003": {
+  "both": true,
+  "devices": []
+ },
+ "b111a/tweenjs/326410b626d8/37858d04c958": {
+  "both": true,
+  "devices": []
+ },
+ "b118b/spring/8863ea01dd3b/343b9dba7ba8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119b/popmotion/f828eba5f992/d16f6374fbfb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b119i/spring/55081273b82f/17513b87d559": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b120b/popmotion/4f0f125d0161/396ed5baf2ab": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b121b/popmotion/1e0c0d90dacb/23cdbe530f0a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b126b/velocity/47d3d3ca2c88/3fe4edf17c75": {
+  "both": true,
+  "devices": []
+ },
+ "b128b/velocity/1a4d91c03ba2/edb176b6d14b": {
+  "both": true,
+  "devices": []
+ },
+ "b138b/lottie/5f5384019675/a15978ee31b2": {
+  "both": true,
+  "devices": []
+ },
+ "b155b/lottie/bd31a8fb15b6/17ade9a18e9f": {
+  "both": true,
+  "devices": []
+ },
+ "b168a/matterjs/f27576e77385/6d352a39525a": {
+  "both": true,
+  "devices": []
+ },
+ "b173a/particles/f053688ec433/414fedb39528": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b174a/particles/d2d577b1767b/27efe67d953c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b175a/matterjs/3f996d1e6b34/330011c03b13": {
+  "both": true,
+  "devices": []
+ },
+ "b20a/theatre/b66154bac04c/30b1f8a451c3": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b22b/theatre/d0318fe136c8/cf1031996228": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b313a/canvas/9aeda6609788/e763f069b773": {
+  "both": true,
+  "devices": []
+ },
+ "b42a/curtains/4749652b8b9d/8e503ce470d0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b638a/waapi/6f8b783e5d35/0461ac8d6b6f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b93a/js/587e830d0b4f/8c4ca94ed876": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c01a/js/ff2a19fb3cef/8c2680533fc7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c02a/js/a9c020d051ad/c8b11e1c7f0a": {
+  "both": true,
+  "devices": []
+ },
+ "c11a/js/6847522f8215/75e4ddeb94eb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c300a/css/748e6a035126/aa9b7e42d3b5": {
+  "both": true,
+  "devices": []
+ },
+ "c32a/animatecss/b594ffd96b36/6dd1bfb662c2": {
+  "both": true,
+  "devices": []
+ },
+ "c52a/js/3605fef5b16b/8afeaf34bc83": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d08a/gsap/0d8dcb5dbc87/29dcdc3af737": {
+  "both": true,
+  "devices": []
+ },
+ "d14a/gsap/98cb45ef2900/f876e995bf4f": {
+  "both": true,
+  "devices": []
+ },
+ "d20a/animejs/2ec05bc1c3ae/aadebc5a5873": {
+  "both": true,
+  "devices": []
+ },
+ "d393a/css/fbf69d317113/14c02d087eea": {
+  "both": true,
+  "devices": [
+   "pointer"
+  ]
+ },
+ "d395a/js/2a26d9553e8b/9ade25129bcd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d411a/css/7a693c5c35f3/ad48fab5f1d2": {
+  "both": true,
+  "devices": []
+ },
+ "e01a/js/3f9c0b9479ef/27d780b17bdb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e11a/js/6117dc4c8f42/95718c9004e8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e300a/observer/d205aad332cb/d3577bb5538e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e32a/glsl/cc3817a4ee85/fbf62320c1d9": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e349a/css/370958bb866b/a29221049acc": {
+  "both": true,
+  "devices": []
+ },
+ "e402a/canvas/536bf6a3a9b4/37671b2ebd06": {
+  "both": true,
+  "devices": []
+ },
+ "e73j/ogl/75cd5110cd4c/6447d8c54fd2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f300a/canvas/b71225951213/99f2bad7b196": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f310a/canvas/08c784a2a2db/49e501f14439": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f33a/js/d6465c9d6362/cf4269172cba": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f74a/pixi/745b7e630cad/662efb0bca1f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g03a/js/abcf5851f882/3f829949312b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g05a/css/82efe4db521d/6da6d23a6011": {
+  "both": true,
+  "devices": []
+ },
+ "g319a/js/9753115e3511/12befe1148f3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g321a/css/c8387f8a45f1/dd7f84faf27b": {
+  "both": true,
+  "devices": []
+ },
+ "g324a/js/16e1fa97d1b2/fa23be65719b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g343a/css/61eb605637a0/14c719093dc5": {
+  "both": true,
+  "devices": []
+ },
+ "g403a/canvas/9a84cbfea2a8/ecd8a2ef7a13": {
+  "both": true,
+  "devices": []
+ },
+ "g448a/js/15fbf26ca315/ddfdd10c86f4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g44a/js/141b372e3f06/fb775b21c136": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h300a/js/11026dceca57/ce0839f536c3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h301a/css/2045d97e4e08/2c91992c5510": {
+  "both": true,
+  "devices": []
+ },
+ "h305a/js/bbc94055cd00/0b01d606bb7d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h307a/js/de3425a6ed82/d0d9d7a5e8e0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h310a/js/d78a9e7220c7/662dbdf9266e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h321a/js/ceec9b0830c4/52be8b516471": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h335a/canvas/a2f2d88a4956/b1e1d3432ce3": {
+  "both": true,
+  "devices": []
+ },
+ "i02a/js/1bab57d8209f/6796e203af95": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i04a/js/d2668db402ce/7718a83e6b86": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i300a/canvas/fbfbd1a56840/decd569168a1": {
+  "both": true,
+  "devices": []
+ },
+ "j01a/js/1436e6d00143/3016e8ac2f4f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j05a/typedjs/98f82f4635cf/d5f9087e9148": {
+  "both": true,
+  "devices": []
+ },
+ "j29a/js/b765c87adfd3/8c8592fe2dc2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j30a/motion/c92fe943ecf4/5db9d37e95aa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k06b/autoanimate/1e1e44f9ac28/aca5ddb33d76": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k337a/canvas/b9bf24bac50d/0ec0db152c79": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k354a/canvas/2627d66c6a1d/7c4283fed679": {
+  "both": true,
+  "devices": []
+ },
+ "k58a/typedjs/8fe5a57b9430/fa7f32f9c37d": {
+  "both": true,
+  "devices": []
+ },
+ "l05a/svgjs/9f26f147efc2/9fb05bec054a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l357a/js/9e2a0c2a0360/af35ee7443d9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l358a/js/fc214c637bc6/ebea92d84a11": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l360a/js/cd95ecaeba1c/9adac6f8c8bb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l363a/js/02e8a12889f3/6491208fbf4b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l364a/js/e3a53eb00fcb/b839ec677564": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l386a/canvas/560f2d92749b/e215759a686d": {
+  "both": true,
+  "devices": []
+ },
+ "m01a/js/66a506815e4d/5bab20dfd80d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m300a/js/78f6c1a2f292/f9b9beb22b73": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m326a/js/1331b90957d2/bc56e65dee9a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m333a/js/4b08b39b3a96/fc3beb2e25c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m341a/js/a0428dd5f60e/9c162db61688": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m342a/js/83e89928063a/54b4be7de4f7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m347a/js/d38c710c1bd0/343103a03671": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m355a/js/ffb91f127dc1/82871089a7e8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m356a/js/64b2838364bb/0f2b34bd88a2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m366a/js/c6fbcbdd7cae/62933a3bd5da": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m383a/js/aee0a0bb4be7/520c7b9e1a71": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m402a/canvas/5dcf97d00f12/f3666c12d4da": {
+  "both": true,
+  "devices": []
+ },
+ "m463a/js/1d93fc769ef6/c00ee5f77dde": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m465a/js/b84644943343/4ee086e40860": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m467a/js/818d63fe851b/5eefb3bf4b93": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m481a/js/ac2f19e98de8/db4541996b18": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m486a/js/da170d64e233/ecc49df58cf8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m487a/js/c016a6a7ab29/5b77590e9147": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n02a/css/8c57babd8388/311cbfc696e5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n03a/js/172c4dfe3d0c/e295d33f4138": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n05a/css/04360efb98ed/d7f0a8b51044": {
+  "both": true,
+  "devices": []
+ },
+ "n456a/js/ffc57ead3389/ed7cb070f54c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n617a/js/2406ffef37d7/e9a083a65e23": {
+  "both": true,
+  "devices": []
+ },
+ "o05a/three/0d5bb8df5a03/b8b1680721cd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o100a/babylon/02b575d5c864/1635c713e672": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o300a/canvas/08e63bb9d8a2/5401f4323704": {
+  "both": true,
+  "devices": []
+ },
+ "o348a/canvas/fefa9ec080ce/67158dd33ef1": {
+  "both": true,
+  "devices": []
+ },
+ "o364a/canvas/fa52c3774dd4/a7557c47f13a": {
+  "both": true,
+  "devices": []
+ },
+ "o77a/babylon/c35b73683766/c161b5fb0b85": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87a/webgpu/173004e32e5a/7062cdea7985": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o88k/webgl/c17ab3bb220f/f02e18a91f6b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p02a/gsap/810fead718d6/a831e29ebca7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p08a/js/e6298e2acfe9/2c6cd3066dab": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p61a/js/f1b229443f22/1ee6cd5cacf9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p685a/js/a50ec7b3f4dd/c86d05024b68": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p69a/mojs/e707fe115991/100b010134b4": {
+  "both": true,
+  "devices": []
+ },
+ "q01a/js/96d0b1dd5e4c/13af20efc6db": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q300a/css/1711fccbee66/259911fcabe7": {
+  "both": true,
+  "devices": []
+ },
+ "q310a/js/f80655c2561a/ed414e59ab8d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r04a/js/9641a2a77cb2/3bbf8672be17": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r05a/js/105cee440d94/a459d3dafe59": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r06a/js/a6a754b10a80/f7450dede21b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r369a/js/d437b388fecc/6a61c27b8482": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r370a/js/d9fdd217d6f1/acecb1ee603a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r372a/js/efa81c2baa70/b5886007584f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r377a/js/1794feab64e0/f2526acf09c1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r389a/canvas/12b54247ee19/a9a44cd88110": {
+  "both": true,
+  "devices": []
+ },
+ "s01a/js/f575e8920aa5/46682b310b29": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s02a/typedjs/580c171131f1/6ddd0685338a": {
+  "both": true,
+  "devices": []
+ },
+ "s06a/js/afb161f81b00/a408dce708c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t24a/gsap/74f366621547/9d836db98c91": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t29a/gsap/a813d54aef9d/a155e4f7534a": {
+  "both": true,
+  "devices": []
+ },
+ "b05a/gsap/826e83f073f7/0e234e1c682c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b08b/theatre/966afed202f4/a99d21710533": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b123b/theatre/f239e78340eb/9394eed043e2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b129l/theatre/fe2125c64b47/8f2460dcdaec": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b131b/theatre/ed14647a4de4/3595b3dadd36": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b132b/theatre/f8ebe8d011df/02e6e0e660d5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b133b/theatre/9cb4975eb057/c3e8cc939991": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b145b/theatre/f02bacd62cab/7f9f8547cb3d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b152b/theatre/14955abf9e65/0604219b0f91": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b153a/gsap/c85d463606d0/462985ef64ec": {
+  "both": true,
+  "devices": []
+ },
+ "b154a/gsap/d361cf01c9be/cc4873a2ccf4": {
+  "both": true,
+  "devices": []
+ },
+ "b177o/webgpu/14f36b44bdf9/fa85ded482a6": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b178o/webgpu/8c1c4acac9d3/c13c30ff0eeb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b179a/webgpu/9a5e1117b310/de2cbd574b9c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b209a/webgpu/3bb3242b4504/c51c58d39604": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b209k/webgpu/9ae2801528ea/4cb5db83b2f2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b20a/theatre/5972dd7a1415/22cae34b7581": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b22b/theatre/93ce2fdb6ad6/bd5e6c2850a6": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b24a/theatre/89c0bf051d1f/815301272303": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b26b/theatre/65e7badc7258/ab89af173d4a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b358a/canvas/fe6adcec6703/07a21c271a5f": {
+  "both": true,
+  "devices": []
+ },
+ "b380a/canvas/4fb5437156eb/3d3acd9e885b": {
+  "both": true,
+  "devices": []
+ },
+ "b38a/ogl/7688cae371a2/a3e96fa1865d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b412a/canvas/e98997a8439f/a58c88927c3c": {
+  "both": true,
+  "devices": []
+ },
+ "b45a/ogl/014c8d707109/d82aa63619fb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b51b/ogl/441b2e7d0373/cefb40b8b725": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b57b/ogl/171ae5456404/40871eca601f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b64a/animatecss/dbfbdd4e2600/51d1985e48cc": {
+  "both": true,
+  "devices": []
+ },
+ "b77a/animatecss/c17f212ff9d0/3c042a187d51": {
+  "both": true,
+  "devices": []
+ },
+ "b82a/animatecss/9def8f768f1d/b9dcfb314a36": {
+  "both": true,
+  "devices": []
+ },
+ "b90a/js/639cfcf135a2/35bfd1a5be4f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b90b/theatre/f2a185b0a509/32a60e304acf": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b96a/svgjs/fe566c57b98e/df27655c69a0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c01a/js/490271e52fda/f81a633dfc8d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c05a/js/c245b13d9389/d1a39178aa3b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c17a/js/ca365314a742/0e0622ac8f8b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c346a/js/fe9efc09e1f5/76fef5e5e158": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c362a/js/a437ad4d9450/c122d62d753a": {
+  "both": true,
+  "devices": []
+ },
+ "c365a/canvas/fe80cbf81586/cc2ba2926604": {
+  "both": true,
+  "devices": []
+ },
+ "c366a/canvas/a631b93e1bfb/beaf8d7fecc4": {
+  "both": true,
+  "devices": []
+ },
+ "c367a/canvas/e13110157c91/c2f6ec416134": {
+  "both": true,
+  "devices": []
+ },
+ "c368a/canvas/78e489eeb03c/ce7cf8544a19": {
+  "both": true,
+  "devices": []
+ },
+ "c369a/canvas/c4920f212e5a/f4be8294e619": {
+  "both": true,
+  "devices": []
+ },
+ "c370a/canvas/855b793792a3/27174a71c3ae": {
+  "both": true,
+  "devices": []
+ },
+ "c371a/canvas/8f103c7d6879/9cf5276137c7": {
+  "both": true,
+  "devices": []
+ },
+ "c372a/canvas/5c0e007977bc/4f8221ff808d": {
+  "both": true,
+  "devices": []
+ },
+ "c43a/js/74f1404aee2a/df9c83d2117c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c45a/js/850e975ddd5e/87db1035f5cd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c51a/js/904ebec35ff0/434926f146d4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c53a/gsap/c8837fd40d9d/bc4af021d9d4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c56a/js/2cd5ef52c1ef/8271ad6a08bf": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c59a/animejs/b3aaf598bb9a/8dccd621eb04": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c811a/js/ee84150cb59c/d906129c6649": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c812a/js/2c7468b8d1dc/fafcaabad437": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c813a/js/dedd42cf14be/e9a0cdf6519b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c814a/js/57fc66f90776/00b10bc908dd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c815a/js/1d7f23f48d3f/25c5b15c6ab9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c816a/js/e892fb46bccd/c743bbd32da1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c817a/js/ca122ace1fec/7f9a85fc5205": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c818a/js/d3db2bc35944/79032b5e5567": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c819a/js/e9849d500b61/3b75061522a6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c820a/js/1169164047a7/e93b9f794c73": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c821a/js/f56c68521663/544f537179d9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c822a/js/69b4e88f6f81/5fddf6860810": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c823a/js/09bbfcb3c49a/aef10a05d07b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c824a/js/a3fb5183b0ae/f1184a3d4b3c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c825a/js/a1b4ca7ab584/fcebb4c7274a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c826a/js/fe9c2e3319e1/80fb90db26a8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c827a/js/289d2b1fbe6b/f99c6c340e14": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c828a/js/3baa0829d15e/06739b13524c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c829a/js/229a50efdb9c/4cc8aebd661f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c830a/js/2e2edba736b0/6f59e3e402d9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c831a/js/77267f0a0578/ef02b915dd5c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c832a/js/f13667034ccd/47000953cb7c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c833a/js/93c365ca24a4/6cde6a632522": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c834a/js/8dd9c7075af4/735a2077ecec": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c835a/js/9fd1f8d5642b/1d00642699c3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c836a/js/816b032136c5/6d6790ddb224": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c837a/js/d4697bcf3b92/279c3d80f672": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c838a/js/3a30429f3a5b/3a3415319df0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c839a/js/46b6a5086b03/ea6a6d4dc527": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c840a/js/afde10069136/e642aec2e3c8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c841a/js/67783e35bbdf/399c10fe0a46": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c842a/js/01ab92a65953/2243c80e0dd9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c843a/js/c83d7679a531/4ad22fcb8cdf": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c844a/js/7fd87541bf1d/c89be2da3a57": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c845a/js/1492125bab8f/c69db644e1ad": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c846a/js/e567b4efebf0/3fc185aab28b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c847a/js/1b9db0ac5845/7e12238ffe7e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c848a/js/e77545395a4a/7c5cd519d143": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c849a/js/2ba644fe1cc2/009067deef36": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d23a/js/9e393bd1fe89/292b6e125cbe": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d64a/typedjs/9844216fc71c/62eca4ad4567": {
+  "both": true,
+  "devices": []
+ },
+ "e05a/js/d6d74a49c0d6/b8e2401c57e8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e330a/js/49fc6d7f730d/068fe02f04df": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e73j/ogl/3e597c294090/47b16c605fbd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f328a/js/e5e16cdd192c/4d6fd4233f8f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f329a/js/58237ccf0b6f/b68d65ad077e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f330a/js/4637e96bcd01/9a869c023d7c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f333a/js/fd03a8eb3f27/7291b02df98c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f334a/js/45e827f53ccf/e5c3b68246b6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f335a/js/be144e269fe2/6433c16357ef": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f336a/js/5f1730668cfc/ad70340c018c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f46a/gsap/e08ab3759d4b/fb7615dd61b0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f47a/gsap/57c81ec12bb4/e0b78c43108e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f641a/js/513ee87e4f76/4723ad96ac3e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f642a/js/7db91b81d337/ca140246e23d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f643a/js/1b0c67477493/cca101982f3d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f644a/js/570a171d9bab/95feae67853e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f645a/js/ff6ab5f0a929/63963f5ecc4f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f646a/js/1049a9e530dd/1bfcf3286ad6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f647a/js/16343c3ed6e0/b768363010a1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f710a/js/f962e374e242/5598ab633f0f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f711a/js/3935d791b545/deb4792ecacb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f712a/js/9c341961e8ae/dcbe7216672d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f713a/js/36737ff5ab0f/b9a9d4fac5b5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f714a/js/7aa264656e19/abbe52178142": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f715a/js/a8a9da861017/520dda3f6009": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f716a/js/0170797dd80a/cda37311c213": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g100a/motion/fc5702d88bc9/6d456bd73900": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g104a/motion/ee9f594ccb63/673ea94f83d4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g110a/js/fe69d41e401a/96f42c2c3ee6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g118a/gsap/a29ac4998497/c4a18052127b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g29a/js/d4cac4f4d537/d6333de511e7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g29b/js/35b3313bfae3/5c6de8c183d5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g308a/css/a312c9033a1c/c704494c764f": {
+  "both": true,
+  "devices": []
+ },
+ "g30a/js/cb826de3d2ab/d263731960c0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g332a/js/d98b12d548dd/274258eca3da": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g356a/css/05b7fb3ae23c/e2881bdf79bf": {
+  "both": true,
+  "devices": []
+ },
+ "g367a/js/4e6436f3c408/97e87e05026b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g388a/js/b183036e5374/1a43df8ad55a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g58a/js/63a1589556dc/2355d2d94f88": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g622a/js/19fea2b55b94/2cff52e8f588": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h01a/js/648c5e0fcccf/1aeb9cfa5d18": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h03a/js/d2ccd678c9ff/0a5b7b8b732f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h04a/js/f593a4b96f1e/adf09d82c20e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h07a/js/651d2bc966f5/2d159d9b4346": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h40a/js/a35aaecd5a8e/dad6390ecdd3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h44a/js/c880f68d657d/e9c29833bbe4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i04a/js/3de9ad961924/1cfe2c042cf8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j03a/js/9e1ad0f0e182/b5f324f38a50": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j304a/js/419e8261f7b6/cf3dbc04c149": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j30b/js/ec9f4bda8eeb/1d7c54434376": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j31a/js/d183ac1522eb/b354064f7dc3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j394a/canvas/95f7dd869d2a/3001d2d0411a": {
+  "both": true,
+  "devices": []
+ },
+ "k359a/canvas/c68c32b833b1/87e896f65aae": {
+  "both": true,
+  "devices": []
+ },
+ "l02a/js/1c24ffdc190a/971d9c9748c5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l128a/js/b8816437d7bd/bedc00100196": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m464a/js/85d21d4e592b/6ede67d97309": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m471a/js/32f095dc80b1/338186d00931": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m472a/js/798e59431c9c/63a35e5724c4": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m473a/js/8b709c940d14/f970b36339d8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m474a/js/bc98a6e42382/c9186e019ee2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m475a/js/7128aa240512/2b820caa8d99": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m476a/js/2bb67138e8da/7f92c6592b6b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m477a/js/b4ed5e3099ec/bd23bbcc96fc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m478a/js/89651a960fea/43834cb76d11": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m479a/js/19245d6094bb/ece5e2d32c29": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m480a/js/0ad3f7a7acce/17a6ef301d3c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m483a/js/196576923129/ad3ade6f5f2e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m66a/js/162dec5a5972/0b52a97de2d1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m77a/js/e9511525b1d1/5288676e5088": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o31a/glsl/4cad13395cd2/bdc5e929f2fd": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o32a/glsl/d8200872f001/6e52892fd12a": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o33a/glsl/57ab97893062/d5a4fb685392": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o34a/glsl/4cee02bdd9b8/66bc1d0de7fb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o35a/glsl/034bb61c8ac6/cb9400bf5fff": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o36a/glsl/137aa8fdb38b/3000d7b47523": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o37a/glsl/7f70dde06e90/34d4c318a8da": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o38a/glsl/3960b953dc43/18b9f2b02571": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o45a/glsl/8ee955685993/3d964da76f4d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o46a/glsl/eb05ce6df9ca/0a0522414f9d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o48a/glsl/79ff680821d1/0bd07d703d9e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o49a/glsl/650c9f702b3b/c6351b2b2718": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o50a/glsl/51351b9f5a08/80fcf62046ed": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o51a/glsl/d95c87705732/866b88f5bcc3": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o52a/glsl/cfe0fba9318e/8406ae2cdf44": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o54a/glsl/f4ab5f0c49eb/79c0b6e0c1b0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87a/webgpu/cf106a59acc2/c99e919e8b6e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o87k/webgpu/2970b7c61b1b/b5d469190c15": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o93b/ogl/2c3d493ef0ab/3e7639838a04": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o98a/glsl/cf6a69e85304/4e53c41ae39c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p33a/css/f75c6e12ae24/3b40ae08c844": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p364a/js/f285643d6607/86452ea04379": {
+  "both": true,
+  "devices": []
+ },
+ "p54a/gsap/0822f3be5d65/3bb1f5220dde": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p66a/motion/1a4bd0c02e6e/58a2f195d946": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q01a/js/2c80b474dc41/75c22e350a8e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q46a/gsap/72174523eb85/1c120c5bb107": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s531a/js/57b6d69f4927/c883d9c796bc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s537a/js/f3b6d9cde622/9b333b7a4822": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t24a/gsap/cd9a487969c8/10194804e987": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t25a/gsap/10d9dafb3194/682dc8ed566f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t28a/gsap/b3ec99b32413/59231f4814e3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t29a/gsap/c5c8a590ea57/ee9fd9e4d4bb": {
+  "both": true,
+  "devices": []
+ },
+ "t31a/gsap/27455142c561/d93e6b820aa6": {
+  "both": true,
+  "devices": []
+ },
+ "t40a/gsap/1926f6ab3657/28324a66a785": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t45a/gsap/335d35a42c5c/e813f0776c96": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t57a/gsap/5b6e03d2f6ab/cb356f8584ab": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t59a/gsap/195b95c73392/8aed12724bde": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a64a/js/ee5aeebd14eb/c58dfe58d058": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a71a/js/fb7046fb3e43/5de3fd10a7d3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a75a/js/488895cf4b11/836fe94a1262": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a79a/js/d6cef357bc5b/42ed9b4dfc21": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a81a/js/662b0eede0b5/fb1c9dacf126": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a90a/js/6881ab6756fc/800d000fc82a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b970a/js/78219f06bdc2/5ff97d4e89b8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "b971a/js/42a05b9c405b/11fe7c0f38c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c07a/js/6e38f5be3b1e/7bec4561690f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c38a/js/9f0549165fc2/86ac2ec58566": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c40a/js/2eef56b8033f/0098483f0ce0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c47a/js/eb2b024ffe7d/25ae5d49bc8f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "c970a/js/f54a85b53fe6/be538f23f197": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d07a/js/32eaaee3ff06/a8b09f2cd443": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d60a/js/1f9df77f01e1/aadb4918fad7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d75a/js/5fa070ad6bf0/42f873a1bd0e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d80a/js/4dbb7f0ab8b5/8af4bebadc32": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d81a/js/d719718c63b8/2772a105c30f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d87a/js/9583e3c6da21/0ed09f182bb8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d96a/js/335ed5875d62/7ae925578195": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d970a/js/7c905c7efa18/c3f97127e3c3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "d971a/js/86eb7d4eb07d/1390e32820a2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e108a/js/9b0561a6a162/2d310beb85fe": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e15a/js/1861265c11a7/35b533658175": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e20a/js/07f887539f0d/6ecc9d032df9": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e27a/js/cf6945a194f2/aea656a1dabb": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e67a/js/f0a6ab10511e/8bc4c8421e6e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e85a/js/766256c40856/c8b03c288d3c": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e91a/js/2821a43b38ea/a394420fc5d8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e970a/js/3d98da8a7c9b/24d872bd26a5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e971a/js/516875a4ecf0/dba09ac4d67c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e972a/js/e261f0293c88/b620c3df38f3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e973a/js/f702ae602aee/d4679f92a2bc": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e974a/js/b16374221f12/b7ac3e6a508c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "e975a/js/ff91422a20cc/022bca530e9b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f20a/js/7f6c7c44baea/4e79d594ca32": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f32a/js/7710e4b2e06d/72a37f471095": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f45a/js/e5ddbb8bfcc3/1b2e6c6ea762": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f48a/js/a79930022c06/0f5dd675f259": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f50a/js/c42b91356d26/c5e71a90b9c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f52a/js/21b22ed8c555/615e95051fda": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f57a/js/923f83d9161f/08ad5f85cdb9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f61a/js/d33ac5d3eb2e/2fef7f2bb4a1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f69a/js/c2cb82d173cd/dd325133ab93": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f70a/js/e82521a7d95c/6f5ffb8946bc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f72a/js/4ceed486fd2f/5ab4659ac372": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f80a/js/f9edd2dd3915/52df25305c25": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "f970a/js/387f71b6fadb/35fb7e9b00ba": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g31a/js/c37221076d21/c4a6d9c64879": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g41a/js/2e949bcfcf8a/43ad7f1d9596": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g53a/js/6586d5b0ab65/a3d9808c992c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g54a/js/7dddde7c4cce/02e4e01be82f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "g970a/js/77cd017de564/e76108805b69": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h54a/js/e6322c58fc15/2afd45599568": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h61a/js/0d63f52ab261/143c13722656": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h69a/js/498901258303/7a4909a199d5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h71a/js/4fa30f76530c/80c804719b3e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h96a/js/fa8f088878df/5808ae8b4dd9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i11a/js/750033d6c84b/4d84f5e41856": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i67a/js/8e5960f1ea9a/3ddc8a9d96a5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j100a/js/3683a3a12541/5f7c500ba534": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j115a/js/a89d86da338d/0d3f63368bf1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j28a/js/36a203b78b73/5ff3624d449e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j41a/js/231344613275/1afa83f8bcad": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j45a/js/f3252166bf52/f6f33824ba66": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j48a/js/2fab4bd8600d/bd7c8d7b3601": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j72a/js/a6012c4ddf4c/cba7bb090ca9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j77a/js/41f6db786f9f/49391737b8b9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j78a/js/bfea831960be/71d4b042016f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j81a/js/53c91352f630/f292d81d3dc5": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j970a/js/4cffe3c077a3/a88f4c8116d7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k17a/js/a14d5aef1dba/391c876bd8db": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k19a/js/8aaadbe6d154/484329c66674": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k20a/js/63d63e47b155/d3e5858f86af": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k22a/js/af9616c415f9/cdc7cf58a3e1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k42a/js/b751c98b249c/978dac0eeb86": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k44a/js/ba8453f57c53/e5a32181eb27": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k48a/js/dfd98a20955c/e44cfc050faa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k71a/js/2fb207b8066d/782fd00c5705": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k75a/js/7793a852bb18/17580d5cf113": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "k970a/js/29d3ecf3b669/2896add7d84f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l107a/js/afb1eb6ff2f8/41718fc0a3db": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l119a/js/eb5e200e236b/5f01ea0eb08d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l19a/js/8204f7aaec75/eb7e8fc52536": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l20a/js/0479bdd81e78/3005c96913a6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l26a/js/97501481b937/a55f340071e3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l27a/js/9b8db199140c/f6903e3e0ac1": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l32a/js/4d9247f81564/e8c03301b958": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l66a/js/bce2c86dcaf1/c9954a92de3e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l970a/js/a2b0e8140cab/cb12a182f838": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l971a/js/20803ba4eff6/1dd22cef368e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "l99a/js/b70611fa02ab/a285ac6f3e4a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m109a/js/2b2b2105b1ad/5b628be4d6fd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m114a/js/5a571734c07a/d86305068b76": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m115a/js/ad94471a8857/08e993f9700a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m118a/js/e6ec56f9cb65/6247be641cc1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m33a/js/b0d049a3b338/4a761e8fa325": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m54a/js/1e268020cd1b/8a6faded15fb": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m82a/js/8dbe4dcf1abf/4cc6f61c89cc": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m86a/js/ab1a98243cb4/141da7011131": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m89a/js/f6b7a1b05690/5f57ce55adc9": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m970a/js/b95bd0723ece/e4c3f6bbc0d8": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m971a/js/1b2cf3e3b428/bbf1a9e33943": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "n10a/js/3ef50f830698/4f84ae14f6ac": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o22a/js/98d7e6bcd6f0/708c63567c5b": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o70a/js/afe93c30fa4d/a7763f4e2916": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o78a/js/3a3966b1e8b6/6eb9b3aa9a1c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o92a/js/658fcfc8df56/ab14e6458646": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o95a/js/48c159a97d59/5305c3584e96": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "o970a/js/f180bf046c12/300fb11a92a5": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p20a/js/ed884a07ec8e/1772c1dad46b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "p67a/js/2986f73a3998/11f9644a912d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q07a/js/1767273d3cff/2706a686dc92": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q53a/js/1d8260a50ad1/bfe39909f57e": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q55a/js/734408870b8c/6a8a539184d8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q59a/js/e2cb7df67ef3/68cc097d1e72": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "q60a/js/53956f2d4037/c899280ee462": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r18a/js/81ddad99cef4/c76f438aa18f": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r25a/js/10fb1f49eb49/b4125428ab0e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r31a/js/5d822f9932de/7d59d96c0e0e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r45a/js/d3c0c4eb73e7/d8dff6703942": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r47a/js/9a45746eb1bf/6f2b40d764aa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r49a/js/910bf1191812/833ca4c261c8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r65a/js/7737f34631d7/0480a3dadd3b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r68a/js/0d70a87343e5/5c1e3cf26371": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r77a/js/0a9f74beec60/e5de802338a6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r970a/js/babc997f2049/9e01a1c9823d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "r971a/js/a1ed10d7f0d2/57e65ad3ee0d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s10a/js/633075d214d1/e995ac5a7ede": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s24a/js/0dd63a161520/af67ebcf3f5e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s27a/js/f278c1421fb1/f0955d21c5cd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s29a/js/ecc0229cd933/9911645ac33d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s48a/js/9c038f000f65/32e25c310902": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s50a/js/be5d5cc746e9/d91d4ad4c3f3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s58a/js/7aad69a256f8/f159a7349271": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s60a/js/581fac4e7265/86cb67007255": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s970a/js/d59460957495/5b850c5b5d3d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "s971a/js/2848da76be86/3ae79342018b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t27a/gsap/e91df427d423/fb0d8046a5f7": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "t42a/gsap/e8d644cd96d7/a4dbce3a938e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h69a/js/458521486cdd/029993ffb2a1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h71a/js/5bb08e5b4291/aceb033e0db1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "a90a/js/9ad3c225c91b/01e0183aee5e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Move past the visible list and back to row 5",
+    "en/keyboard": "Move past the visible list and back to row 5",
+    "id/touch": "Move past the visible list and back to row 5",
+    "en/touch": "Move past the visible list and back to row 5"
+   }
+  }
+ },
+ "b971a/js/a136a58f6a63/e18bba17193b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Land on the new target at 328",
+    "en/keyboard": "Land on the new target at 328",
+    "id/touch": "Land on the new target at 328",
+    "en/touch": "Land on the new target at 328"
+   }
+  }
+ },
+ "e20a/js/b7abeb4e76c4/66e0e996f9b0": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Annotate in reverse and preserve bounds after resize",
+    "en/keyboard": "Annotate in reverse and preserve bounds after resize",
+    "id/touch": "Annotate in reverse and preserve bounds after resize",
+    "en/touch": "Annotate in reverse and preserve bounds after resize"
+   }
+  }
+ },
+ "e27a/js/5b64beed1958/7a9b59345f2d": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Match both zoomed views after two-axis pan",
+    "en/keyboard": "Match both zoomed views after two-axis pan",
+    "id/touch": "Match both zoomed views after two-axis pan",
+    "en/touch": "Match both zoomed views after two-axis pan"
+   }
+  }
+ },
+ "e972a/js/c8556bf94218/930266bca7a8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Reposition four corners and undo perspective correction",
+    "en/keyboard": "Reposition four corners and undo perspective correction",
+    "id/touch": "Reposition four corners and undo perspective correction",
+    "en/touch": "Reposition four corners and undo perspective correction"
+   }
+  }
+ },
+ "e975a/js/9c708310e0b8/6b6a74969c92": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Seek to the end and rewind with audio off",
+    "en/keyboard": "Seek to the end and rewind with audio off",
+    "id/touch": "Seek to the end and rewind with audio off",
+    "en/touch": "Seek to the end and rewind with audio off"
+   }
+  }
+ },
+ "f20a/js/215dacdf57d2/02dea7554ecf": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "hover",
+   "outcomes": {
+    "id/keyboard": "Select a submenu action and compare diagonal paths without hover",
+    "en/keyboard": "Select a submenu action and compare diagonal paths without hover",
+    "id/touch": "Select a submenu action and compare diagonal paths without hover",
+    "en/touch": "Select a submenu action and compare diagonal paths without hover"
+   }
+  }
+ },
+ "f32a/js/c6bfd7dd56b4/60caa14f2cf8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Advance ten seconds and step back one",
+    "en/keyboard": "Advance ten seconds and step back one",
+    "id/touch": "Advance ten seconds and step back one",
+    "en/touch": "Advance ten seconds and step back one"
+   }
+  }
+ },
+ "f45a/js/465d1f972e5b/d1b5688115a2": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Move from the snapped angle to a half turn",
+    "en/keyboard": "Move from the snapped angle to a half turn",
+    "id/touch": "Move from the snapped angle to a half turn",
+    "en/touch": "Move from the snapped angle to a half turn"
+   }
+  }
+ },
+ "f48a/js/36e7d5d14ec5/05a7d55f1b6a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Copy and move independently, then discard the clone",
+    "en/keyboard": "Copy and move independently, then discard the clone",
+    "id/touch": "Copy and move independently, then discard the clone",
+    "en/touch": "Copy and move independently, then discard the clone"
+   }
+  }
+ },
+ "f50a/js/8982c5b4db2c/31c382ab39b8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Reject incompatible nodes and link compatible ones",
+    "en/keyboard": "Reject incompatible nodes and link compatible ones",
+    "id/touch": "Reject incompatible nodes and link compatible ones",
+    "en/touch": "Reject incompatible nodes and link compatible ones"
+   }
+  }
+ },
+ "f52a/js/b8e5a0e83a73/54747a172ae3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Insert two selected rows in order, then move just one",
+    "en/keyboard": "Insert two selected rows in order, then move just one",
+    "id/touch": "Insert two selected rows in order, then move just one",
+    "en/touch": "Insert two selected rows in order, then move just one"
+   }
+  }
+ },
+ "f57a/js/4d7dd0debb63/e6fd5145b81b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Select exactly two points, remove one vertex and clear",
+    "en/keyboard": "Select exactly two points, remove one vertex and clear",
+    "id/touch": "Select exactly two points, remove one vertex and clear",
+    "en/touch": "Select exactly two points, remove one vertex and clear"
+   }
+  }
+ },
+ "f69a/js/84a877107158/3d3f742ca409": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Zoom into a custom rectangle and reset",
+    "en/keyboard": "Zoom into a custom rectangle and reset",
+    "id/touch": "Zoom into a custom rectangle and reset",
+    "en/touch": "Zoom into a custom rectangle and reset"
+   }
+  }
+ },
+ "f70a/js/06aa061491fc/9b1e87391613": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Anchor the zoom away from the center and return",
+    "en/keyboard": "Anchor the zoom away from the center and return",
+    "id/touch": "Anchor the zoom away from the center and return",
+    "en/touch": "Anchor the zoom away from the center and return"
+   }
+  }
+ },
+ "f72a/js/83fb1d037810/339992da786e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Center a custom point on both axes and reset",
+    "en/keyboard": "Center a custom point on both axes and reset",
+    "id/touch": "Center a custom point on both axes and reset",
+    "en/touch": "Center a custom point on both axes and reset"
+   }
+  }
+ },
+ "f80a/js/bba6275e301c/06bec0c6c36e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Cancel the first move and commit the second",
+    "en/keyboard": "Cancel the first move and commit the second",
+    "id/touch": "Cancel the first move and commit the second",
+    "en/touch": "Cancel the first move and commit the second"
+   }
+  }
+ },
+ "f970a/js/070431d0b6c5/73432a02bff4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Descend into folders, save and restore the root",
+    "en/keyboard": "Descend into folders, save and restore the root",
+    "id/touch": "Descend into folders, save and restore the root",
+    "en/touch": "Descend into folders, save and restore the root"
+   }
+  }
+ },
+ "h71a/js/01ef44d66fe1/94d2aab3103c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Reach contacts under D and return to B",
+    "en/keyboard": "Reach contacts under D and return to B",
+    "id/touch": "Reach contacts under D and return to B",
+    "en/touch": "Reach contacts under D and return to B"
+   }
+  }
+ },
+ "j28a/js/75e3ff4d6322/a14416cd5f15": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Prevent crossing the upper price and adjust both bounds",
+    "en/keyboard": "Prevent crossing the upper price and adjust both bounds",
+    "id/touch": "Prevent crossing the upper price and adjust both bounds",
+    "en/touch": "Prevent crossing the upper price and adjust both bounds"
+   }
+  }
+ },
+ "k71a/js/85e6f13f8912/23ae52cdd19a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Compare deferred and automatic map queries",
+    "en/keyboard": "Compare deferred and automatic map queries",
+    "id/touch": "Compare deferred and automatic map queries",
+    "en/touch": "Compare deferred and automatic map queries"
+   }
+  }
+ },
+ "l19a/js/11c2666a53d8/580022b46aa9": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Resize the column and fit it to the text",
+    "en/keyboard": "Resize the column and fit it to the text",
+    "id/touch": "Resize the column and fit it to the text",
+    "en/touch": "Resize the column and fit it to the text"
+   }
+  }
+ },
+ "l26a/js/606d4301f508/74b0d4cc8f92": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Select six cells with a total of 39",
+    "en/keyboard": "Select six cells with a total of 39",
+    "id/touch": "Select six cells with a total of 39",
+    "en/touch": "Select six cells with a total of 39"
+   }
+  }
+ },
+ "o22a/js/e162773bef78/f2be785aa7de": {
+  "both": true,
+  "devices": [
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Turn the model toward the target on the right",
+    "en/keyboard": "Turn the model toward the target on the right",
+    "id/touch": "Turn the model toward the target on the right",
+    "en/touch": "Turn the model toward the target on the right"
+   }
+  }
+ },
+ "o78a/js/e8ec70ec30a0/351d7cd4e722": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Switch to global Y and translate the model",
+    "en/keyboard": "Switch to global Y and translate the model",
+    "id/touch": "Switch to global Y and translate the model",
+    "en/touch": "Switch to global Y and translate the model"
+   }
+  }
+ },
+ "p20a/js/8a7a4df4bee6/e7a4e7213f2b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Compare three selected points with 17 simulated samples",
+    "en/keyboard": "Compare three selected points with 17 simulated samples",
+    "id/touch": "Compare three selected points with 17 simulated samples",
+    "en/touch": "Compare three selected points with 17 simulated samples"
+   }
+  }
+ },
+ "s971a/js/7f8f3e11a567/8b52845879ef": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ],
+  "alternative": {
+   "trigger": "drag",
+   "outcomes": {
+    "id/keyboard": "Respect the two-hour budget and release one block",
+    "en/keyboard": "Respect the two-hour budget and release one block",
+    "id/touch": "Respect the two-hour budget and release one block",
+    "en/touch": "Respect the two-hour budget and release one block"
+   }
+  }
+ },
+ "c971a/js/5627eac06882/600e7e6824c0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "h77a/js/4c0cd7947086/83692ae1fb6f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i34a/js/81f4c8629736/cdb42747b7c2": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i38a/js/690e6b50894f/b59b3b41037d": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "i970a/js/c61f134fa002/49300a975607": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j101a/js/49d3d6221459/d33d8d728b42": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j104a/js/f0f863bb4e7e/39a1829a4c08": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j10a/js/b9adf9083b9b/c736d58c7227": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j114a/js/5e7ae64cc0bf/c6be1662d8c3": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j116a/js/96aa59e37524/a5f0d11be8e4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j55a/js/7a91a026c224/ad5ae08bffe1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j56a/js/bf411107e3c8/1721256da237": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j76a/js/f242ccac4739/a6bbed0bec3b": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j971a/js/a9c414a5e7aa/ecd53691c7b0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j97a/js/e6800ef63368/1351ed27d9f4": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j98a/js/50aad613ecb9/8132d8f539b6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "j99a/js/16635ae5caaf/3b04c400eff0": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m108a/js/5d6b964eec76/f8e07535a267": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m13a/js/0fffb43181c8/c84bd6e1851f": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m14a/js/23dcb2b8b1a8/c0a66ee0d348": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m15a/js/319bde177872/543f11a4f1ee": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m16a/js/064d08f27a17/1a530f6b96aa": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m18a/js/619ebcbe4a5d/db0ed1d84ef6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m19a/js/7c5fd3cac90a/fa91e0d237c1": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m20a/js/d6e87796dc86/a2170aa8bffd": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m22a/js/ed1b976825ba/9a589bd325d6": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m27a/js/62d7522dd8b9/eb6a85b9e082": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m47a/js/1596985d6381/52c61b71e232": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m48a/js/7e44de8d89a5/10ea9e913e90": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m53a/js/4712803503ec/42a43d3e42ec": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m55a/js/c5cbd4082ba1/2863f8804d4a": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m59a/js/d93730bd04d4/3ed9d2df4f4e": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m61a/js/edf8b1494584/9ab145232430": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m63a/js/098b61b933d5/642ad93a5396": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m69a/js/b0ec4c72e4ca/18ff9290c448": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m70a/js/56efb3ae8543/99477d5a969c": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m88a/js/a88e6f135622/1040ae3847a8": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m90a/js/6b19266f3101/fb63c4abfd46": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m972a/js/21da1d3a7825/a62f78531598": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ },
+ "m973a/js/61791c3036a1/7e131431b700": {
+  "both": true,
+  "devices": [
+   "pointer",
+   "keyboard",
+   "mobile"
+  ]
+ }
+}

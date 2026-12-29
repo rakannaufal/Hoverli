@@ -26,6 +26,8 @@ const alias = z
 const action = z.enum(['login', 'register', 'link', 'unlink', 'legacy'])
 const intent = z
   .strictObject({
+    bookmark: z.uuid().optional(),
+    identify: z.enum(['image', 'video']).optional(),
     months: z.union([z.literal(1), z.literal(6), z.literal(12)]).optional(),
     order: z.uuid().optional(),
     add: z.string().max(8).optional(),
@@ -40,7 +42,9 @@ const intent = z
           (entry) =>
             entry.exampleId === v.add && entry.detail.implementations.some((i) => i.engine === v.impl),
         )) &&
-      !(v.months && v.order),
+      !(v.months && v.order) &&
+      (!v.identify || Object.keys(v).length === 1) &&
+      (!v.bookmark || !(v.months || v.order || v.add || v.section)),
   )
 const start = z.strictObject({
   purpose: action,
@@ -134,11 +138,8 @@ export function checkOwner(request: Request, owner: string) {
   if (expected !== null) ensure(verifyToken(expected, digest('local:' + owner)), 409, 'changed')
 }
 export async function status(request: Request, headers: Headers) {
-  if (
-    sandbox &&
-    new URL(request.url).searchParams.get('flow') === 'access' &&
-    !cookie(request, 'guide_device')
-  )
+  const flow = new URL(request.url).searchParams.get('flow')
+  if (sandbox && flow === 'access' && !cookie(request, 'guide_device'))
     setCookie(headers, 'guide_device', key(), 60 * 60 * 24 * 365)
   const session = await verifiedSession(request)
   navigationCookie(headers, !!session)
@@ -151,6 +152,8 @@ export async function status(request: Request, headers: Headers) {
         ...(localPreview ? { localPreview: true } : {}),
       }
   if (!session) return { ...mode, signedIn: false }
+  const owner = digest('local:' + session.user.id)
+  if (flow === 'bookmarks') return { ...mode, signedIn: true, owner }
   const profile = (
     await services().pool.query<{ alias: string; google_subject: string | null }>(
       `SELECT ${sandbox ? 'alias' : 'NULL AS alias'}, google_subject FROM ${profileTable} WHERE owner_id=$1`,
@@ -162,7 +165,7 @@ export async function status(request: Request, headers: Headers) {
     signedIn: true,
     email: profile?.alias || session.user.email,
     google: !!profile?.google_subject,
-    owner: digest('local:' + session.user.id),
+    owner,
     legacy: sandbox && !profile,
   }
 }

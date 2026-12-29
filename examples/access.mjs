@@ -1,5 +1,5 @@
 import { guide, button, start, centered, gsapCode, stepNames } from './recipes.mjs'
-const pad = `main{display:grid;place-items:center;gap:1rem}main>button{position:relative;isolation:isolate;border-radius:var(--radius);width:100%;height:clamp(138px,48svh,240px);overflow:hidden;background:var(--ink);font-size:1.5rem;color:white}main>button:enabled:hover{filter:none}i{pointer-events:none;position:absolute;left:0;top:0}`
+const pad = `main{display:grid;place-items:center;gap:1rem}main>button{position:relative;isolation:isolate;border-radius:var(--radius);width:100%;height:clamp(138px,48svh,240px);overflow:hidden;background:var(--second);font-size:1.5rem;color:var(--accent-hover)}main>button:enabled:hover{filter:none}i{pointer-events:none;position:absolute;left:0;top:0}`
 const xy = `function point(e){const r=go.getBoundingClientRect()
  const keyboard=e.type==="click"&&!e.detail
  return [keyboard?r.width/2:e.clientX-r.left,keyboard?r.height/2:e.clientY-r.top]}`
@@ -59,7 +59,7 @@ export const pointers = [
       html: `<main><button id="go">${t('Ketuk', 'Tap')}<i></i></button><output>0</output></main>`,
       css:
         pad +
-        `main>button{background:var(--ink);color:white}i{z-index:-1;width:64px;height:64px;border-radius:50%;border:3px solid var(--canvas);margin:-32px;opacity:0}`,
+        `main>button{background:var(--paper) var(--texture) center/100% 100% no-repeat;color:var(--accent);border:1px solid var(--line);font-weight:750}i{z-index:-1;width:64px;height:64px;border-radius:50%;border:3px solid var(--contour-blue);margin:-32px;opacity:0}`,
       js: `${start}${xy}
  const ring=document.querySelector("i"),count=document.querySelector("output")
  let animation

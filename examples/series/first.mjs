@@ -1,9 +1,14 @@
 import { study } from './study.mjs'
 
-const diagram = (i) => `<svg aria-hidden="true" viewBox="0 0 360 126">
-<g fill="none" stroke="#101214" stroke-width="1.25"><path d="M86 23v-9h9M265 14h9v9M86 103v9h9M265 112h9v-9"/><path stroke="#DBE4EB" stroke-width="1" d="M180 4v118M52 63h256" />
-<ellipse cx="180" cy="63" rx="73" ry="42" stroke-width="2" ${i === 1 ? 'stroke-dasharray="5 5"' : ''} ${i === 2 ? 'fill="#101214"' : ''}/>
-${i === 0 ? '<path d="M142 21h76M142 105h76"/><g fill="#FFFFFF"><circle cx="142" cy="21" r="2.5"/><circle cx="218" cy="21" r="2.5"/><circle cx="142" cy="105" r="2.5"/><circle cx="218" cy="105" r="2.5"/><rect x="177" y="18" width="6" height="6"/><rect x="177" y="102" width="6" height="6"/></g>' : ''}</g></svg>`
+const diagram = (i) => {
+  const color = i === 2 ? 'var(--contour-blue)' : 'var(--accent)'
+  const fill = ['white', 'var(--second)', 'var(--contour-blue)'][i]
+  return `<svg aria-hidden="true" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="var(--canvas)" stroke="var(--line)"/>
+    <g stroke="${color}" fill="${fill}" stroke-width="1.4" ${i === 1 ? 'stroke-dasharray="3 3"' : ''}>
+    ${Array.from({ length: 8 }, (_, j) => `<path transform="rotate(${j * 45} 50 50)" d="M50 44 Q28 7 50 6 Q72 7 50 44Z"/>`).join('')}
+    </g><circle cx="50" cy="50" r="5" fill="var(--accent)"/></svg>`
+}
 
 export const first = [
   // TX01
@@ -27,7 +32,7 @@ export const first = [
       'huruf acak jadi kata hurufnya acak lalu jadi kata teks terenkripsi scrambled letters settle text decode',
     make: (t) => ({
       html: `<main class="stack"><section><header><span>${t('Keberangkatan', 'Departures')}</span><b>KA 72</b></header><div class="board"><time datetime="08:45">08.45</time><h1><span class="sr">Pasar Senen</span><span aria-hidden="true"><b>PASAR</b> <b>SENEN</b></span></h1></div><footer>${t('Jalur', 'Track')} 04</footer></section><button id="go">${t('Ulangi', 'Replay')}</button></main>`,
-      css: `section{background:var(--ink);color:white;border-radius:var(--radius);padding:clamp(1rem,4vw,1.6rem);font-size:.88rem}header,.board{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}.board{padding:1.25rem 0;border-block:1px solid var(--ink);margin:1rem 0;font:700 clamp(1.25rem,5vw,1.85rem)/1.35 var(--display);color:var(--paper)}h1{margin:0;font:inherit;letter-spacing:.01em;white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button{justify-self:center}`,
+      css: `section{background:var(--second);color:var(--accent-hover);border-radius:var(--radius);padding:clamp(1rem,4vw,1.6rem);font-size:.88rem}header,.board{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}.board{padding:1.25rem 0;border-block:1px solid var(--ink);margin:1rem 0;font:700 clamp(1.25rem,5vw,1.85rem)/1.35 var(--display);color:var(--paper)}h1{margin:0;font:inherit;letter-spacing:.01em;white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button{justify-self:center}`,
       engine: 'gsap',
       plugins: ['ScrambleTextPlugin'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -69,7 +74,7 @@ setupPlayback(async()=>{
     aliases: 'tombol ngikut kursor tombol mengikuti mouse efek magnet magnetic button cursor pull',
     make: (t) => ({
       html: `<main><div class="cover"><span>01 / 03</span><h1>Meridian</h1><button id="go" aria-expanded="false" aria-controls="project"><span>${t('Lihat proyek', 'View project')}</span></button></div><p hidden id="project">${t('Poster pameran tipografi · Sablon dua warna, 42 × 59 cm.', 'Typography show poster · Two-color screen print, 42 × 59 cm.')}</p></main>`,
-      css: `.cover{position:relative;isolation:isolate;overflow:hidden;color:white;background:var(--stage);border-radius:var(--radius);padding:1.4rem}.cover:before{content:"";position:absolute;z-index:-1;inset:0 -20% 0 30%;transform:skewX(-20deg);background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 7%,#dbe4eb36 7.1% 7.5%)}h1{font:650 clamp(2.2rem,10vw,4.7rem) var(--display);margin:.25em 0 .45em}button{background:var(--paper);color:var(--accent-hover);border-color:var(--line);width:12rem;min-height:52px}button span{display:block;pointer-events:none;transition:transform .14s ease-out}p{padding:1rem;background:white}`,
+      css: `.cover{position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--canvas) var(--texture) center/100% 100% no-repeat;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem}.cover:before{content:"";position:absolute;z-index:-1;inset:0 -20% 0 30%;transform:skewX(-20deg);background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 7%,#a9d7fc99 7.1% 7.5%)}h1{font:650 clamp(2.2rem,10vw,4.7rem) var(--display);margin:.25em 0 .45em}button{background:var(--paper);color:var(--accent-hover);border-color:var(--line);width:12rem;min-height:52px}button span{display:block;pointer-events:none;transition:transform .14s ease-out}p{padding:1rem;background:white}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
@@ -113,7 +118,7 @@ go.onclick=()=>{
     aliases: 'kartu rapat lagi setelah filter grid closes gaps after filtering flip susun ulang',
     make: (t) => ({
       html: `<main class="stack"><header class="row"><button id="go" aria-pressed="false">${t('Bertitik', 'Dotted only')}</button><button id="stock" aria-pressed="false">${t('Tersedia', 'In stock')}</button><span role="status">6 ${t('cetakan', 'prints')}</span></header><div class="grid"><article class="dotted">01</article><article data-stock>02</article><article class="dotted">03</article><article data-stock>04</article><article data-stock>05</article><article class="dotted">06</article></div></main>`,
-      css: `button[aria-pressed=true]{background:var(--ink);color:white}button[aria-pressed=true]:before{content:"✓ "}main{min-height:clamp(15rem,58vw,23rem)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;align-self:start}article{position:relative;isolation:isolate;overflow:hidden;background:white;border:1px solid var(--line);color:var(--ink);aspect-ratio:1.22;padding:.4rem;font-weight:750;border-radius:var(--radius)}article:before{content:"";position:absolute;z-index:-1;border-radius:50%;background:var(--ink);width:90%;aspect-ratio:1;left:24%;top:34%}article:nth-child(2n):before{border-radius:0;transform:rotate(40deg)}article:nth-child(3n):before{background:repeating-linear-gradient(45deg,currentColor 0 4px,transparent 5px 10px)}.dotted:after{content:"";display:block;position:absolute;top:.6rem;right:.6rem;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--ink)}`,
+      css: `button[aria-pressed=true]{background:var(--second);color:var(--accent-hover)}button[aria-pressed=true]:before{content:"✓ "}main{min-height:clamp(15rem,58vw,23rem)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;align-self:start}article{position:relative;isolation:isolate;overflow:hidden;background:white;border:1px solid var(--line);color:var(--ink);aspect-ratio:1.22;padding:.4rem;font-weight:750;border-radius:var(--radius)}article:before{content:"";position:absolute;z-index:-1;border-radius:50%;background:var(--contour-sky);width:90%;aspect-ratio:1;left:24%;top:34%}article:nth-child(2n):before{border-radius:0;transform:rotate(40deg)}article:nth-child(3n):before{background:repeating-linear-gradient(45deg,var(--contour-blue) 0 4px,transparent 5px 10px)}.dotted:after{content:"";display:block;position:absolute;top:.6rem;right:.6rem;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--ink)}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -287,13 +292,18 @@ document.onkeydown=e=>{
     aliases: 'kartu menumpuk saat scroll tumpukan kartu saat gulir stacking cards on scroll sticky',
     make: (t) => ({
       html: `<main><h1>${t('Cetak manual', 'Hand printing')}</h1><section><article><h2><span>01</span> ${t('Sketsa', 'Sketch')}</h2><p>${t('Buat garis besar objek pada kertas tipis.', 'Outline the subject on tracing paper.')}</p>${diagram(0)}</article><article><h2><span>02</span> ${t('Potong', 'Cut')}</h2><p>${t('Buka bidang yang akan terisi tinta.', 'Cut away the areas that will receive ink.')}</p>${diagram(1)}</article><article><h2><span>03</span> ${t('Cetak', 'Print')}</h2><p>${t('Ratakan tinta dan angkat stensil perlahan.', 'Spread ink evenly and gently lift the stencil.')}</p>${diagram(2)}</article></section><footer>${t('Keringkan sebelum disimpan.', 'Let the print dry before storing.')}</footer></main>`,
-      css: `body{display:flow-root;height:100svh;container-type:size;overflow-wrap:anywhere}
+      css: `html{background:var(--canvas) var(--texture) center/100% 100svh fixed no-repeat}
+ body{display:flow-root;height:100svh;container-type:size;overflow-wrap:anywhere}
  h1{font:720 clamp(2rem,6.8vw,2.75rem)/1.15 var(--display);letter-spacing:-.035em;margin:0 0 1.25rem}
  article{padding:1.125rem clamp(.875rem,4vw,1.375rem);border:1px solid var(--line);border-radius:var(--radius);background:white;margin-bottom:1rem}
  article:nth-child(2){--index:1}article:last-child{--index:2;margin-bottom:0}
  h2{display:flex;align-items:center;gap:10px;font-size:1.25rem;letter-spacing:-.023em;margin-bottom:.75rem}
  h2 span{font-size:.875rem;font-weight:650;line-height:28px;min-width:30px;text-align:center;border-radius:50%;border:1px solid currentColor}
- svg{width:100%;max-height:132px;margin:auto}
+ article{display:grid;grid-template-columns:1fr minmax(0,28%);align-items:center;gap:.5rem 1rem;margin-inline:auto}
+ article:first-child{width:90%}article:nth-child(2){width:95%}
+ article h2{margin:0}article p{margin:0}
+ article svg{grid-column:2;grid-row:1/3;width:100%;max-height:132px;margin:auto}
+ @media(max-width:360px){article{grid-template-columns:1fr;gap:.5rem}article svg{grid-area:auto;height:5rem}}
  footer{padding:1.25rem 0}
  @media(max-height:379px){article{padding:.7rem}article svg{height:3.5rem}h2{font-size:1.05rem}}
  @media(prefers-reduced-motion:no-preference){

@@ -17,7 +17,7 @@ export const text = [
         .split(' ')
         .map((w) => '<span>' + w + '</span>')
         .join(' ')}</h1>`,
-      css: `h1{padding:1rem}span{display:inline-block;color:white;background:linear-gradient(95deg,var(--signal),var(--second),white,var(--signal));background-size:200% 100%;background-clip:text}span.on{color:transparent;text-decoration:underline var(--signal) .07em;text-underline-offset:.16em}`,
+      css: `h1{padding:1rem}span{display:inline-block;color:var(--ink);background:linear-gradient(95deg,var(--accent),#167de8,var(--ink),var(--accent));background-size:200% 100%;background-clip:text}span.on{color:transparent;text-decoration:underline var(--accent) .07em;text-underline-offset:.16em}`,
       js: `const words=all('span'),total=words.reduce((n,w)=>n+w.textContent.length,0)
  function paint(p){let x=Math.min(p,.99999)*total
  for(const word of words){const size=word.textContent.length
@@ -43,7 +43,7 @@ export const text = [
       return {
         body: `<div class="word hero" aria-hidden="true">${repeat(4, (i) => `<div><b>${a[i]}</b><b>${b[i]}</b></div>`)}</div><output>${a}</output>`,
         controls: action(t('Ganti waktu', 'Switch time')),
-        css: `.word{display:flex;gap:1.5cqi;perspective:550px}.word div{width:19cqi;height:24cqi;transform-style:preserve-3d;transition:transform .75s var(--ease-out)}.word b{position:absolute;inset:0;display:grid;place-items:center;background:var(--signal);color:var(--stage);border-radius:10px;backface-visibility:hidden}.word b+b{transform:rotateX(180deg);background:var(--second)}.turned div{transform:rotateX(180deg)}output{position:absolute;bottom:1rem}`,
+        css: `.word{display:flex;gap:1.5cqi;perspective:550px}.word div{width:19cqi;height:24cqi;transform-style:preserve-3d;transition:transform .75s var(--ease-out)}.word b{position:absolute;inset:0;display:grid;place-items:center;background:var(--contour-sky);color:var(--ink);border-radius:var(--field);backface-visibility:hidden}.word b+b{transform:rotateX(180deg);background:var(--second)}.turned div{transform:rotateX(180deg)}output{position:absolute;bottom:1rem}`,
         js: `one('#action').onclick=()=>{const on=one('.word').classList.toggle('turned');one('output').textContent=on?'${b}':'${a}'}`,
       }
     },
@@ -95,7 +95,7 @@ export const text = [
         .split(' ')
         .map((w) => `<span aria-hidden="true"><b>${w}</b><b>${w}</b></span>`)
         .join(' ')}</h1>`,
-      css: `.hero{padding:1rem;font-size:clamp(2.3rem,15cqi,5rem)}span{display:inline-grid}b{grid-area:1/1;clip-path:inset(0 0 49.9%);color:var(--signal)}b+b{clip-path:inset(50% 0 0);color:white}`,
+      css: `.hero{padding:1rem;font-size:clamp(2.3rem,15cqi,5rem)}span{display:inline-grid}b{grid-area:1/1;clip-path:inset(0 0 49.9%);color:var(--accent)}b+b{clip-path:inset(50% 0 0);color:var(--contour-blue)}`,
       js: `const parts=all('b');function paint(p){const x=42*Math.pow(1-clamp(p*1.45),3);parts.forEach((part,i)=>part.style.transform='translateX('+(i%2?-x:x)+'%)')}`,
     }),
   ),
@@ -115,7 +115,7 @@ export const text = [
       assets: ['coast.webp'],
       body: `<img alt="${t('Pesisir', 'Shore')}" hidden><strong role="status" class="hero"></strong>`,
       controls: action(t('Simulasikan koneksi lambat', 'Simulate a slow connection')),
-      css: `img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.33}strong{position:relative;padding:1rem}.busy{color:transparent;background:linear-gradient(105deg,var(--signal) 30%,white 50%,var(--signal) 70%);background-clip:text;background-size:240% 100%;animation:shine 1.1s linear infinite}@keyframes shine{to{background-position:-170% 0}}`,
+      css: `img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.33}strong{position:relative;padding:1rem}.busy{color:transparent;background:linear-gradient(105deg,var(--ink) 30%,var(--accent) 50%,var(--ink) 70%);background-clip:text;background-size:240% 100%;animation:shine 1.1s linear infinite}@keyframes shine{to{background-position:-170% 0}}`,
       js: `const message=one('strong'),img=one('img')
  let previous=1, request=0,timer
  function paint(p){const start=p<previous||!request;previous=p;if(start)load(false)}

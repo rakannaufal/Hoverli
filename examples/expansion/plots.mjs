@@ -46,7 +46,7 @@ const charts = [
 ]
 const geo = [
   [
-    'rect(10,10,460,236,p>.5?dim:"#2f4e43")',
+    'rect(10,10,460,236,p>.5?light:"#f2f8fc",24)',
     'ctx.translate(X,Y);ctx.rotate((1-p)*1.34);ctx.translate(-X,-Y)',
     'line(60,220,60+310*p,220,6);label(round(100*p)+" km",X,202)',
     'label((p*180-90).toFixed(2)+"°",X,218)',

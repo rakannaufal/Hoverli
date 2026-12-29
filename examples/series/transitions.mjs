@@ -160,7 +160,14 @@ export const transitions = lab(
             '</button></main>',
           css:
             palette +
-            '.stage{padding:0;perspective:740px;background:var(--line)}section{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;padding:9px;background:var(--line)}section div{display:grid;place-content:center;justify-items:center;text-align:center;background:white;color:var(--ink);border:1px solid var(--line);border-radius:16px;min-width:0}section svg{width:100%;max-height:calc(155px / var(--columns))}section strong{font-size:clamp(.875rem,3vw,1rem);overflow-wrap:anywhere}section[data-next] div{background:var(--canvas)}',
+            `.stage{padding:0;perspective:740px}
+            section{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;padding:9px;background:var(--paper)}
+            section[data-next]{background:var(--canvas)}
+            section div{display:grid;place-content:center;justify-items:center;text-align:center;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--field);min-width:0}
+            section div:only-child{background:var(--canvas)}
+            section svg{width:100%;max-height:calc(155px / var(--columns))}
+            section strong{font-size:clamp(.875rem,3vw,1rem);overflow-wrap:anywhere}
+            .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:var(--texture) center/100% 100% no-repeat;mask-image:linear-gradient(45deg,black 12%,transparent 26% 74%,black 88%)}`,
           js: `
  const {hooks}=Studio.barba
  const stage=document.querySelector('.stage'),button=document.querySelector('#go')

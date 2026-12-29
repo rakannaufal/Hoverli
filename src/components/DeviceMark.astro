@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro'
+import {deviceFit} from '../lib/demo-devices'
+import {deviceAdvice} from '../lib/data'
+import {choose,type Detail} from '../lib/shared'
+interface Props {demo:Detail; sprite?:boolean}
+const {demo,sprite=false}=Astro.props
+const {platform,title,icons}=deviceFit(demo,choose(demo.locale),deviceAdvice[demo.locale])
+---
+<span class="device-mark" data-platform={platform} role="img" lang={demo.locale} aria-label={title} title={title}>
+ {icons.map(icon=>sprite
+  ? <svg class="topic-icon" width="17" height="17" aria-hidden="true"><use href={'#topic-'+icon}/></svg>
+  : <Icon name={icon} size={17}/>)}
+</span>

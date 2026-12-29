@@ -96,7 +96,7 @@ scrub.oninput=()=>{stop();paint(scrub.valueAsNumber/100)}
 export const art = `
 const canvas=one('canvas'),ctx=canvas.getContext('2d')
 const token=name=>getComputedStyle(scene).getPropertyValue('--'+name).trim()
-const primary=token('signal'),secondary=token('second'),paper=token('stage')
+const primary=token('accent'),secondary=token('contour-blue'),paper=token('canvas')
 const {sin,cos,abs,sqrt,hypot,atan2,PI,exp,floor,min,max,pow}=Math,TAU=2*PI
 const hash=i=>{const v=sin(113.71*i+4.3)*9417.5;return v-floor(v)}
 function line(x,y,u,v){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}

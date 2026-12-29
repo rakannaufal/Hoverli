@@ -1,0 +1,156 @@
+:root {
+  --ground: var(--canvas);
+  --surface: var(--paper);
+  --high: var(--hover);
+  --text: var(--ink);
+  --action: var(--accent);
+  --on: var(--paper);
+  --soft: var(--selected);
+  --sm: 10px;
+  --md: var(--field);
+  --lg: var(--radius);
+  --ease: cubic-bezier(0.2, 0.78, 0.2, 1);
+  --spring: linear(
+    0,
+    0.077,
+    0.28,
+    0.55,
+    0.8,
+    0.98,
+    1.06,
+    1.083,
+    1.068,
+    1.038,
+    1.013,
+    0.997,
+    0.992,
+    0.996,
+    1
+  );
+}
+button {
+  border: 1px solid var(--button-line);
+  cursor: pointer;
+  background: var(--paper);
+  font-weight: 650;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition:
+    scale 0.2s var(--ease),
+    background-color 0.2s,
+    color 0.2s;
+}
+button:hover {
+  background: var(--soft);
+  color: var(--action);
+}
+button:active {
+  scale: 0.96;
+}
+button.primary,
+button[aria-pressed='true'] {
+  background: var(--action);
+  border-color: transparent;
+  color: var(--on);
+}
+button.primary:hover {
+  background: var(--accent-hover);
+  color: var(--on);
+}
+main {
+  width: 100%;
+  margin: 0;
+}
+h2,
+p {
+  margin: 0;
+}
+main {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: min(100svh, 480px);
+  gap: 22px;
+  padding: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+h2,
+strong,
+b {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.17;
+}
+h2 {
+  font-size: clamp(1.25rem, 4vw, 1.8rem);
+}
+small,
+.muted {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+em,
+output {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--action);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.panel {
+  width: min(100%, 440px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--lg);
+  padding: clamp(16px, 4vw, 30px);
+}
+.accent {
+  background: var(--action);
+  color: var(--on);
+}
+.icon {
+  width: 1.35em;
+  height: 1.35em;
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  main {
+    padding: 12px;
+    font-size: 1rem;
+  }
+  .row {
+    gap: 8px;
+  }
+  .panel {
+    padding: 14px;
+    gap: 10px;
+  }
+  .panel h2 {
+    font-size: 1.2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active {
+    scale: 1;
+  }
+}

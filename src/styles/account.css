@@ -724,6 +724,42 @@
 #overview-title {
   margin-block: 0 1.2rem;
 }
+.account-credits {
+  display: grid;
+  gap: 0.65rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+.account-credits summary {
+  color: var(--accent);
+  width: fit-content;
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+#credit-history {
+  list-style: none;
+  padding: 0;
+  max-height: 19rem;
+  overflow: auto;
+}
+#credit-history li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-block: 0.8rem;
+  font-size: 0.875rem;
+}
+#credit-history small {
+  flex-basis: 100%;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#credit-history time {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
 .overview-project {
   padding-block: 0.95rem 1.5rem;
   border-block-start: 1px solid var(--line);
@@ -827,4 +863,28 @@
   .overview-project .line {
     gap: 0.35rem;
   }
+}
+#compose-brief {
+  border-block: 1px solid var(--line);
+  padding-block: 0.65rem;
+}
+#compose-brief summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.6rem 0;
+}
+.brief-context {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+#brief-review {
+  margin-top: 1rem;
+}
+#brief-text {
+  width: 100%;
+  min-height: 18rem;
+  line-height: 1.6;
+  resize: vertical;
 }

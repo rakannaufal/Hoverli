@@ -68,7 +68,7 @@ export function layout(r) {
     const style =
       g === 0
         ? [
-            'i:first-child{grid-row:span 2;background:#101214}i:last-child{background:#f6f9fb;color:var(--ink)}',
+            'i:first-child{grid-row:span 2;background:var(--contour-sky)}i:last-child{background:var(--paper);color:var(--ink)}',
             'i:nth-child(even){transform:translate(-20%,14%)}',
             'i{height:16px}',
             'section{transform:rotate(-8deg);scale:.78}',
@@ -76,7 +76,7 @@ export function layout(r) {
             'i:first-child{grid-row:span 3}',
             'i:nth-child(3){grid-column:span 2;transform:skewY(-8deg)}',
             'i:nth-child(1),i:nth-child(4){grid-column:span 2}',
-            'i:nth-child(1),i:nth-child(4){background:var(--accent)}',
+            'i:nth-child(1),i:nth-child(4){background:var(--accent);color:white}',
             'i{border-radius:0}',
           ][n]
         : ''
@@ -85,7 +85,7 @@ export function layout(r) {
     const css =
       'section{display:grid;height:210px;grid-template-columns:' +
       cols +
-      ';gap:8px;position:relative;overflow:hidden;border-radius:14px}i{display:grid;place-items:center;background:var(--selected);border-radius:8px;font-style:normal;font-weight:700;color:#101214}i:nth-child(3n+1){background:#101214;color:white}' +
+      ';gap:8px;position:relative;overflow:hidden;border-radius:var(--radius)}i{display:grid;place-items:center;background:var(--second);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--field);font-style:normal;font-weight:700;color:var(--ink)}i:nth-child(3n+1){background:var(--contour-sky);color:var(--ink)}' +
       style
     if (type === 'A')
       return canvas(

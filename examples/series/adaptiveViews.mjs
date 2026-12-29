@@ -21,7 +21,7 @@ export const adaptiveViews = [
     aliases: 'split card metric budget breakdown rincian kartu',
     make: (t) => ({
       html: `<main class="stack"><header><span>${t('Biaya studio', 'Studio costs')} · USD</span><strong></strong><button id="go" aria-expanded="false" aria-controls="breakdown">${t('Rincian', 'Breakdown')}</button></header><div id="breakdown" hidden><article>${t('Sewa', 'Rent')}<b></b></article><article>${t('Alat', 'Tools')}<b></b></article><article>${t('Bahan', 'Materials')}<b></b></article></div></main>`,
-      css: `header,article{padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:white}header{background:var(--ink);color:white}strong,b{display:block;font-variant-numeric:tabular-nums;margin:.3rem 0}strong{font-size:2.3rem}button{background:var(--canvas);color:var(--ink);border-radius:2rem}#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.55rem}b{font-size:1.35rem}`,
+      css: `header,article{padding:1rem;border-radius:var(--radius);border:1px solid var(--line);background:white}header{background:var(--second);color:var(--accent-hover)}strong,b{display:block;font-variant-numeric:tabular-nums;margin:.3rem 0}strong{font-size:2.3rem}button{background:var(--canvas);color:var(--ink);border-radius:2rem}#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.55rem}b{font-size:1.35rem}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -66,7 +66,7 @@ go.onclick=()=>{
     aliases: 'calendar week flip month agenda kalender',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Februari', 'February')} 2027</h1><section aria-label="${t('Minggu dalam bulan', 'Weeks in month')}"></section><div id="agenda" hidden><h2></h2><p>09.00 · ${t('Sketsa poster', 'Poster sketch')}</p><p>15.30 · ${t('Tinjauan tim', 'Team review')}</p></div><span class="muted">${t('Pilih minggu untuk membuka atau menutup agenda.', 'Select a week to open or close the agenda.')}</span></main>`,
-      css: `h1{font-size:1.42rem;margin:0}h2{font-size:1.16rem}section{display:grid;gap:.42rem;min-width:0}button{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.45rem .2rem;align-items:center;font-variant-numeric:tabular-nums;background:var(--canvas);color:var(--ink)}button[aria-expanded=true]{color:white;background:var(--ink)}#agenda{border-left:3px solid var(--ink);padding-left:.9rem}`,
+      css: `h1{font-size:1.42rem;margin:0}h2{font-size:1.16rem}section{display:grid;gap:.42rem;min-width:0}button{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.45rem .2rem;align-items:center;font-variant-numeric:tabular-nums;background:var(--canvas);color:var(--ink)}button[aria-expanded=true]{color:var(--accent-hover);background:var(--second)}#agenda{border-left:3px solid var(--ink);padding-left:.9rem}`,
       engine: 'gsap',
       plugins: ['Flip'],
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");

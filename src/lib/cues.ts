@@ -111,6 +111,12 @@ const synonyms: Record<string, string> = {
   puffy: 'menggembung bengkak gemuk menggembul puffy inflated gembung',
   label: 'label placeholder judul',
   field: 'field input kolom isian formulir',
+  tour: 'tour walkthrough tur tutorial',
+  newFeature: 'baru new',
+  badge: 'tanda lencana badge',
+  used: 'dipakai digunakan pakai use used using',
+  choice: 'dipilih memilih pilih pilihan selecting selection choose choosing',
+  invalid: 'error errors kesalahan galat salah',
 }
 const vocabulary = new Map<string, string[]>()
 for (const [cue, words] of Object.entries(synonyms))
@@ -119,6 +125,10 @@ for (const [cue, words] of Object.entries(synonyms))
 
 // Each rule lists required cues, with alternatives separated by |.
 const rules = [
+  ['M13', 'tour', 'click'],
+  ['C971', 'newFeature', 'badge', 'fade', 'used'],
+  ['J97', 'field', 'reveal', 'choice'],
+  ['J10', 'click', 'invalid', 'field'],
   ['N01', 'clear|glass', 'tile|bg|blur'],
   ['N51', 'blur', 'clear|glass'],
   ['N03', 'raised', 'soft|bg|button|tile'],

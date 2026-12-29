@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import {projectOptions} from '../lib/project-options'
 import GoogleMark from './GoogleMark.astro'
 import Site from '../layouts/Site.astro'
 import {config} from '../lib/data'
@@ -10,6 +11,8 @@ import '../styles/account.css'
 interface Props{lang:Locale}
 const {lang}=Astro.props,t=choose(lang),u=routes(lang)
 const title=t('Akun saya','My account')
+const options=projectOptions(t)
+const briefChoices=[[t('Jenis proyek','Project type'),options.project],[t('Intensitas gerak','Motion intensity'),options.intensity]] as const
 const links=[
  ['overview',t('Ringkasan','Overview'),'home'],
  ['boards',t('Papan proyek','Project boards'),'board'],
@@ -85,6 +88,15 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
       <a href={u.gallery+'#identify'}><Icon name="layers" size={20}/>{t('Kenali pola','Identify a pattern')}</a>
       <a href={u.gallery+'#saved'}><Icon name="bookmark" size={20}/>{t('Tersimpan di perangkat','Saved on this device')}<span id="saved-count"></span></a>
     </nav>
+    <section class="account-credits" aria-labelledby="credits-title">
+     <h3 id="credits-title">{t('Kredit Kenali pola','Pattern identification credits')}</h3>
+     <div id="account-balance" role="status"></div>
+     <details id="credit-activity">
+       <summary>{t('Riwayat kredit','Credit history')}</summary>
+       <p class="notice">{t('Maksimal 30 pemeriksaan terakhir dalam 90 hari. Waktu Indonesia Barat.','Up to 30 checks from the last 90 days. Jakarta time.')}</p>
+       <ol id="credit-history"></ol>
+     </details>
+    </section>
     <div class="overview-project">
      <div class="line">
        <h3 id="recent-heading">{t('Contoh papan', 'Sample board')}</h3>
@@ -133,6 +145,19 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
       <button type="button" class="plain" id="present"><Icon name="link" size={18}/>{t('Bagikan pilihan','Share selection')}</button>
       <button type="button" class="plain error" id="delete-board"><Icon name="trash" size={18}/>{t('Hapus papan','Delete board')}</button>
      </div>
+     <details id="compose-brief" hidden>
+      <summary>{t('Susun brief proyek','Compose a project brief')}</summary>
+      <p class="notice">{t('Konteks dan suntingan hanya ada di tab ini. Unduh sebelum berpindah papan. Catatan privat tidak disertakan.','Context and edits stay in this tab. Download before changing boards. Private notes are excluded.')}</p>
+      <div class="brief-context">
+       {briefChoices.map(([label,choices])=><label>{label}<select data-context={label}><option value="">{t('Pilih jika perlu','Optional')}</option>{Object.values(choices).map(value=><option>{value}</option>)}</select></label>)}
+       {[t('Tujuan','Goal'),t('Pengguna','Audience'),t('Halaman','Page'),t('Perangkat sasaran','Target devices'),t('Batasan','Constraints')].map(label=><label>{label}<input data-context={label} maxlength="180" autocomplete="off"/></label>)}
+      </div>
+      <button type="button" class="plain" id="make-brief">{t('Buat draf dari papan','Draft from board')}</button>
+      <div class="column" id="brief-review" hidden>
+       <label>{t('Sunting sebelum mengunduh','Edit before downloading')}<textarea id="brief-text" rows="13" autocomplete="off"></textarea></label>
+       <button type="button" id="download-draft" class="action primary">{t('Unduh hasil suntingan (.txt)','Download edited brief (.txt)')}</button>
+      </div>
+     </details>
      <div class="add-row" id="append">
        <label class="item-search">{t('Cari pola','Find a pattern')}
         <input id="search-item" type="search" maxlength="80" autocomplete="off" aria-controls="item-select" placeholder={t('Nama atau ID pola','Pattern name or ID')}/>

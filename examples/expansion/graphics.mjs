@@ -87,7 +87,7 @@ const traces = [
 ]
 function fractal(n) {
   if (n <= 1)
-    return `row(7200,i=>{let x=(i%120-60)*.033,y=(floor(i/120)-30)*.033,j=0;const R=${n ? '-.72+.08*sin(a)' : '-.55+x/(1+p*7)'},I=${n ? '.28' : '.14+y/(1+p*7)'};${n ? '' : 'x=y=0;'}while(x*x+y*y<4&&j<25){const v=x*x-y*y+R;y=2*x*y+I;x=v;j++}if(j<25)box(i%120*4,8+4*floor(i/120),4,4,"hsl(205,70%,"+(19+j*3)+"%)")})`
+    return `row(7200,i=>{let x=(i%120-60)*.033,y=(floor(i/120)-30)*.033,j=0;const R=${n ? '-.72+.08*sin(a)' : '-.55+x/(1+p*7)'},I=${n ? '.28' : '.14+y/(1+p*7)'};${n ? '' : 'x=y=0;'}while(x*x+y*y<4&&j<25){const v=x*x-y*y+R;y=2*x*y+I;x=v;j++}if(j<25)box(i%120*4,8+4*floor(i/120),4,4,"hsl(210,80%,"+(93-47*sqrt(j/25))+"%)")})`
   const fn = [
     '',
     '',

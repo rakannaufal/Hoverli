@@ -51,7 +51,7 @@ go.onclick=()=>{
     aliases: 'keyboard chord shortcut tutor keydown pintasan',
     make: (t) => ({
       html: `<main class="panel stack"><button id="go"><kbd>Shift</kbd> + <kbd>K</kbd><span>${t('Latih pintasan', 'Practice shortcut')}</span></button><p role="status">${t('Tekan kedua tuts sekaligus.', 'Press both keys together.')}</p></main>`,
-      css: `button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1.25rem .45rem;background:var(--ink);color:white}kbd{font-family:var(--display);min-width:3rem;background:white;color:var(--ink);padding:.6rem;border-radius:.45rem;box-shadow:0 5px var(--line);transition:translate .12s,box-shadow .12s}kbd.held{translate:0 5px;box-shadow:0 0 var(--line);background:var(--line)}span{width:100%;margin-top:.6rem}p{text-align:center}`,
+      css: `button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;padding:1.25rem .45rem;background:var(--second);color:var(--accent-hover)}kbd{font-family:var(--display);min-width:3rem;background:white;color:var(--ink);padding:.6rem;border-radius:.45rem;box-shadow:0 5px var(--line);transition:translate .12s,box-shadow .12s}kbd.held{translate:0 5px;box-shadow:0 0 var(--line);background:var(--line)}span{width:100%;margin-top:.6rem}p{text-align:center}`,
       js: `const all = selector => Array.from(document.querySelectorAll(selector));
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");
@@ -219,7 +219,7 @@ plus.onclick=()=>update(1)`,
     aliases: 'download unroll progress loading button tombol unduh',
     make: (t) => ({
       html: `<main class="panel stack"><h1>${t('Atlas warna', 'Color atlas')}</h1><div class="stage"><button id="go" aria-controls="track" aria-expanded="false">${t('Simulasi unduhan', 'Simulate download')}</button><div id="track" aria-hidden="true"><div><progress aria-label="${t('Progres unduhan uji', 'Test download progress')}" max="100" value="0"></progress></div></div></div><p role="status">${t('Contoh lokal · 5 MB', 'Local sample · 5 MB')}</p></main>`,
-      css: `h1{font-size:1.35rem}main{text-align:center}.stage{background:var(--ink);border-radius:.85rem;overflow:hidden}button{width:100%;min-height:3.6rem;background:transparent;color:white}button:focus-visible{outline-color:white;outline-offset:-5px}#track{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#track[aria-hidden=false]{grid-template-rows:1fr}#track>div{overflow:hidden}progress{width:calc(100% - 2rem);height:.7rem;margin-bottom:1rem;accent-color:var(--paper)}`,
+      css: `h1{font-size:1.35rem}main{text-align:center}.stage{background:var(--second);border-radius:var(--field);overflow:hidden}button{width:100%;min-height:3.6rem;background:transparent;color:var(--accent-hover)}button:focus-visible{outline-color:var(--accent);outline-offset:-5px}#track{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#track[aria-hidden=false]{grid-template-rows:1fr}#track>div{overflow:hidden}progress{width:calc(100% - 2rem);height:.7rem;margin-bottom:1rem;accent-color:var(--accent)}`,
       js: `const one = selector => document.querySelector(selector);
 const go = document.getElementById("go");
 const statusLine = document.querySelector("[role=status]");

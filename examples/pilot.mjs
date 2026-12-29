@@ -172,12 +172,34 @@ export const pilot = [
       'Illustrated maps are unsuitable for real directions.',
     ),
     alt: t('Tampilkan urutan halte beserta jaraknya.', 'List stops in order with distances.'),
-    html: `<main><svg viewBox="0 0 240 260" aria-label="${t('Peta ilustrasi', 'Illustrative map')}" role="img"><rect width="240" height="260" fill="#bce3fe"/><path fill="#bcdfc8" d="M0 0H160L210 56L154 142L86 146L52 215L0 230Z"/><path d="M48 42L143 98L65 179" stroke="#155bca" stroke-width="6" stroke-linejoin="round" fill="none"/><circle cx="48" cy="42" r="10"/><circle cx="143" cy="98" r="10"/><circle cx="65" cy="179" r="10"/></svg>
-    <ol>${[t('Stasiun', 'Station'), t('Kebun raya', 'Botanic garden'), t('Dermaga', 'Pier')].map((stop, i) => `<li><strong>${stop}</strong><br>${[0, 4, 7][i]} km</li>`).join('')}</ol></main>`,
-    css: `main{display:grid;grid-template-columns:48% 1fr;gap:1rem;align-items:start}svg{position:sticky;top:20svh;max-height:60svh;border-radius:18px}ol{padding:0;list-style-position:inside}li{min-height:74svh;display:grid;align-content:center;overflow-wrap:anywhere}circle{stroke:white;stroke-width:4;fill:var(--ink)}circle.active{fill:var(--ink);r:17}li.active{color:var(--ink)}@media(prefers-reduced-motion:reduce){svg{position:static}li{min-height:6rem}}`,
+    html: `<main><svg viewBox="68 50 220 220" aria-label="${t('Peta ilustrasi', 'Illustrative map')}" role="img">
+      <defs><path id="coast" d="M205 20Q287 43 224 131C185 177 201 217 144 294H0V0Z"/>
+      <clipPath id="land"><use href="#coast"/></clipPath>
+      <path id="route" d="M116 195C111 147 154 196 179 152C210 96 202 110 244 116" pathLength="1"/></defs>
+      <rect x="68" y="50" width="220" height="220" fill="var(--contour-sky)"/>
+      <g stroke="white" fill="none" stroke-width="1.5"><use href="#coast" x="11"/><use href="#coast" x="22"/><use href="#coast" fill="#deedf8" stroke-width="3"/>
+      <path clip-path="url(#land)" stroke-width="5" d="M94 73L202 257M66 168L225 45M31 254Q177 120 247 182M148 41L172 115L292 196M113 235L211 180M190 96L214 61"/>
+      <use href="#route" stroke-width="11"/><use href="#route" stroke="var(--contour-edge)" stroke-dasharray=".02 .05" stroke-width="5"/>
+      <use id="done" href="#route" stroke="var(--contour-blue)" stroke-width="6" stroke-dasharray="1" stroke-dashoffset="1"/></g>
+      <circle cx="116" cy="195" r="7"/><circle cx="179" cy="152" r="7"/><circle cx="244" cy="116" r="7"/>
+      <g id="pin"><path fill="var(--accent)" d="M0 1Q-26 -24 -26 -39a26 26 0 0 1 52 0Q26 -24 0 1Z"/><path d="M-9 -39a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" fill="white"/></g></svg>
+    <ol>${[t('Stasiun', 'Station'), t('Kebun raya', 'Botanic garden'), t('Dermaga', 'Pier')].map((stop, i) => `<li><strong>${stop}</strong><span>${[0, 4, 7][i]} km</span></li>`).join('')}</ol></main>`,
+    css: `main{display:grid;grid-template-columns:46% minmax(0,1fr);gap:6%;align-items:start;width:min(80%,42rem)}
+    svg{position:sticky;top:calc(50svh - min(18.4vw,7.73rem,35svh));width:min(100%,70svh);aspect-ratio:1;justify-self:center;border-radius:50%;outline:1px solid var(--line);border:5px solid white}
+    ol{padding:0;margin:0;list-style:none}li{min-height:100svh;display:grid;align-content:center;overflow-wrap:anywhere;gap:.45rem;font:700 clamp(1.2rem,4vw,2.5rem)/1.15 var(--display);letter-spacing:-.04em}li:after{content:"";margin-top:.5rem;width:2em;border-bottom:2px solid var(--line)}span{font-size:.83em;color:var(--accent)}circle{stroke:white;stroke-width:3;fill:var(--accent)}
+    @media(prefers-reduced-motion:no-preference){#pin{transition:transform .38s var(--ease-out)}#done{transition:stroke-dashoffset .38s var(--ease-out)}}
+    @media(max-width:460px){main{width:92%;gap:4%}svg{top:calc(50svh - min(21vw,35svh))}}
+    @media(prefers-reduced-motion:reduce){main{align-items:center}svg{position:static}li{min-height:6rem}}`,
     js: `const stops=[...document.querySelectorAll("li")],dots=document.querySelectorAll("circle")
+    const pin=document.querySelector("#pin"),done=document.querySelector("#done")
+    let previous=-1
     function sync(){const distances=stops.map(s=>Math.abs(s.getBoundingClientRect().top+s.offsetHeight/2-innerHeight/2))
     const current=distances.indexOf(Math.min(...distances))
+    if(current===previous)return
+    previous=current
+    const dot=dots[current]
+    pin.style.transform="translate("+dot.cx.baseVal.value+"px,"+dot.cy.baseVal.value+"px)"
+    done.style.strokeDashoffset=[1,.48,0][current]
     stops.forEach((s,i)=>{s.classList.toggle("active",i===current);dots[i].classList.toggle("active",i===current);if(i===current)s.setAttribute("aria-current","step");else s.removeAttribute("aria-current")})}
     sync()
     if ("IntersectionObserver" in window){const io=new IntersectionObserver(sync,{rootMargin:"-45% 0px -45% 0px"})

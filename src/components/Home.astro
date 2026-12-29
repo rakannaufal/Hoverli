@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro'
 import Hero from './Hero.astro'
 import Icon from './Icon.astro'
+import DeviceMark from './DeviceMark.astro'
 import CategoryMotion from './CategoryMotion.astro'
 import CodeSample from './CodeSample.astro'
 import {gallery} from '../lib/data'
@@ -68,7 +69,7 @@ const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
        <div class="caption">
         <h3 lang="en">{d.name}</h3>
         <p>{clue}</p>
-        <small><Icon name="code" size={16}/>{d.implementations.map(i=>i.label).join('  ·  ')}</small>
+        <small><DeviceMark demo={d}/>{d.implementations.map(i=>i.label).join('  ·  ')}</small>
         {d===pin?<span class="demo-cue"><Icon name="play" size={16} solid/>{t('Coba demo','Try demo')}</span>:<Icon name="forward" size={20}/>}
        </div>
       </a>

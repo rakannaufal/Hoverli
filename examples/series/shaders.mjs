@@ -25,7 +25,7 @@ const surface = `
 vec3 base=vec3(.14,.55,.95);
 vec3 sun=vec3(.66,.90,1.);
 vec3 dusk=vec3(.98,.48,.29);
-vec3 ink=vec3(.0745,.1255,.2);
+vec3 ink=vec3(.89,.95,.99);
 float diffuse(vec3 n,vec3 l){return max(0.,dot(n,normalize(l)));}
 float shine(vec3 n,vec3 l,float gloss){
  return pow(max(dot(reflect(-normalize(l),n),vec3(0.,0.,1.)),0.),gloss);
@@ -36,7 +36,7 @@ const canvas=document.querySelector("canvas")
 const slider=document.querySelector("input")
 const meter=document.querySelector("output")
 const note=document.querySelector("p")
-const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,powerPreference:"low-power"})
+const gl=canvas.getContext("webgl2",{alpha:true,antialias:false,powerPreference:"low-power"})
 let dispose
 function fallback(){
  dispose?.()
@@ -108,6 +108,7 @@ export function shader(
 ) {
   const scene = mode === 'scene'
   const sphere = mode === 'sphere'
+  // Transparent pixels must also have zero RGB on a premultiplied WebGL canvas.
   const fragment = `#version 300 es
 precision highp float;
 in vec2 uv;
@@ -120,7 +121,8 @@ void main(){
  ${
    sphere
      ? `float radius=.78;
- if(dot(p,p)<radius*radius){
+ if(dot(p,p)>radius*radius){pixel=vec4(0.);return;}
+ {
   vec3 n=vec3(p,sqrt(max(0.,radius*radius-dot(p,p))))/radius;
   vec3 light=normalize(vec3(-.55,.78,.65));
   vec3 shaded=base*(.16+.84*diffuse(n,light));
@@ -157,7 +159,7 @@ void main(){
         html: `<main><div class="stage"><canvas width="720" height="384" role="img" aria-label="${pick(t, result)}"></canvas><p hidden>${t('WebGL 2 tidak tersedia.', 'WebGL 2 is unavailable.')} ${pick(t, result)}</p></div><label for="strength">${pick(t, control)}<output for="strength"></output><input type="range" id="strength" min="0" max="100" value="${initial}"></label></main>`,
         css:
           palette +
-          '.stage{background:var(--navy);padding:0;color:white}.stage p{padding:1.25rem}canvas{display:block;width:100%;height:auto}',
+          '.stage{padding:0;color:var(--ink)}.stage p{padding:1.25rem}canvas{display:block;width:100%;height:auto}',
         js: 'const vertex=`' + vertex + '`\nconst fragment=`' + fragment + '`\n' + render,
       }
     },
@@ -501,6 +503,6 @@ export const shaders = [
     'Studi permukaan implisit|Implicit surface study',
     'Kemiringan cincin|Ring tilt',
     'Langkah sinar memendek ketika mendekati permukaan torus.|Ray steps shorten near the torus surface.',
-    'vec3 origin=vec3(0.,0.,2.6),ray=normalize(vec3(p,-2.6));float distanceAlongRay=0.;float a=amount*1.5;mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));for(int i=0;i<48;i++){vec3 q=origin+ray*distanceAlongRay;q.yz=turn*q.yz;float d=length(vec2(length(q.xy)-.57,q.z))-.21;if(d<.001){vec3 normal=normalize(q-vec3(normalize(q.xy)*.57,0.));normal.yz=transpose(turn)*normal.yz;color=sun*(.14+.86*diffuse(normal,vec3(-.6,.9,.5)))+.7*shine(normal,vec3(-.6,.9,.5),32.);break;}distanceAlongRay+=d;if(distanceAlongRay>4.)break;}',
+    'vec3 origin=vec3(0.,0.,2.6),ray=normalize(vec3(p,-2.6));float distanceAlongRay=0.;float a=amount*1.5;mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));for(int i=0;i<48;i++){vec3 q=origin+ray*distanceAlongRay;q.yz=turn*q.yz;float d=length(vec2(length(q.xy)-.57,q.z))-.21;if(d<.001){vec3 normal=normalize(q-vec3(normalize(q.xy)*.57,0.));normal.yz=transpose(turn)*normal.yz;color=sun*(.14+.86*diffuse(normal,vec3(-.6,.9,.5)))+.7*shine(normal,vec3(-.6,.9,.5),32.);pixel=vec4(color,1.);return;}distanceAlongRay+=d;if(distanceAlongRay>4.)break;}pixel=vec4(0.);return;',
   ),
 ]

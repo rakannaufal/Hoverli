@@ -52,9 +52,9 @@ export const editor = [
       'Gunakan daftar bertingkat.|Use a nested list.',
     ],
     (t) => ({
-      body: `<svg viewBox="0 0 400 200" aria-hidden="true"><path d="M-200 160Q50 27 200 100T680 36" stroke="var(--signal)" stroke-width="4" fill="none"/>${[2, 4, 3].map((n, i) => `<g transform="translate(${i * 146 + 54} 100)"><circle r="30"/><text y="7">${n}</text>${repeat(n, (j) => `<g class="point" transform="translate(${Math.sin((j * 6.283) / n) * 27} ${Math.cos((j * 6.283) / n) * 27})"><circle r="10"/><text y="3">${j + 1}</text></g>`)}</g>`).join('')}</svg><output></output>`,
+      body: `<svg viewBox="0 0 400 200" aria-hidden="true"><path d="M-200 160Q50 27 200 100T680 36" stroke="var(--contour-blue)" stroke-width="4" fill="none"/>${[2, 4, 3].map((n, i) => `<g transform="translate(${i * 146 + 54} 100)"><circle r="30"/><text y="7">${n}</text>${repeat(n, (j) => `<g class="point" transform="translate(${Math.sin((j * 6.283) / n) * 27} ${Math.cos((j * 6.283) / n) * 27})"><circle r="10"/><text y="3">${j + 1}</text></g>`)}</g>`).join('')}</svg><output></output>`,
       controls: `<div class="tools">${['A', 'B', 'C'].map((s) => action(s, s)).join('')}${action(t('Perbesar', 'Zoom in'))}</div>`,
-      css: `svg{width:100%;max-height:240px}circle{fill:var(--signal)}.chosen circle{fill:var(--second);stroke:white;stroke-width:2}text{font-size:20px;font-weight:800;fill:var(--ink);text-anchor:middle}.point text{font-size:9px}.point,.zoom .chosen>circle,.zoom .chosen>text{display:none}.zoom .chosen .point{display:block}output{padding:.5rem}`,
+      css: `svg{width:100%;max-height:240px}circle{fill:var(--contour-sky)}.chosen circle{fill:var(--second);stroke:var(--accent);stroke-width:2}text{font-size:20px;font-weight:800;fill:var(--ink);text-anchor:middle}.point text{font-size:9px}.point,.zoom .chosen>circle,.zoom .chosen>text{display:none}.zoom .chosen .point{display:block}output{padding:.5rem}`,
       js: `const map=one('svg'),buttons=all('.tools button').slice(0,3),toggle=one('#action')
  let selected=1,detail=false
  function show(){
@@ -107,7 +107,7 @@ export const editor = [
     (t) => ({
       body: `<div class="tracks"><b>${t('Video', 'Video')}</b><div>${['A', 'B', 'C'].map((s) => `<span>${s}</span>`).join('')}</div><b>${t('Takarir', 'Captions')}</b><div>${repeat(3, () => '<span></span>')}</div></div><output></output>`,
       controls: `<div class="tools">${action(t('Potong 1 dtk', 'Trim 1 s'))}${action(t('Urungkan', 'Undo'), 'undo')}</div>`,
-      css: `.tracks{width:94%}.tracks div{display:flex;gap:1px;margin:.4rem 0 1rem}span{display:grid;place-items:center;min-height:3rem;border-radius:7px;color:var(--stage);font-weight:800;background:var(--signal);transition:width .24s var(--ease-out)}div+ b+div span{background:var(--second)}output{margin-bottom:1rem}`,
+      css: `.tracks{width:94%}.tracks div{display:flex;gap:1px;margin:.4rem 0 1rem}span{display:grid;place-items:center;min-height:3rem;border-radius:7px;color:var(--stage);font-weight:800;background:var(--contour-sky);transition:width .24s var(--ease-out)}div+ b+div span{background:var(--second)}output{margin-bottom:1rem}`,
       js: `let duration=5;const undo=one('#undo'),trim=one('#action')
  function draw(){all('span').forEach((s,i)=>{s.style.width=([duration,3,3][i%3]*9)+'%';if(i>=3)s.textContent=[0,duration,duration+3][i-3]+'s'})
  one('output').textContent='B '+duration+'s · C '+(duration+3)+'s · ∑ '+(duration+6)+'s'

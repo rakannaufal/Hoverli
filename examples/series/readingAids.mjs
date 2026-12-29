@@ -189,7 +189,7 @@ new ResizeObserver(()=>connect(anchor)).observe(stage)`,
     make: (t) => ({
       html: `<main class="stack"><pre><code>const port = {
 <span>  zone: "WIB"</span><span>  id: 42</span><span>  name: "Banda"</span>};</code></pre><div class="row"><button id="go">${t('Urutkan properti', 'Sort properties')}</button><span role="status"></span></div></main>`,
-      css: `pre{background:var(--ink);padding:1.1rem;color:white;border-radius:.85rem;font:clamp(.88rem,3vw,1.1rem)/2 var(--display);white-space:pre-wrap;margin:0}code{font-family:inherit}code span{display:block;color:white}code span[data-key=id]{font-weight:700}code span[data-key=name]{text-decoration:underline}`,
+      css: `pre{background:var(--canvas) var(--texture) center/100% 100% no-repeat;padding:1.1rem;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);font:clamp(.88rem,3vw,1.1rem)/2 var(--display);white-space:pre-wrap;margin:0}code{font-family:inherit}code span{display:block;color:var(--accent-hover)}code span[data-key=id]{font-weight:700}code span[data-key=name]{text-decoration:underline}`,
       js: `const reduce = matchMedia("(prefers-reduced-motion:reduce)");
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));

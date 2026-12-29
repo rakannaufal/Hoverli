@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { context, launch, site } from './browser.mjs'
+import { context, launch, site, waitForSearchRows } from './browser.mjs'
 import { routes, PAGE_SIZE } from '../src/lib/shared.ts'
 import { patternKey } from '../src/lib/pattern-key.mjs'
 import { items } from '../scripts/manifest.mjs'
@@ -221,6 +221,7 @@ async function check(lang, width) {
       assert.equal(await p.locator('a.result').first().getAttribute('data-id'), expected, query)
     }
     await lookup.fill('C21')
+    await waitForSearchRows(p)
     assert.deepEqual(
       await p
         .locator('a.result[data-pattern=C21]')

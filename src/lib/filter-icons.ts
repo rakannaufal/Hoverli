@@ -43,6 +43,24 @@ export const technologyIcons = {
 } as const satisfies Record<keyof typeof engines, string>
 
 const groups: Record<string, Record<string, string>> = {
+  project: {
+    corporate: 'board',
+    saas: 'grid',
+    commerce: 'cart',
+    portfolio: 'image',
+    creative: 'palette',
+  },
+  intensity: { static: 'section', subtle: 'easing', moderate: 'motion', expressive: 'burst' },
+  style: {
+    minimal: 'section',
+    editorial: 'type',
+    flat: 'grid',
+    glass: 'layers',
+    neo: 'panel',
+    clay: 'cube',
+  },
+  weight: { small: 'meter', medium: 'chart', large: 'layers' },
+  device: { mobile: 'press', keyboard: 'textInput', pointer: 'pointer' },
   topic: topicIcons,
   engines: technologyIcons,
   component: {
@@ -119,4 +137,6 @@ export function filterIcon(group: string, value: string) {
   return '#topic-' + glyph
 }
 
-export const gallerySymbols = [...new Set([...symbols, ...Object.values(groups).flatMap(Object.values)])]
+export const gallerySymbols = [
+  ...new Set([...symbols, 'monitor', 'phone', ...Object.values(groups).flatMap(Object.values)]),
+]

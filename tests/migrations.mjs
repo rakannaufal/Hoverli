@@ -13,11 +13,11 @@ const db = await pool.connect()
 const report = []
 const read = (n) => readFileSync('scripts/migrations/' + n, 'utf8')
 const old = read('001-sandbox.sql')
-assert.equal(await checkMigrationHistory(db), 19)
+assert.equal(await checkMigrationHistory(db), 23)
 await db.query('BEGIN')
 try {
-  await db.query("DELETE FROM public.guide_migrations WHERE name='019-vouchers.sql'")
-  await assert.rejects(checkMigrationHistory(db), /Pending migrations: 019-vouchers.sql/)
+  await db.query("DELETE FROM public.guide_migrations WHERE name='023-credit-maker.sql'")
+  await assert.rejects(checkMigrationHistory(db), /Pending migrations: 023-credit-maker.sql/)
   await db.query("UPDATE public.guide_migrations SET sha='bad' WHERE name='018-pro-prices.sql'")
   await assert.rejects(checkMigrationHistory(db), /Migration history mismatch/)
 } finally {
@@ -43,6 +43,10 @@ const update = async () => {
     '017-workspaces.sql',
     '018-pro-prices.sql',
     '019-vouchers.sql',
+    '020-recognition.sql',
+    '021-credit-cases.sql',
+    '022-credit-review.sql',
+    '023-credit-maker.sql',
   ])
     await db.query(read(file))
 }

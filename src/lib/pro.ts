@@ -80,6 +80,7 @@ export type Payment = {
   end: string
 }
 export type AuthStatus = {
+  recognitionPaused?: boolean
   googleOnly?: boolean
   localPreview?: boolean
   mode: 'local' | 'disabled' | 'production'
@@ -91,6 +92,8 @@ export type AuthStatus = {
   owner?: string
 }
 export interface Destination {
+  identify?: 'image' | 'video'
+  bookmark?: string
   months?: Months
   order?: string
   add?: string
