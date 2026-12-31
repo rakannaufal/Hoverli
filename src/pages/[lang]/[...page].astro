@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../../lib/features.mjs'
 import Article from '../../components/Article.astro'
 import Access from '../../components/Access.astro'
 import Payment from '../../components/Payment.astro'
@@ -10,7 +11,7 @@ interface Props{lang:Locale;topic:Topic|'login'|'register'|'verify'|'checkout'|'
 export function getStaticPaths(){
  return locales.flatMap(lang=>{
   const u=routes(lang)
-  return (['faq','privacy','terms','license','help','login','register','verify','checkout','status','admin','staffLogin'] as const).map(topic=>({params:{lang,page:u[topic].slice(4)},props:{lang,topic}}))
+  return (['faq','privacy','terms','license','help','login','register','verify','checkout','status','admin','staffLogin'] as const).filter(topic=>proEnabled||!['help','checkout','status'].includes(topic)).map(topic=>({params:{lang,page:u[topic].slice(4)},props:{lang,topic}}))
  })
 }
 const {lang,topic}=Astro.props

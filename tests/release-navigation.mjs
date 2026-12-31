@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { launch, context } from './browser.mjs'
@@ -54,57 +55,78 @@ try {
     }
     if (capture) await footer.screenshot({ path: folder + '/' + tag + '-footer.png' })
     await checkWidth()
-    await page
-      .getByRole('switch', {
-        name: lang === 'id' ? 'Kenali pola' : 'Identify patterns',
-        exact: true,
-      })
-      .press('Enter')
-    await page.waitForSelector('#finder-title:visible')
-    const finder = page.locator('#finder')
-    assert.doesNotMatch(await finder.innerText(), /simulasi|simulated pro|test plans/i)
-    await finder.locator('.finder-modes [value=video]').press('Enter')
-    const offer = finder.locator('.recording-preview .finder-status')
-    await offer.locator('a').first().waitFor()
-    assert.equal(await offer.locator('a').first().getAttribute('href'), u.pro)
-    assert.equal(await offer.locator('a').count(), galleryOnly ? 1 : 2)
-    assert.doesNotMatch(await finder.innerText(), /akun uji|test account|simulasi|test plans/i)
-    if (!galleryOnly)
-      assert.equal(await offer.locator('a').last().getAttribute('href'), u.login + '?identify=video')
-    await checkWidth()
-    if (capture) await finder.screenshot({ path: folder + '/' + tag + '-finder.png' })
-    const audit = await new AxeBuilder({ page })
-      .include('#finder')
-      .include('.footer')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    assert.deepEqual(
-      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-      [],
-    )
-    await offer.locator('a').first().press('Enter')
-    await page.waitForURL((url) => url.pathname === u.pro)
-    const plans = page.locator('[data-months]:visible')
-    await plans.first().waitFor()
-    assert.equal(await plans.count(), 3)
-    assert.match(await plans.first().innerText(), galleryOnly ? /Simulasi|Simulate/ : /Beli Pro|Buy Pro/)
-    if (galleryOnly) {
-      await plans.first().press('Enter')
-      await page.waitForSelector('#guard[data-preview]:visible')
-      assert.ok(await page.locator('#manage').isHidden())
-      assert.ok(await page.locator('#submit').isHidden())
-      await page.goto(u.status)
-      await page.waitForSelector('#guard:visible')
-      assert.equal(await page.getAttribute('#leave-payment', 'href'), u.pro)
-      await page.locator('#leave-payment').press('Enter')
+    if (!proEnabled) {
+      assert.equal(await page.locator('button#identify,#add-board').count(), 0)
+      assert.ok(await page.locator('#finder').isHidden())
+      const link = footer.locator('a[href="' + u.donate + '"]')
+      await link.press('Enter')
+      await page.waitForURL((url) => url.pathname === u.donate)
+      await checkWidth()
+      const audit = await new AxeBuilder({ page })
+        .include('main')
+        .include('.footer')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze()
+      assert.deepEqual(
+        audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        [],
+      )
+    } else {
+      await page
+        .getByRole('switch', {
+          name: lang === 'id' ? 'Kenali pola' : 'Identify patterns',
+          exact: true,
+        })
+        .press('Enter')
+      await page.waitForSelector('#finder-title:visible')
+      const finder = page.locator('#finder')
+      assert.doesNotMatch(await finder.innerText(), /simulasi|simulated pro|test plans/i)
+      await finder.locator('.finder-modes [value=video]').press('Enter')
+      const offer = finder.locator('.recording-preview .finder-status')
+      await offer.locator('a').first().waitFor()
+      assert.equal(await offer.locator('a').first().getAttribute('href'), u.pro)
+      assert.equal(await offer.locator('a').count(), galleryOnly ? 1 : 2)
+      assert.doesNotMatch(await finder.innerText(), /akun uji|test account|simulasi|test plans/i)
+      if (!galleryOnly)
+        assert.equal(await offer.locator('a').last().getAttribute('href'), u.login + '?identify=video')
+      await checkWidth()
+      if (capture) await finder.screenshot({ path: folder + '/' + tag + '-finder.png' })
+      const audit = await new AxeBuilder({ page })
+        .include('#finder')
+        .include('.footer')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze()
+      assert.deepEqual(
+        audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        [],
+      )
+      await offer.locator('a').first().press('Enter')
       await page.waitForURL((url) => url.pathname === u.pro)
-      const plain = await context(browser, width, 880, { javaScriptEnabled: false })
-      await plain.page.goto(u.status)
-      assert.equal(await plain.page.getAttribute('#leave-payment', 'href'), u.pro)
-      assert.ok(await plain.page.locator('#manage').isHidden())
-      await plain.ctx.close()
+      const plans = page.locator('[data-months]:visible')
+      await plans.first().waitFor()
+      assert.equal(await plans.count(), 3)
+      assert.match(
+        await plans.first().innerText(),
+        galleryOnly ? /Simulasi|Simulate/ : /Beli Pro|Buy Pro/,
+      )
+      if (galleryOnly) {
+        await plans.first().press('Enter')
+        await page.waitForSelector('#guard[data-preview]:visible')
+        assert.ok(await page.locator('#manage').isHidden())
+        assert.ok(await page.locator('#submit').isHidden())
+        await page.goto(u.status)
+        await page.waitForSelector('#guard:visible')
+        assert.equal(await page.getAttribute('#leave-payment', 'href'), u.pro)
+        await page.locator('#leave-payment').press('Enter')
+        await page.waitForURL((url) => url.pathname === u.pro)
+        const plain = await context(browser, width, 880, { javaScriptEnabled: false })
+        await plain.page.goto(u.status)
+        assert.equal(await plain.page.getAttribute('#leave-payment', 'href'), u.pro)
+        assert.ok(await plain.page.locator('#manage').isHidden())
+        await plain.ctx.close()
+      }
     }
-    for (const url of [u.faq, u.help]) {
+    for (const url of proEnabled ? [u.faq, u.help] : [u.faq]) {
       await page.goto(url)
       assert.doesNotMatch(
         await page.locator('main').textContent(),
@@ -136,15 +158,22 @@ try {
       }
     }
     await page.route('**/api/auth/status*', (route) => route.fulfill({ json: {}, status: 503 }))
-    await page.goto(u.pro)
-    await page.waitForSelector('#pro-next:visible')
-    assert.equal(await plans.count(), 0)
-    assert.match(await page.locator('#pro-status').innerText(), /Muat ulang|Reload/)
-    if (galleryOnly) {
-      await page.goto(u.status)
-      await page.waitForSelector('#issue:visible')
-      assert.equal(await page.getAttribute('#leave-payment', 'href'), u.pro)
-      assert.ok(await page.locator('#manage').isHidden())
+    if (proEnabled) {
+      await page.goto(u.pro)
+      const plans = page.locator('[data-months]:visible')
+      await page.waitForSelector('#pro-next:visible')
+      assert.equal(await plans.count(), 0)
+      assert.match(await page.locator('#pro-status').innerText(), /Muat ulang|Reload/)
+      if (galleryOnly) {
+        await page.goto(u.status)
+        await page.waitForSelector('#issue:visible')
+        assert.equal(await page.getAttribute('#leave-payment', 'href'), u.pro)
+        assert.ok(await page.locator('#manage').isHidden())
+      }
+    } else {
+      await page.goto(u.donate)
+      await page.waitForSelector('#copy-gallery:visible')
+      assert.equal(await page.locator('[data-months]').count(), 0)
     }
     assert.deepEqual(errors, [])
     assert.deepEqual(writes, [])

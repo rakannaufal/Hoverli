@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { context, launch } from './browser.mjs'
 import { checkButtons } from './buttons.mjs'
@@ -211,9 +212,9 @@ try {
     assert.equal(await p.locator('.gallery,iframe').count(), 0)
     assert.equal(await p.locator('.pick').count(), 3)
     if (width <= 600) {
-      const [lead, second, third] = await p.locator('.pick').evaluateAll((items) =>
-        items.map((item) => item.getBoundingClientRect().toJSON()),
-      )
+      const [lead, second, third] = await p
+        .locator('.pick')
+        .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))
       assert.ok(lead.bottom < second.top && second.top === third.top && second.right < third.left)
       assert.ok(await p.locator('.mast .find').isVisible())
     }
@@ -411,8 +412,8 @@ try {
     await p.click('a.reading-card[data-id=A08]')
     await p.waitForSelector('#viewer.reading:modal #usage:visible')
     await scan(p, prefix + 'term-details', audit)
-    await p.goto('/en/pro')
-    await scan(p, prefix + 'pro', audit)
+    await p.goto(proEnabled ? '/en/pro' : '/en/support')
+    await scan(p, prefix + (proEnabled ? 'pro' : 'donate'), audit)
     await p.goto('/id/tentang')
     await scan(p, prefix + 'about', audit)
     await p.goto('/id/akun')
@@ -429,7 +430,7 @@ try {
       '/id/privasi',
       '/en/terms',
       '/id/lisensi',
-      '/en/help/subscription',
+      proEnabled ? '/en/help/subscription' : '/id/dukung',
       '/id/missing',
     ]) {
       const res = await p.goto(path)
@@ -476,7 +477,7 @@ try {
         '/en/examples/q08a?tab=usage',
         '/id/contoh/a01a?tab=code',
         '/en/gallery#T70',
-        '/id/pro',
+        proEnabled ? '/id/pro' : '/id/dukung',
         '/id/akun',
         '/en/about',
         '/id/masuk',
@@ -500,9 +501,10 @@ try {
         if (path === '/en/gallery') {
           if (width === 320) {
             assert.equal(
-              await p.locator('.result-group ul').first().evaluate(
-                (ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length,
-              ),
+              await p
+                .locator('.result-group ul')
+                .first()
+                .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length),
               1,
               'Enlarged captions need the full phone width',
             )

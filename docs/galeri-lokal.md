@@ -29,7 +29,7 @@ Setiap kartu membuka satu demo dengan tautan, kode dan ZIP sendiri. Ketik `A32` 
 
 Pilih ikon **Bandingkan** di dua atau tiga kartu, lalu buka **Bandingkan** di bawah layar. Pilihan tetap ada saat berganti halaman hasil atau filter. Putar pratinjau satu per satu untuk melihat perbedaan gerak, pemicu, komponen dan teknologi. Di ponsel, geser tabel ke samping.
 
-Di [demo pembayaran Pro](http://localhost:4321/id/pembayaran?months=1), coba kode `HOVERLI20` untuk melihat potongan 20%. Paket satu bulan menjadi Rp15.200. Simulasi tidak menagih uang. [Panduan voucher](pembayaran.md#voucher-pro) menjelaskan hak setiap peran dan cara menguji kode sendiri.
+Buka halaman [Dukung Hoverli](http://localhost:4321/id/dukung) untuk menyalin tautan galeri atau mengusulkan koreksi tanpa akun.
 
 Pilih **Lihat demo terbaru** di Beranda atau ketik `V8` di Galeri untuk menjelajahi 2.214 demo yang lolos kurasi dari seri tersebut. [Panduan kurasi](galeri-gerak.md) menjelaskan cara ID lama dialihkan ke demo aktif.
 
@@ -53,47 +53,30 @@ Galeri berjalan di `localhost:4321` dan demo di `127.0.0.1:4322`. Biarkan kedua 
 1. Buka [Galeri](http://localhost:4321/id/galeri#search), tekan `/`, lalu coba salah satu frasa di atas. **Galeri** menampilkan demo. **Kamus** pada halaman yang sama memuat istilah yang baru memiliki panduan teks.
 2. Gunakan **Semua filter** untuk menggabungkan pemicu, komponen, topik, atau teknologi. Coba **Gulir** dan **GSAP**, atau **Tombol** dan **JavaScript**. Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan.
 3. Pilih [Pinned Section](http://localhost:4321/id/contoh/a01a). Gulir di dalam demo, lalu bandingkan [kode CSS](http://localhost:4321/id/contoh/a01a?tab=code&impl=css) dengan [GSAP](http://localhost:4321/id/contoh/a01a?tab=code&impl=gsap). Salin satu berkas atau unduh ZIP lengkap.
-4. Baca tab [Penggunaan](http://localhost:4321/id/contoh/a01a?tab=usage) untuk menilai batasan, alternatif, dan aksesibilitas. Salin nama, tautan, atau brief singkat untuk tim. Untuk menyimpan favorit, masuk dengan akun Gratis atau Pro. Saat kamu menekan ikon bookmark sebelum masuk, tab ini mengingat demo selama 15 menit dan menyimpannya setelah kamu berhasil masuk. Gunakan akun serta browser yang sama untuk membuka [Tersimpan di perangkat](http://localhost:4321/id/galeri#saved). Bookmark lama tanpa pemilik tetap berada di penyimpanan lokal dan tidak otomatis diberikan ke akun mana pun.
+4. Baca tab [Penggunaan](http://localhost:4321/id/contoh/a01a?tab=usage) untuk menilai batasan, alternatif, dan aksesibilitas. Salin nama, tautan, atau brief singkat untuk tim. Untuk menyimpan favorit, masuk dengan akun gratis. Saat kamu menekan ikon bookmark sebelum masuk, tab ini mengingat demo selama 15 menit dan menyimpannya setelah kamu berhasil masuk. Gunakan akun serta browser yang sama untuk membuka [Tersimpan di perangkat](http://localhost:4321/id/galeri#saved). Bookmark lama tanpa pemilik tetap berada di penyimpanan lokal dan tidak otomatis diberikan ke akun mana pun.
 
-**Punya tangkapan layar?** Buka [Kenali pola](http://localhost:4321/id/galeri#identify). Tamu bisa mencoba contoh bawaan. Masuk untuk memilih berkas sendiri. Periksa satu area atau satu rekaman dengan menekan tombol bertanda biaya. Hanya hasil yang punya kandidat memakai kredit. Berkas tetap di perangkat. Konteks, pemutaran ulang dan melihat kembali hasil yang masih terbuka gratis.
+**Kenali Pola sedang dinonaktifkan.** Gunakan kata kunci dan filter untuk menemukan demo.
 
 **Memilih pola untuk proyek.** Buka Semua filter, pilih jenis proyek, intensitas gerak, gaya, ukuran demo, input dan tujuan. Pilihan sekelompok berlaku sebagai alternatif. Pilihan lintas kelompok harus dipenuhi oleh implementasi yang sama. Urutan Rekomendasi menampilkan maksimal tiga pola teruji. Tanpa filter proyek atau gaya, demo yang menunggu kurasi tetap dapat dicari. Label Corporate menunjukkan kecocokan visual. Periksa ketentuan hak pakai sebelum menerapkan aset.
 
 [Dokumentasi](http://localhost:4321/id/docs) membahas cara membedakan efek yang mirip, menjalankan contoh, dan memilih teknologi. Cari `ScrollTrigger` atau `WebGPU` untuk langsung menuju contoh kode.
 
-## Gratis dan Pro
+## Galeri gratis dan dukungan sukarela
 
-Galeri, Kamus, demo, kode dan ZIP latihan tersedia gratis tanpa akun. Pro membantu menyusun hasil penelusuran menjadi brief untuk tim atau klien, dengan pemeriksaan beberapa area gambar dan rekaman singkat, papan proyek, serta tautan presentasi.
+Pencarian, perbandingan, demo, kode, ZIP latihan dan brief singkat tetap gratis. Layanan akun terpisah dari donasi. Bila layanan tersedia, [Akun saya](http://localhost:4321/id/akun) memuat profil, favorit, keamanan, privasi dan bantuan.
 
-| Kebutuhan         | Gratis                                     | Pro, simulasi lokal                                                   |
-| ----------------- | ------------------------------------------ | --------------------------------------------------------------------- |
-| Belajar           | Semua demo, kode, ZIP latihan, dan panduan | Akses yang sama                                                       |
-| Mengenali pola    | Deskripsi dan contoh bawaan. Setelah masuk, 20 kredit gambar dan 2 rekaman per bulan | 100 kredit gambar dan 20 rekaman per bulan, beberapa area per gambar |
-| Menyusun brief    | Salin brief satu pola                      | Gabungkan hingga 30 pola per papan, ekspor dalam dua bahasa           |
-| Menyimpan pilihan | Salin tautan                               | Papan proyek, catatan privat, dan tautan presentasi yang bisa dicabut |
-
-Buka [contoh papan Jurnal perjalanan](http://localhost:4321/id/pro#sample) atau unduh contoh brief tanpa akun. Untuk mencoba paket [1 bulan, 6 bulan, dan 1 tahun](http://localhost:4321/id/pro#plans), ikuti [panduan simulasi](pengembangan.md#papan-dan-langganan-uji). Di mode ini Google, email, dan pembayaran memakai data rekaan. Tidak ada uang yang ditagihkan.
-
-Harga paket dalam simulasi adalah Rp19.000 untuk 1 bulan, Rp102.000 untuk 6 bulan, dan Rp192.000 untuk 1 tahun. Pembelian Pro belum dibuka di Galeri publik. Di [simulasi pembayaran](http://localhost:4321/id/pembayaran?months=1), pilih metode, tinjau total, coba kondisi gagal atau berhasil, lalu unduh bukti demo. Simulasi tidak membuat pesanan nyata, menagih uang, atau mengaktifkan Pro.
-
-Di Akun, buka Riwayat kredit untuk melaporkan debit ganda, hasil yang hilang atau saran keliru. Koreksi berlaku pada periode asal dan tidak mengubah tagihan. Di papan Pro, simpan pilihan, buka Susun brief proyek, lalu tambahkan konteks dan sunting teks sebelum mengunduh. Unduh sebelum berpindah papan.
-
-Saat penjualan aktif, harga dan durasi dikonfirmasi lagi sebelum pembayaran. Perpanjangan DOKU dilakukan secara manual.
-
-Konfigurasi lokal biasa menonaktifkan akun dan pesanan. [Integrasi Supabase PostgreSQL, Google, Resend, dan DOKU](aktivasi.md) memerlukan lingkungan tersendiri. **Layanan publik dan pembayaran nyata belum disetujui untuk diluncurkan.** Lihat [syarat persetujuan rilis](operasi.md).
-
-Di [akun saya](http://localhost:4321/id/akun), kelola profil, papan, langganan dan pembayaran. Untuk pesanan lunas yang memenuhi syarat, ajukan pengembalian dana dan pantau keputusan. Persetujuan belum mencairkan dana. [Panduan dashboard](dashboard.md) menjelaskan simulasi pelanggan, enam tugas staf, persetujuan independen dan laporan.
+[Pengaturan dukungan](dukungan.md) menjelaskan cara memasang tautan resmi. Sampai saat itu, halaman tidak menampilkan tombol pembayaran. Papan proyek, kredit, voucher, dan pembayaran Pro dinonaktifkan. [Rencana Pro](../BISNIS.md#arsip-rencana-pro) disimpan sebagai arsip.
 
 ## Bantuan dan kebijakan
 
-- [FAQ](http://localhost:4321/id/faq) memuat 19 pertanyaan dalam empat topik. Ketik untuk menyaring, tekan Enter untuk membuka hasil pertama, atau Escape untuk membersihkan pencarian.
-- [Langganan](http://localhost:4321/id/bantuan/langganan) menjelaskan status pesanan, perpanjangan, pembatalan, dan ekspor papan.
+- [FAQ](http://localhost:4321/id/faq) memuat 14 pertanyaan dalam empat topik. Ketik untuk menyaring, tekan Enter untuk membuka hasil pertama, atau Escape untuk membersihkan pencarian.
+- [Dukung Hoverli](http://localhost:4321/id/dukung) memuat status donasi serta tautan berbagi dan koreksi.
 - [Kontak](http://localhost:4321/id/kontak) menyiapkan catatan untuk disalin atau diunduh di perangkat. Jika layanan tiket aktif, pilih **Kirim laporan** dan beri persetujuan untuk mengirim catatan ke tim bantuan. Simpan nomor tiket yang muncul.
 - [Privasi](http://localhost:4321/id/privasi), [Ketentuan](http://localhost:4321/id/ketentuan), dan [Lisensi](http://localhost:4321/id/lisensi) menjelaskan pengelolaan data, cakupan layanan, dan hak penggunaan.
 
 ## Hak pakai
 
-Bagikan nama pola, tautan, dan teks brief kepada tim atau klien untuk mendiskusikan arah desain. Buat implementasi sendiri untuk proyekmu. Kode dan ilustrasi asli Hoverli tersedia untuk latihan lokal. Penggunaan komersial dan distribusi ulang materi tersebut memerlukan izin tambahan, termasuk bagi pengguna Pro.
+Bagikan nama pola, tautan, dan teks brief kepada tim atau klien untuk mendiskusikan arah desain. Buat implementasi sendiri untuk proyekmu. Kode dan ilustrasi asli Hoverli tersedia untuk latihan lokal. Penggunaan komersial dan distribusi ulang materi tersebut memerlukan izin tambahan.
 
 Periksa `LICENSE.txt` di setiap ZIP, [ketentuan pustaka](http://localhost:4321/guide/third-party-notices.txt), [lisensi font](../public/fonts/OFL.txt), dan [sumber logo teknologi](../public/technology-marks.txt). Setiap pustaka, font, dan merek mengikuti ketentuan pemiliknya.
 
@@ -109,7 +92,7 @@ npm test
 npm run preview
 ```
 
-Saat pratinjau berjalan, buka terminal kedua untuk menjalankan `npm run test:info`, `npm run test:reference`, atau `npm run test:responsive`. Lihat [pengujian Chrome, Firefox, dan WebKit](pengembangan.md#verifikasi).
+Saat pratinjau berjalan, buka terminal kedua untuk menjalankan `npm run test:community`, `npm run test:info`, `npm run test:reference`, atau `npm run test:responsive`. Lihat [pengujian Chrome, Firefox, dan WebKit](pengembangan.md#verifikasi).
 
 ## Batas layanan dan pemulihan
 

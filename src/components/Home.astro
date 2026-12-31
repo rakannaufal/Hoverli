@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Site from '../layouts/Site.astro'
 import Hero from './Hero.astro'
 import Icon from './Icon.astro'
@@ -160,12 +161,17 @@ const rest=categories.filter(c=>!primary.some(item=>item.letter===c.letter))
     {Array.from({length:13},(_,i)=><path d={`M-40 ${90+i*22}C310 ${30+i*8} 90 ${390+i*12} 710 ${392+i*10}S1160 ${100+i*25} 1480 ${26+i*20}`}/>)}
    </svg>
    <div class="landing-block">
-    <h2 id="learn">{t('Sulit menjelaskan ','Hard to describe ')}<em>{t('efeknya?','the effect?')}</em></h2>
+    {proEnabled?<Fragment><h2 id="learn">{t('Sulit menjelaskan ','Hard to describe ')}<em>{t('efeknya?','the effect?')}</em></h2>
     <p>{t('Tandai bagian yang menarik di tangkapan layar, lalu bandingkan dengan contoh di galeri.','Mark the part of a screenshot that caught your eye, then compare it with examples in the gallery.')}</p>
     <div class="reference-links">
      <a class="action primary" href={u.gallery+'#identify'}><Icon name="image" size={18}/>{t('Kenali pola','Identify a pattern')}</a>
      <a class="action" href={u.docs}><Icon name="pages" size={18}/>{t('Baca dokumentasi','Read the docs')}</a>
-    </div>
+    </div></Fragment>:<Fragment>
+    <h2 id="learn">{t('Terbantu oleh ','Found ')}<em>{t('Hoverli?', 'Hoverli useful?')}</em></h2>
+    <p>{t('Bagikan galeri ke teman atau beri tahu kami jika ada demo yang perlu diperbaiki.','Share the gallery with a friend or tell us if a demo needs fixing.')}</p>
+    <div class="reference-links">
+     <a class="action primary" href={u.donate}><Icon name="heart" size={18}/>{t('Dukung Hoverli','Support Hoverli')}</a>
+    </div></Fragment>}
    </div>
  </section>
  </main>

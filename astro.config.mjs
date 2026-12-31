@@ -67,7 +67,10 @@ export default defineConfig({
             },
           },
         ],
-    define: { 'import.meta.env.PREVIEW_BRAND_MARKS': JSON.stringify(previewBrandMarks) },
+    define: {
+      __HOVERLI_PRO__: JSON.stringify(process.env.GUIDE_PRO === '1'),
+      'import.meta.env.PREVIEW_BRAND_MARKS': JSON.stringify(previewBrandMarks),
+    },
     server: {
       strictPort: true,
       fs: {

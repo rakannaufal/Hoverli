@@ -4,11 +4,12 @@ import Brand from '../../src/components/Brand.astro'
 import Icon from '../../src/components/Icon.astro'
 import '../../src/styles/base.css'
 import './site.css'
+import { proEnabled } from '../../src/lib/features.mjs'
 import { pages, type Page } from './content'
 interface Props { lang:Locale; page?:Page; title:string; alternate:string; description?:string }
 const {lang,page,title,alternate,description}=Astro.props, t=choose(lang), u=routes(lang)
 const nav=pages(lang)
-const top=['home','about','gallery','docs','pro'] as const
+const top=['home','about','gallery','docs',proEnabled?'pro':'donate'] as const
 const extras=['faq','contact'] as const
 const text=description || t('Temukan nama pola UI dan animasi dari cirinya. Coba demo, lihat kode, dan unduh ZIP latihan tanpa akun.','Find UI patterns and motion by description. Try the demos, inspect code and download practice files without an account.')
 const absolute=(path:string)=>Astro.site?new URL(path, Astro.site).href:undefined
@@ -63,7 +64,7 @@ const canonical=absolute(Astro.url.pathname.replace(/\.html$/,''))
     <footer class="wrap foot">
       <div><Brand href={u.root}/><nav aria-label={t('Lainnya','More')}>{[...top,...extras].map(key=><a href={nav[key][0]}>{nav[key][1]}</a>)}</nav></div>
       <div><span>© 2026 Hoverli</span><nav aria-label={t('Kebijakan','Policies')}>
-      {(['privacy','terms','license','refund'] as const).map(key=><a href={nav[key][0]}>{nav[key][1]}</a>)}
+      {(['privacy','terms','license','refund'] as const).filter(key=>proEnabled||key!=='refund').map(key=><a href={nav[key][0]}>{nav[key][1]}</a>)}
       </nav></div>
     </footer>
   </div>

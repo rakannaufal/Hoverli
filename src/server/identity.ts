@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { createHmac, randomInt, randomUUID } from 'node:crypto'
 import { z } from 'astro/zod'
 import entries from '../../.generated/examples.json'
@@ -46,6 +47,11 @@ const intent = z
       (!v.identify || Object.keys(v).length === 1) &&
       (!v.bookmark || !(v.months || v.order || v.add || v.section)),
   )
+  .transform((value) => {
+    if (proEnabled) return value
+    if (value.bookmark) return { bookmark: value.bookmark }
+    return value.section === 'methods' ? { section: value.section } : {}
+  })
 const start = z.strictObject({
   purpose: action,
   alias: (sandbox ? alias : address).optional(),
@@ -424,7 +430,7 @@ export async function challenge(
     return {
       purpose: row.purpose,
       alias: row.alias,
-      destination: row.destination,
+      destination: intent.parse(row.destination),
       seconds: Math.max(0, Math.ceil((300000 - age) / 1000)),
       resendIn: Math.max(0, Math.ceil((60000 - age) / 1000)),
       ...(sandbox ? { code: expired ? null : testCode(token) } : {}),
@@ -483,12 +489,12 @@ export async function challenge(
       purpose: 'link',
       session_id: result.link,
       language: proof.language ?? row.language,
-      destination: row.destination,
+      destination: intent.parse(row.destination),
       terms_version: null,
     })
   }
   ensure(result.owner, 401, 'session')
-  return finish(request, headers, result.owner, row.destination)
+  return finish(request, headers, result.owner, intent.parse(row.destination))
 }
 
 export async function googleCallback(request: Request, headers: Headers) {

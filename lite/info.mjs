@@ -1,4 +1,4 @@
-export function info({ lang, page, url, articles, plans, email, escape: e }) {
+export function info({ lang, page, url, articles, plans, proEnabled, email, escape: e }) {
   const t = (id, en) => (lang === 'id' ? id : en)
   const gallery = (label = t('Jelajahi galeri', 'Browse the gallery')) =>
     `<a class="button" href="${e(url('gallery'))}">${e(label)}</a>`
@@ -156,21 +156,34 @@ export function info({ lang, page, url, articles, plans, email, escape: e }) {
           'Share a pattern name and demo link to explain your choice. Hoverli’s original code and artwork are available for local practice.',
         ),
       ],
-      [
-        t('Kapan saya bisa membeli Pro?', 'When can I buy Pro?'),
-        t(
-          'Pembelian Pro belum dibuka. Halaman Pro hanya menampilkan rencana dan harga indikatif.',
-          'Pro purchases are closed. The Pro page shows the plan and indicative pricing.',
-        ),
-      ],
+      !proEnabled
+        ? [
+            t('Haruskah saya berdonasi?', 'Do I have to donate?'),
+            t(
+              'Tidak. Donasi bersifat sukarela. Semua demo dan ZIP latihan tetap gratis.',
+              'No. Donations are optional. All demos and practice ZIPs are free.',
+            ),
+          ]
+        : [
+            t('Kapan saya bisa membeli Pro?', 'When can I buy Pro?'),
+            t(
+              'Pembelian Pro belum dibuka. Halaman Pro hanya menampilkan rencana dan harga indikatif.',
+              'Pro purchases are closed. The Pro page shows the plan and indicative pricing.',
+            ),
+          ],
     ]
     content =
       header(
         t('Pertanyaan umum', 'Frequently asked questions'),
-        t(
-          'Cara menggunakan galeri, hak pakai contoh, dan status pembelian Pro.',
-          'Using the gallery, rights for examples, and Pro purchase availability.',
-        ),
+        !proEnabled
+          ? t(
+              'Cara mencari demo, hak pakai contoh, dan dukungan sukarela.',
+              'Finding demos, usage rights and voluntary support.',
+            )
+          : t(
+              'Cara menggunakan galeri, hak pakai contoh, dan status pembelian Pro.',
+              'Using the gallery, rights for examples, and Pro purchase availability.',
+            ),
       ) +
       `<div class="lite-info-faq">${questions
         .map(
@@ -223,10 +236,15 @@ export function info({ lang, page, url, articles, plans, email, escape: e }) {
       actions(secondary('pro', t('Lihat status Pro', 'See Pro availability')))
   } else if (policies.includes(page)) {
     const { title, description, answers } = articles(lang, page, true)
-    const scope = t(
-      'Etalase ini menyediakan 12 demo gratis. Akun, papan proyek, analisis gambar atau rekaman, statistik aplikasi, tiket bantuan, dan simulasi pembayaran yang disebut di bawah tidak tersedia di etalase ini. Hubungi pengelola melalui email.',
-      'This storefront provides 12 free demos. Accounts, project boards, image or recording analysis, application statistics, support tickets and checkout previews mentioned below are unavailable here. Contact the operator by email.',
-    )
+    const scope = !proEnabled
+      ? t(
+          'Etalase ini memuat 12 demo gratis tanpa akun. Untuk pertanyaan atau koreksi, hubungi pengelola melalui email.',
+          'This gallery offers 12 free demos without an account. Email the maintainer with any questions or corrections.',
+        )
+      : t(
+          'Etalase ini menyediakan 12 demo gratis. Akun, papan proyek, analisis gambar atau rekaman, statistik aplikasi, tiket bantuan, dan simulasi pembayaran yang disebut di bawah tidak tersedia di etalase ini. Hubungi pengelola melalui email.',
+          'This storefront provides 12 free demos. Accounts, project boards, image or recording analysis, application statistics, support tickets and checkout previews mentioned below are unavailable here. Contact the operator by email.',
+        )
     const paths = new Map([
       ['contact', url('contact')],
       ['privacy', url('privacy')],

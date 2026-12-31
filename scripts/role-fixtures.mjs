@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
+import { proEnabled } from '../src/lib/features.mjs'
 import { hashPassword } from 'better-auth/crypto'
 import { origin, sandbox, services, rolePreviewSide } from '../src/server/local.mjs'
 
@@ -108,7 +109,7 @@ async function customer(id, email, items, demo) {
   try {
     const name = { free: 'Ayu', pro: 'Nara', expired: 'Bima' }[id]
     if (name && !(await call('me/profile')).name) await call('me/profile', { name })
-    if (id !== 'free') {
+    if (proEnabled && id !== 'free') {
       let sub = await call('me/subscription')
       const simulate = (action) =>
         call('billing/simulate', {
@@ -276,7 +277,9 @@ async function supportQueue(accounts) {
     [
       '586b4a74-9c42-47a3-8f6b-34904bcc8da8',
       'question',
-      'Simulasi lokal. Bagaimana cara membagikan papan tanpa memperlihatkan catatan pribadi?',
+      proEnabled
+        ? 'Simulasi lokal. Bagaimana cara membagikan papan tanpa memperlihatkan catatan pribadi?'
+        : 'Simulasi lokal. Bagaimana cara menyalin tautan demo?',
     ],
     [
       'fb97fc15-b2bc-4f1b-91e2-46520a06d814',
@@ -296,6 +299,7 @@ async function supportQueue(accounts) {
   ]
   const assigned = []
   for (const [requestKey, topic, message] of tickets) {
+    if (!proEnabled && topic === 'billing') continue
     const result = await services().pool.query('SELECT id FROM support_tickets WHERE request_key=$1', [
       requestKey,
     ])
@@ -360,32 +364,34 @@ export async function prepareAccounts(broker) {
       accounts.set(email, { hash, mint: await broker.prepare(staff[id][1], id.replace('-', '_')) })
     else accounts.set(email, { hash, owner: await customer(id, email, items, demo) })
   }
-  // These two simulated buyers have no password or interactive login.
-  for (const kind of ['refund', 'reconcile'])
-    await customer(kind, 'demo-' + kind + '@example.test', [], demo)
-  // The guest example is also available to signed-in sandbox customers. Never
-  // reactivate a code a tester already paused, rejected or allowed to expire.
-  let sample
-  await asStaff(accounts, 'finance', async (run) => {
-    if ((await run('vouchers', 'HOVERLI20', '0')).length) return
-    const now = Math.floor(Date.now() / 1000)
-    sample = await run(
-      'voucher-create',
-      'HOVERLI20',
-      ['percent', 20, 0, 100, now - 60, now + 90 * 86400].join('|'),
-    )
-  })
-  if (sample) await asStaff(accounts, 'review-finance', (run) => run('voucher-approve', sample))
+  if (proEnabled) {
+    // These two simulated buyers have no password or interactive login.
+    for (const kind of ['refund', 'reconcile'])
+      await customer(kind, 'demo-' + kind + '@example.test', [], demo)
+    // The guest example is also available to signed-in sandbox customers. Never
+    // reactivate a code a tester already paused, rejected or allowed to expire.
+    let sample
+    await asStaff(accounts, 'finance', async (run) => {
+      if ((await run('vouchers', 'HOVERLI20', '0')).length) return
+      const now = Math.floor(Date.now() / 1000)
+      sample = await run(
+        'voucher-create',
+        'HOVERLI20',
+        ['percent', 20, 0, 100, now - 60, now + 90 * 86400].join('|'),
+      )
+    })
+    if (sample) await asStaff(accounts, 'review-finance', (run) => run('voucher-approve', sample))
+    await asStaff(accounts, 'finance', async (run) => {
+      const requests = await run('refund-list')
+      const request = requests.find((row) => row.id === demo.refund?.id)
+      if (request?.status === 'requested' && !request.blocked)
+        await run('refund-propose', request.id, String(request.amount))
+      const payments = await run('unsettled')
+      if (payments.some((row) => row.order_id === demo.order && !row.pending))
+        await run('settlement', demo.order, 'txn_demo_' + demo.order)
+    })
+  }
   await supportQueue(accounts)
-  await asStaff(accounts, 'finance', async (run) => {
-    const requests = await run('refund-list')
-    const request = requests.find((row) => row.id === demo.refund?.id)
-    if (request?.status === 'requested' && !request.blocked)
-      await run('refund-propose', request.id, String(request.amount))
-    const payments = await run('unsettled')
-    if (payments.some((row) => row.order_id === demo.order && !row.pending))
-      await run('settlement', demo.order, 'txn_demo_' + demo.order)
-  })
   await asStaff(accounts, 'editor', async (run, principal) => {
     for (const scope of ['gallery', 'accounts']) {
       // A restarted preview has a new editor. Its evidence belongs to that editor only.

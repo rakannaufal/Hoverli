@@ -17,6 +17,7 @@ export function pages(lang: Locale) {
     about: [u.about, t('Tentang', 'About')],
     gallery: [u.gallery, t('Galeri', 'Gallery')],
     docs: [u.docs, t('Dokumentasi', 'Docs')],
+    donate: [u.donate, t('Dukung','Support')],
     pro: [u.pro, 'Pro'],
     faq: [u.faq, 'FAQ'],
     contact: [u.contact, t('Kontak', 'Contact')],

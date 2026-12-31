@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import {projectOptions} from '../lib/project-options'
 import GoogleMark from './GoogleMark.astro'
@@ -13,7 +14,7 @@ const {lang}=Astro.props,t=choose(lang),u=routes(lang)
 const title=t('Akun saya','My account')
 const options=projectOptions(t)
 const briefChoices=[[t('Jenis proyek','Project type'),options.project],[t('Intensitas gerak','Motion intensity'),options.intensity]] as const
-const links=[
+const links=([
  ['overview',t('Ringkasan','Overview'),'home'],
  ['boards',t('Papan proyek','Project boards'),'board'],
  ['subscription',t('Langganan','Subscription'),'calendar'],
@@ -21,9 +22,9 @@ const links=[
  ['refunds',t('Pengembalian dana','Refunds'),'again'],
  ['profile',t('Profil','Profile'),'user'],
  ['methods',t('Keamanan','Security'),'selector'],
- ['privacy-tools',t('Data proyek','Project data'),'folder'],
+ ['privacy-tools',proEnabled?t('Data proyek','Project data'):t('Privasi','Privacy'),'folder'],
  ['assistance',t('Bantuan','Support'),'chat'],
-] as const
+] as const).filter(([id])=>proEnabled||['overview','profile','methods','privacy-tools','assistance'].includes(id))
 const navLabel=t('Menu akun','Account menu')
 const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1'
 ---
@@ -34,26 +35,27 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
   <p class="test-notice simulation" hidden><Icon name="info" size={16}/>{t('Simulasi lokal. Gunakan data rekaan.', 'Local simulation. Use fictional data.')}</p>
   <button id="logout" class="plain" hidden><Icon name="exit" size={18}/>{t('Keluar','Sign out')}</button>
  </div>
- <noscript><p>{t('Aktifkan JavaScript untuk mengelola akun dan papan. Galeri dan unduhan tetap tersedia.','Enable JavaScript to manage your account and boards. The gallery and downloads are still available.')}</p><a class="text-link" href={u.contact}>{t('Hubungi bantuan','Contact support')}</a></noscript>
+ <noscript><p>{t('Aktifkan JavaScript untuk mengelola akun. Galeri dan unduhan tetap tersedia.','Enable JavaScript to manage your account. The gallery and downloads are still available.')}</p><a class="text-link" href={u.contact}>{t('Hubungi bantuan','Contact support')}</a></noscript>
  <div class="account-state">
  <p id="return-choice" hidden></p>
  <div id="notice-area" tabindex="-1" hidden><p id="message" role="status"></p><button class="text-link" id="recover" hidden>{t('Periksa lagi','Check again')}</button></div>
  <p id="account-loading" hidden role="status">{t('Memeriksa akses…','Checking access…')}</p>
  <section id="offline" class="column" hidden>
    <h2>{t('Akun belum tersedia','Accounts are unavailable')}</h2>
-   <p>{t('Galeri, kode, dan contoh papan tetap bisa dibuka.','You can still open the gallery, code, and sample board.')}</p>
-   <a class="text-link" href={u.pro+'#sample'}>{t('Lihat papan contoh','View a sample board')}</a>
+{proEnabled ? <>   <p>{t('Galeri, kode, dan contoh papan tetap bisa dibuka.','You can still open the gallery, code, and sample board.')}</p>
+   <a class="text-link" href={u.pro+'#sample'}>{t('Lihat papan contoh','View a sample board')}</a></> : <><p>{t('Kamu tetap bisa mencoba demo dan mengunduh kode tanpa masuk.','You can still try demos and download code without signing in.')}</p></>}
  </section>
  <section id="login" hidden>
   <div class="column">
-   <h2>{t('Papan proyek dan langganan','Project boards and subscriptions')}</h2>
-   <p>{t('Masuk untuk membuka papan proyek Pro atau memeriksa tagihanmu. Semua demo dan kode di galeri tetap gratis tanpa akun.','Sign in to open your Pro boards or check your payments. All demos and code in the gallery are free without an account.')}</p>
+{proEnabled ? <>   <h2>{t('Papan proyek dan langganan','Project boards and subscriptions')}</h2>
+   <p>{t('Masuk untuk membuka papan proyek Pro atau memeriksa tagihanmu. Semua demo dan kode di galeri tetap gratis tanpa akun.','Sign in to open your Pro boards or check your payments. All demos and code in the gallery are free without an account.')}</p></> : <><h2>{t('Temukan lagi demo favoritmu','Revisit your favorite demos')}</h2>
+   <p>{t('Masuk untuk menyimpan demo di browser ini dan mengelola profilmu.','Sign in to save demos in this browser and manage your profile.')}</p></>}
    <div class="group"><a id="new-login" class="action primary" href={u.login}>{t('Masuk','Sign in')}</a><a id="new-register" class="action" href={u.register}>{t('Daftar','Register')}</a></div>
    <p id="session-note" hidden>{t('Masuk lagi di tab baru dengan akun yang sama, lalu pilih Periksa lagi di sini untuk memulihkan draf.','Sign in again in a new tab with the same account, then choose Check again here to restore your draft.')}</p>
   </div>
-  <a class="account-example" href={u.pro+'#sample'}>
+  <a class="account-example" href={proEnabled?u.pro+'#sample':u.gallery}>
    <img src={valley.src} width={valley.width} height={valley.height} alt="" loading="lazy"/>
-   <span>{t('Lihat contoh papan','View sample board')}<strong>{t('Jurnal perjalanan','Travel journal')}</strong></span>
+{proEnabled ? <>   <span>{t('Lihat contoh papan','View sample board')}<strong>{t('Jurnal perjalanan','Travel journal')}</strong></span></> : <><span>{t('Buka galeri','Open the gallery')}<strong>{t('Cari pola UI','Find UI patterns')}</strong></span></>}
    <Icon name="forward" size={22}/>
   </a>
  </section>
@@ -77,18 +79,19 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
     <h2 id="overview-title">{t('Ringkasan','Overview')}</h2>
     <div class="plan-summary">
       <div>
-        <h3>Hoverli <span id="summary-plan"></span></h3>
+{proEnabled ? <>        <h3>Hoverli <span id="summary-plan"></span></h3>
         <p id="summary-detail"></p>
-        <a href="#subscription" class="text-link">{t('Kelola langganan','Manage subscription')}<Icon name="right" size={17}/></a>
+        <a href="#subscription" class="text-link">{t('Kelola langganan','Manage subscription')}<Icon name="right" size={17}/></a></> : <><h3>{t('Galeri favoritmu','Your saved demos')}</h3>
+        <p>{t('Gunakan ikon penanda di galeri. Pilihanmu tersimpan di browser ini untuk akunmu.','Bookmark a demo in the gallery. Your picks stay in this browser for your account.')}</p></>}
       </div>
       <img src="/art/controls.webp" alt="" width="144" height="144" loading="lazy"/>
     </div>
     <nav class="gallery-tools" aria-label={t('Pintasan galeri', 'Gallery shortcuts')}>
       <a href={u.gallery+'#search'}><Icon name="search" size={20}/>{t('Cari di galeri','Search gallery')}</a>
-      <a href={u.gallery+'#identify'}><Icon name="layers" size={20}/>{t('Kenali pola','Identify a pattern')}</a>
+{proEnabled ? <>      <a href={u.gallery+'#identify'}><Icon name="layers" size={20}/>{t('Kenali pola','Identify a pattern')}</a></> : <><a href={u.donate}><Icon name="heart" size={20}/>{t('Dukung Hoverli','Support Hoverli')}</a></>}
       <a href={u.gallery+'#saved'}><Icon name="bookmark" size={20}/>{t('Tersimpan di perangkat','Saved on this device')}<span id="saved-count"></span></a>
     </nav>
-    <section class="account-credits" aria-labelledby="credits-title">
+{proEnabled && <>    <section class="account-credits" aria-labelledby="credits-title">
      <h3 id="credits-title">{t('Kredit Kenali pola','Pattern identification credits')}</h3>
      <div id="account-balance" role="status"></div>
      <details id="credit-activity">
@@ -112,9 +115,9 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
     <div id="alerts" hidden>
      <h3><Icon name="bell" size={18}/>{t('Pemberitahuan','Notifications')}</h3>
      <ul id="account-alerts"></ul>
-    </div>
+    </div></>}
    </section>
-   <section class="column" id="boards" tabindex="-1" aria-labelledby="boards-title">
+{proEnabled && <>   <section class="column" id="boards" tabindex="-1" aria-labelledby="boards-title">
     <div class="line">
      <h2 id="boards-title">{t('Papan proyek','Project boards')}</h2>
      <button id="new-board" class="plain" hidden><Icon name="plus" size={18}/>{t('Buat papan','New board')}</button>
@@ -228,7 +231,7 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
    <ul id="refund-list"></ul>
    <a class="text-link" href="#history"><Icon name="card" size={17}/>{t('Buka riwayat pembayaran','Open payment history')}</a>
    <a class="text-link" href={u.contact+'?topic=billing'}>{t('Tanyakan tagihan atau ajukan keberatan','Ask about a charge or appeal a decision')}</a>
-  </section>
+  </section></>}
   <section class="column" id="profile" tabindex="-1" aria-labelledby="profile-title">
     <h2 id="profile-title">{t('Profil','Profile')}</h2>
     <p class="notice" id="profile-email"></p>
@@ -246,8 +249,8 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
     <button class="action" id="logout-all">{t('Keluar dari semua perangkat','Sign out on all devices')}</button></div>
   </section>
   <section class="column" id="privacy-tools" tabindex="-1" aria-labelledby="privacy-title">
-    <h2 id="privacy-title">{t('Data proyek','Project data')}</h2>
-    <p class="notice">{t('Unduh papan dan catatan privat yang masih tersimpan, termasuk setelah Pro berakhir. Permintaan penghapusan langsung mencabut tautan dan menghentikan pengeditan. Kamu punya 24 jam untuk membatalkan sebelum papan masuk antrean penghapusan. Akun, langganan, dan bukti pembayaran tetap ada.', 'Download your remaining boards and private notes even after Pro expires. Requesting deletion immediately revokes links and stops edits. You have 24 hours to cancel before boards enter the deletion queue. Your account, subscription, and payment records stay intact.')}</p>
+    <h2 id="privacy-title">{proEnabled?t('Data proyek','Project data'):t('Privasi','Privacy')}</h2>
+{proEnabled ? <>    <p class="notice">{t('Unduh papan dan catatan privat yang masih tersimpan, termasuk setelah Pro berakhir. Permintaan penghapusan langsung mencabut tautan dan menghentikan pengeditan. Kamu punya 24 jam untuk membatalkan sebelum papan masuk antrean penghapusan. Akun, langganan, dan bukti pembayaran tetap ada.', 'Download your remaining boards and private notes even after Pro expires. Requesting deletion immediately revokes links and stops edits. You have 24 hours to cancel before boards enter the deletion queue. Your account, subscription, and payment records stay intact.')}</p></> : <><p class="notice">{t('Untuk data akun, hubungi pengelola melalui Kontak. Jika kamu pernah menyimpan papan, kamu bisa mengunduh arsipnya atau meminta penghapusan. Kamu punya 24 jam untuk membatalkan.','For account data, contact the maintainer. If you previously created boards, you can export your archive or request deletion. You have 24 hours to cancel.')}</p></>}
     <p id="privacy-state" role="status" hidden></p>
     <div class="group">
       <button type="button" class="action" id="data-export">{t('Unduh semua papan','Download all boards')}</button>
@@ -273,7 +276,7 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
    <div class="group"><button class="action" value="back" autofocus>{t('Kembali','Go back')}</button><button class="action primary" id="accept" value="yes">{t('Lanjutkan','Continue')}</button></div>
   </form>
  </dialog>
- <dialog id="review" aria-labelledby="review-title">
+{proEnabled && <> <dialog id="review" aria-labelledby="review-title">
    <div class="column">
     <h2 id="review-title">{t('Pratinjau untuk klien','Client preview')}</h2>
     <p>{t('Pilih yang boleh dilihat. Nama papan dan alasan pilihan ikut dibagikan. Catatan privat tetap tersembunyi. Siapa pun dengan tautan dapat membaca hingga 14 hari selama Pro aktif.','Choose what to show. The title and reasons are shared. Private notes are hidden. Anyone with the link can read it for up to 14 days while Pro stays active.')}</p>
@@ -286,7 +289,7 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
     <p id="share-message" role="status"></p>
     <div class="group"><button class="action primary" id="create-link">{t('Buat tautan baca','Create read-only link')}</button><button class="icon-btn" id="close-review" aria-label={t('Tutup','Close')} title={t('Tutup','Close')}><Icon name="close"/></button></div>
    </div>
- </dialog>
+ </dialog></>}
  </div>
  <p class="back-free"><a class="text-link" id="gallery-return" href={u.gallery}>{t('Kembali ke galeri gratis','Return to the free gallery')}</a></p>
 <template id="board-icons"><Icon name="up"/><Icon name="arrowDown"/><Icon name="trash"/></template>

@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../../lib/features.mjs'
 import Icon from '../../components/Icon.astro'
 import Site from '../../layouts/Site.astro'
 import Presentation from '../../components/Presentation.astro'
@@ -8,7 +9,7 @@ import {choose,other,routes,type Locale} from '../../lib/shared'
 import {projectBrief,card} from '../../server/boards'
 import valley from '../../../examples/art/valley.webp'
 
-export function getStaticPaths(){return locales.map(lang=>({params:{lang}}))}
+export function getStaticPaths(){return proEnabled ? locales.map(lang=>({params:{lang}})) : []}
 const lang=Astro.params.lang as Locale,t=choose(lang),urls=routes(lang)
 const {entries}=await gallery(lang)
 const included=t('Termasuk','Included')

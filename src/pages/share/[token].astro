@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../../lib/features.mjs'
 import '../../styles/base.css'
 import Icon from '../../components/Icon.astro'
 import {choose,other,pageTitle,type Locale} from '../../lib/shared'
@@ -13,7 +14,7 @@ for(const [k,v] of privateHeaders())Astro.response.headers.set(k,v)
 Astro.response.headers.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 let board=null
 try{
- if(enabled&&Astro.url.origin===origin&&Astro.request.headers.get('host')===new URL(origin).host){
+ if(proEnabled&&enabled&&Astro.url.origin===origin&&Astro.request.headers.get('host')===new URL(origin).host){
    await limit('presentation',Astro.clientAddress,90)
    board=await presentation(Astro.params.token||'')
  }
@@ -25,7 +26,7 @@ if(!board&&Astro.response.status===200)Astro.response.status=404
 const requested=Astro.url.searchParams.get('lang')
 const lang:Locale=requested==='en'||requested==='id'?requested:board?.items[0]?.locale||'id'
 const t=choose(lang)
-const help=Astro.response.status===429?t('Terlalu banyak permintaan. Coba lagi dalam satu menit.','Too many requests. Try again in one minute.'):Astro.response.status===503?t('Layanan belum tersedia. Coba lagi nanti.','Service unavailable. Try again later.'):t('Periksa tautan atau minta tautan baru dari pemilik papan.','Check the link or request a new one from the owner.')
+const help=!proEnabled?t('Tautan ini sedang tidak tersedia.','This link is currently unavailable.'):Astro.response.status===429?t('Terlalu banyak permintaan. Coba lagi dalam satu menit.','Too many requests. Try again in one minute.'):Astro.response.status===503?t('Layanan belum tersedia. Coba lagi nanti.','Service unavailable. Try again later.'):t('Periksa tautan atau minta tautan baru dari pemilik papan.','Check the link or request a new one from the owner.')
 const heading=board?.title||t('Presentasi tidak tersedia','Presentation unavailable')
 ---
 <!doctype html>

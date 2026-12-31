@@ -1,0 +1,131 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import { choose, other, routes, type Locale } from '../lib/shared'
+import { donationProfile } from '../lib/donations.mjs'
+import ridge from '../../examples/art/ridge.webp'
+
+interface Props { lang: Locale }
+const {lang}=Astro.props
+const t=choose(lang), u=routes(lang)
+const profile=donationProfile(process.env.GUIDE_DONATION_URL)
+const title=t('Dukung Hoverli', 'Support Hoverli')
+const description=t('Bantu Hoverli tetap gratis dengan membagikan galeri, mengusulkan perbaikan, atau berdonasi saat tersedia.', 'Help keep Hoverli free by sharing the gallery, suggesting improvements or donating when available.')
+---
+<Site {lang} {title} {description} section="donate" alternate={routes(other(lang)).donate}>
+ <main id="content" class="donate">
+  <div class="letter">
+   <div class="postcard" aria-hidden="true">
+    <svg viewBox="0 0 480 398" fill="none">
+     <defs>
+      <clipPath id="photo"><rect x="91" y="70" width="300" height="204" rx="5"/></clipPath>
+     </defs>
+     <g stroke="var(--accent)" opacity=".23">
+      {Array.from({length:9},(_,i)=><path d={`M3 ${246+i*8}C38 ${197+i*8} 70 ${332+i*7} 231 ${187+i*8}S419 ${163+i*6} 478 ${86+i*7}`}/>)}
+     </g>
+     <g transform="rotate(6 240 210)" stroke="#5283a2" stroke-width="1.4" stroke-linejoin="round">
+      <path fill="#c6e1f3" d="M51 169 219 43Q240 28 261 43L429 169V353H51Z"/>
+      <g class="note">
+       <g transform="rotate(-15 240 187)">
+        <rect x="78" y="57" width="326" height="247" rx="10" fill="white"/>
+        <image href={ridge.src} x="91" y="70" width="300" height="204" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>
+        <rect x="309" y="83" width="67" height="76" rx="4" stroke="white" stroke-dasharray="3 4" stroke-width="6" fill="white"/>
+        <rect x="314" y="88" width="57" height="66" rx="2" stroke="none" fill="var(--selected)"/>
+        <path d="M342 138 325 121C314 109 332 95 342 108C352 95 370 109 359 121Z" fill="var(--accent)" stroke="none"/>
+       </g>
+      </g>
+      <path fill="#e6f3fb" d="M51 169 235 272Q240 275 245 272L429 169V353Q429 366 416 366H64Q51 366 51 353Z"/>
+      <path fill="#eff8ff" d="M55 362 224 253Q240 242 256 253L425 362Q421 366 416 366H64Q59 366 55 362Z"/>
+      <path d="M216 292 247 303 235 308 229 322Z M236 309 246 320" stroke="var(--accent-hover)" stroke-width="2.4" fill="var(--accent)"/>
+     </g>
+    </svg>
+   </div>
+   <div class="message">
+    <h1>{t('Bantu Hoverli','Help keep')} <em>{t('tetap gratis.','Hoverli free.')}</em></h1>
+    <p>{t('Pernah mencari efek tanpa tahu namanya? Bantu desainer dan developer lain menemukan jawabannya di Hoverli.', 'Found the name of an effect you’d been looking for? Your help can make the next search easier for someone else.')}</p>
+    <div class="funds">
+     <h2><Icon name="heart" size={22}/>{profile?t('Donasi sukarela','Voluntary donations'):t('Dukungan dana belum dibuka','Donations aren’t open yet')}</h2>
+     <p>{t('Donasi membantu membiayai server dan perawatan demo. Semua orang mendapat akses galeri yang sama.', 'Donations help cover hosting and demo maintenance. Everyone has the same access to the gallery.')}</p>
+     {profile&&<>
+      <a class="action primary" href={profile.url} rel="noopener noreferrer" target="_blank">
+       {t('Donasi lewat ','Donate via ')}{profile.provider}<Icon name="external" size={16}/>
+      </a>
+      <small>{t('Situs penyedia akan terbuka di tab baru. Periksa penerima, nominal, dan biaya sebelum mengonfirmasi.', 'The provider opens in a new tab. Check the recipient, amount and fees before confirming.')}</small>
+     </>}
+    </div>
+   </div>
+  </div>
+  <section class="participate" aria-labelledby="contribute">
+   <div>
+    <h2 id="contribute">{t('Cara lain untuk membantu','Other ways to help')}</h2>
+    <p>{t('Kenalkan Hoverli ke teman atau beri tahu kami jika ada contoh yang keliru.', 'Tell a friend about Hoverli or let us know if a demo needs a fix.')}</p>
+   </div>
+   <div class="actions">
+    <button id="copy-gallery" type="button" class:list={['js-only','action',{primary:!profile}]}><Icon name="link" size={18}/>{t('Salin tautan galeri','Copy gallery link')}</button>
+    <a class="action" href={u.contact+'?topic=correction'}><Icon name="edit" size={17}/>{t('Usulkan perbaikan','Suggest a fix')}</a>
+    <noscript><a class="action" href={u.gallery}>{t('Buka galeri','Open gallery')}</a></noscript>
+    <input id="gallery-url" type="text" aria-label={t('Tautan galeri','Gallery link')} readonly hidden value={u.gallery}/>
+    <p role="status" id="copy-feedback"></p>
+   </div>
+  </section>
+ </main>
+</Site>
+<script>
+ import { copyText, el, t } from '../scripts/dom'
+ const copy=el<HTMLButtonElement>('#copy-gallery')
+ const link=el<HTMLInputElement>('#gallery-url')
+ const feedback=el('#copy-feedback')
+ link.value = new URL(link.value,location.origin).href
+ copy.onclick=async()=>{
+   feedback.textContent=''
+   const result=await copyText(copy,link.value)
+   if(result==='stale') return
+   link.hidden=result!=='manual'
+   if(result==='manual'){
+     link.focus()
+     link.select()
+     feedback.textContent=t('Salin tautan yang dipilih dengan perintah salin perangkatmu.','Use your device’s copy command to copy the selected link.')
+   }else feedback.textContent=t('Tautan galeri tersalin.','Gallery link copied.')
+ }
+</script>
+<style>
+ .donate{width:min(68rem,100% - 2 * var(--gutter));margin:auto;padding-block:clamp(3rem,7vw,7rem) clamp(4rem,8vw,9rem)}
+ .letter,.participate{display:grid;grid-template-columns:1.08fr 1fr;column-gap:clamp(2rem,5vw,5rem);align-items:center}
+ .postcard{grid-area:1/2}
+ .postcard svg{display:block;width:100%;height:auto}
+ .message{grid-area:1/1}
+ h1{font-size:clamp(3rem,5.7vw,4.88rem);line-height:1.03;letter-spacing:-.052em;font-weight:730}
+ em{display:block;color:var(--accent);font-weight:610}
+ p,small{color:var(--muted);line-height:1.65;max-width:51ch;text-wrap:pretty}
+ h1+p{margin-top:1.4rem;font-size:1.1rem}
+ .funds{margin-top:2rem;border-left:3px solid var(--accent);padding-left:1.15rem}
+ h2{font-size:1.22rem;font-weight:680}
+ .funds h2{display:flex;align-items:center;gap:.6rem;font-size:1.09rem}
+ .funds h2 :global(svg){color:var(--accent);flex:none}
+ h2+p{margin-top:.55rem;font-size:.975rem}
+ .funds a{margin-top:1rem}
+ small{display:block;margin-top:.6rem}
+ .participate{border-top:1px solid var(--line);padding-top:2.1rem;margin-top:clamp(2.6rem,6vw,5rem)}
+ .actions{display:flex;justify-content:flex-end;align-items:center;gap:.7rem;flex-wrap:wrap}
+ .actions p,.actions input{width:100%;text-align:center;font-size:.92rem}
+ .actions p:empty{display:none}
+ @media(prefers-reduced-motion:no-preference){
+  .note{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+  .donate:has(.action:is(:hover,:focus-visible)) .note,.postcard:hover .note{transform:translateY(-17px)}
+ }
+ @media(max-width:970px){
+  .participate{grid-template-columns:1fr;gap:1.25rem}
+  .actions{justify-content:start}
+  .actions p{text-align:start}
+ }
+ @media(max-width:730px){
+  .donate{padding-block:1.25rem 3rem;max-width:33rem}
+  .letter{display:flex;flex-direction:column;gap:1rem}
+  .postcard{width:min(14rem,60vw)}
+  h1{font-size:clamp(2.25rem,10.5vw,3.6rem)}
+  h1+p{margin-top:1rem;font-size:1rem}
+  .funds{margin-top:1.5rem}
+  .participate{padding-top:1.4rem;margin-top:1.7rem}
+ }
+ @media(max-width:480px){.actions>*{width:100%}}
+</style>

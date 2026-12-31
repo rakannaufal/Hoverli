@@ -1,5 +1,6 @@
 import { context, launch, site, preview } from './browser.mjs'
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { routes, engines } from '../src/lib/shared.ts'
 import { AxeBuilder } from '@axe-core/playwright'
@@ -332,7 +333,7 @@ try {
     assert.equal(await p.locator('.compact-toc[open]').count(), 0)
     assert.equal(await p.locator('iframe').count(), 0)
     if (!phone) {
-      for (const id of ['start', 'find', 'identify']) {
+      for (const id of ['start', 'find', ...(proEnabled ? ['identify'] : [])]) {
         await p.locator('.toc a[href="#' + id + '"]').press('Enter')
         const visible = await p.locator('#' + id).evaluate((h) => {
           const { top, bottom } = h.getBoundingClientRect()

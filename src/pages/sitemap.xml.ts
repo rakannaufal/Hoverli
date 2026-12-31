@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { gallery, locales } from '../lib/data'
 import { routes } from '../lib/shared'
 import type { APIRoute } from 'astro'
@@ -10,14 +11,14 @@ export const GET: APIRoute = async ({ site }) => {
       u.root,
       u.docs,
       ...(entries.length ? [u.gallery] : []),
-      u.pro,
+      u.donate,
+      ...(proEnabled ? [u.pro, u.help] : []),
       u.about,
       u.faq,
       u.contact,
       u.privacy,
       u.terms,
       u.license,
-      u.help,
       ...categories.map((c) => c.url),
       ...entries.map((e) => u.detail(e.exampleId)),
     )

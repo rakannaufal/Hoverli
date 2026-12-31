@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { routes } from '../lib/shared'
 import { all, el, lang, node, t } from './dom'
 import { actorName, type Run } from './staff-ui'
@@ -104,6 +105,11 @@ const run: Run = async (action, target, decision, evidence) => {
   return data.result
 }
 function menu({ duty, scope }: Session['identity']) {
+  if (!proEnabled) {
+    if (duty === 'support') return ['tickets']
+    if (duty === 'auditor') return ['audit']
+    if (duty === 'owner' || duty === 'finance' || scope === 'finance') return []
+  }
   switch (duty) {
     case 'owner':
       return ['business', 'vouchers']
@@ -150,10 +156,19 @@ async function showPanel(focus = false) {
   }
   const inbox = node('div')
   el('#staff-inbox').replaceChildren(inbox)
-  if (['access', 'editor', 'finance'].includes(duty)) void renderInbox(inbox, duty, run)
+  if (views.length && ['access', 'editor', 'finance'].includes(duty)) void renderInbox(inbox, duty, run)
   const panel = node('div')
   el('#staff-panel').replaceChildren(panel)
   el<HTMLAnchorElement>('[data-lang]').hash = active || ''
+  if (!views.length) {
+    title.textContent = t('Tidak ada tugas aktif', 'No active tasks')
+    panel.textContent = t(
+      'Fitur untuk peran ini sedang dinonaktifkan.',
+      'Tools for this role are currently unavailable.',
+    )
+    if (focus) focusPanel(title)
+    return
+  }
   if (focus) focusPanel(title)
   panel.textContent = t('Memuat…', 'Loading…')
   try {

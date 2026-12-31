@@ -1,3 +1,4 @@
+import { proEnabled } from '../../lib/features.mjs'
 import type { APIRoute } from 'astro'
 import { request as http } from 'node:http'
 import { z } from 'astro/zod'
@@ -218,14 +219,28 @@ export const ALL: APIRoute = async ({ request, clientAddress, cookies }) => {
     }
     await limit('staff', token, 90)
     const binding = digest(token)
-    if (data.action === 'session') {
-      const response = z
+    const currentSession = async () =>
+      z
         .object({ identity, expiresAt: z.int().positive() })
         .parse(await operate({ action: 'session', token }))
-      return send({ ...response, binding, mode: modeInfo })
-    }
+    if (data.action === 'session') return send({ ...(await currentSession()), binding, mode: modeInfo })
     ensure('binding' in data && verifyToken(data.binding, binding), 401)
+    // Pending decisions share one endpoint across release, access and finance reviewers.
+    if (
+      !proEnabled &&
+      ['approve', 'decline', 'pending', 'escalations', 'resolve-escalation'].includes(data.action)
+    ) {
+      const { identity: actor } = await currentSession()
+      ensure(actor.scope !== 'finance' && actor.duty !== 'finance', 404)
+    }
     const { action, target } = data
+    if (!proEnabled)
+      ensure(
+        !/^(credit-|voucher|finance-|refund-)/.test(action) &&
+          !['business', 'reviews', 'unsettled', 'review', 'settlement'].includes(action),
+        404,
+      )
+    if (!proEnabled && action === 'escalate') ensure(data.decision !== 'finance', 404)
     let decision = data.decision
     if (action.startsWith('credit-')) {
       ensure(!decision && (action === 'credit-list' ? !target : z.uuid().safeParse(target).success))
@@ -249,7 +264,7 @@ export const ALL: APIRoute = async ({ request, clientAddress, cookies }) => {
       )
     } else if (action === 'customers') {
       const parts = /^(all|free|pro|expired|suspended):(.*)$/.exec(decision)
-      ensure(parts)
+      ensure(parts && (proEnabled || ['all', 'suspended'].includes(parts[1] || '')))
       const query = (parts[2] ?? '').trim()
       ensure(query.includes('@') ? query.length <= 254 : query.length <= 80)
       // Never forward a customer's full address to the staff proof service.

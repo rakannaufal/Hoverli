@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import Site from '../layouts/Site.astro'
 import {galleryOnly} from '../lib/data'
@@ -12,6 +13,7 @@ const first=t('Halaman tidak','Page not'),last=t('ditemukan','found')
 const title=missing?first+' '+last:t('Halaman belum bisa dimuat','Page unavailable')
 const description=missing
  ?t('Periksa alamatnya atau cari pola di Galeri berdasarkan ciri yang kamu ingat.','Check the address or search the Gallery using the details you remember.')
+ :!proEnabled?t('Coba muat ulang atau kembali ke Galeri.','Try reloading or return to the Gallery.')
  :t('Coba muat ulang. Untuk pembayaran, periksa pesanan yang sama sebelum mencoba lagi.','Try reloading. For payments, check the existing order before trying again.')
 ---
 <Site {lang} title={status+' · '+title} section="error" {description} noindex alternate={routes(other(lang)).root+'/'+status} canonical={u.root+'/'+status}>
@@ -38,8 +40,8 @@ const description=missing
      :<><div class="number"><Icon name="alert" size={24}/>{status}</div><h1 class="heading">{title}</h1></>}
    <p class={missing?'hint':'lead'}>{description}</p>
    <div class="group">
-    {!missing&&!galleryOnly&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
-    <a class:list={['action',{primary:missing||galleryOnly,'js-only':missing}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
+    {proEnabled&&!missing&&!galleryOnly&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
+    <a class:list={['action',{primary:!proEnabled||missing||galleryOnly,'js-only':missing}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
     {missing&&<noscript><a class="action primary" href={u.gallery}>{t('Buka Galeri','Open Gallery')}</a></noscript>}
     <a class={missing?'action':'plain'} href={u.root}>{t('Beranda','Home')}</a>
    </div>

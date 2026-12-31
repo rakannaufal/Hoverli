@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { launch, context, bookmarkSession } from './browser.mjs'
 import { unzipSync } from 'fflate'
@@ -57,8 +58,10 @@ try {
   await p.click('.hero [data-gallery]')
   await p.waitForURL('**/id/galeri')
   assert.equal(await p.locator('.hero').count(), 0)
-  await p.locator('#identify').press('Enter')
-  await p.waitForSelector('#finder-title:focus')
+  if (proEnabled) {
+    await p.locator('#identify').press('Enter')
+    await p.waitForSelector('#finder-title:focus')
+  } else assert.equal(await p.locator('button#identify').count(), 0)
   assert.equal(await p.locator('.mast [data-gallery][aria-current=page]').count(), 2)
   await p.click('.main-nav [data-gallery]')
   assert.equal(await p.isVisible('#finder'), false)
@@ -269,15 +272,20 @@ try {
   await p.waitForSelector('#empty:visible')
   assert.equal(await p.locator('a.result').count(), 0)
   await p.click('#clear-search')
-  await p.locator('.footer a[href="/en/pro"]').click()
-  await p.waitForSelector('#sample')
-  await p.click('.pro a[href="#sample"]')
-  assert.equal(JSON.parse((await download('#sample a[download]')).toString()).items.length, 3)
-  await p.click('#sample li a')
-  await p.waitForURL(/\/en\/examples\/a01b/)
-  await p.click('.main-nav a[href="/en/pro"]')
-  await p.click('[data-return]')
-  await p.waitForURL(/\/en\/examples\/a01b/)
+  if (proEnabled) {
+    await p.locator('.footer a[href="/en/pro"]').click()
+    await p.waitForSelector('#sample')
+    await p.click('.pro a[href="#sample"]')
+    assert.equal(JSON.parse((await download('#sample a[download]')).toString()).items.length, 3)
+    await p.click('#sample li a')
+    await p.waitForURL(/\/en\/examples\/a01b/)
+    await p.click('.main-nav a[href="/en/pro"]')
+    await p.click('[data-return]')
+    await p.waitForURL(/\/en\/examples\/a01b/)
+  } else {
+    await p.locator('.footer a[href="/en/support"]').click()
+    await p.waitForSelector('#copy-gallery')
+  }
   // Let the browser finish scrolling past the cross-origin player before dispatching the click.
   const topLink = p.locator('.footer a[href="#top"]')
   await topLink.scrollIntoViewIfNeeded()
@@ -292,7 +300,7 @@ try {
   await p.click('.footer a[href="/en/gallery"]')
   await p.waitForSelector('#search:visible')
   console.log(
-    'Gallery formats, sort pages, empty state, Pro example, download, return and footer links OK',
+    'Gallery formats, pagination, empty state and footer links OK',
   )
   await p.route(
     '**/api/auth/status',
@@ -356,24 +364,30 @@ try {
   await p.click('#still')
   await p.selectOption('#implementation', 'gsap')
   if ((await p.getAttribute('#save', 'aria-pressed')) === 'false') await p.click('#save')
-  await p.locator('#add-board').scrollIntoViewIfNeeded()
-  assert.equal(await p.getAttribute('#add-board', 'href'), '/id/akun?add=b01a&impl=gsap')
-  await p.click('#add-board')
-  await p.waitForURL('**/id/akun?add=b01a&impl=gsap')
-  await p.waitForSelector('#return-choice:visible')
-  assert.match(await p.innerText('#return-choice'), /GSAP/)
-  await p.click('#gallery-return')
-  await p.waitForURL('**/id/contoh/b01a?impl=gsap')
-  await p.waitForFunction(() => document.querySelector('#implementation').value === 'gsap')
-  await p.click('.main-nav a[href="/id/pro"]')
-  await p.click('.pro a[href="/id/akun#subscription"]')
-  await p.waitForURL('**/id/akun#subscription')
+  if (proEnabled) {
+    await p.locator('#add-board').scrollIntoViewIfNeeded()
+    assert.equal(await p.getAttribute('#add-board', 'href'), '/id/akun?add=b01a&impl=gsap')
+    await p.click('#add-board')
+    await p.waitForURL('**/id/akun?add=b01a&impl=gsap')
+    await p.waitForSelector('#return-choice:visible')
+    assert.match(await p.innerText('#return-choice'), /GSAP/)
+    await p.click('#gallery-return')
+    await p.waitForURL('**/id/contoh/b01a?impl=gsap')
+    await p.waitForFunction(() => document.querySelector('#implementation').value === 'gsap')
+    await p.click('.main-nav a[href="/id/pro"]')
+    await p.click('.pro a[href="/id/akun#subscription"]')
+    await p.waitForURL('**/id/akun#subscription')
+  } else {
+    assert.equal(await p.locator('#add-board').count(), 0)
+    await p.goto('/id/akun#subscription')
+    assert.equal(await p.locator('#subscription').count(), 0)
+  }
   await p.waitForSelector('#login:visible, #offline:visible')
-  console.log('Account recovery, saved GSAP selection, free return and subscription link OK')
+  console.log('Account recovery, GSAP selection and subscription visibility OK')
   assert.deepEqual(errors, [])
   await ctx.close()
   console.log(
-    'Public access during Pro outage, failed language switch, stale detail and frame keyboard exit OK',
+    'Public access, failed language switch, stale detail and frame keyboard exit OK',
   )
   const {
     page: m,
@@ -398,17 +412,20 @@ try {
   await m.goto('/en')
   await m.tap('.mobile-nav summary')
   assert.deepEqual(await m.evaluate(() => window.menuPress), { animated: true, width: 44 })
-  await m.route('**/library/index-*.json', (r) => r.fulfill({ status: 503 }), { times: 1 })
+  if (proEnabled)
+    await m.route('**/library/index-*.json', (r) => r.fulfill({ status: 503 }), { times: 1 })
   await m.tap('.mobile-nav [data-gallery]')
   await m.waitForURL('**/en/gallery')
   await m.waitForFunction(() => window.entrance)
-  await m.tap('#identify')
-  await m.waitForSelector('#finder button:focus')
-  await m.getByRole('button', { name: 'Try again', exact: true }).tap()
-  await m.waitForSelector('#finder-title:focus')
-  await m.tap('.mobile-nav summary')
-  await m.tap('.mobile-nav [data-gallery]')
-  await m.waitForSelector('#finder', { state: 'hidden' })
+  if (proEnabled) {
+    await m.tap('#identify')
+    await m.waitForSelector('#finder button:focus')
+    await m.getByRole('button', { name: 'Try again', exact: true }).tap()
+    await m.waitForSelector('#finder-title:focus')
+    await m.tap('.mobile-nav summary')
+    await m.tap('.mobile-nav [data-gallery]')
+    await m.waitForSelector('#finder', { state: 'hidden' })
+  } else assert.equal(await m.locator('button#identify').count(), 0)
   await m.tap('.mobile-nav summary')
   await m.tap('.mobile-nav a[data-focus-search]')
   await m.waitForFunction(() => document.activeElement.id === 'search')
@@ -450,7 +467,7 @@ try {
         '/id/galeri#search',
         '/id/kategori/gsap',
         '/id/contoh/b01a?tab=usage',
-        '/id/pro',
+        proEnabled ? '/id/pro' : '/id/dukung',
         '/en/docs#share',
       ],
     ],

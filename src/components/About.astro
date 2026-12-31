@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import ContactForm from './ContactForm.astro'
 import Icon from './Icon.astro'
 import DeviceMark from './DeviceMark.astro'
@@ -56,7 +57,7 @@ const steps=[
 ] as const
 const resources=[
   ['book',u.docs,t('Dokumentasi','Documentation'),t('Jalankan contoh pertama dari berkas ZIP.','Run your first example from a ZIP file.')],
-  ['board',u.pro+'#sample',t('Papan Pro','Pro boards'),t('Lihat bagaimana beberapa pola dan alasannya disusun menjadi brief untuk tim.','See how patterns and the reasoning behind each choice fit into one brief for your team.')],
+  proEnabled ? ['board',u.pro+'#sample',t('Papan Pro','Pro boards'),t('Lihat bagaimana beberapa pola dan alasannya disusun menjadi brief untuk tim.','See how patterns and the reasoning behind each choice fit into one brief for your team.')] as const : ['heart',u.donate,t('Dukung Hoverli','Support Hoverli'),t('Bagikan galeri atau bantu kami memperbaiki contoh.','Share the gallery or help us improve a demo.')] as const,
   ['pages',u.license,t('Lisensi','License'),t('Periksa hak pakai kode, ilustrasi, dan pustaka.','Check the terms for code, illustrations, and libraries.')]
 ] as const
 ---

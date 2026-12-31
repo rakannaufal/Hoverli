@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import '../styles/base.css'
 import {routes,choose,other,pageTitle,type Locale} from '../lib/shared'
 import {siteName,socialLinks} from '../lib/brand.mjs'
@@ -23,10 +24,10 @@ const mainLinks=[
   ['about',u.about,t('Tentang','About'),'info'],
   ['gallery',u.gallery,t('Galeri','Gallery'),'grid'],
   ['docs',u.docs,t('Dokumentasi','Docs'),'pages'],
-  ['pro',u.pro,'Pro','layers'],
+  proEnabled ? ['pro',u.pro,'Pro','layers'] as const : ['donate',u.donate,t('Dukung','Support'),'heart'] as const,
 ] as const
 const footerPages=[
- [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],[u.pro,'Pro'],
+ [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],proEnabled ? [u.pro,'Pro'] : [u.donate,t('Dukung Hoverli','Support Hoverli')],
  [u.about,t('Tentang','About')],[u.faq,'FAQ'],[u.contact,t('Kontak','Contact')]
 ] as const
 const profiles=Object.entries(socialLinks).filter(([,url])=>url.trim()).map(([name,url])=>{
@@ -98,7 +99,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      {!galleryOnly&&<>
      <a href={u.login} data-identity><Icon name="user"/><span>{accountLabel}</span></a>
      <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
-     <a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>
+     {proEnabled&&<a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>}
      </>}
      <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
      <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
@@ -130,12 +131,12 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
        <a href={u.license}>{t('Lisensi','License')}</a>
      </div>
      <div class="footer-account">
-       <a href={u.help}>{t('Bantuan langganan','Subscription help')}</a>
+       {proEnabled&&<a href={u.help}>{t('Bantuan langganan','Subscription help')}</a>}
        {!galleryOnly&&<>
-       <a href={u.account}>{t('Papan saya','My boards')}</a>
+       <a href={u.account}>{proEnabled?t('Papan saya','My boards'):t('Akun saya','My account')}</a>
        <a href={u.login} data-session="out">{accountLabel}</a>
        <a href={u.register} data-session="out">{t('Daftar','Register')}</a>
-       <a href={u.account+'#subscription'} data-session="in" hidden>{t('Langganan','Subscription')}</a>
+       {proEnabled&&<a href={u.account+'#subscription'} data-session="in" hidden>{t('Langganan','Subscription')}</a>}
        <a href={u.account+'#methods'} data-session="in" hidden>{t('Metode masuk','Sign-in methods')}</a>
        </>}
        <a href="#top">{t('Ke atas','Back to top')}<Icon name="up" size={16}/></a>

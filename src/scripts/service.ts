@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { lang, t, safeID } from './dom'
 import { engines, isTerm, routes, type Locale } from '../lib/shared'
 import { plans, type Destination } from '../lib/pro'
@@ -175,8 +176,12 @@ export function destination(): Destination {
     dest: Destination = {}
   const bookmark = params.get('bookmark')
   const identify = params.get('identify')
-  if (identify === 'image' || identify === 'video') return { identify }
+  if (proEnabled && (identify === 'image' || identify === 'video')) return { identify }
   if (bookmark && pendingBookmark(bookmark)) return { bookmark }
+  if (!proEnabled)
+    return location.hash === '#methods' || params.get('section') === 'methods'
+      ? { section: 'methods' }
+      : {}
   const plan = plans.find((p) => String(p.months) === params.get('months'))
   const add = params.get('add'),
     impl = params.get('impl'),
@@ -200,11 +205,12 @@ export function withIntent(path: string, intent: Destination) {
 }
 export function nextPath(intent: Destination, locale: Locale = lang) {
   const u = routes(locale)
-  if (intent.identify) return u.gallery + '?identify=' + intent.identify + '#identify'
+  if (proEnabled && intent.identify) return u.gallery + '?identify=' + intent.identify + '#identify'
   if (intent.bookmark) {
     const pending = pendingBookmark(intent.bookmark)
     if (pending) return u.detail(pending.id, pending.tab, pending.engine) + '#bookmark=' + pending.token
   }
+  if (!proEnabled) return u.account + (intent.section === 'methods' ? '#methods' : '')
   if (intent.order) return withIntent(u.status, intent)
   if (intent.months) return withIntent(u.checkout, intent)
   return (

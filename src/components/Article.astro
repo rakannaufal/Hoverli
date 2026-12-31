@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import Operator from './Operator.astro'
 import SupportLayout from './SupportLayout.astro'
@@ -15,7 +16,8 @@ const available=(href:string)=>!galleryOnly || href.split(/[?#]/)[0]!==u.account
 const linkText=t('Tautan pertanyaan','Link to question')
 ---
 <SupportLayout {lang} {topic} {title} {description}>
- {galleryOnly&&(faq||topic==='help')&&<p class="availability" slot="search">{t('Pendaftaran akun dan pembelian Pro belum dibuka. Panduan di bawah menjelaskan fitur yang berlaku saat layanan tersebut tersedia.','Registration and Pro purchases are closed. The guides below describe the features available once those services open.')}</p>}
+ {proEnabled&&galleryOnly&&(faq||topic==='help')&&<p class="availability" slot="search">{t('Pendaftaran akun dan pembelian Pro belum dibuka. Panduan di bawah menjelaskan fitur yang berlaku saat layanan tersebut tersedia.','Registration and Pro purchases are closed. The guides below describe the features available once those services open.')}</p>}
+ {!proEnabled&&galleryOnly&&faq&&<p class="availability" slot="search">{t('Galeri tersedia gratis. Pendaftaran akun belum dibuka.','The gallery is free. Account registration is not open yet.')}</p>}
  {faq&&<div role="search" class="faq-search js-only" slot="search">
   <SearchField {lang} id="faq-query" label={t('Cari pertanyaan','Search questions')} placeholder={t('Cari pertanyaan','Search questions')} controls="questions"/>
  </div>}
@@ -23,7 +25,7 @@ const linkText=t('Tautan pertanyaan','Link to question')
   <p id="faq-status" role="status" class="sr"></p>
   <div class="faq-empty" hidden>
    <h2>{t('Belum ada jawaban yang cocok','No matching answers')}</h2>
-   <p>{t('Coba kata yang lebih singkat, seperti “gulir”, “ZIP”, atau “Pro”.','Try a shorter keyword like “scroll”, “ZIP” or “Pro”.')}</p>
+   <p>{t('Coba kata yang lebih singkat, seperti “gulir”, “ZIP”, atau “akun”.','Try a shorter keyword like “scroll”, “ZIP” or “account”.')}</p>
    <button class="action" type="button">{t('Tampilkan semua pertanyaan','Show all questions')}</button>
   </div>
   {groups.map(({heading,icon,items})=>

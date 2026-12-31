@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { moment } from '../lib/pro'
 import { lang, node, t } from './dom'
 import { button, field, notice, table, type Run } from './staff-ui'
@@ -10,7 +11,7 @@ const plans = {
 }
 const filters = {
   all: t('Semua pengguna', 'All users'),
-  ...plans,
+  ...(proEnabled ? plans : {}),
   suspended: t('Ditangguhkan', 'Suspended'),
 }
 const actions = {
@@ -49,7 +50,7 @@ export async function renderCustomers(root: HTMLElement, run: Run) {
   const reset = button('customer-reset', t('Atur ulang', 'Reset'))
   search.append(
     field('customer-query', t('Cari pengguna', 'Find a user'), query),
-    field('customer-filter', t('Paket atau akses', 'Plan or access'), filter),
+    field('customer-filter', proEnabled ? t('Paket atau akses', 'Plan or access') : signIn, filter),
     submit,
     reset,
   )
@@ -104,7 +105,7 @@ export async function renderCustomers(root: HTMLElement, run: Run) {
         search.hidden = false
         const result = table(t('Akun pelanggan', 'Customer accounts'), [
           t('Pengguna', 'User'),
-          plan,
+          ...(proEnabled ? [plan] : []),
           signIn,
           t('Tindakan', 'Action'),
         ])
@@ -121,7 +122,7 @@ export async function renderCustomers(root: HTMLElement, run: Run) {
           )
           open.onclick = () => void detail(item.id)
           if (item.id === selected) back = open
-          result.add(identity, plans[item.plan], access(item), open)
+          result.add(identity, ...(proEnabled ? [plans[item.plan]] : []), access(item), open)
         }
         const nav = node('div', '', 'group')
         if (pages.length > 1) {
@@ -175,7 +176,7 @@ export async function renderCustomers(root: HTMLElement, run: Run) {
         const add = (label: string, value: string) => facts.append(node('dt', label), node('dd', value))
         if (item.name) add('Email', item.email)
         add(t('ID pengguna', 'User ID'), item.id)
-        add(plan, plans[item.plan])
+        if (proEnabled) add(plan, plans[item.plan])
         add(t('Terdaftar', 'Joined'), moment(item.joined, lang))
         add(t('Google tertaut', 'Google linked'), item.google ? t('Ya', 'Yes') : t('Tidak', 'No'))
         add(t('Sesi aktif', 'Active sessions'), String(item.sessions))
@@ -246,9 +247,12 @@ export async function renderCustomers(root: HTMLElement, run: Run) {
             const impact =
               key === 'customer-suspend'
                 ? t(
-                    'Semua sesi berakhir. Pengguna tidak bisa masuk sampai akses dipulihkan. Langganan dan tagihan tetap berjalan.',
-                    'All sessions end. Sign-in is blocked until access is restored. Subscriptions and billing continue.',
-                  )
+                    'Semua sesi berakhir. Pengguna tidak bisa masuk sampai akses dipulihkan.',
+                    'All sessions end. Sign-in is blocked until access is restored.',
+                  ) +
+                  (proEnabled
+                    ? t(' Langganan dan tagihan tetap berjalan.', ' Subscriptions and billing continue.')
+                    : '')
                 : key === 'customer-signout'
                   ? t(
                       'Pengguna akan keluar dari semua perangkat dan bisa langsung masuk kembali.',

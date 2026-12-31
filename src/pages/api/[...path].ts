@@ -1,3 +1,4 @@
+import { proEnabled } from '../../lib/features.mjs'
 import type { APIRoute } from 'astro'
 import {
   begin,
@@ -42,6 +43,8 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     headers = privateHeaders()
   const send = (value: unknown, status = 200) => Response.json(value, { status, headers })
   try {
+    if (!proEnabled && !path.startsWith('auth/') && !['me/profile', 'me/privacy'].includes(path))
+      return send({ error: 'unavailable' }, 404)
     if (path === 'auth/status' && method === 'GET' && !enabled)
       return send({ mode: 'disabled', signedIn: false })
     ensure(
@@ -86,6 +89,7 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     ensure(source === null || source === 'same-origin' || source === 'none', 403, 'origin')
     if (path === 'auth/status' && read) {
       const info = await status(request, headers)
+      if (!proEnabled) return send({ ...info, payments: 'off', recognitionPaused: true })
       const statusData = production ? { ...info, payments: paymentMode() } : info
       return send(
         process.env.GUIDE_RECOGNITION === 'off'

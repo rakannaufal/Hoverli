@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import {config,gallery} from '../lib/data'
 import {choose,type Locale} from '../lib/shared'
@@ -9,7 +10,7 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
 ---
 <form id="report" class="js-only" data-choices={config.choiceFiles[lang]} hidden={correction}>
  <label hidden={correction}>{t('Topik','Topic')}
-  <select id="topic">{topics.map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
+  <select id="topic">{topics.filter(([id])=>proEnabled||id!=='billing').map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
  </label>
  <div id="subject-label">
  <label>{t('Cari contoh berdasarkan nama atau ID','Find an example by name or ID')}

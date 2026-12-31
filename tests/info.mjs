@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { readFileSync } from 'node:fs'
 import { launch, context } from './browser.mjs'
 import { socialLinks } from '../src/lib/brand.mjs'
@@ -68,7 +69,15 @@ try {
         },
       }),
     )
-    for (const key of ['about', 'faq', 'privacy', 'terms', 'license', 'help', 'contact']) {
+    for (const key of [
+      'about',
+      'faq',
+      'privacy',
+      'terms',
+      'license',
+      ...(proEnabled ? ['help'] : []),
+      'contact',
+    ]) {
       const res = await p.goto(urls[key])
       assert.equal(res.status(), 200)
       assert.equal(await p.getAttribute('html', 'lang'), lang)
@@ -184,7 +193,7 @@ try {
             urls.detail('e01a', 'usage'),
             urls.detail('e01a', 'code'),
             urls.docs,
-            urls.pro + '#sample',
+            proEnabled ? urls.pro + '#sample' : urls.donate,
             urls.license,
             urls.gallery + '#search',
           ],
@@ -237,7 +246,14 @@ try {
         const footer = p.locator('.footer')
         assert.deepEqual(
           await footer.locator('.footer-pages a').evaluateAll((links) => links.map((a) => a.pathname)),
-          [urls.gallery, urls.docs, urls.pro, urls.about, urls.faq, urls.contact],
+          [
+            urls.gallery,
+            urls.docs,
+            proEnabled ? urls.pro : urls.donate,
+            urls.about,
+            urls.faq,
+            urls.contact,
+          ],
         )
         assert.match(await footer.locator('.footer-legal span').innerText(), /^© \d{4} Hoverli$/)
         const icons = footer.locator('.footer-social > *')
@@ -273,7 +289,9 @@ try {
         const index = p.locator('.policy-index')
         await index.locator('summary').press('Enter')
         const ids = await p.locator('.policy section').evaluateAll((nodes) => nodes.map((e) => e.id))
-        assert.ok(ids.length >= 5)
+        if (!proEnabled && key === 'terms')
+          assert.deepEqual(ids, ['scope', 'account', 'examples', 'support'])
+        else assert.ok(ids.length >= 5)
         assert.deepEqual(
           await index.locator('a').evaluateAll((links) => links.map((a) => a.hash.slice(1))),
           ids,
@@ -310,18 +328,26 @@ try {
           'renewal',
           'pending',
           'cancel',
-        ]
+        ].filter(
+          (id) => proEnabled || !['identify', 'sharing', 'renewal', 'pending', 'cancel'].includes(id),
+        )
         assert.deepEqual(
           await p.locator('.question').evaluateAll((rows) => rows.map((e) => e.id)),
           slugs,
         )
         assert.equal(await p.locator('.faq-group').count(), 4)
-        assert.equal(
-          await p
-            .locator('.question#identify a[href$="#identify"]:not(.permalink)')
-            .getAttribute('href'),
-          urls.gallery + '#identify',
-        )
+        if (!proEnabled)
+          assert.equal(
+            await p.locator('.question#free a:not(.permalink)').getAttribute('href'),
+            urls.donate,
+          )
+        else
+          assert.equal(
+            await p
+              .locator('.question#identify a[href$="#identify"]:not(.permalink)')
+              .getAttribute('href'),
+            urls.gallery + '#identify',
+          )
         const rotation = (indicator) =>
           indicator.evaluate(async (el) => {
             await Promise.all(el.getAnimations().map((animation) => animation.finished))
@@ -398,8 +424,11 @@ try {
     await p.evaluate(() => {
       window.allowCopy = true
     })
-    await p.selectOption('#topic', 'billing')
-    assert.match(await p.innerText('#note-hint'), /nomor pesanan|order reference/)
+    await p.selectOption('#topic', proEnabled ? 'billing' : 'account')
+    assert.match(
+      await p.innerText('#note-hint'),
+      proEnabled ? /nomor pesanan|order reference/ : /metode masuk|sign-in method/,
+    )
     assert.equal(await p.isVisible('#tech'), false)
     await p.click('#copy-note')
     await p.waitForFunction(() => window.copyValue)
@@ -417,7 +446,7 @@ try {
       if (result.status() === 500) {
         assert.equal(
           await p.getAttribute('main .primary', 'href'),
-          process.env.GUIDE_RELEASE === 'gallery'
+          !proEnabled || process.env.GUIDE_RELEASE === 'gallery'
             ? urls.gallery + '#search'
             : urls.account + '#subscription',
         )
@@ -437,7 +466,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(
       lang,
-      '7 info routes, 19 keyboard FAQ items, search and recovery, policy links, translated target, license report with revision, copy fallback, no transmission and localized 404 recovery',
+      'Info routes, keyboard FAQ items, search and recovery, policy links, translated target, license report with revision, copy fallback, no transmission and localized 404 recovery',
     )
     await ctx.close()
   }

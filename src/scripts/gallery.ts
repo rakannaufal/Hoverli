@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { compareControl } from './compare-control'
 import { deviceMark, recommendationFor } from './gallery-icon'
 import {
@@ -741,7 +742,7 @@ function matchingEngines(row: Row) {
 }
 const finder = el('#finder')
 const finderSlot = el('.finder-slot')
-const identify = el<HTMLButtonElement>('#identify')
+const identify = document.querySelector<HTMLButtonElement>('#identify')
 const suggested = el('#suggested')
 let discover: ReturnType<typeof import('./finder').startFinder> | undefined
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -822,8 +823,8 @@ function inspect(item: Row | Reading) {
 function setFinderOpen(open: boolean) {
   finder.inert = !open
   if (open) finder.hidden = false
-  identify.setAttribute('aria-checked', String(open))
-  identify.setAttribute('aria-expanded', String(open))
+  identify?.setAttribute('aria-checked', String(open))
+  identify?.setAttribute('aria-expanded', String(open))
 }
 function closeFinder(leaving = false, instant = leaving) {
   stopClip()
@@ -835,10 +836,11 @@ function closeFinder(leaving = false, instant = leaving) {
     discover = undefined
   }, instant)
   if (leaving) return
-  identify.focus()
+  identify?.focus()
   void suggestPatterns()
 }
 async function openFinder() {
+  if (!proEnabled || !identify) return
   stopClip()
   suggested.hidden = true
   const direct = location.hash === '#identify'
@@ -887,7 +889,7 @@ async function openFinder() {
     retry.focus()
   }
 }
-identify.onclick = () => (finder.inert ? openFinder() : closeFinder())
+if (identify) identify.onclick = () => (finder.inert ? openFinder() : closeFinder())
 let suggestionTicket = 0
 async function suggestPatterns() {
   const ticket = ++suggestionTicket

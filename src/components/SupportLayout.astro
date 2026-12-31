@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Site from '../layouts/Site.astro'
 import Icon from './Icon.astro'
 import type {Topic} from '../lib/articles'
@@ -10,7 +11,7 @@ const {lang,topic,title,description}=Astro.props
 const t=choose(lang), u=routes(lang)
 const links=[
   ['faq','FAQ','help'],
-  ['help',t('Langganan','Subscription'),'calendar'],
+  proEnabled ? ['help',t('Langganan','Subscription'),'calendar'] as const : ['donate',t('Dukung Hoverli','Support Hoverli'),'heart'] as const,
   ['contact',t('Kontak','Contact'),'mail'],
   ['privacy',t('Privasi','Privacy'),'eye'],
   ['terms',t('Ketentuan','Terms'),'pages'],

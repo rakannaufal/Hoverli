@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { retired } from '../../.generated/config.json'
 import { el, all, t, lang, node, copyText, plainClick } from './dom'
 import { routes, other, getSaved, bookmarkKey } from '../lib/shared'
@@ -24,7 +25,7 @@ const login = el('#login'),
   logout = el('#logout')
 const notice = el('#message'),
   recovery = el('#recover'),
-  review = el<HTMLDialogElement>('#review'),
+  review = document.querySelector<HTMLDialogElement>('#review'),
   confirm = el<HTMLDialogElement>('#confirm')
 const langLink = el<HTMLAnchorElement>('[data-lang]'),
   signin = el<HTMLAnchorElement>('#new-login')
@@ -43,7 +44,7 @@ function afterTask(control: HTMLElement) {
   focusAfter = control
 }
 export function announce(message: string, error = false) {
-  const area = review.open ? el('#share-message') : notice
+  const area = review?.open ? el('#share-message') : notice
   area.classList.toggle('error', error)
   area.textContent = message
   if (area === notice) {
@@ -54,9 +55,9 @@ export function announce(message: string, error = false) {
 export async function task(action: () => Promise<void>) {
   if (busy) return
   busy = true
-  const host = review.open ? review : el('#content')
+  const host = review?.open ? review : el('#content')
   const previous = document.activeElement as HTMLElement | null
-  const controls = review.open
+  const controls = review?.open
     ? [el('#selection'), el('#create-link'), el('#close-review')]
     : [workspace, login, logout, recovery]
   for (const control of controls) control.inert = true
@@ -67,7 +68,7 @@ export async function task(action: () => Promise<void>) {
   } catch (err) {
     const code = err instanceof Error ? err.message : ''
     if (code === 'session' || code === 'changed') {
-      if (review.open) review.close()
+      if (review?.open) review.close()
       suspend()
     }
     announce(message(err), true)
@@ -103,7 +104,7 @@ export async function copy(field: HTMLInputElement) {
   const button = el('#copy-share')
   const value = field.value
   if (!value) return
-  const result = await copyText(button, value, () => value === field.value && review.open)
+  const result = await copyText(button, value, () => value === field.value && !!review?.open)
   if (result === 'copied') {
     announce(t('Tersalin.', 'Copied.'))
   } else if (result === 'manual') {
@@ -118,14 +119,27 @@ export async function copy(field: HTMLInputElement) {
     )
   }
 }
-const projects = editor({ task, api, announce, ask, copy, afterTask })
-const refunds = refundControls({ task, api, announce, ask, afterTask, update: showRefunds, openPanel })
+const projects = proEnabled ? editor({ task, api, announce, ask, copy, afterTask }) : null
+const refunds = proEnabled
+  ? refundControls({
+      task,
+      api,
+      announce,
+      ask,
+      afterTask,
+      update: showRefunds,
+      openPanel,
+    })
+  : null
 const jump = el<HTMLSelectElement>('#jump')
 const sections = all<HTMLAnchorElement>('.account-links a')
 const profileName = el<HTMLInputElement>('#profile-name')
 const saveName = el<HTMLButtonElement>('#save-name')
 const profileNote = el('#profile-note')
-type PrivacyState = { pending: { id: string; dueAt: string } | null }
+type PrivacyState = {
+  retained?: boolean
+  pending: { id: string; dueAt: string } | null
+}
 let payments: Payment[] | undefined, privacy: PrivacyState | undefined
 let currentName = ''
 function savedCount() {
@@ -135,15 +149,15 @@ function savedCount() {
 addEventListener('storage', (event) => {
   if (!event.key || (identity?.owner && event.key === bookmarkKey(identity.owner))) savedCount()
 })
-let draft: ReturnType<typeof projects.suspend> = null,
+let draft: ReturnType<ReturnType<typeof editor>['suspend']> = null,
   previousOwner: string | undefined
-const pending = projects.pending ? { add: projects.pending.id, impl: projects.pending.engine } : {}
+const pending = projects?.pending ? { add: projects.pending.id, impl: projects.pending.engine } : {}
 const access = { ...pending, section: intent.section }
 signin.href = withIntent(u.login, access)
 el<HTMLAnchorElement>('#new-register').href = withIntent(u.register, access)
 const panels = all('.account-panels > section')
 function navigate(focus = false) {
-  const editing = location.hash === '#board-name'
+  const editing = proEnabled && location.hash === '#board-name'
   const hash = editing ? '#boards' : location.hash
   const selected = sections.find((item) => item.hash === hash)
   const active = selected?.hash ?? (intent.add ? '#boards' : '#overview')
@@ -176,26 +190,30 @@ workspace.addEventListener('click', (event) => {
 el('#jump-go').onclick = () => openPanel('#' + jump.value)
 addEventListener('hashchange', () => navigate(true))
 navigate()
-if (projects.pending)
+if (projects?.pending)
   el<HTMLAnchorElement>('#gallery-return').href = u.pattern(projects.pending.id, projects.pending.engine)
 function reset() {
-  creditVersion++
-  el('#account-balance').replaceChildren()
-  el('#credit-history').replaceChildren()
-  el<HTMLDetailsElement>('#credit-activity').open = false
-  el('#credit-activity').hidden = true
+  if (proEnabled) {
+    creditVersion++
+    el('#account-balance').replaceChildren()
+    el('#credit-history').replaceChildren()
+    el<HTMLDetailsElement>('#credit-activity').open = false
+    el('#credit-activity').hidden = true
+  }
   sessionVersion++
   sub = identity = undefined
   payments = privacy = undefined
   currentName = profileName.value = ''
   saveName.disabled = profileName.disabled = true
   profileName.setCustomValidity('')
-  refunds.clear()
-  projects.clear()
-  el('#orders').replaceChildren()
-  el('#account-alerts').replaceChildren()
-  el('#alerts').hidden = true
-  el('#order-link').removeAttribute('href')
+  if (proEnabled) {
+    refunds?.clear()
+    projects?.clear()
+    el('#orders').replaceChildren()
+    el('#account-alerts').replaceChildren()
+    el('#alerts').hidden = true
+    el('#order-link').removeAttribute('href')
+  }
   for (const id of [
     '#email-status',
     '#google-status',
@@ -212,15 +230,17 @@ function reset() {
     '#summary-detail',
     '#privacy-state',
     '#orders-info',
-  ])
-    el(id).textContent = ''
+  ]) {
+    const element = document.querySelector(id)
+    if (element) element.textContent = ''
+  }
   for (const elem of [login, workspace, logout, el('#offline'), el('#session-note')]) elem.hidden = true
   signin.removeAttribute('target')
   signin.removeAttribute('rel')
 }
 function suspend() {
   if (identity?.owner) {
-    draft = projects.suspend()
+    draft = projects?.suspend() ?? null
     previousOwner = identity.owner
   }
   reset()
@@ -242,7 +262,7 @@ const labels = {
   review: t('Diperiksa', 'In review'),
 }
 function showRefunds(data?: Refunds) {
-  refunds.render(data)
+  refunds?.render(data)
   receiptList(data)
   const news = el('#account-alerts')
   news.replaceChildren()
@@ -253,15 +273,7 @@ function showRefunds(data?: Refunds) {
     item.append(link)
     news.append(item)
   }
-  const deadline = el('#privacy-state')
-  deadline.hidden = !!privacy && !privacy.pending
-  deadline.textContent = !privacy
-    ? t('Status penghapusan belum tersedia. Periksa lagi.', 'Deletion status unavailable. Check again.')
-    : privacy.pending
-      ? t('Penghapusan papan dijadwalkan setelah ', 'Board deletion scheduled after ') +
-        moment(privacy.pending.dueAt, lang)
-      : ''
-  if (privacy?.pending) add(deadline.textContent, '#privacy-tools')
+  if (privacy?.pending) add(el('#privacy-state').textContent || '', '#privacy-tools')
   if (sub?.pendingOrder)
     add(t('Periksa pesanan yang belum lunas', 'Check your unpaid order'), '#subscription')
   if (sub?.review) add(t('Pembayaran sedang diperiksa', 'Your payment is being reviewed'), '#history')
@@ -309,7 +321,7 @@ function receiptList(data?: Refunds) {
       )
       row.append(a)
       const order = data?.orders.find((order) => order.orderId === p.id)
-      if (order && p.status === 'paid') refunds.append(row, order)
+      if (order && p.status === 'paid') refunds?.append(row, order)
       return row
     }),
   )
@@ -496,8 +508,28 @@ async function refreshCredits() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !workspace.hidden) void refreshCredits()
 })
+function showPrivacy(state?: PrivacyState) {
+  privacy = state
+  if (!proEnabled) {
+    const archived = !!(state?.retained || state?.pending)
+    el('#data-export').hidden = el('#data-delete').hidden = !archived
+  }
+}
 async function refresh(data?: Membership) {
   const version = sessionVersion
+  if (!projects) {
+    const [profile, state] = await Promise.all([
+      optional<{ name: string }>('me/profile'),
+      optional<PrivacyState>('me/privacy'),
+    ])
+    if (version !== sessionVersion) throw Error('changed')
+    showProfile(profile)
+    showPrivacy(state)
+    workspace.hidden = logout.hidden = false
+    login.hidden = true
+    savedCount()
+    return
+  }
   const [current, orders, requests, state, profile] = await Promise.all([
     data ?? api<Membership>('me/subscription'),
     optional<Payment[]>('billing/orders'),
@@ -507,11 +539,11 @@ async function refresh(data?: Membership) {
   ])
   if (version !== sessionVersion) throw Error('changed')
   if (!data) showProfile(profile)
-  privacy = state
+  showPrivacy(state)
   payments = orders
   render(current)
   void refreshCredits()
-  refunds.close()
+  refunds?.close()
   showRefunds(requests)
   await projects.load(state?.pending ? { ...current, active: false, readable: false } : current)
   if (state?.pending) {
@@ -532,7 +564,7 @@ async function boot() {
   window.dispatchEvent(new Event('identitychange'))
   const local = info.mode === 'local'
   el('.test-notice').hidden = !local
-  if (!info.signedIn && projects.pending) {
+  if (!info.signedIn && projects?.pending) {
     try {
       await projects.loadPicker()
     } catch {
@@ -579,7 +611,11 @@ async function boot() {
   navigate(!!location.hash)
   if (location.hash && !workspace.hidden)
     afterTask(
-      el(location.hash === '#board-name' && !el('#editor').hidden ? '#board-name' : '#' + jump.value),
+      el(
+        proEnabled && location.hash === '#board-name' && !el('#editor').hidden
+          ? '#board-name'
+          : '#' + jump.value,
+      ),
     )
 }
 el('#data-export').onclick = () =>
@@ -600,7 +636,7 @@ el('#data-export').onclick = () =>
   })
 el('#data-delete').onclick = () =>
   task(async () => {
-    if (!identity || !(await projects.discard())) return
+    if (!identity || (projects && !(await projects.discard()))) return
     const { pending } = await api<PrivacyState>('me/privacy')
     const ok = pending
       ? await ask(
@@ -612,8 +648,8 @@ el('#data-delete').onclick = () =>
       : await ask(
           t('Hapus semua papan setelah 24 jam?', 'Delete all boards after 24 hours?'),
           t(
-            'Semua tautan segera dicabut. Unduh data sebelum melanjutkan. Batalkan melalui menu ini sebelum tenggat. Langganan tetap berjalan.',
-            'All links will be revoked now. Download your data first. Return here to cancel before the deadline. Your subscription continues.',
+            'Semua tautan segera dicabut. Unduh data sebelum melanjutkan. Batalkan melalui menu ini sebelum tenggat.',
+            'All links will be revoked now. Download your data first. Return here to cancel before the deadline.',
           ),
         )
     if (!ok) return
@@ -632,7 +668,7 @@ el('#data-delete').onclick = () =>
   })
 el('#toggle-google').onclick = () =>
   task(async () => {
-    if (!identity || !(await projects.discard())) return
+    if (!identity || (projects && !(await projects.discard()))) return
     if (
       !(await ask(
         el('#toggle-google').textContent || '',
@@ -658,7 +694,7 @@ el('#toggle-google').onclick = () =>
   })
 function signOut(allDevices: boolean) {
   task(async () => {
-    if (!(await projects.discard())) return
+    if (projects && !(await projects.discard())) return
     if (
       allDevices &&
       !(await ask(
@@ -682,16 +718,17 @@ function signOut(allDevices: boolean) {
 }
 logout.onclick = () => signOut(false)
 el('#logout-all').onclick = () => signOut(true)
-recovery.onclick = el('#refresh').onclick = () =>
+recovery.onclick = () =>
   task(async () => {
-    if (!(await projects.discard())) return
+    if (projects && !(await projects.discard())) return
     reset()
     await boot()
   })
+if (proEnabled) el('#refresh').onclick = recovery.onclick
 for (const button of all('[data-operation]')) {
   button.onclick = () =>
     task(async () => {
-      if (!sub || !(await projects.discard())) return
+      if (!sub || (projects && !(await projects.discard()))) return
       const action = button.dataset.operation
       if (
         action === 'expire' &&
@@ -711,31 +748,33 @@ for (const button of all('[data-operation]')) {
       announce(el('#plan-info').textContent || '')
     })
 }
-el('#cancel-plan').onclick = () =>
-  task(async () => {
-    if (!sub || !(await projects.discard())) return
-    const explanation =
-      sub.state === 'paid'
-        ? t(
-            'Tagihan berikutnya dibatalkan. Akses tetap aktif sampai ',
-            'The next charge stops. Access remains active until ',
-          ) +
-          moment(sub.paidThrough, lang) +
-          '.'
-        : t(
-            'Percobaan ulang dan masa tenggang akan berakhir sekarang.',
-            'Retries and the grace period will end now.',
-          )
-    if (
-      !(await ask(
-        t('Hentikan perpanjangan ', 'Stop renewal of ') + money(sub.amount, lang) + '?',
-        explanation,
-      ))
-    )
-      return
-    await refresh(await api<Membership>('billing/cancel', 'POST', { id: sub.id }))
-    announce(el('#plan-info').textContent || '')
-  })
+if (proEnabled) {
+  el('#cancel-plan').onclick = () =>
+    task(async () => {
+      if (!sub || (projects && !(await projects.discard()))) return
+      const explanation =
+        sub.state === 'paid'
+          ? t(
+              'Tagihan berikutnya dibatalkan. Akses tetap aktif sampai ',
+              'The next charge stops. Access remains active until ',
+            ) +
+            moment(sub.paidThrough, lang) +
+            '.'
+          : t(
+              'Percobaan ulang dan masa tenggang akan berakhir sekarang.',
+              'Retries and the grace period will end now.',
+            )
+      if (
+        !(await ask(
+          t('Hentikan perpanjangan ', 'Stop renewal of ') + money(sub.amount, lang) + '?',
+          explanation,
+        ))
+      )
+        return
+      await refresh(await api<Membership>('billing/cancel', 'POST', { id: sub.id }))
+      announce(el('#plan-info').textContent || '')
+    })
+}
 onSessionChange(() => {
   if (!identity) return
   if (confirm.open) confirm.close()

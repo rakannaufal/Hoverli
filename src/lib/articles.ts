@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { choose, routes, type Locale } from './shared'
 import { siteName } from './brand.mjs'
 
@@ -37,7 +38,11 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
   }
   const manage = t('Kelola langganan', 'Manage subscription'),
     account = u.account + '#subscription'
-  const groups: { heading: string; icon: 'search' | 'code' | 'bookmark' | 'user'; items: Answer[] }[] = [
+  const groups: {
+    heading: string
+    icon: 'search' | 'code' | 'bookmark' | 'user'
+    items: Answer[]
+  }[] = [
     {
       heading: t('Menemukan pola', 'Finding a pattern'),
       icon: 'search',
@@ -167,8 +172,8 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
           'client',
           t('Bolehkah kode dipakai untuk proyek klien?', 'Can I use the code in a client project?'),
           t(
-            'Izin untuk kode dan ilustrasi asli Hoverli saat ini terbatas pada latihan lokal, termasuk bagi pengguna Pro. Kamu bisa membagikan nama pola, tautan, dan teks brief, lalu membuat implementasi sendiri. Periksa LICENSE.txt dan lisensi pustaka sebelum memakai materi dari ZIP.',
-            'Permission for original Hoverli code and artwork currently covers local practice only, including for Pro users. You can share pattern names, links, and brief text, then create your own implementation. Review LICENSE.txt and library terms before using anything from the ZIP.',
+            'Izin untuk kode dan ilustrasi asli Hoverli saat ini terbatas pada latihan lokal. Kamu bisa membagikan nama pola, tautan, dan teks brief, lalu membuat implementasi sendiri. Periksa LICENSE.txt dan lisensi pustaka sebelum memakai materi dari ZIP.',
+            'Permission for original Hoverli code and artwork currently covers local practice only. You can share pattern names, links, and brief text, then create your own implementation. Review LICENSE.txt and library terms before using anything from the ZIP.',
           ),
           u.license,
           t('Periksa hak pakai', 'Review usage rights'),
@@ -237,13 +242,15 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
             'Bisakah saya memakai Google dan kode email untuk akun yang sama?',
             'Can I use Google and email codes for the same account?',
           ),
-          galleryOnly ? t(
-            'Layanan akun belum dibuka. Galeri dan ZIP latihan dapat digunakan tanpa akun.',
-            'Accounts are closed. The Gallery and practice ZIPs are available without an account.',
-          ) : t(
-            'Masuk dengan kode email. Di Metode masuk, pilih Tautkan Google, masukkan kode baru, lalu pilih akun Google dengan email yang sama. Gunakan alamat itu saat masuk di perangkat lain.',
-            'Sign in with an email code. Under Sign-in methods, select Link Google, enter a fresh code, then choose the Google account with the same email. Use that address on your other devices.',
-          ),
+          galleryOnly
+            ? t(
+                'Layanan akun belum dibuka. Galeri dan ZIP latihan dapat digunakan tanpa akun.',
+                'Accounts are closed. The Gallery and practice ZIPs are available without an account.',
+              )
+            : t(
+                'Masuk dengan kode email. Di Metode masuk, pilih Tautkan Google, masukkan kode baru, lalu pilih akun Google dengan email yang sama. Gunakan alamat itu saat masuk di perangkat lain.',
+                'Sign in with an email code. Under Sign-in methods, select Link Google, enter a fresh code, then choose the Google account with the same email. Use that address on your other devices.',
+              ),
           u.account + '#methods',
           t('Metode masuk', 'Sign-in methods'),
         ],
@@ -385,48 +392,56 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
       [
         'references',
         t('Gambar dan rekaman acuan', 'Reference images and recordings'),
-        galleryOnly ? t(
-          'Coba contoh bawaan di perangkatmu. Pemeriksaan berkas pribadi memerlukan layanan akun aktif.',
-          'Try the built-in examples locally. Checking personal files requires active account services.',
-        ) : t(
-          'Samarkan data pribadi. Berkas, nama berkas, audio dan piksel tetap di perangkat. Saat kamu meminta saran, browser mengirim kategori visual atau durasi dan jenis gerak tiap ¼ detik serta dua ID acak. Server mencocokkannya dengan aturan tanpa AI dan tidak menyimpan kategori atau sampel mentah.\nUntuk menghitung kredit dan mencegah debit ganda, bukti pemeriksaan memuat akun, paket, periode, ID acak, jenis, waktu, kode pemeriksaan dan koreksi. Bukti dijadwalkan dihapus setelah 90 hari. Akun menampilkan 30 transaksi terakhir. Pilihan dan penanda waktu masuk ke papan hanya jika kamu menyimpannya.',
-          'Hide personal details. Files, filenames, audio and pixels stay on your device. Requesting suggestions sends a visual category or duration and motion types every ¼ second plus two random IDs. Matching uses rules without AI. The server does not retain raw categories or samples.\nFor credit accounting and duplicate prevention, receipts contain the account, plan, period, random IDs, type, time, verification codes and reversals. Receipts are scheduled for deletion after 90 days. Account shows the last 30 entries. Selections and timestamps enter a board only if you save them.',
-        ),
+        galleryOnly
+          ? t(
+              'Coba contoh bawaan di perangkatmu. Pemeriksaan berkas pribadi memerlukan layanan akun aktif.',
+              'Try the built-in examples locally. Checking personal files requires active account services.',
+            )
+          : t(
+              'Samarkan data pribadi. Berkas, nama berkas, audio dan piksel tetap di perangkat. Saat kamu meminta saran, browser mengirim kategori visual atau durasi dan jenis gerak tiap ¼ detik serta dua ID acak. Server mencocokkannya dengan aturan tanpa AI dan tidak menyimpan kategori atau sampel mentah.\nUntuk menghitung kredit dan mencegah debit ganda, bukti pemeriksaan memuat akun, paket, periode, ID acak, jenis, waktu, kode pemeriksaan dan koreksi. Bukti dijadwalkan dihapus setelah 90 hari. Akun menampilkan 30 transaksi terakhir. Pilihan dan penanda waktu masuk ke papan hanya jika kamu menyimpannya.',
+              'Hide personal details. Files, filenames, audio and pixels stay on your device. Requesting suggestions sends a visual category or duration and motion types every ¼ second plus two random IDs. Matching uses rules without AI. The server does not retain raw categories or samples.\nFor credit accounting and duplicate prevention, receipts contain the account, plan, period, random IDs, type, time, verification codes and reversals. Receipts are scheduled for deletion after 90 days. Account shows the last 30 entries. Selections and timestamps enter a board only if you save them.',
+            ),
         u.license,
         t('Periksa hak pakai', 'Review rights'),
       ],
       [
         'identity',
         t('Akun, kode dan cookie', 'Accounts, codes, and cookies'),
-        galleryOnly ? t(
-          'Layanan akun belum dibuka di Galeri publik. Pencarian, demo, kode dan ZIP tersedia tanpa pendaftaran.',
-          'Accounts are closed in the public Gallery. Search, demos, code and ZIP downloads are available without registration.',
-        ) : t(
-          'Saat layanan akun terhubung, server menyimpan email terverifikasi dan waktu serta versi persetujuan. Resend mengirim kode ke alamatmu. Jika kamu memilih Google, Google memverifikasi identitas dan membagikan email serta ID akun yang dipakai untuk masuk.\nKode berlaku lima menit. Cookie sementara menghubungkan proses verifikasi selama maksimal sepuluh menit. Cookie sesi berlaku satu hari dan cookie terpisah memperbarui navigasi. Pilih Keluar dari semua perangkat di akun untuk mencabut sesi aktif. Hanya simulasi lokal yang mengikat alamat rekaan ke cookie perangkat hingga satu tahun.',
-          'When accounts are connected, the server stores your verified email, consent date and terms version. Resend delivers codes to your email. If you choose Google, Google verifies your identity and shares the email and account ID used to sign in.\nCodes expire in five minutes. A temporary cookie connects the verification steps for up to ten minutes. The session cookie lasts one day and a separate cookie updates navigation. Choose Sign out on all devices to revoke active sessions. Only the local simulation ties a fictional address to a device cookie for up to one year.',
-        ),
+        galleryOnly
+          ? t(
+              'Layanan akun belum dibuka di Galeri publik. Pencarian, demo, kode dan ZIP tersedia tanpa pendaftaran.',
+              'Accounts are closed in the public Gallery. Search, demos, code and ZIP downloads are available without registration.',
+            )
+          : t(
+              'Saat layanan akun terhubung, server menyimpan email terverifikasi dan waktu serta versi persetujuan. Resend mengirim kode ke alamatmu. Jika kamu memilih Google, Google memverifikasi identitas dan membagikan email serta ID akun yang dipakai untuk masuk.\nKode berlaku lima menit. Cookie sementara menghubungkan proses verifikasi selama maksimal sepuluh menit. Cookie sesi berlaku satu hari dan cookie terpisah memperbarui navigasi. Pilih Keluar dari semua perangkat di akun untuk mencabut sesi aktif. Hanya simulasi lokal yang mengikat alamat rekaan ke cookie perangkat hingga satu tahun.',
+              'When accounts are connected, the server stores your verified email, consent date and terms version. Resend delivers codes to your email. If you choose Google, Google verifies your identity and shares the email and account ID used to sign in.\nCodes expire in five minutes. A temporary cookie connects the verification steps for up to ten minutes. The session cookie lasts one day and a separate cookie updates navigation. Choose Sign out on all devices to revoke active sessions. Only the local simulation ties a fictional address to a device cookie for up to one year.',
+            ),
       ],
       [
         'sharing',
         t('Papan dan berbagi', 'Boards and sharing'),
-        galleryOnly ? t(
-          'Contoh papan Pro dapat dilihat tanpa masuk. Kamu dapat membagikan tautan pola dan teks brief singkat tanpa menyimpan papan di server.',
-          'You can view the sample Pro board without signing in. You can share pattern links and short brief text without saving a board to the server.',
-        ) : t(
-          'Server menyimpan judul, contoh, revisi, alasan, dan catatan papan. Catatan privat tidak ikut dibagikan. Siapa pun dengan tautan dapat membaca salinan pilihan hingga 14 hari selama Pro aktif. Cabut lebih awal melalui papan. Salinan yang telah diunduh tetap dimiliki penerima.',
-          'The server stores titles, examples, revisions, reasons, and board notes. Private notes stay out of shared views. Anyone with the link can view your shared selection for up to 14 days while Pro is active. Revoke it earlier from the board. Recipients retain any copies they downloaded.',
-        ),
+        galleryOnly
+          ? t(
+              'Contoh papan Pro dapat dilihat tanpa masuk. Kamu dapat membagikan tautan pola dan teks brief singkat tanpa menyimpan papan di server.',
+              'You can view the sample Pro board without signing in. You can share pattern links and short brief text without saving a board to the server.',
+            )
+          : t(
+              'Server menyimpan judul, contoh, revisi, alasan, dan catatan papan. Catatan privat tidak ikut dibagikan. Siapa pun dengan tautan dapat membaca salinan pilihan hingga 14 hari selama Pro aktif. Cabut lebih awal melalui papan. Salinan yang telah diunduh tetap dimiliki penerima.',
+              'The server stores titles, examples, revisions, reasons, and board notes. Private notes stay out of shared views. Anyone with the link can view your shared selection for up to 14 days while Pro is active. Revoke it earlier from the board. Recipients retain any copies they downloaded.',
+            ),
       ],
       [
         'retention',
         t('Tagihan dan penyimpanan', 'Billing and retention'),
-        galleryOnly ? t(
-          'Simulasi pembayaran berjalan tanpa tagihan atau pesanan nyata. Gunakan kode voucher demo yang ditampilkan di halaman dan hindari memasukkan informasi kartu atau rekening.',
-          'The checkout demo runs without real charges or orders. Use the sample voucher code shown on the page and leave out card or bank information.',
-        ) : t(
-          'Server menyimpan nama profil yang kamu masukkan. Untuk mengelola akses dan mencegah tagihan ganda, server mencatat pesanan, persetujuan, status dan waktu pembayaran. Tim keuangan dan pemeriksa dapat meninjau jumlah, alasan, referensi dan keputusan pengembalian dana. Jika aktif, DOKU menerima referensi, periode dan nilai pesanan serta memproses pembayaran di halamannya.\nSetelah Pro berakhir, kamu punya 30 hari untuk membaca dan mengekspor papan. Papan yang tidak diperpanjang dijadwalkan untuk dihapus setelah 30 hari tambahan. Jadwal ini tidak mencakup akun, riwayat pembayaran, kasus pengembalian dana atau cadangan.',
-          'The server stores the profile name you enter. It records orders, consent, payment status and dates to determine access and prevent duplicate charges. Finance staff and reviewers can inspect refund amounts, reasons, references and decisions. When enabled, DOKU receives the order reference, term and amount and processes payments on its own page.\nAfter Pro ends, you have 30 days to read and export boards. Without renewal, boards are scheduled for deletion after a further 30 days. Accounts, payment records, refund cases and backups follow separate retention rules.',
-        ),
+        galleryOnly
+          ? t(
+              'Simulasi pembayaran berjalan tanpa tagihan atau pesanan nyata. Gunakan kode voucher demo yang ditampilkan di halaman dan hindari memasukkan informasi kartu atau rekening.',
+              'The checkout demo runs without real charges or orders. Use the sample voucher code shown on the page and leave out card or bank information.',
+            )
+          : t(
+              'Server menyimpan nama profil yang kamu masukkan. Untuk mengelola akses dan mencegah tagihan ganda, server mencatat pesanan, persetujuan, status dan waktu pembayaran. Tim keuangan dan pemeriksa dapat meninjau jumlah, alasan, referensi dan keputusan pengembalian dana. Jika aktif, DOKU menerima referensi, periode dan nilai pesanan serta memproses pembayaran di halamannya.\nSetelah Pro berakhir, kamu punya 30 hari untuk membaca dan mengekspor papan. Papan yang tidak diperpanjang dijadwalkan untuk dihapus setelah 30 hari tambahan. Jadwal ini tidak mencakup akun, riwayat pembayaran, kasus pengembalian dana atau cadangan.',
+              'The server stores the profile name you enter. It records orders, consent, payment status and dates to determine access and prevent duplicate charges. Finance staff and reviewers can inspect refund amounts, reasons, references and decisions. When enabled, DOKU receives the order reference, term and amount and processes payments on its own page.\nAfter Pro ends, you have 30 days to read and export boards. Without renewal, boards are scheduled for deletion after a further 30 days. Accounts, payment records, refund cases and backups follow separate retention rules.',
+            ),
       ],
       [
         'tickets',
@@ -439,13 +454,15 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
       [
         'rights',
         t('Akses, koreksi, dan penghapusan', 'Access, correction, and deletion'),
-        galleryOnly ? t(
-          'Siapkan permintaan akses, koreksi atau penghapusan data melalui halaman Kontak. Jelaskan data yang dimaksud dan sertakan tautan terkait jika ada. Hindari kode masuk, informasi pembayaran dan bahan rahasia.',
-          'Use the Contact page to prepare a request to access, correct or delete data. Describe the data and include any relevant link. Leave out sign-in codes, payment information and confidential material.',
-        ) : t(
-          'Di Akun, buka Data proyek untuk mengunduh semua papan yang masih tersimpan atau meminta penghapusan. Permintaan langsung mencabut tautan dan menghentikan perubahan. Kamu bisa membatalkannya sebelum batas 24 jam. Langganan tetap berjalan.\nGunakan Kontak untuk permintaan terkait akun atau data lainnya. Jika tiket belum tersedia, salin catatan dan sampaikan kepada pengelola.',
-          'In Account, open Project data to download all retained boards or request deletion. A request immediately revokes links and stops edits. You can cancel before the 24-hour deadline. Your subscription continues.\nUse Contact for account requests or other data. If tickets are unavailable, copy the note and give it to the operator.',
-        ),
+        galleryOnly
+          ? t(
+              'Siapkan permintaan akses, koreksi atau penghapusan data melalui halaman Kontak. Jelaskan data yang dimaksud dan sertakan tautan terkait jika ada. Hindari kode masuk, informasi pembayaran dan bahan rahasia.',
+              'Use the Contact page to prepare a request to access, correct or delete data. Describe the data and include any relevant link. Leave out sign-in codes, payment information and confidential material.',
+            )
+          : t(
+              'Di Akun, buka Data proyek untuk mengunduh semua papan yang masih tersimpan atau meminta penghapusan. Permintaan langsung mencabut tautan dan menghentikan perubahan. Kamu bisa membatalkannya sebelum batas 24 jam. Langganan tetap berjalan.\nGunakan Kontak untuk permintaan terkait akun atau data lainnya. Jika tiket belum tersedia, salin catatan dan sampaikan kepada pengelola.',
+              'In Account, open Project data to download all retained boards or request deletion. A request immediately revokes links and stops edits. You can cancel before the 24-hour deadline. Your subscription continues.\nUse Contact for account requests or other data. If tickets are unavailable, copy the note and give it to the operator.',
+            ),
         u.contact + '?topic=privacy',
         t('Siapkan permintaan privasi', 'Prepare a privacy request'),
       ],
@@ -472,13 +489,15 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
       [
         'pro',
         t('Akses Pro', 'Pro access'),
-        galleryOnly ? t(
-          'Pembelian Pro belum dibuka. Kamu dapat melihat contoh brief dan simulasi pembayaran tanpa membuat pesanan nyata atau mengirim data pembayaran.',
-          'Pro purchases are closed. You can view a sample brief and try checkout without creating a real order or submitting payment details.',
-        ) : t(
-          'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Pembayaran melalui DOKU berlaku satu periode tanpa debit otomatis. Periksa durasi, potongan dan total sebelum menyetujui.\nGratis mendapat 20 kredit gambar dan 2 rekaman setiap tanggal 1 pukul 00.00 WIB. Pro mendapat 100 dan 20 setiap bulan sejak aktivasi. Satu kredit dipakai per area atau rekaman yang menghasilkan saran. Kuota tidak diakumulasi, dipertukarkan atau ditagih saat habis. Setelah Pro berakhir, sisa Gratis bulan berjalan berlaku kembali.',
-          'All Pro plans include the same features for 1, 6 or 12 months. DOKU payments cover one term without automatic renewal. Check the term, discount and total before confirming.\nFree includes 20 image and 2 recording credits on the first of each month at midnight in Jakarta. Pro includes 100 and 20 monthly from activation. One credit per area or recording with suggestions. No rollover, conversion or overage charges. When Pro ends, the remaining Free balance for the current month resumes.',
-        ),
+        galleryOnly
+          ? t(
+              'Pembelian Pro belum dibuka. Kamu dapat melihat contoh brief dan simulasi pembayaran tanpa membuat pesanan nyata atau mengirim data pembayaran.',
+              'Pro purchases are closed. You can view a sample brief and try checkout without creating a real order or submitting payment details.',
+            )
+          : t(
+              'Semua paket Pro memberi fitur yang sama selama 1, 6, atau 12 bulan. Pembayaran melalui DOKU berlaku satu periode tanpa debit otomatis. Periksa durasi, potongan dan total sebelum menyetujui.\nGratis mendapat 20 kredit gambar dan 2 rekaman setiap tanggal 1 pukul 00.00 WIB. Pro mendapat 100 dan 20 setiap bulan sejak aktivasi. Satu kredit dipakai per area atau rekaman yang menghasilkan saran. Kuota tidak diakumulasi, dipertukarkan atau ditagih saat habis. Setelah Pro berakhir, sisa Gratis bulan berjalan berlaku kembali.',
+              'All Pro plans include the same features for 1, 6 or 12 months. DOKU payments cover one term without automatic renewal. Check the term, discount and total before confirming.\nFree includes 20 image and 2 recording credits on the first of each month at midnight in Jakarta. Pro includes 100 and 20 monthly from activation. One credit per area or recording with suggestions. No rollover, conversion or overage charges. When Pro ends, the remaining Free balance for the current month resumes.',
+            ),
         u.help,
         t('Bantuan langganan', 'Subscription help'),
       ],
@@ -508,16 +527,16 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
         'brief',
         t('Yang boleh dibagikan kepada klien', 'What you can share with clients'),
         t(
-          'Gunakan nama pola, tautan, dan teks brief dari fitur salin atau ekspor untuk menjelaskan keputusan desain kepada tim dan klien. Misalnya, bagikan tautan Pinned Section dan jelaskan diagram mana yang perlu tetap terlihat saat pembaca menggulir.\nBuat implementasi sendiri untuk proyekmu. Izin berbagi brief tidak mencakup kode contoh, poster, logo, berkas acuan, atau aset pihak lain.',
-          'Use pattern names, links, and brief text from the copy or export tools to explain your design to teammates and clients. For example, share the Pinned Section link and explain which diagram should stay visible as the reader scrolls.\nCreate your own implementation for your project. Permission to share briefs excludes sample code, posters, logos, reference files, and third-party assets.',
+          'Gunakan nama pola, tautan, dan teks brief singkat untuk menjelaskan keputusan desain kepada tim dan klien. Misalnya, bagikan tautan Pinned Section dan jelaskan diagram mana yang perlu tetap terlihat saat pembaca menggulir.\nBuat implementasi sendiri untuk proyekmu. Izin berbagi brief tidak mencakup kode contoh, poster, logo, berkas acuan, atau aset pihak lain.',
+          'Use pattern names, links, and short briefs to explain your design to teammates and clients. For example, share the Pinned Section link and explain which diagram should stay visible as the reader scrolls.\nCreate your own implementation for your project. Permission to share briefs excludes sample code, posters, logos, reference files, and third-party assets.',
         ),
       ],
       [
         'original',
         t('Kode dan ilustrasi asli', 'Original code and artwork'),
         t(
-          `Kode dan ilustrasi asli dalam contoh ${siteName} boleh diunduh, dijalankan, dan dipelajari secara lokal. Distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial materi tersebut memerlukan izin tambahan. Batas ini berlaku untuk semua pengguna, termasuk pengguna Pro.`,
-          `You can download, run and study the original code and artwork in ${siteName} examples locally. Redistributing, publishing, reselling or using that material commercially requires additional permission. These terms apply to everyone, including Pro users.`,
+          `Kode dan ilustrasi asli dalam contoh ${siteName} boleh diunduh, dijalankan, dan dipelajari secara lokal. Distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial materi tersebut memerlukan izin tambahan. Batas ini berlaku untuk semua pengguna.`,
+          `You can download, run and study the original code and artwork in ${siteName} examples locally. Redistributing, publishing, reselling or using that material commercially requires additional permission. These terms apply to everyone.`,
         ),
       ],
       [
@@ -581,6 +600,97 @@ export function articles(lang: Locale, topic: Topic, galleryOnly = false) {
         t('Siapkan laporan', 'Prepare a report'),
       ],
     ],
+  }
+  if (!proEnabled) {
+    intro.faq = t(
+      'Cari jawaban tentang galeri, cara memakai demo, dan dukungan sukarela.',
+      'Find answers about the gallery, using demos, and supporting Hoverli.',
+    )
+    intro.privacy = t(
+      'Pelajari cara Hoverli menyimpan pencarian, favorit, dan data akun.',
+      'Learn how Hoverli handles searches, bookmarks and account data.',
+    )
+    const hidden = new Set(['identify', 'sharing', 'renewal', 'pending', 'cancel', 'free'])
+    for (const group of groups) {
+      group.items = group.items.filter(([id]) => !hidden.has(id))
+      if (group.icon === 'user') {
+        group.heading = t('Akun dan dukungan', 'Accounts and support')
+        group.items.unshift([
+          'free',
+          t('Apakah perlu berdonasi untuk memakai Hoverli?', 'Do I need to donate to use Hoverli?'),
+          t(
+            'Tidak. Kamu bebas mencari pola, membandingkan demo, menyalin brief singkat, dan mengunduh ZIP latihan. Masuk hanya diperlukan untuk menyimpan favorit di browser ini. Donasi bersifat sukarela dan tidak mengubah izin penggunaan.',
+            'No. Search for patterns, compare demos, copy short briefs and download practice ZIPs for free. Sign in to bookmark demos in this browser. Donations are voluntary and do not change usage rights.',
+          ),
+          u.donate,
+          t('Cara mendukung Hoverli', 'How to support Hoverli'),
+        ])
+      }
+    }
+    questions.terms = questions.terms
+      .filter(([id]) => id !== 'pro')
+      .map((row): Answer => {
+        switch (row[0]) {
+          case 'scope':
+            return [
+              row[0],
+              row[1],
+              t(
+                'Hoverli dikelola secara mandiri. Galeri dan unduhan latihan tersedia gratis tanpa akun. Menyimpan favorit memerlukan akun gratis.',
+                'Hoverli is independently run. The gallery and practice downloads are free without an account. Saving bookmarks requires a free account.',
+              ),
+            ]
+          case 'account':
+            return [
+              row[0],
+              row[1],
+              t(
+                'Jaga kerahasiaan kode masuk. Keluar setelah memakai perangkat bersama. Jangan sertakan data pribadi atau informasi rahasia klien saat melaporkan masalah.',
+                'Protect sign-in codes and sign out on shared devices. Keep personal and confidential client information out of reports.',
+              ),
+              u.privacy,
+              t('Kebijakan privasi', 'Privacy policy'),
+            ]
+          case 'examples':
+            return [
+              row[0],
+              t('Berbagi referensi', 'Sharing references'),
+              t(
+                'Bagikan nama pola, tautan, dan brief singkat. Periksa izin tiap aset sebelum menggunakannya dalam proyek. Dukungan sukarela tidak memberikan lisensi tambahan.',
+                'Share pattern names, links, and short briefs. Check the rights for each asset before using it. Voluntary contributions do not grant additional licenses.',
+              ),
+              u.license,
+              t('Lisensi', 'License'),
+            ]
+          default:
+            return row
+        }
+      })
+    questions.privacy = questions.privacy
+      .filter(([id]) => !['references', 'sharing'].includes(id))
+      .map((row): Answer => {
+        if (row[0] === 'retention')
+          return [
+            row[0],
+            t('Data yang tersimpan', 'Stored information'),
+            t(
+              'Jika kamu membuat profil, server menyimpan nama yang kamu masukkan. Tautan proyek lama tidak dapat diakses. Arsip proyek dijadwalkan untuk dihapus 60 hari setelah akses berakhir, bukti pemeriksaan setelah 90 hari. Jadwal ini tidak mencakup akun, riwayat pembayaran, pengembalian dana, atau cadangan. Untuk pertanyaan tentang data tersebut, gunakan Kontak.',
+              'If you create a profile, the server stores the name you enter. Previous project links are inaccessible. Project archives are scheduled for deletion 60 days after access ends and verification receipts after 90 days. This schedule excludes accounts, payment and refund records, and backups. Use Contact to ask about this data.',
+            ),
+          ]
+        if (row[0] === 'rights')
+          return [
+            row[0],
+            row[1],
+            t(
+              'Gunakan Kontak untuk meminta akses, koreksi atau penghapusan data. Jika ada arsip proyek lama, kamu bisa mengunduh atau meminta penghapusannya di menu Privasi akun. Permintaan dapat dibatalkan dalam 24 jam.',
+              'Use Contact to request access, corrections or deletion. If you have a project archive, you can download it or request deletion in your account privacy settings. You can cancel within 24 hours.',
+            ),
+            u.contact + '?topic=privacy',
+            t('Hubungi pengelola', 'Contact the operator'),
+          ]
+        return row
+      })
   }
   return {
     title: titles[topic],

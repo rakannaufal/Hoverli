@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import DeviceMark from './DeviceMark.astro'
 import {wheel} from '../../examples/helpers.mjs'
@@ -87,7 +88,7 @@ const modes=[
   <p>{t('Untuk menelusuri seluruh hasil dengan susunan berbeda, ubah pengelompokan dari kategori ke topik, teknologi, komponen, atau pemicu.','To browse the same results in a different order, change the grouping from category to topic, technology, component or trigger.')}</p>
   <div class="group"><a class="text-link" href={u.category('T')}>{t('Teknik GSAP','GSAP techniques')}<Icon name="forward" size={16}/></a><a class="text-link" href={u.term('G36')}>{t('Baca panduan Bento Grid','Read the Bento Grid guide')}<Icon name="forward" size={16}/></a></div>
  </section>
- <section aria-labelledby="identify">
+ {proEnabled&&<section aria-labelledby="identify">
   <h2 id="identify" tabindex="-1">{headings.identify}</h2>
   <p>{t('Jika hanya punya tangkapan layar, gunakan ','If you only have a screenshot, use ')}<strong>{t('Kenali pola','Identify patterns')}</strong>{t(' di Galeri. Warna, tepi, dan susunan bidang memberi petunjuk tentang gaya. Gambar diam saja tidak bisa memastikan gerakan atau pustaka yang dipakai situs asal.',' in the Gallery. Color, edges and layout suggest visual styles. A still image alone cannot tell you how the original site moves or which library it uses.')}</p>
   <ol class="steps">
@@ -104,7 +105,7 @@ const modes=[
    <a class="action" href={u.gallery+'#identify'}><Icon name="image" size={17}/>{t('Coba Kenali pola','Try pattern matching')}</a>
    <a class="text-link" href={u.privacy+'#references'}>{t('Privasi gambar dan rekaman','Image and recording privacy')}</a>
   </div>
- </section>
+ </section>}
  <section aria-labelledby="preview">
   <h2 id="preview" tabindex="-1">{headings.preview}</h2>
   <p>{t('Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan tanpa suara. Klik, ketuk, atau tekan Enter untuk membuka tab ','Hover over a card or focus it with Tab for a muted preview. Click, tap or press Enter to open the ')}<strong>{t('Contoh','Preview')}</strong>{t('. Ikuti petunjuk di bawah demo.',' tab. Follow the instructions below the demo.')}</p>
@@ -172,7 +173,7 @@ const modes=[
    <div><dt><Icon name="link" size={18}/>{t('Salin tautan','Copy link')}</dt><dd>{t('Bagikan contoh dengan bahasa, implementasi, dan tab yang sedang dibuka.','Share the example with your current language, implementation and tab.')}</dd></div>
    <div><dt><Icon name="pages" size={18}/>{t('Salin brief singkat','Copy short brief')}</dt><dd>{t('Di tab Penggunaan, salin nama, ciri, konteks, dan tautan satu pola untuk tim. Cukup butuh istilahnya? Pilih Salin nama.','In Usage, copy a pattern’s name, behavior, use case and link for your team. For just the term, choose Copy name.')}</dd></div>
   </dl>
-  <p>{t('Tautan dan brief singkat bisa disalin tanpa akun. Jika Pro aktif, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','You can copy a link or a short brief without an account. With active Pro access, a project board can hold up to 30 selections and instructions for your team.')}</p>
-  <div class="group"><a class="text-link" href={u.pro+'#sample'}>{t('Lihat contoh papan Pro','See a sample Pro board')}<Icon name="forward" size={16}/></a><a class="text-link" href={u.faq}>{t('Pertanyaan umum','FAQ')}</a></div>
+  {proEnabled&&<p>{t('Tautan dan brief singkat bisa disalin tanpa akun. Jika Pro aktif, satu papan proyek bisa menampung hingga 30 pilihan beserta arahan untuk tim.','You can copy a link or a short brief without an account. With active Pro access, a project board can hold up to 30 selections and instructions for your team.')}</p>}
+  <div class="group">{proEnabled&&<a class="text-link" href={u.pro+'#sample'}>{t('Lihat contoh papan Pro','See a sample Pro board')}<Icon name="forward" size={16}/></a>}<a class="text-link" href={u.faq}>{t('Pertanyaan umum','FAQ')}</a></div>
  </section>
 </Reference>

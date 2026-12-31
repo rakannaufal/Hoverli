@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { context, launch, site } from './browser.mjs'
 import { engines } from '../examples/engines.mjs'
@@ -327,7 +328,13 @@ async function inspect(lang, width) {
     const urls = routes(lang)
     const targets = (selector) =>
       page.locator(selector).evaluateAll((links) => links.map((a) => a.getAttribute('href')))
-    const destinations = [urls.root, urls.about, urls.gallery, urls.docs, urls.pro]
+    const destinations = [
+      urls.root,
+      urls.about,
+      urls.gallery,
+      urls.docs,
+      proEnabled ? urls.pro : urls.donate,
+    ]
     assert.deepEqual(await targets('.main-nav a'), destinations)
     assert.deepEqual((await targets('.mobile-nav a')).slice(0, destinations.length), destinations)
     assert.equal(await page.locator('.mast a[href$="#identify"]').count(), 0)
@@ -340,11 +347,17 @@ async function inspect(lang, width) {
       if (galleryOnly) assert.equal(await links.count(), 0, target)
       else assert.ok((await links.count()) > 0, target)
     }
-    assert.deepEqual(await targets('.references a'), [urls.gallery + '#identify', urls.docs])
+    assert.deepEqual(
+      await targets('.references a'),
+      proEnabled ? [urls.gallery + '#identify', urls.docs] : [urls.donate],
+    )
     assert.deepEqual(await targets('.directory-intro a'), [urls.gallery + '#v8'])
     assert.equal(await page.locator('a[href$="/api"]').count(), 0)
     assert.ok(await page.locator('.mast .find[href$="#search"]').isVisible())
-    const expectedVisibleLinks = (touch ? 70 : 67) - (galleryOnly ? (touch ? 6 : 3) : 0)
+    const expectedVisibleLinks =
+      (touch ? 70 : 67) -
+      (galleryOnly ? (touch ? 6 : 3) : 0) -
+      (proEnabled ? 0 : !galleryOnly && touch ? 3 : 2)
     assert.equal(list.filter((link) => !link.social).length, expectedVisibleLinks)
     for (const { index, group, label, href, skip, social } of list) {
       await open()

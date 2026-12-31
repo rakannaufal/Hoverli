@@ -75,13 +75,19 @@ jobs:
           npm run test:alternatives
           npm run test:demo-journeys
           npm run test:public
+          npm run test:community
           npm run test:release-navigation
           npm run test:info
-      - name: Isolated PostgreSQL
+      - name: Isolated PostgreSQL and archived Pro flows
+        env:
+          GUIDE_PRO: '1'
         shell: bash
         run: |
           set -euo pipefail
           export PATH="$(pg_config --bindir):$PATH"
+          # Rebuild in this isolated job only. The release below is built again with Pro off.
+          node node_modules/astro/bin/astro.mjs build
+          npm run build:worker
           trap 'npm run sandbox:stop' EXIT
           npm run sandbox:start
           npm run test:migrations

@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import {gallerySymbols} from '../lib/filter-icons'
 import type {ComponentProps} from 'astro/types'
 import Site from '../layouts/Site.astro'
@@ -72,10 +73,10 @@ const contrasts=[
     <div class="gallery-heading">
      {example?<div id="gallery-title" tabindex="-1">{heading}</div>:<h1 id="gallery-title" tabindex="-1">{cat?.name||t('Galeri pola','Pattern gallery')}</h1>}
      <div class="gallery-actions js-only">
-      <button type="button" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
+      {proEnabled&&<button type="button" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
        {t('Kenali pola','Identify patterns')}
        <span class="identify-track" aria-hidden="true"></span>
-      </button>
+      </button>}
       <button class="plain" id="topics" data-facet="topic" inert={textOnly} type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="layers" size={18}/>{t('Topik','Topics')}<Icon name="down" size={16}/></button>
      </div>
      <div id="formats" class="js-only" role="group" aria-label={t('Jenis isi','Content type')}>
@@ -104,7 +105,7 @@ const contrasts=[
         <button type="button" id="filters" class="icon-btn" aria-label={filterLabel} title={filterLabel} aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="filter" size={18}/></button>
        </div>
       </div>
-      <div class="finder-slot"><section id="finder" hidden inert aria-labelledby="identify"></section></div>
+      <div class="finder-slot"><section id="finder" hidden inert aria-labelledby={proEnabled?'identify':undefined}></section></div>
       <template id="compare-template">
        <button class="icon-btn" type="button" aria-label={t('Bandingkan demo','Compare demos')} title={t('Bandingkan demo','Compare demos')}>
         <svg data-icon="compare" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -281,7 +282,7 @@ const contrasts=[
          </div>
         </section>
         <p id="feedback" class="notice" role="status"></p>
-        <div class="pinned-actions" hidden><span>{t('Tersimpan di perangkat ini','Saved on this device')}</span>{!galleryOnly&&<a id="add-board" class="plain" href={urls.account+'?add='+d.id}><Icon name="plus" size={18}/>{t('Tambahkan ke papan Pro','Add to a Pro board')}</a>}</div>
+        <div class="pinned-actions" hidden><span>{t('Tersimpan di perangkat ini','Saved on this device')}</span>{proEnabled&&!galleryOnly&&<a id="add-board" class="plain" href={urls.account+'?add='+d.id}><Icon name="plus" size={18}/>{t('Tambahkan ke papan Pro','Add to a Pro board')}</a>}</div>
        </div>
        <noscript>
          <h3>{d.pattern} · {d.alias}</h3><p>{d.description}. {d.application} · {d.technique}</p>

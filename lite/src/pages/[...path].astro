@@ -2,6 +2,8 @@
 import type { Locale } from '../../../src/lib/shared'
 import { choose, routes, other } from '../../../src/lib/shared'
 import { articles } from '../../../src/lib/articles'
+import { proEnabled } from '../../../src/lib/features.mjs'
+import { donationProfile } from '../../../src/lib/donations.mjs'
 import { plans } from '../../../src/lib/pro'
 import { publicOperator } from '../../../src/lib/operator'
 import Hero from '../../../src/components/Hero.astro'
@@ -15,13 +17,14 @@ import '../../info.css'
 
 export function getStaticPaths(){
   return (['id','en'] as const).flatMap(lang=>{
-    const paths=Object.entries(pages(lang)).map(([page,[path]])=>({params:{path:path.slice(1)},props:{lang,page,id:''}}))
+    const paths=Object.entries(pages(lang)).filter(([key])=>proEnabled?key!=='donate':!['pro','refund'].includes(key)).map(([page,[path]])=>({params:{path:path.slice(1)},props:{lang,page,id:''}}))
     for (const d of demos(lang)) paths.push({params:{path:routes(lang).detail(d.id).slice(1)},props:{lang,page:'gallery',id:d.id}})
     return paths
   })
 }
 interface Props {lang:Locale;page:Page;id:string}
 const {lang,page,id}=Astro.props, t=choose(lang), u=routes(lang), entries=demos(lang)
+const donation=donationProfile(process.env.GUIDE_DONATION_URL)
 const profile=publicOperator(process.env)
 if(profile?.version!=='gallery-v1' || profile.date!=='2026-12-22' || profile.name!=='Hoverli' ||profile.country!=='Indonesia') throw Error('Expected the approved gallery-v1 public profile')
 const demo=entries.find(d=>d.id===id)
@@ -47,5 +50,21 @@ const labels=categories(lang)
   </>:demo?<div class="wrap study"><a class="return" href={u.gallery}>{t('Kembali ke galeri','Back to gallery')}</a>
      <ExamplePanel lang={lang} demo={demo}/></div>
   :page==='gallery'?<Collection lang={lang} entries={entries}/>
-  :<Fragment set:html={info({lang,page,url,articles,plans,email:profile.email,escape:escapeHtml})}/>}
+  :page==='donate'?<div class="wrap lite-info">
+    <header class="lite-info-head">
+      <h1>{t('Bantu Hoverli tetap gratis.', 'Help keep Hoverli free.')}</h1>
+      <p>{t('Bagikan tautan demo ke teman atau beri tahu kami jika ada contoh yang keliru.', 'Share a demo with a friend or let us know if an example needs fixing.')}</p>
+    </header>
+    <section class="lite-info-section">
+      <h2>{donation?t('Donasi sukarela','Voluntary donations'):t('Dukungan dana belum dibuka','Donations aren’t open yet')}</h2>
+      <p>{t('Donasi membantu membiayai server dan perawatan demo. Semua orang mendapat akses galeri yang sama.', 'Donations help cover hosting and demo maintenance. Everyone has the same access to the gallery.')}</p>
+      {donation&&<p>{t('Periksa penerima, nominal, dan biaya di situs penyedia sebelum mengonfirmasi.', 'Check the recipient, amount and fees on the provider’s website before confirming.')}</p>}
+    </section>
+    <div class="lite-info-actions">
+      {donation&&<a class="button" href={donation.url} rel="noopener noreferrer" target="_blank">{t('Donasi lewat ','Donate via ')}{donation.provider}</a>}
+      <a class:list={['button',{alt:!!donation}]} href={u.gallery}>{t('Buka galeri','Open gallery')}</a>
+      <a class="button alt" href={u.contact}>{t('Usulkan perbaikan','Suggest a fix')}</a>
+    </div>
+   </div>
+  :<Fragment set:html={info({lang,page,url,articles,plans,proEnabled,email:profile.email,escape:escapeHtml})}/>}
 </Shell>

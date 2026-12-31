@@ -11,6 +11,7 @@ import { routes, PAGE_SIZE, zipFor, imageFor } from '../src/lib/shared.ts'
 import { expected } from '../tests/catalog-release.mjs'
 import { unpackIndex } from '../src/lib/search-index.mjs'
 import { readIndex, searchBudget } from './read-index.mjs'
+import { proEnabled } from '../src/lib/features.mjs'
 import { noticeDocument, termsFor } from './credits.mjs'
 import { runtimeFiles } from './manifest.mjs'
 import { marks as technologyMarks } from '../src/lib/technology-marks.ts'
@@ -210,7 +211,8 @@ for (const path of json('.generated/release.json')) {
 for (const lang of locales) {
   const u = routes(lang)
   assert.ok(read(out + html(u.license)).includes('href="' + noticeURL + '"'))
-  for (const path of [u.faq, u.contact, u.privacy, u.terms, u.license, u.help]) supportRoutes.add(path)
+  for (const path of [u.faq, u.contact, u.privacy, u.terms, u.license, ...(proEnabled ? [u.help] : [])])
+    supportRoutes.add(path)
   for (const path of [u.login, u.register, u.verify]) accessRoutes.add(path)
   accountRoutes.add(u.account)
   for (const path of [u.login, u.register, u.account]) googleRoutes.add(path)
@@ -270,8 +272,8 @@ for (const lang of locales) {
     u.privacy,
     u.terms,
     u.license,
-    u.help,
-    u.pro,
+    u.donate,
+    ...(proEnabled ? [u.help, u.pro] : []),
     ...[...new Set(data.map((row) => row.letter))].map((letter) => u.category(letter)),
     ...data.map((row) => u.detail(row.id)),
   )
@@ -280,8 +282,7 @@ for (const lang of locales) {
     u.login,
     u.register,
     u.verify,
-    u.checkout,
-    u.status,
+    ...(proEnabled ? [u.checkout, u.status] : []),
     u.admin,
     u.staffLogin,
   ]) {
@@ -321,7 +322,7 @@ for (const lang of locales) {
   )
   record.playback = modes
 }
-assert.equal(privateRoutes.size, 16)
+assert.equal(privateRoutes.size, proEnabled ? 16 : 12)
 assert.equal(new Set(entries.map((e) => e.id)).size, entries.length)
 assert.equal(new Set(required).size, required.length)
 assert.deepEqual([...map].sort(), [...required].sort(), 'Sitemap must match the bilingual catalog')
@@ -415,17 +416,13 @@ for (const path of approved) {
   if (home) {
     assert.match(body, /class="weave"/)
     assert.equal((body.match(/class="float"/g) || []).length, 6)
-    assert.ok(
-      body.includes('href="/fonts/hoverli-lipat.woff2"') && body.includes('position: sticky'),
-    )
+    assert.ok(body.includes('href="/fonts/hoverli-lipat.woff2"') && body.includes('position: sticky'))
     if (!previewBrandMarks) {
       const strip = body.match(/<div class="technology-track">\s*<ul[^>]*>([\s\S]*?)<\/ul>/)?.[1]
       assert.ok(strip, 'Missing technology strip: ' + path)
       assert.doesNotMatch(strip, /<(?:svg|img)\b|class="sr"/, path)
       assert.deepEqual(
-        [...strip.matchAll(/<li[^>]*>\s*<span[^>]*>([^<]+)<\/span>\s*<\/li>/g)].map(
-          (match) => match[1],
-        ),
+        [...strip.matchAll(/<li[^>]*>\s*<span[^>]*>([^<]+)<\/span>\s*<\/li>/g)].map((match) => match[1]),
         Object.values(engines),
         path,
       )

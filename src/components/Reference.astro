@@ -1,4 +1,5 @@
 ---
+import { proEnabled } from '../lib/features.mjs'
 import Site from '../layouts/Site.astro'
 import Icon from './Icon.astro'
 import SearchField from './SearchField.astro'
@@ -15,7 +16,7 @@ const t=choose(lang),u=routes(lang)
 const label=t('Di halaman ini','On this page')
 const search=t('Cari di panduan','Search this guide')
 const parts=[
- [t('Mulai di sini','Get started'),['start','find','identify']],
+ [t('Mulai di sini','Get started'),proEnabled?['start','find','identify'] as const:['start','find'] as const],
  [t('Anatomi contoh','Inside an example'),['preview','use','code']],
  [t('Untuk proyekmu','For your project'),['engines','run','share']]
 ] as const

@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { randomUUID, createHmac } from 'node:crypto'
 import { z } from 'astro/zod'
 import {
@@ -135,7 +136,8 @@ const simulation = z.strictObject({
 })
 const time = (sub: Subscription) => simulatedTime(sub.clock_offset)
 const terms = () => (production ? credentials().GUIDE_TERMS_VERSION : termsVersion)
-const acceptingOrders = () => (production ? paymentMode() !== 'off' : process.env.GUIDE_ORDERS !== 'off')
+const acceptingOrders = () =>
+  proEnabled && (production ? paymentMode() !== 'off' : process.env.GUIDE_ORDERS !== 'off')
 async function latest(db: DB, owner: string) {
   return (
     await db.query<Subscription>(

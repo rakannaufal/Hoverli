@@ -5,6 +5,7 @@ import { readFile, writeFile, readdir, mkdir, lstat, mkdtemp, rm } from 'node:fs
 import { dirname, join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
 import { demos } from './demos.mjs'
+import { proEnabled } from '../src/lib/features.mjs'
 import { files } from './practice.mjs'
 
 const folder = 'build/hoverli-pages'
@@ -70,10 +71,12 @@ await put(
 for (const lang of ['id', 'en']) {
   const id = lang === 'id'
   const routes = id
-    ? ['tentang', 'galeri', 'kontak', 'privasi', 'ketentuan', 'lisensi', 'pengembalian-dana']
-    : ['about', 'gallery', 'contact', 'privacy', 'terms', 'license', 'refunds']
+    ? ['tentang', 'galeri', 'kontak', 'privasi', 'ketentuan', 'lisensi']
+    : ['about', 'gallery', 'contact', 'privacy', 'terms', 'license']
+  if (proEnabled) routes.push(id ? 'pengembalian-dana' : 'refunds')
   allowed.add(lang + '.html')
-  for (const page of [...routes, 'pro', 'faq', 'docs']) allowed.add(lang + '/' + page + '.html')
+  for (const page of [...routes, proEnabled ? 'pro' : id ? 'dukung' : 'support', 'faq', 'docs'])
+    allowed.add(lang + '/' + page + '.html')
   const list = demos(lang)
   assert.equal(new Set(list.map((d) => d.id)).size, 12)
   assert.equal(list.length, 12)

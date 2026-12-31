@@ -5,6 +5,8 @@ import { chromium } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
 import { preview } from './preview.mjs'
 import testDemos from './test-demos.mjs'
+import { proEnabled } from '../src/lib/features.mjs'
+import { donationProfile } from '../src/lib/donations.mjs'
 import { demos } from './demos.mjs'
 import { files as sources } from './practice.mjs'
 
@@ -16,17 +18,19 @@ const findings = []
 const failures = new Set()
 const pages = Object.keys(files).filter((k) => /^(id|en)(?:\/|\.)/.test(k) && k.endsWith('.html'))
 function checkArchive() {
-  assert.equal(pages.length, 46)
+  assert.equal(pages.length, proEnabled ? 46 : 44)
   assert.equal(strFromU8(files._redirects).trim(), '/ /id 302')
   for (const path of pages) {
     const text = strFromU8(files[path])
     assert(!text.includes('—'), path)
+    if (!proEnabled) assert.doesNotMatch(text, /\bPro\b|\/pro["#]|\bDOKU\b/i, path)
     assert.equal(text.match(/<h1[ >]/g)?.length, 1, path)
     for (const [, ref] of text.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (ref.startsWith('mailto:')) {
         assert.equal(ref, 'mailto:rakandevs@gmail.com')
         continue
       }
+      if (ref === donationProfile(process.env.GUIDE_DONATION_URL)?.url) continue
       if (ref === 'https://gsap.com/community/standard-license/') continue
       const url = new URL(ref, 'https://hoverli.pages.dev/' + path)
       assert.equal(url.origin, 'https://hoverli.pages.dev')
@@ -51,7 +55,7 @@ function checkArchive() {
         assert.equal(strFromU8(files[path + (name === 'index.html' ? '.html' : '.css')]), code)
       }
     }
-  console.log('Verified 46 localized routes, all local targets and 24 offline archives')
+  console.log('Verified', pages.length, 'localized routes, all local targets and 24 offline archives')
 }
 async function audit() {
   // Run axe in a separate window. Its generated shadow styles are blocked by our CSP.
@@ -120,7 +124,18 @@ async function run(width, lang) {
     await fits()
     const label = path.split('/').at(-1)
     if (
-      ['faq', 'pro', 'kontak', 'privasi', 'tentang', 'docs', 'gallery', 'galeri'].includes(label) ||
+      [
+        'faq',
+        'pro',
+        'dukung',
+        'support',
+        'kontak',
+        'privasi',
+        'tentang',
+        'docs',
+        'gallery',
+        'galeri',
+      ].includes(label) ||
       label === lang
     )
       await shot(label)
@@ -131,6 +146,19 @@ async function run(width, lang) {
         await summary.click()
         assert(!(await summary.evaluate((s) => s.parentElement.open)))
       }
+    if (['dukung', 'support'].includes(label)) {
+      const profile = donationProfile(process.env.GUIDE_DONATION_URL)
+      const destination = page.locator('main a[target="_blank"]')
+      if (profile) assert.equal(await destination.getAttribute('href'), profile.url)
+      else {
+        assert.equal(await destination.count(), 0)
+        assert.match(
+          await page.innerText('main'),
+          /Dukungan dana belum dibuka|Donations aren’t open yet/,
+        )
+      }
+      assert.equal(await page.locator('form').count(), 0)
+    }
     if (label === 'pro') {
       assert.equal(await page.locator('.lite-info-prices dd').count(), 3)
       assert.equal(await page.locator('form').count(), 0)

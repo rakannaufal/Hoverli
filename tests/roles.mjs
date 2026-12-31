@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { openAccountPanel, context, launch, site } from './browser.mjs'
@@ -177,15 +178,25 @@ async function exercise() {
       assert.equal(response.status(), 200, id)
       assert.match(response.headers()['cache-control'], /no-store/)
       if (staff[id]) {
-        await page.waitForSelector('#staff-nav a:visible')
-        const [duty, scope, menu] = staff[id]
+        const [duty, scope, fullMenu] = staff[id]
+        const menu = proEnabled
+          ? fullMenu
+          : scope === 'finance'
+            ? []
+            : fullMenu.filter((key) =>
+                ['tickets', 'catalog', 'staff', 'pending', 'customers', 'audit'].includes(key),
+              )
+        await page.waitForSelector(menu.length ? '#staff-nav a:visible' : '#staff-panel:visible')
+        if (!menu.length) assert.match(await page.innerText('#staff-panel'), /dinonaktifkan|unavailable/)
         assert.deepEqual(
           await page
             .locator('#staff-nav a:visible')
             .evaluateAll((links) => links.map((a) => a.hash.slice(1))),
           menu,
         )
-        const { identity, binding } = await (await staffCall({ action: 'session' })).json()
+        const current = await staffCall({action:'session'})
+        assert.equal(current.status(),200,id+' staff session')
+        const {identity, binding} = await current.json()
         assert.equal(identity.duty, duty)
         assert.equal(identity.scope, scope)
         assert.ok(!principals.has(identity.principal))
@@ -198,8 +209,14 @@ async function exercise() {
               binding,
             })
           ).status(),
-          403,
+          !proEnabled && duty === 'access' ? 404 : 403,
         )
+        if (!proEnabled) {
+          for (const action of ['business', 'vouchers', 'refund-list', 'finance-work', 'credit-list'])
+            assert.equal((await staffCall({ action, binding })).status(), 404)
+          if (scope === 'finance')
+            assert.equal((await staffCall({ action: 'pending', binding })).status(), 404)
+        }
         if (id === 'editor') {
           await page.waitForSelector('#staff-query:enabled')
           await page.fill('#staff-query', 'a01a')
@@ -218,7 +235,7 @@ async function exercise() {
         }
         if (id === 'support')
           assert.equal((await staffCall({ action: 'tickets', binding })).status(), 200)
-        if (id === 'finance')
+        if (proEnabled && id === 'finance')
           assert.equal((await staffCall({ action: 'refund-list', binding })).status(), 200)
         if (menu.includes('credits')) {
           await page.click('#staff-nav a[href="#credits"]')
@@ -229,7 +246,10 @@ async function exercise() {
           )
           if (id === 'auditor') assert.equal(await page.locator('[data-op^="credit-"]').count(), 0)
         } else {
-          assert.equal((await staffCall({ action: 'credit-list', binding })).status(), 403)
+          assert.equal(
+            (await staffCall({ action: 'credit-list', binding })).status(),
+            proEnabled ? 403 : 404,
+          )
         }
         await page.click('#staff-logout')
         await page.waitForSelector('#role-login')
@@ -237,22 +257,36 @@ async function exercise() {
       } else {
         await page.waitForSelector('#workspace:visible')
         assert.equal(await page.textContent('#account-email'), email)
-        const sub = await (await request.get('/api/me/subscription')).json()
-        assert.equal(sub.state, states[id])
-        assert.equal(sub.active, id === 'pro')
-        assert.equal(sub.readable, id !== 'free')
-        const credits = await request.get('/api/me/credits')
-        assert.equal(credits.status(), 200)
-        assert.equal((await credits.json()).tier, id === 'pro' ? 'pro' : 'free')
-        assert.equal((await staffCall({ action: 'session' })).status(), 401)
-        const boards = await request.get('/api/boards')
-        assert.equal(boards.status(), id === 'free' ? 403 : 200)
-        if (id !== 'free') assert.ok((await boards.json()).length)
+        if (!proEnabled) {
+          assert.equal(
+            await page.locator('#account-balance,#boards,#subscription,#history,#refunds').count(),
+            0,
+          )
+          assert.equal((await request.get('/api/me/profile')).status(), 200)
+          assert.equal((await request.get('/api/me/privacy')).status(), 200)
+          assert.equal((await staffCall({ action: 'session' })).status(), 401)
+          for (const path of ['me/subscription', 'me/credits', 'billing/orders', 'boards', 'me/refunds'])
+            assert.equal((await request.get('/api/' + path)).status(), 404)
+        } else {
+          const sub = await (await request.get('/api/me/subscription')).json()
+          assert.equal(sub.state, states[id])
+          assert.equal(sub.active, id === 'pro')
+          assert.equal(sub.readable, id !== 'free')
+          const credits = await request.get('/api/me/credits')
+          assert.equal(credits.status(), 200)
+          assert.equal((await credits.json()).tier, id === 'pro' ? 'pro' : 'free')
+          assert.equal((await staffCall({ action: 'session' })).status(), 401)
+          const boards = await request.get('/api/boards')
+          assert.equal(boards.status(), id === 'free' ? 403 : 200)
+          if (id !== 'free') assert.ok((await boards.json()).length)
+        }
         if (full && id === 'pro') {
-          await openAccountPanel(page, 'boards')
-          await page.waitForSelector('#preview-items a')
-          await page.click('#board-preview a[href="#board-name"]')
-          await page.waitForSelector('#board-name:focus')
+          if (proEnabled) {
+            await openAccountPanel(page, 'boards')
+            await page.waitForSelector('#preview-items a')
+            await page.click('#board-preview a[href="#board-name"]')
+            await page.waitForSelector('#board-name:focus')
+          }
           const { owner } = await (await request.get('/api/auth/status')).json()
           assert.ok(owner)
           await page.evaluate(
@@ -272,10 +306,12 @@ async function exercise() {
           await page.click('#clear-search')
           await page.waitForSelector('#empty', { state: 'hidden' })
           await page.goto('/en/account')
-          await openAccountPanel(page, 'boards')
-          await page.waitForSelector('#preview-items a')
+          if (proEnabled) {
+            await openAccountPanel(page, 'boards')
+            await page.waitForSelector('#preview-items a')
+          } else await page.waitForSelector('#overview:visible')
         }
-        if (id === 'expired') await openAccountPanel(page, 'boards')
+        if (proEnabled && id === 'expired') await openAccountPanel(page, 'boards')
         if (id === 'expired')
           assert.equal(
             (
@@ -284,7 +320,7 @@ async function exercise() {
                 data: { title: 'Denied', items: [] },
               })
             ).status(),
-            403,
+            proEnabled ? 403 : 404,
           )
         if (full && id === 'free') {
           await page.goto('/id/masuk')

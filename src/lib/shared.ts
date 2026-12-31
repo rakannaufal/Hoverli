@@ -114,6 +114,7 @@ export function routes(lang: Locale) {
     verify: root + t('/verifikasi', '/verify'),
     checkout: root + t('/pembayaran', '/checkout'),
     status: root + t('/pembayaran/status', '/checkout/status'),
+    donate: root + t('/dukung', '/support'),
     pro: root + '/pro',
     account: root + t('/akun', '/account'),
     admin: root + '/admin',

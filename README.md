@@ -8,6 +8,10 @@ Pernah melihat gambar yang tetap di tempat saat teks di sebelahnya bergulir? Efe
 
 **[Coba 12 demo gratis](https://hoverli.pages.dev/id/galeri)** · [English](https://hoverli.pages.dev/en)
 
+## Dukung Hoverli
+
+Bagikan tautan demo ke teman atau laporkan contoh yang keliru. Galeri tetap gratis. Donasi bersifat sukarela dan saat ini belum dibuka.
+
 ## Apa yang bisa kamu coba?
 
 - **Tekan tombol** dan perhatikan bagaimana perubahan kecil memberi tahu pengguna bahwa tekanannya diterima.

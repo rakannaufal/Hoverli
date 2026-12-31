@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { z } from 'astro/zod'
 import { ensure, type DB } from './core'
 
@@ -41,5 +42,9 @@ export async function privacy(db: DB, owner: string, input: unknown) {
     'SELECT id,due_at AS "dueAt" FROM privacy_requests WHERE owner_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',
     [owner],
   )
+  if (!proEnabled) {
+    const retained = await db.query('SELECT 1 FROM boards WHERE owner_id=$1 LIMIT 1', [owner])
+    return { pending: pending.rows[0] || null, retained: !!retained.rowCount }
+  }
   return { pending: pending.rows[0] || null }
 }

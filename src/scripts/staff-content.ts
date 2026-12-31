@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import { categories, choiceFiles } from '../../.generated/config.json'
 import { patternKey } from '../lib/pattern-key.mjs'
 import { moment } from '../lib/pro'
@@ -192,7 +193,9 @@ function support(panel: HTMLElement, run: Run, initial: boolean) {
       else {
         const team = node('select')
         team.add(new Option(t('Pilih tim', 'Choose team'), ''))
-        for (const [code, name] of Object.entries(teams)) team.add(new Option(name, code))
+        for (const [code, name] of Object.entries(teams)) {
+          if (proEnabled || code !== 'finance') team.add(new Option(name, code))
+        }
         const send = button('escalate', t('Kirim nomor tiket', 'Send ticket ID'))
         send.disabled = true
         team.onchange = () => {

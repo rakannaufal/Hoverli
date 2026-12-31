@@ -1,3 +1,4 @@
+import { proEnabled } from '../lib/features.mjs'
 import pg from 'pg'
 import { createHmac } from 'node:crypto'
 import { z } from 'astro/zod'
@@ -67,7 +68,9 @@ const ticketSchema = z.strictObject({
   requestKey: z.uuid(),
   language: z.enum(['id', 'en']),
   consent: z.literal(true),
-  topic: z.enum(['question', 'correction', 'account', 'billing', 'privacy', 'license']),
+  topic: z
+    .enum(['question', 'correction', 'account', 'billing', 'privacy', 'license'])
+    .refine((topic) => proEnabled || topic !== 'billing'),
   email: z.email().max(254).optional(),
   message: z
     .string()

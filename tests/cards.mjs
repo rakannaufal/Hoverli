@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { centerResult, context, launch } from './browser.mjs'
@@ -74,7 +75,10 @@ try {
       )
       await scan('grid')
       assert.equal(await p.locator('#results a .device-mark[role=img][aria-label]').count(), 40)
-      assert.equal(await p.locator('[data-id=a01a] .device-mark use').getAttribute('href'), '#topic-monitor')
+      assert.equal(
+        await p.locator('[data-id=a01a] .device-mark use').getAttribute('href'),
+        '#topic-monitor',
+      )
       assert.equal(await p.locator('[data-id=a05a] .device-mark use').count(), 2)
       assert.equal(await p.locator('a.result').count(), 40)
       assert.equal(await p.locator('.card-media img').count(), 40)
@@ -225,38 +229,40 @@ try {
       await p.waitForSelector(character + ':focus')
       await p.focus('#search')
       assert.equal(await p.locator('iframe,video').count(), 0)
-      await open('#identify')
-      const pinned = '.finder-answer a[data-candidate=a01a]'
-      const parallax = '.finder-answer a[data-candidate=a05a]'
-      await p.waitForSelector(pinned)
-      if (!touch) {
-        // A one-shot clip removes itself on ended. Inspect it in the playing frame.
-        const playing = (card) =>
-          p.waitForFunction((selector) => {
-            const clip = document.querySelector(selector + ' video.playing')
-            return (
-              clip?.muted &&
-              !clip.loop &&
-              clip.playsInline &&
-              document.querySelectorAll('video').length === 1
-            )
-          }, card)
-        await p.hover(pinned)
-        await playing(pinned)
-        await p.mouse.move(0, 0)
-        await p.focus('.refine input')
-        await p.keyboard.press('Tab')
-        await playing(pinned + ':focus')
-        await p.hover(parallax)
-        await playing(parallax)
-      }
-      await open(parallax)
-      await p.waitForSelector('#viewer:modal #stage[data-state=ready]')
-      assert.equal(await p.locator('video').count(), 0)
-      await open('#back')
-      await p.waitForSelector(parallax + ':focus')
-      await open('.finder-head .icon-btn')
-      assert.equal(await p.locator('video,iframe').count(), 0)
+      if (proEnabled) {
+        await open('#identify')
+        const pinned = '.finder-answer a[data-candidate=a01a]'
+        const parallax = '.finder-answer a[data-candidate=a05a]'
+        await p.waitForSelector(pinned)
+        if (!touch) {
+          // A one-shot clip removes itself on ended. Inspect it in the playing frame.
+          const playing = (card) =>
+            p.waitForFunction((selector) => {
+              const clip = document.querySelector(selector + ' video.playing')
+              return (
+                clip?.muted &&
+                !clip.loop &&
+                clip.playsInline &&
+                document.querySelectorAll('video').length === 1
+              )
+            }, card)
+          await p.hover(pinned)
+          await playing(pinned)
+          await p.mouse.move(0, 0)
+          await p.focus('.refine input')
+          await p.keyboard.press('Tab')
+          await playing(pinned + ':focus')
+          await p.hover(parallax)
+          await playing(parallax)
+        }
+        await open(parallax)
+        await p.waitForSelector('#viewer:modal #stage[data-state=ready]')
+        assert.equal(await p.locator('video').count(), 0)
+        await open('#back')
+        await p.waitForSelector(parallax + ':focus')
+        await open('.finder-head .icon-btn')
+        assert.equal(await p.locator('video,iframe').count(), 0)
+      } else assert.equal(await p.locator('button#identify').count(), 0)
       assert.equal(await p.inputValue('#search'), 'Canvas 2D')
       await p.fill('#search', 'h04a')
       const mobile = p.locator('a.result[data-id=h04a]')

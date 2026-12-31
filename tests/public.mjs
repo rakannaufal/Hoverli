@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { proEnabled } from '../src/lib/features.mjs'
 import { context, launch, site } from './browser.mjs'
 
 const base = new URL(site)
@@ -56,42 +57,47 @@ try {
   }
   await page.goto('/id/akun')
   await page.waitForSelector('#offline:visible')
-  await page.click('#offline a')
-  await page.waitForSelector('#sample')
-  await page.waitForSelector('#pro-next[href="#sample"]:visible')
-  assert.equal(await page.locator('.offer').count(), 3)
-  assert.equal(await page.locator('[data-months]:visible').count(), 3)
-  for (const [months, price] of [
-    [1, '19.000'],
-    [6, '102.000'],
-    [12, '192.000'],
-  ]) {
-    await page.click('[data-months="' + months + '"]')
-    await page.waitForSelector('#guard:visible #guard-title:not(:empty)')
-    assert.ok((await page.textContent('#guard-title')).includes(price))
-    assert.equal(await page.isVisible('#submit'), false)
-    await page.goBack()
-    await page.waitForSelector('#pro-next:visible')
+  if (!proEnabled) {
+    assert.equal(await page.locator('a[href^="/id/pro"]').count(), 0)
+    await page.click('#gallery-return')
+  } else {
+    await page.click('#offline a')
+    await page.waitForSelector('#sample')
+    await page.waitForSelector('#pro-next[href="#sample"]:visible')
+    assert.equal(await page.locator('.offer').count(), 3)
+    assert.equal(await page.locator('[data-months]:visible').count(), 3)
+    for (const [months, price] of [
+      [1, '19.000'],
+      [6, '102.000'],
+      [12, '192.000'],
+    ]) {
+      await page.click('[data-months="' + months + '"]')
+      await page.waitForSelector('#guard:visible #guard-title:not(:empty)')
+      assert.ok((await page.textContent('#guard-title')).includes(price))
+      assert.equal(await page.isVisible('#submit'), false)
+      await page.goBack()
+      await page.waitForSelector('#pro-next:visible')
+    }
+    const split = page.getByRole('slider', { name: 'Persentase gambar berwarna' })
+    await split.press('Home')
+    const boundary = () =>
+      page.locator('.landscape').evaluate((scene) => {
+        const bounds = scene.getBoundingClientRect()
+        const line = scene.querySelector('.handle').getBoundingClientRect()
+        return (line.left + line.width / 2 - bounds.left) / bounds.width
+      })
+    assert.ok((await boundary()) < 0.01)
+    await split.press('End')
+    assert.ok((await boundary()) > 0.99)
+    await split.tap({ position: { x: 80, y: 60 } })
+    assert.ok((await boundary()) > 0.1 && (await boundary()) < 0.5)
+    await page.tap('.brief-intro a[href="#plans"]')
+    await page.waitForURL('**/pro#plans')
+    await page.tap('#pro-next')
+    await page.waitForURL('**/pro#sample')
+    console.log('Public Pro pricing, keyboard and touch comparison, sample board without checkout OK')
+    await page.click('[data-return]')
   }
-  const split = page.getByRole('slider', { name: 'Persentase gambar berwarna' })
-  await split.press('Home')
-  const boundary = () =>
-    page.locator('.landscape').evaluate((scene) => {
-      const bounds = scene.getBoundingClientRect()
-      const line = scene.querySelector('.handle').getBoundingClientRect()
-      return (line.left + line.width / 2 - bounds.left) / bounds.width
-    })
-  assert.ok((await boundary()) < 0.01)
-  await split.press('End')
-  assert.ok((await boundary()) > 0.99)
-  await split.tap({ position: { x: 80, y: 60 } })
-  assert.ok((await boundary()) > 0.1 && (await boundary()) < 0.5)
-  await page.tap('.brief-intro a[href="#plans"]')
-  await page.waitForURL('**/pro#plans')
-  await page.tap('#pro-next')
-  await page.waitForURL('**/pro#sample')
-  console.log('Public Pro pricing, keyboard and touch comparison, sample board without checkout OK')
-  await page.click('[data-return]')
   await page.tap('a.result')
   await page.waitForSelector('#stage[data-state=ready]')
   const listDepth = await page.evaluate(() => history.length)
