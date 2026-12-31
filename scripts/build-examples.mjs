@@ -528,6 +528,10 @@ if (!checking) {
   save('public/guide/third-party-notices.txt', credits)
   save('.preview/bridge.js', bridge)
   if (jobs.length) {
+    if (process.env.VERCEL === '1') {
+      const missing = jobs.slice(0, 24).map(({ id, engine, poster }) => ({ id, engine, poster }))
+      throw Error('Missing recorded Vercel posters: ' + JSON.stringify(missing))
+    }
     console.log('Rendering missing posters:', jobs.length)
     await buildPosters()
   }
