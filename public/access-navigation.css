@@ -1,0 +1,32 @@
+/* Move arriving content without fading its text or snapshotting the old fields. */
+.access-form:has(#access[hidden][aria-busy='true']) {
+  min-height: 32rem;
+}
+.access-form:has(#access[hidden][aria-busy='true']) :is(.flow-links, .gallery-exit) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.section-access .sheet > main.access {
+    animation: none;
+  }
+  .access-form {
+    --arrival: -18px;
+    animation: switch-form 320ms cubic-bezier(0.18, 0.8, 0.22, 1);
+  }
+  [data-step='register'] .access-form {
+    --arrival: 18px;
+  }
+  .access-demo {
+    animation: switch-example 240ms ease-out;
+  }
+}
+@keyframes switch-form {
+  from {
+    transform: translateX(var(--arrival));
+  }
+}
+@keyframes switch-example {
+  from {
+    transform: translateY(8px);
+  }
+}

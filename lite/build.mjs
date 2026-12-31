@@ -1,23 +1,13 @@
 import assert from 'node:assert/strict'
 import { build } from 'astro'
 import { createHash } from 'node:crypto'
-import { readFile, writeFile, readdir, mkdir, lstat, mkdtemp, rm, rename } from 'node:fs/promises'
+import { readFile, writeFile, readdir, mkdir, lstat, mkdtemp, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
 import { demos } from './demos.mjs'
 import { proEnabled } from '../src/lib/features.mjs'
 import { files } from './practice.mjs'
 
-// Only the owner's approved public profile belongs in this static build.
-Object.assign(process.env, {
-  PUBLIC_OPERATOR_NAME: 'Hoverli',
-  PUBLIC_OPERATOR_COUNTRY: 'Indonesia',
-  PUBLIC_SUPPORT_EMAIL: 'rakandevs@gmail.com',
-  PUBLIC_POLICY_DATE: '2026-12-22',
-  GUIDE_TERMS_VERSION: 'gallery-v1',
-  GUIDE_RELEASE: 'gallery',
-})
-assert.equal(proEnabled, false, 'The public showcase cannot publish Pro')
 const folder = 'build/hoverli-pages'
 assert.equal(process.env.GUIDE_RELEASE, 'gallery')
 assert.equal(process.env.PUBLIC_SUPPORT_EMAIL, 'rakandevs@gmail.com')
@@ -114,8 +104,8 @@ for (const lang of ['id', 'en']) {
     const license =
       'Hoverli · gallery-v1 · 2026-12-22\n' +
       (id
-        ? 'Izin latihan lokal untuk kode asli contoh ini. Distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial memerlukan izin tambahan.\nhttps://hoverli.vercel.app/id/lisensi'
-        : 'Local practice permission for the original code in this example. Redistribution, publication, resale or commercial use requires additional permission.\nhttps://hoverli.vercel.app/en/license')
+        ? 'Izin latihan lokal untuk kode asli contoh ini. Distribusi ulang, publikasi paket, penjualan, atau penggunaan komersial memerlukan izin tambahan.\nhttps://hoverli.pages.dev/id/lisensi'
+        : 'Local practice permission for the original code in this example. Redistribution, publication, resale or commercial use requires additional permission.\nhttps://hoverli.pages.dev/en/license')
     const entries = { ...code, 'README.md': readme, 'LICENSE.txt': license }
     await put(
       path + d.id + '.zip',
@@ -127,19 +117,6 @@ for (const lang of ['id', 'en']) {
   }
 }
 
-// Keep the ZIP compatible with the local preview and check Vercel uses the same policy.
-const config = JSON.parse(await readFile('vercel.json', 'utf8'))
-assert.equal(config.outputDirectory, folder)
-assert.equal(config.cleanUrls, true)
-assert.deepEqual(config.redirects, [{source: '/', destination: '/id', permanent: false}])
-const policy = (await readFile(join(folder, '_headers'), 'utf8')).trim().split('\n').slice(1)
-assert.deepEqual(config.headers, [{
-  source: '/(.*)',
-  headers: policy.map((line) => {
-    const [key, value] = line.trim().split(': ')
-    return {key, value}
-  }),
-}])
 const bundle = {}
 for (const item of await readdir(folder, { recursive: true, withFileTypes: true })) {
   if (item.isDirectory()) continue
@@ -177,6 +154,3 @@ console.log(
   'bytes, SHA-256',
   digest,
 )
-
-// These controls are for the preview archive only. Vercel reads vercel.json.
-for (const name of ['_headers', '_redirects']) await rename(join(folder, name), join('build', name))

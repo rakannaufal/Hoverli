@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro'
+import DeviceMark from './DeviceMark.astro'
+import {imageFor,shapeFor,engineNames,routes,type Detail} from '../lib/shared'
+interface Props {entry:{detail:Detail,version:string},eager?:boolean}
+const {entry:{detail:r,version}, eager}=Astro.props
+const urls=routes(r.locale)
+---
+<a class="result" href={urls.detail(r.id)} data-id={r.id} data-version={version} data-pattern={r.pattern} aria-haspopup="dialog">
+<span class="card-media" data-engine={r.implementations[0]!.engine} aria-hidden="true"><img width="450" height="240" src={imageFor(r,r.implementations[0]!).replace('poster.webp','card.webp')} loading={eager?'eager':'lazy'} decoding="async" alt=""/></span>
+<span class="card-caption">
+<span class="thumb" aria-hidden="true" data-shape={r.glyph?'topic':shapeFor(r.id)} data-topic={r.topic}><i></i><svg class="topic-icon" width="24" height="24"><use href={r.glyph?'#topic-'+r.glyph:undefined}/></svg></span>
+<span class="result-text">
+ <strong lang="en">{r.name}</strong>
+ <span class="result-scenario">{r.title}</span>
+ <span class="result-meta"><DeviceMark demo={r} sprite/><span class="result-tech"><span aria-hidden="true">· </span><span>{engineNames(r.implementations.map(i=>i.engine))}</span></span></span>
+</span>
+<Icon name="right" size={16}/>
+</span>
+</a>

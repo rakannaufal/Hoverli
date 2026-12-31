@@ -1,0 +1,265 @@
+---
+import Voucher from './Voucher.astro'
+import Icon from './Icon.astro'
+import PaymentDemo from './PaymentDemo.astro'
+import Site from '../layouts/Site.astro'
+import {galleryOnly} from '../lib/data'
+import {choose,other,routes,type Locale} from '../lib/shared'
+import {money} from '../lib/pro'
+import CheckoutPlan from './CheckoutPlan.astro'
+import '../styles/forms.css'
+interface Props {lang:Locale;topic:'checkout'|'status'}
+const {lang,topic}=Astro.props,t=choose(lang),u=routes(lang)
+const checkout=topic==='checkout'
+const title=checkout
+ ? galleryOnly?t('Simulasi pembayaran Pro','Pro checkout demo'):t('Pembayaran Pro','Pro checkout')
+ : t('Status pembayaran','Payment status')
+---
+<Site {lang} {title} alternate={routes(other(lang))[topic]} section="payment" noindex>
+ <a slot="header-action" id="leave-payment" href={checkout?u.pro+'#plans':galleryOnly?u.pro:u.account+'#subscription'}>{checkout?t('Batal','Cancel'):t('Kembali','Back')}</a>
+ <main class="reader flow payment" id="content" data-step={topic}>
+  <div class="intro">
+  <h1>{title}</h1>
+  <div class="payment-mode"><Icon name="info" size={18}/><p id="payment-mode">{galleryOnly?t('Pembelian belum dibuka. Simulasi tidak menagih uang atau mengaktifkan Pro.','Purchases are closed. The demo does not charge you or activate Pro.'):t('Jangan masukkan data kartu atau rekening di Hoverli.','Never enter card or bank details on Hoverli.')}</p></div>
+  <noscript><p>{galleryOnly?t('Aktifkan JavaScript untuk menjalankan simulasi.','Enable JavaScript to run the demo.'):t('Aktifkan JavaScript untuk memeriksa pesanan.','Enable JavaScript to check your order.')}</p></noscript>
+  <p id="progress" role="status" class="js-only">{t('Memeriksa status…','Checking status…')}</p>
+  <div id="issue" hidden>
+    <p class="error" role="alert" id="message" tabindex="-1"></p>
+    <div class="group"><button id="check" class="action"><Icon name="again" size={18}/>{t('Periksa lagi','Check again')}</button><a class="text-link" id="resume" href={u.login}>{t('Masuk kembali','Sign in again')}</a></div>
+  </div>
+  </div>
+  <section id="guard" aria-labelledby="guard-title" hidden>
+    {checkout&&<PaymentDemo {lang}><CheckoutPlan {lang} demo/></PaymentDemo>}
+    <div class="decision">
+     {checkout&&<div id="demo-summary" hidden>
+       <h2>{t('Ringkasan pesanan','Order summary')}</h2>
+       <dl class="bill">
+         <div><dt id="demo-package"></dt><dd id="demo-price"></dd></div>
+         <div id="demo-discount-row" hidden><dt>{t('Diskon','Discount')} · HOVERLI20</dt><dd id="demo-discount"></dd></div>
+         <div><dt>{t('Biaya tambahan','Additional fees')}</dt><dd>{money(0,lang)}</dd></div>
+       </dl>
+     </div>}
+     <h2 id="guard-title" aria-live="polite" aria-atomic="true"></h2>
+     {checkout&&<>
+       <div hidden id="demo-apply"><Voucher {lang} demo/></div>
+       <dl class="bill" id="demo-details" hidden>
+         <div><dt>{t('Metode','Method')}</dt><dd id="demo-method"></dd></div>
+         <div><dt>{t('Perpanjangan','Renewal')}</dt><dd>{t('Manual','Manual')}</dd></div>
+         <div id="demo-reference-row" hidden><dt>{t('Referensi demo','Demo reference')}</dt><dd id="demo-reference"></dd></div>
+         <div id="demo-time-row" hidden><dt>{t('Waktu simulasi','Simulated at')}</dt><dd id="demo-time"></dd></div>
+       </dl>
+     </>}
+     <p id="guard-reason"></p>
+     {checkout&&<>
+       <button type="button" class="action primary" id="demo-start" hidden>{t('Pilih metode pembayaran','Choose payment method')}</button>
+       <button type="button" class="action" id="demo-download" hidden><Icon name="download" size={18}/>{t('Unduh bukti simulasi','Download demo receipt')}</button>
+       <p class="simulation-note" id="demo-charge" hidden><Icon name="info" size={17}/>{t('Simulasi saja. Tagihan nyata Rp0.','Demo only. Actual charge IDR 0.')}</p>
+     </>}
+     <a class="action primary" id="proceed" href={u.account}></a>
+    </div>
+  </section>
+  <div class="payment-layout" id="purchase" hidden>
+    {checkout?<form id="checkout" class="fields">
+      <CheckoutPlan {lang}/>
+      <fieldset><legend>{t('Metode pembayaran','Payment method')}</legend><div id="methods"></div></fieldset>
+      <fieldset id="renewal" hidden><legend>{t('Perpanjangan','Renewal')}</legend><div id="ways"></div></fieldset>
+      <p id="policy"></p>
+    </form>:<section id="status">
+      <h2 id="status-title" tabindex="-1" role="status"></h2>
+      <p id="status-note"></p>
+      <p id="entitlement"></p>
+      <div id="simulation" hidden>
+        <p>{t('Pilih hasil simulasi','Choose a simulated outcome')}</p>
+        <div class="group">
+         <button type="button" class="action primary" data-action="success">{t('Simulasikan lunas','Simulate payment')}</button>
+         <button type="button" class="action" data-action="failed">{t('Simulasikan gagal','Simulate failure')}</button>
+        </div>
+      </div>
+      <div class="group">
+       <a class="action primary" id="pay-provider" rel="noreferrer" hidden>{t('Bayar di DOKU','Pay on DOKU')}</a>
+       <button type="button" class="text-link" id="void" hidden>{t('Batalkan pesanan','Cancel order')}</button>
+       <button class="action" id="refresh"><Icon name="again" size={18}/>{t('Periksa status','Check status')}</button>
+       <a class="action primary" id="boards" href={u.account} hidden>{t('Buka papan','Open boards')}</a>
+       <a class="action" id="again" href={u.pro} hidden>{t('Coba lagi','Try again')}</a>
+       <button id="receipt" class="text-link" hidden><Icon name="download" size={18}/>{t('Unduh bukti pembayaran','Download receipt')}</button>
+      </div>
+    </section>}
+    <section class="summary">
+     <h2>{t('Ringkasan pesanan','Order summary')}</h2>
+     <div class="line">
+       <strong id="plan"></strong>
+       {checkout&&<a class="text-link" id="revise" href="#account-plan">{t('Ubah periode','Change period')}</a>}
+     </div>
+     <dl class="bill">
+      {!checkout&&<>
+        <div><dt>{t('Referensi','Reference')}</dt><dd id="reference"></dd></div>
+        <div><dt>{t('Metode','Method')}</dt><dd id="order-method"></dd></div>
+        <div><dt>{t('Perpanjangan','Renewal')}</dt><dd id="order-renewal"></dd></div>
+      </>}
+      <div><dt>{t('Masa layanan','Service period')}</dt><dd id="period"></dd></div>
+      <div><dt>{t('Harga Pro','Pro price')}</dt><dd id="price"></dd></div>
+      <div class="discount"><dt id="discount-caption" hidden>{t('Diskon voucher','Voucher discount')}</dt><dd id="discount" hidden></dd></div>
+      <div><dt>{t('Pajak tambahan','Additional tax')}</dt><dd id="tax"></dd></div>
+      <div><dt>{t('Biaya tambahan','Additional fees')}</dt><dd id="fee"></dd></div>
+     </dl>
+     <div class="line total" aria-live="polite" aria-atomic="true"><strong>{t('Total','Total')}</strong><strong id="total"></strong></div>
+     {checkout&&<Voucher {lang}/>}
+     <p id="timing"></p>
+     {checkout&&<div class="fields approvals">
+       <label class="tick" hidden id="consent-field"><input required form="checkout" id="consent" type="checkbox"/><span id="consent-text"></span></label>
+       <label class="tick"><input required form="checkout" id="terms" type="checkbox"/><span id="total-consent">{t('Saya menyetujui syarat penggunaan dan total pembayaran ini.','I accept the terms of use and this payment total.')}</span></label>
+       <div class="group"><a class="text-link" target="_blank" rel="noopener" href={u.terms}>{t('Baca syarat','Read terms')}</a><a class="text-link" target="_blank" rel="noopener" href={u.help+'#cancel'}>{t('Cara berhenti','How to cancel')}</a></div>
+       <button class="action primary" form="checkout" type="submit" id="submit">{t('Tinjau pesanan','Review order')}</button>
+     </div>}
+     <p class="simulation-note" id="zero-charge" hidden><Icon name="info" size={17}/>{t('Tagihan nyata Rp0','Actual charge IDR 0')}</p>
+    </section>
+  </div>
+  <nav class="group payment-links" aria-label={t('Bantuan pembayaran','Payment help')}>
+    <a class="text-link" id="manage" href={u.account+'#subscription'} hidden={galleryOnly}><Icon name="calendar" size={17}/>{t('Langganan saya','My subscription')}</a>
+    <a class="text-link" href={u.help}><Icon name="help" size={17}/>{t('Bantuan langganan','Subscription help')}</a>
+    <a class="text-link" href={u.contact+'?topic=billing'}><Icon name="mail" size={17}/>{t('Kontak tagihan','Billing contact')}</a>
+    <a class="text-link" href={u.privacy}><Icon name="pages" size={17}/>{t('Privasi','Privacy')}</a>
+    <a class="text-link" href={u.gallery}><Icon name="grid" size={17}/>{t('Galeri gratis','Free gallery')}</a>
+  </nav>
+ </main>
+ <script>import '../scripts/payment'</script>
+</Site>
+<style>
+  :global(.section-payment .mast :is(.main-nav, .find, .mobile-nav, .mast-login)) {display:none}
+  :global(.section-payment .mast) {padding-inline:max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))}
+  #leave-payment {
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+    gap:1.4rem;color:var(--accent);font-weight:680
+  }
+  #leave-payment::before {content:"";height:1rem;border-left:1px solid var(--line)}
+  #leave-payment:hover {color:var(--accent-hover)}
+  .reader.flow.payment {
+    --edge:max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right), (100% - var(--page-width)) / 2);
+    --space:clamp(1.75rem,4.1vw,3.8rem);
+    width:100%;max-width:none;margin:0;
+    padding:clamp(1.7rem,3vw,3rem) var(--edge) clamp(2.5rem,5vw,5rem);
+    min-height:calc(100svh - var(--mast-height));
+    font-family:var(--display);
+    display:grid;align-content:start;align-items:start;
+    grid-template-columns:minmax(0,1fr);
+    font-size:.95rem;
+  }
+  .payment .intro h1,.summary h2,#demo-summary h2 {
+    font:730 clamp(1.42rem,2vw,1.75rem)/1.25 var(--display);
+    font-feature-settings:var(--lipat);
+    letter-spacing:-.035em;
+  }
+  .intro {position:relative;z-index:1;min-width:0;margin-bottom:1.65rem}
+  .payment-mode,.simulation-note {
+    display:flex;align-items:flex-start;gap:.55rem;color:var(--muted);
+  }
+  .payment-mode {margin-top:.75rem}
+  .payment-mode p,.simulation-note {font-size:.87rem;line-height:1.55}
+  .payment-mode :global(svg),.simulation-note :global(svg) {color:var(--accent);margin-top:.14rem}
+  #progress:empty,#policy:empty,#guard-reason:empty,#timing:empty,.discount:has([hidden]) {display:none}
+  #guard,.payment-layout {min-width:0;display:grid;gap:1.65rem;grid-template-columns:minmax(0,1fr)}
+  #guard:not([data-preview]) {max-width:37rem}
+  #guard:not([data-preview]) .decision {align-items:flex-start}
+  .decision,.summary {min-width:0;display:flex;flex-direction:column;gap:1.25rem;overflow-wrap:anywhere}
+  .bill {display:grid;gap:.95rem;margin:0;font-size:.93rem}
+  #demo-summary .bill {margin-top:1.8rem}
+  .bill div,#guard[data-preview] #guard-title,.total {
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .6rem;
+  }
+  dt {color:var(--muted)}
+  dd {margin-left:auto;max-width:100%;text-align:end;white-space:pre-line;font-weight:600}
+  dd,.total,#guard-title {font-variant-numeric:tabular-nums}
+  .discount :is(dt,dd),#demo-discount-row :is(dt,dd) {color:var(--success);font-weight:650}
+  .total,#guard[data-preview] #guard-title {
+    border-top:1px solid #ccd9e3;
+    padding-top:1.25rem;
+    font:680 1.04rem/1.45 var(--display);letter-spacing:-.018em;
+  }
+  .total strong:first-child {font-weight:680}
+  #guard-title :global(strong),#total {
+    font:750 clamp(1.45rem,2vw,1.8rem)/1.2 var(--display);
+    font-feature-settings:var(--lipat);
+    letter-spacing:-.035em;overflow-wrap:anywhere;
+  }
+  #demo-details {border-block:1px solid var(--line);padding-block:1.2rem}
+  #guard-reason,#timing,#policy,.approvals .group,.approvals .tick,#revise {font-size:.88rem;line-height:1.6}
+  .payment #guard[data-preview] #proceed {justify-content:center;font-size:.9rem}
+  .simulation-note {justify-content:center;text-align:center}
+  #submit,#demo-start,#demo-download {width:100%;min-height:50px}
+  .approvals {gap:.5rem}
+  .approvals .group {gap:0 1.25rem;flex-wrap:wrap}
+  .payment-links {
+    display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem;
+    font-size:.84rem;margin-top:1.1rem;z-index:1;
+  }
+  .payment-links .text-link {gap:.42rem}
+  #checkout {min-width:0;gap:1.4rem}
+  .payment :is(#methods,#ways) :global(label),.payment #guard :global(#demo-methods label) {
+    cursor:pointer;min-height:50px;padding:1rem 1.1rem;
+    border:1px solid var(--line);border-radius:var(--field-radius);margin-top:.75rem;
+  }
+  #checkout fieldset {min-width:0;border:none;padding:0}
+  #checkout legend {padding:0;font:700 1.15rem/1.4 var(--display);letter-spacing:-.02em}
+  #checkout fieldset :global(label) {display:flex;gap:.85rem;align-items:start}
+  .payment :is(#methods,#ways,#guard) :global(label:not(.term):has(input:checked)) {
+    background:var(--hover);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)
+  }
+  .payment :is(#methods,#ways,#guard) :global(label:not(.term):hover) {border-color:var(--accent)}
+  .payment :is(#methods,#ways,#guard) :global(label:not(.term):has(input:focus-visible)) {outline:2px solid var(--accent);outline-offset:3px}
+  .payment :is(#methods,#ways,#guard) :global(label:not(.term) small) {
+    display:block;font-weight:400;color:var(--muted);font-size:.9rem;margin-top:.2rem
+  }
+  #status,#simulation {display:grid;gap:1rem;justify-items:start;min-width:0}
+  #status-title {font-size:1.55rem;letter-spacing:-.025em}
+  #simulation {border-block:1px solid var(--line);padding-block:1rem}
+  #status p {max-width:54ch}
+  @supports (grid-template-rows:subgrid) {
+  @media (min-width:59rem) {
+    .payment:has(#guard[data-preview]:not([hidden]),#purchase:not([hidden])) {
+      --divide:calc(60% - var(--edge) * .2);
+      background:linear-gradient(to right,white var(--divide),var(--canvas) var(--divide));
+      grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+      grid-template-rows:max-content max-content auto;
+    }
+    .intro {grid-column:1;grid-row:1}
+    .payment-layout,#guard[data-preview] {
+      grid-row:1/4;grid-column:1/-1;
+      display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;
+      gap:0;align-items:start;
+    }
+    .payment-layout > :first-child,#guard[data-preview] > :global(#payment-demo) {
+      grid-column:1;grid-row:2;margin-right:var(--space)
+    }
+    .intro,.payment-links {margin-right:var(--space)}
+    .payment-links {grid-row:3;grid-column:1}
+    .summary,#guard[data-preview] .decision {
+      grid-column:2;grid-row:1/4;
+      margin-left:var(--space);position:sticky;top:calc(var(--mast-height) + 1.6rem);
+    }
+  }
+  }
+  @media (width < 59rem) {
+    .reader.flow.payment {
+      --edge:max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right), (100vw - 40rem) / 2);
+    }
+    .summary,#guard[data-preview] .decision {
+      margin-inline:calc(-1 * var(--edge));
+      padding:1.65rem var(--edge);background:var(--canvas);gap:1rem;
+    }
+    .payment .intro {margin-bottom:1.35rem}
+    #demo-summary .bill {margin-top:1.2rem}
+    .payment-links {margin-top:1rem}
+  }
+  @media (max-width:34rem){
+    .payment-links {gap:.1rem 1rem}
+    #leave-payment {gap:.6rem}
+    #status .group,#status .action,#status .text-link {width:100%}
+    .bill {font-size:.89rem;gap:.8rem}
+    .payment .intro h1 {font-size:1.5rem}
+    .payment .summary h2,#demo-summary h2 {font-size:1.28rem}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #guard-title :global(strong),#renewal,#consent-field,#simulation {animation:payment-reveal 230ms cubic-bezier(.18,.8,.22,1)}
+    @keyframes payment-reveal {from{transform:translateY(5px)}}
+  }
+</style>

@@ -1,0 +1,140 @@
+A75 list scroll|Arus pesan|Message stream|Gulir ke atas, tambah pesan lalu kembali ke bawah.|Scroll up, add a message and return to the bottom.
+A79 list scroll|Batas panel|Panel boundary|Gulir daftar hingga ujung dengan pengunci aktif dan mati.|Scroll to the end of the list with containment on and off.
+A90 list drag|Seret ke tepi|Drag near the edge|Tahan kartu di tepi daftar atau gunakan tombol pindah.|Hold a card near the list edge or use the move buttons.|Gunakan Turun dan Naik untuk memindahkan kartu satu baris setiap kali.|Use Down and Up to move the card one row at a time.
+A71 field press|Periksa pendaftaran|Check registration|Kirim formulir, lengkapi isian yang dituju lalu ulangi.|Submit, complete the focused field and try again.
+A64 image scroll|Video dalam layar|In-view playback|Gulir ke adegan lain lalu kembali. Pilih Putar untuk memulai.|Scroll to another scene and back. Choose Play to begin.
+A81 list scroll|Petunjuk gulir|Scroll hints|Gulir daftar dan lihat tepi yang masih menyembunyikan isi.|Scroll the list and watch the edges with hidden content.
+B970 timeline input|Langkah dan arah|Stride and heading|Ubah arah dan kecepatan lalu periksa pose pilihan.|Change direction and speed and inspect the chosen pose.
+B971 path drag|Titik pendaratan|Landing point|Geser sasaran lalu jalankan lompatan dan bandingkan jejak.|Move the target, jump and compare the trails.|Atur Tujuan dengan tombol panah atau ketuk bilah, lalu pilih Lompat.|Tap the Target track or use the arrow keys, then choose Jump.
+C07 button press|Suka dan batalkan|Like and roll back|Pilih respons server simulasi lalu tekan tombol suka.|Choose a simulated server response and press Like.
+C38 message press|Batas baca|Reading boundary|Tambah pesan lalu tandai pesan pertama sebagai dibaca.|Add a message, then mark the first one as read.
+C47 message press|Balasan per berkas|Replies by file|Tambah balasan di tiap dokumen. Tandai satu balasan dibaca.|Add replies to each document. Mark one reply as read.
+C40 message press|Sedang mengetik|Who is typing|Aktifkan dua penulis lalu hentikan salah satu atau tunggu.|Activate two writers and stop one or wait.
+C970 progress press|Jejak unggahan|Upload trail|Kirim beberapa paket simulasi lalu konfirmasi selesai.|Send simulated packets, then confirm completion.
+D07 text press|Judul seimbang|Balanced headline|Bandingkan letak kata terakhir saat baris diseimbangkan.|Compare the last word with balanced line breaks.
+D60 text input|Panduan pelafalan|Reading aids|Ubah lebar baris dan tampilkan pelafalan aksara Jepang.|Resize the line and toggle Japanese readings.
+D75 text press|Nama dua arah|Mixed directions|Bandingkan urutan tanda baca dengan isolasi arah teks.|Compare punctuation order with text direction isolated.
+D81 field input|Satu karakter utuh|One visible character|Hapus satu karakter dan bandingkan dengan jumlah titik kode.|Delete one visible character and compare code point counts.
+D87 text press|Kembali ke rujukan|Return to citation|Buka catatan dari dua lokasi lalu kembali ke sumber.|Open the note from two locations and return to its source.
+D96 text press|Tautkan kutipan|Link a quotation|Pilih frasa lalu buka tautan lokal yang terbentuk.|Choose a phrase and open the resulting local link.
+D80 text input|Bentuk jamak|Plural forms|Ganti jumlah dan bahasa. Bandingkan bentuk kata yang dipakai.|Change count and language. Compare the word forms.
+D970 field input|Judul yang pas|Fit the headline|Ganti judul dan lihat ukuran terbesar yang masih muat.|Change the title and inspect the largest size that fits.
+D971 field input|Konfirmasi karakter|Commit characters|Coba rangkaian pengetikan Jepang sebelum hasil diperbarui.|Try composing Japanese text before results update.
+E15 grid input|Barisan foto|Photo rows|Geser lebar galeri. Amati rasio foto dan ujung baris.|Resize the gallery. Check image ratios and row ends.
+E20 image drag|Catatan pada gambar|Notes on an image|Seret untuk menandai area lalu ubah ukuran gambar.|Drag to annotate a region, then resize the image.|Ketuk dua sudut yang berseberangan. Dengan keyboard, gunakan panah lalu Enter untuk tiap sudut.|Tap two opposite corners. With a keyboard, use the arrows and press Enter at each corner.
+E27 image drag|Dua lensa|Paired lenses|Perbesar dan geser salah satu gambar. Periksa pusat pasangannya.|Zoom and drag either image. Check the center of its pair.|Pilih tingkat zoom lalu gunakan empat tombol arah untuk menggeser kedua gambar bersama.|Set the zoom level, then use the four direction buttons to pan both images together.
+E67 image input|Bingkai sembilan bagian|Nine-part frame|Lebarkan bingkai dan periksa ukuran keempat sudutnya.|Widen the frame and check all four corners.
+E85 timeline press|Kalimat dan adegan|Lines and scenes|Ketuk kalimat lalu geser waktu untuk melihat sorotan balik.|Pick a sentence, then seek to update the highlighted sentence.
+E91 timeline press|Langkah bingkai|Frame by frame|Majukan dan mundurkan gerak satu bingkai setiap ketukan.|Step the movement one frame forward or back per tap.
+E108 image input|Jejak blok gerak|Motion block trails|Geser titik potong untuk menahan blok dari adegan lama.|Move the cut to carry blocks from the previous scene.
+E970 image input|Jalur piksel|Pixel seams|Kurangi lebar gambar lalu bandingkan dengan skala biasa.|Reduce image width and compare it with uniform scaling.
+E971 image press|Bidang sewarna|Matching regions|Sentuh warna lalu ubah toleransi dan batas keterhubungan.|Pick a color, then adjust tolerance and connectivity.
+E972 image drag|Luruskan dokumen|Straighten a document|Atur empat sudut lalu bandingkan hasil koreksi.|Adjust the four corners and compare the corrected result.|Ketuk posisi baru di tiap kuadran atau gunakan panah lalu Enter. Pilih Koreksi untuk membandingkan.|Tap a position in each quadrant or use the arrows and Enter. Select Correct to compare.
+E973 image input|Pisahkan latar|Key out a backdrop|Pilih warna yang akan dihapus. Atur toleransi di tepi subjek.|Choose a key color and tune tolerance at the subject edges.
+E974 image press|Gabungkan fokus|Merge focus planes|Bandingkan tiga bidang fokus, gambar gabungan dan peta sumber.|Compare three focal planes, the composite and its source map.
+E975 timeline drag|Telusuri gelombang|Scrub a waveform|Aktifkan suara bila perlu lalu geser penanda. Gunakan volume rendah.|Enable sound if desired, then scrub. Use low volume.|Ketuk bilah Waktu atau tekan tombol panah. Penanda dan waktu tetap terlihat saat suara mati.|Tap the Time track or use the arrows. The marker and timestamp work with sound off.
+F20 navigation hover|Jalur submenu|Submenu path|Gerakkan penunjuk diagonal ke submenu melewati baris lain.|Move diagonally into the submenu across another row.|Pilih nama menu lalu pilih tindakan di sebelahnya. Coba Lintasan diagonal dengan Koridor aktif dan nonaktif.|Choose a menu, then an adjacent action. Try Diagonal path with Corridor on and off.
+F32 timeline drag|Pilih detik|Seek precisely|Seret mendatar lalu jauhkan jari dari bilah untuk memperlambat.|Drag horizontally and move away from the rail for finer control.|Pilih Presisi untuk mengubah langkah dari sepuluh detik menjadi satu detik, lalu maju atau mundur.|Choose Fine to change the step from ten seconds to one, then move forward or back.
+F45 path drag|Kunci putaran|Rotation stops|Putar mendekati kelipatan 15° lalu lewati ambang.|Rotate near a multiple of 15° and pass the threshold.|Ketuk bilah Sudut atau gunakan panah. Bandingkan sudut masukan dan hasil pembulatan.|Tap the Angle track or use the arrows. Compare the input angle with the snapped result.
+F48 card drag|Salin saat diseret|Copy while dragging|Tahan Alt atau pilih Salin sebelum memindahkan objek.|Hold Alt or enable Copy before moving the object.|Aktifkan Salin, lalu ketuk tujuan atau pilih dengan panah dan Enter. Matikan Salin untuk hanya memindahkan.|Enable Copy, then tap a destination or choose it with the arrows and Enter. Turn Copy off to move only.
+F50 chart drag|Sambungkan simpul|Connect nodes|Tarik dari keluaran ke masukan atau pilih pasangan simpul.|Drag from output to input or choose a pair of nodes.|Pilih pasangan A – A atau A – B untuk menguji sambungan yang diterima dan ditolak.|Choose A – A or A – B to test accepted and rejected connections.
+F52 list drag|Pindah bersama|Move together|Pilih beberapa baris dan seret satu ke posisi baru.|Select rows and drag one to a new position.|Pilih baris lalu pilih posisi awal grup. Urutan baris di dalam grup tetap sama.|Select rows and choose where the group starts. The selected rows keep their relative order.
+F57 path drag|Lingkari titik|Encircle points|Gambar batas bebas atau coba contoh cekung.|Draw a freehand boundary or try the concave sample.|Ketuk tiap sudut batas atau tekan panah lalu Enter. Urungkan menghapus titik terakhir.|Tap each vertex or use the arrows and Enter. Undo removes the last vertex.
+F61 grid press|Balik pilihan|Invert the selection|Pilih sebagian berkas lalu balik pilihan dua kali.|Select some files and invert the selection twice.
+F69 image drag|Perbesar area|Zoom into a region|Gambar kotak pada peta atau gunakan batas contoh.|Draw a box on the map or use the sample bounds.|Ketuk dua sudut area atau tentukan tiap sudut dengan panah dan Enter. Pilih Ulangi untuk kembali.|Tap opposite corners or set each one with the arrows and Enter. Choose Reset to zoom back out.
+F70 image drag|Titik acuan zoom|Zoom anchor|Arahkan kursor lalu putar roda atau ketuk titik dan perbesar.|Point and use the wheel or tap a point and zoom in.|Ketuk titik acuan atau pilih dengan panah lalu Enter. Gunakan tombol plus dan minus untuk mengubah zoom.|Tap the anchor or set it with the arrows and Enter. Use plus and minus to change the zoom.
+F72 image drag|Geser sementara|Temporary pan|Tahan spasi ketika menyeret untuk menggeser kanvas, lalu lepaskan.|Hold Space while dragging to pan the canvas, then release.|Aktifkan Mode geser. Ketuk titik atau gunakan panah lalu Enter untuk memindahkannya ke tengah.|Turn on Pan mode. Tap a point or use the arrows and Enter to center it.
+F80 card drag|Batalkan seretan|Cancel a drag|Mulai menyeret dan tekan Escape atau coba gangguan sentuhan.|Start dragging and press Escape or simulate touch interruption.|Pilih Pindah lalu Batal untuk memulihkan posisi, atau pilih Simpan untuk menetapkan posisi baru.|Choose Move, then Cancel to restore the position or Drop to keep it.
+F970 list drag|Masuk ke subfolder|Open a subfolder|Tahan berkas di atas folder dan masuki folder berikut tanpa melepas.|Hold the file over a folder and descend without dropping.|Pilih Masuk di setiap tingkat hingga berkas tersimpan. Batal mengembalikan berkas ke awal.|Choose Enter at each level until the file is saved. Cancel returns it to the start.
+G41 grid press|Kolom kosong|Empty tracks|Bandingkan auto-fit dengan auto-fill saat jumlah kartu berubah.|Compare auto-fit and auto-fill as the card count changes.
+G53 grid press|Isi celah kisi|Fill grid gaps|Bandingkan urutan visual kartu dengan urutan Tab.|Compare visual card order with Tab order.
+G54 text input|Aliran kolom|Column flow|Persempit artikel lalu tambahkan paragraf.|Narrow the article, then add a paragraph.
+G31 section press|Kaki halaman|Footer placement|Tambahkan isi hingga halaman bergulir. Periksa posisi footer.|Add enough content to scroll and check the footer position.
+G970 grid input|Batas ukuran panel|Panel constraints|Persempit ruang lalu tukar prioritas panel.|Narrow the space and swap panel priorities.
+H54 navigation press|Tutup tab kerja|Close working tabs|Tutup tab aktif dan tab latar hingga semua ditutup.|Close active and background tabs until none remain.
+H61 search press|Tautan filter|Share filtered results|Terapkan filter dan buka kembali alamat simulasi.|Apply filters and reopen the simulated address.
+H69 field input|Tuju baris|Jump to a line|Masukkan nomor baris. Coba juga nomor di luar berkas.|Enter a line number. Try one outside the file too.
+H71 list drag|Indeks kontak|Contact index|Geser jari di sepanjang indeks huruf pada sisi daftar.|Slide along the letter index at the side of the list.|Ketuk huruf atau pilih dengan Tab lalu Enter untuk membuka kelompok kontaknya.|Tap a letter or use Tab and Enter to reach its contact group.
+H96 message press|Temuan berikutnya|Next open issue|Selesaikan komentar lalu cari yang masih terbuka.|Resolve a comment and find the next open one.
+I11 dialog press|Panel cari lepas|Modeless search|Buka panel pencarian lalu sunting dokumen di belakangnya.|Open search and edit the underlying document.
+I67 text press|Sembunyikan akhir cerita|Hide the ending|Singkap bagian tersembunyi tanpa menggeser kata lain.|Reveal the hidden passage without moving surrounding words.
+J28 slider drag|Dua batas harga|Two price limits|Geser tiap batas atau gunakan panah. Coba lewati batas lain.|Move each thumb or use the arrows. Try crossing the other limit.|Ketuk tiap bilah atau gunakan panah untuk mengatur batas minimum dan maksimum secara terpisah.|Tap each track or use the arrows to set the minimum and maximum separately.
+J41 selector press|Rentang menginap|Stay dates|Pilih tanggal masuk dan keluar. Coba lewati hari tutup.|Pick arrival and departure. Try crossing a closed day.
+J45 selector scroll|Roda menit|Minute wheel|Gulir roda hingga angka berhenti di tengah.|Scroll the wheel until a number settles in the center.
+J48 image press|Sampel piksel|Pixel sample|Sentuh gambar lalu periksa warna dan transparansi titik.|Tap the image and inspect pixel color and opacity.
+J72 field input|Panjang yang sama|Same length|Ganti satuan bolak-balik. Periksa nilai asli.|Switch units back and forth and check the original value.
+J77 field input|Sebut rekan|Mention a teammate|Ketik @ dan pilih satu dari dua nama yang sama.|Type @ and choose one of two identical names.
+J78 field input|Perintah blok|Block command|Ketik / di awal blok. Sisipkan tabel lalu sunting sel.|Type / at the start of the block. Insert a table and edit a cell.
+J81 field input|Pecahan bertingkat|Nested fraction|Sisipkan pecahan lalu pindah bagian dengan panah atas dan bawah.|Insert a fraction and move with the up and down arrows.
+J100 field input|Alamat terhubung|Linked addresses|Samakan alamat lalu sunting pengiriman sebelum dan sesudah dipisah.|Link addresses and edit shipping before and after unlinking.
+J115 table press|Nilai layanan|Rate the service|Beri satu nilai per baris lalu coba kirim dengan satu baris kosong.|Rate each row and try submitting with a missing answer.
+J970 search input|Riwayat perintah|Command recall|Cari potongan perintah lama, panggil kembali atau batalkan.|Find a previous command, recall it or cancel.
+K17 search input|Toleransi salah ketik|Typo tolerance|Tukar dua huruf lalu ubah toleransi pencarian.|Transpose two letters and change search tolerance.
+K19 search input|Logika pencarian|Search logic|Ubah operator dan pengelompokan untuk membandingkan hasil.|Change operators and grouping to compare results.
+K20 search input|Cari per bidang|Search specific fields|Gunakan title: atau by: untuk membatasi bidang pencarian.|Use title: or by: to restrict the search field.
+K22 search input|Padanan istilah|Translated terms|Cari nama efek dalam bahasa Indonesia atau Inggris.|Find an effect in Indonesian or English.
+K42 search input|Rentang berjalan|Rolling dates|Majukan tanggal acuan dan periksa batas tujuh hari.|Advance the reference date and inspect the seven-day window.
+K44 search press|Jumlah per opsi|Counts by option|Pilih ukuran atau warna dan lihat jumlah calon hasil.|Pick a size or color and check prospective counts.
+K48 search press|Terapkan bersama|Apply together|Ubah dua opsi lalu bandingkan Batal dengan Terapkan.|Edit two options and compare Cancel and Apply.
+K71 search drag|Cari di area ini|Search this area|Geser peta lalu bandingkan pencarian manual dan otomatis.|Pan the map and compare manual and automatic search.|Atur Posisi lewat bilah atau panah. Matikan Auto untuk menunda pembaruan hingga Cari dipilih.|Tap the Position track or use arrows. Turn Auto off to defer updates until you choose Search.
+K75 search press|Lowongan baru|New job alerts|Ikuti pencarian lalu masukkan lowongan simulasi.|Follow a search and add sample openings.
+K970 search press|Pulihkan hasil kosong|Recover empty results|Pilih syarat yang dapat dilepas untuk menemukan hasil.|Choose which condition to relax for a match.
+L19 table drag|Lebar kolom|Column widths|Seret pemisah kolom. Ketuk dua kali agar pas dengan isi.|Drag a column divider. Double-click to fit the content.|Ketuk bilah Atlas atau gunakan panah untuk mengubah lebar. Pilih Pas untuk mengikuti isi.|Tap the Atlas track or use the arrows to resize. Choose Fit to match the content.
+L20 table press|Atur kolom|Choose columns|Sembunyikan dua kolom lalu tampilkan kembali dalam urutan terbalik.|Hide two columns and restore them in reverse order.
+L26 table drag|Blok sel|Cell block|Tarik antar sel atau tahan Shift dan tekan panah.|Drag across cells or hold Shift and press an arrow.|Ketuk sel awal lalu sel akhir, atau gunakan Shift dan tombol panah untuk memperluas pilihan.|Tap the first and last cells, or hold Shift and use the arrows to extend the selection.
+L27 table input|Aturan target|Target rule|Sunting nilai atau batas target lalu periksa penanda sel.|Edit a value or threshold and check the cell markers.
+L32 table input|Baris menjadi kartu|Rows into cards|Persempit tabel dan periksa label tiap nilai.|Narrow the table and check each value label.
+L99 chart press|Arus antarwilayah|Regional flows|Pilih satu simpul untuk menelusuri volume dua arah.|Select a node to inspect both directions of flow.
+L107 chart press|Irisan eksklusif|Exact intersections|Pilih kombinasi grup dan bandingkan jumlah anggota persis.|Choose groups and compare exact membership counts.
+L119 chart input|Kelompok penanda|Marker groups|Perbesar peta dan periksa jumlah penanda yang terpisah.|Zoom in and check the number of separated pins.
+L66 chart input|Pita deret waktu|Time series bands|Lipat grafik menjadi pita dan telusuri nilai asal.|Fold the chart into bands and inspect original values.
+L970 field input|Cari nilai masukan|Solve for an input|Masukkan margin sasaran dan periksa harga yang diperlukan.|Enter a target margin and inspect the required price.
+L971 chart input|Dua puncak|Twin peaks|Geser ketinggian melewati pelana dan amati percabangan.|Move the level past the saddle and watch the branches.
+M33 list press|Bawa draf tamu|Keep guest drafts|Pilih draf tamu lalu selesaikan benturan nama.|Select guest drafts and resolve name collisions.
+M54 panel press|Jalur pertanyaan|Question paths|Isi satu cabang lalu ubah jawaban awal.|Complete one branch and change the initial answer.
+M82 list press|Riwayat suntingan|Edit history|Urungkan dua kali, ulangi sekali lalu buat perubahan baru.|Undo twice, redo once and make a new edit.
+M86 table press|Tinjau perubahan|Preview changes|Pilih tindakan dan periksa entri terkunci sebelum konfirmasi.|Choose an action and check locked entries before confirming.
+M89 field press|Pulihkan sesi|Resume a session|Isi draf, akhiri sesi simulasi lalu masuk kembali.|Draft a note, expire the simulated session and resume.
+M109 list press|Cabut tautan|Revoke a link|Nonaktifkan satu tautan simulasi dan uji keduanya.|Revoke one simulated link and test both.
+M114 panel press|Unduh sebelum tutup|Export before closing|Tutup akun simulasi setelah ekspor siap atau lewati ekspor.|Close the simulated account once export is ready or skip it.
+M115 card press|Lihat sebagai tamu|View as a guest|Atur akses tiap bidang dan ganti peran peninjau.|Set access for each field and switch viewer roles.
+M118 selector input|Jam tenang|Quiet schedule|Geser jam melintasi tengah malam. Kirim pesan biasa dan penting.|Move across midnight and send regular and urgent messages.
+M970 grid input|Peluncuran fitur|Feature release|Naikkan persentase lalu kembalikan ke nilai awal.|Raise the percentage and return to the original value.
+M971 list press|Pulihkan reservasi|Release a reservation|Simulasikan kegagalan setelah kursi dan kupon dicadangkan.|Simulate failure after reserving a seat and a coupon.
+N10 image input|Panggung kertas|Paper theater|Geser sumber cahaya dan ubah jarak lapisan.|Move the light and vary the layer spacing.
+O22 image drag|Arah tatapan|Target tracking|Geser sasaran mengitari model yang tertambat.|Move the target around the fixed model.|Ketuk bilah Arah atau gunakan panah untuk mengatur sudut tatapan.|Tap the Angle track or use the arrows to set the direction.
+O70 image input|Ambang ruang|Through the portal|Lihat dari samping lalu lintasi ambang.|Look from the side, then cross the threshold.
+O78 path drag|Sumbu model|Model axes|Pilih sumbu lokal atau global lalu seret pegangan.|Choose local or global axes and drag a handle.|Pilih sistem koordinat dan sumbu. Ketuk bilah Posisi atau gunakan panah untuk memindahkan model.|Choose the coordinate system and axis. Tap the Position track or use the arrows to move the model.
+O92 image input|Putar profil vas|Revolve a vase profile|Ubah profil dan sudut putar hingga permukaan tertutup.|Adjust the profile and sweep until the surface closes.
+O95 path input|Bobot sendi|Joint weights|Tekuk siku dan ubah bobot kulit pada sendi.|Bend the elbow and change skin weights at the joint.
+O970 image input|Siluet dan segitiga|Silhouette and triangles|Kurangi jumlah sisi dan bandingkan garis luar model.|Reduce mesh detail and compare the silhouette.
+P20 path drag|Sampel pena|Pen samples|Gambar cepat atau putar rekaman titik. Bandingkan kedua jalur.|Draw quickly or replay sampled points. Compare both paths.|Ketuk titik atau gunakan panah lalu Enter untuk menyusun jalur simulasi. Titik antara dihitung, bukan direkam perangkat.|Tap points or use the arrows and Enter to build a simulated path. Intermediate points are calculated, not captured from hardware.
+P67 navigation press|Ketuk ulang tab|Tap the tab again|Gulir tiap tab. Ketuk ulang tab aktif untuk kembali ke atas.|Scroll each tab and tap the active tab again to return to the top.
+Q07 button focus|Fokus tetap terlihat|Unobscured focus|Gunakan Tab untuk menelusuri tombol di balik bilah tetap.|Tab through buttons behind the fixed bars.
+Q53 text input|Jarak baca|Reading spacing|Perbesar jarak huruf, kata dan baris. Periksa tombol.|Increase letter, word and line spacing and check the button.
+Q55 message press|Status tanpa warna|Status without color|Matikan warna lalu aktifkan simbol dan label.|Remove color, then enable symbols and labels.
+Q59 image press|Muat sesuai kebutuhan|Load on demand|Bandingkan jumlah data contoh sebelum dan sesudah media dibuka.|Compare sample data totals before and after loading media.
+Q60 progress press|Tambahan waktu|Extra time|Perpanjang batas simulasi tanpa menghapus jawaban.|Extend the simulated deadline without clearing the answer.
+R18 table input|Harga per gram|Price per gram|Ubah berat kemasan lalu bandingkan harga per satuan.|Adjust package weight and compare unit prices.
+R25 selector press|Rakit paket|Build a bundle|Pilih jumlah tiap produk hingga syarat paket terpenuhi.|Choose quantities until the bundle qualifies.
+R31 image press|Belanja dari gambar|Shop the scene|Pilih objek pada gambar dan ubah varian di daftar.|Select objects in the scene and change variants in the list.
+R45 list press|Gabungkan keranjang|Merge baskets|Gabungkan isi tamu dan akun, lalu periksa batas stok.|Merge guest and account items and review the stock limit.
+R47 progress press|Batas bebas ongkir|Shipping threshold|Tambah dan kurangi belanja melewati ambang gratis ongkir.|Add and remove items across the free shipping threshold.
+R49 list press|Periksa ulang stok|Check stock again|Kurangi stok simulasi lalu tinjau jumlah sebelum membayar.|Reduce simulated stock and review quantities at checkout.
+R65 list press|Pesan kembali|Order again|Periksa harga dan ketersediaan sebelum mengulang pesanan.|Review price and availability before reordering.
+R68 selector press|Tukar produk|Exchange a product|Pilih pengganti dan periksa selisih harga serta stok.|Choose a replacement and check stock and price difference.
+R77 timeline press|Jeda dua periode|Skip two cycles|Jeda langganan simulasi lalu majukan kalender.|Pause the simulated plan and advance the calendar.
+R970 list press|Pasangan promo|Promotion pairs|Ubah isi keranjang dan periksa barang yang gratis.|Change the basket and check which items become free.
+R971 progress press|Harga terkunci|Locked quote|Kunci harga, ubah tarif lalu majukan waktu.|Lock a quote, change the fare and advance time.
+S10 message input|Draf tiap ruang|Drafts by room|Tulis draf di dua percakapan lalu kirim salah satunya.|Draft in two conversations and send one.
+S24 image press|Ikuti rekan|Follow a teammate|Ikuti gerakan rekan lalu geser tampilan sendiri.|Follow a teammate and take over by panning.
+S27 text press|Tinjau usulan|Review suggestions|Terima atau tolak tiap perubahan naskah.|Accept or reject individual edits.
+S29 text input|Komentar tertaut|Anchored comment|Sisipkan kata sebelum kutipan lalu hapus kutipan.|Insert words before a quote, then remove it.
+S48 timeline press|Cakupan perubahan|Edit scope|Pindahkan satu pertemuan, sisanya atau seluruh seri.|Move one meeting, future meetings or the entire series.
+S50 table press|Cari waktu bersama|Find a shared time|Ubah jawaban peserta dan periksa irisan waktu.|Change participant availability and check common slots.
+S58 field input|Ganti bertahap|Replace in stages|Cari kata, ganti satu, lewati satu lalu ganti sisanya.|Find a word, replace one, skip one and replace the rest.
+S60 progress press|Siklus fokus|Focus cycles|Mulai sesi singkat, jeda dan lanjutkan hingga istirahat.|Start a short session, pause and continue through a break.
+S970 chart input|Biaya waktu rapat|Meeting time cost|Pilih peserta dan ubah durasi rapat simulasi.|Choose participants and adjust simulated meeting length.
+S971 timeline drag|Blok waktu tugas|Schedule work blocks|Bagi satu tugas ke dua hari lalu hapus satu blok.|Schedule one task across two days and remove a block.|Pilih hari untuk menambah 30 menit. Gunakan tombol minus pada hari yang sama untuk mengembalikannya.|Choose a day to add 30 minutes. Use its minus button to return the time.
+T27 timeline press|Jeda untuk memilih|Pause for a choice|Putar hingga penanda keputusan. Pilih jawaban untuk melanjutkan.|Play to the decision point. Choose an answer to continue.
+T42 path input|Pasangan titik|Point correspondence|Geser titik awal lalu bandingkan bentuk di tengah transisi.|Shift the starting index and compare intermediate shapes.

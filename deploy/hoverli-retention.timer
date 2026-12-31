@@ -1,0 +1,10 @@
+[Unit]
+Description=Hoverli retention batch
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+Unit=hoverli-retention.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,151 @@
+---
+import Icon from './Icon.astro'
+import {choose, routes, type Locale} from '../lib/shared'
+
+interface Props {lang:Locale}
+const {lang}=Astro.props,t=choose(lang)
+const steps=[t('Paket','Plan'),t('Metode','Method'),t('Bayar','Pay'),t('Hasil','Result')]
+const options=[
+  ['qr','QRIS',t('Pembayaran dengan kode QR.','Payment by QR code.')],
+  ['bank','Mandiri Virtual Account',t('Transfer melalui aplikasi bank atau ATM.','Transfer via a banking app or ATM.')],
+  ['wallet',t('Dompet digital','Digital wallet'),t('Pembayaran dengan saldo dompet.','Payment from a wallet balance.')],
+] as const
+---
+<div id="payment-demo" hidden>
+  <ol aria-label={t('Tahap simulasi','Demo progress')} role="list">
+    {steps.map((label,i)=><li><span aria-hidden="true"><b>{i+1}</b><Icon name="check" size={15}/></span>{label}</li>)}
+  </ol>
+  <slot/>
+  <fieldset id="demo-methods" hidden>
+    <legend tabindex="-1">{t('Pilih metode pembayaran','Choose a payment method')}</legend>
+    <p>{t('Ketiga metode ini hanya untuk simulasi.','These three methods are for this demo only.')}</p>
+    {options.map(([key,title,note],index)=>
+      <label>
+        <Icon name={key} size={25}/>
+        <span><strong>{title}</strong><small>{note}</small></span>
+        <input type="radio" name="demo-method" value={key} checked={index===0}/>
+      </label>
+    )}
+    <div class="controls">
+      <button type="button" id="demo-plan">{t('Ubah paket','Change plan')}</button>
+      <button type="button" class="action primary" id="demo-review">{t('Tinjau pembayaran','Review payment')}</button>
+    </div>
+  </fieldset>
+  <section id="demo-pay" hidden>
+    <h2 tabindex="-1"></h2>
+    <div data-instrument="qr">
+      <p>{t('Kode demo ini tidak bisa dipindai. Gunakan tombol di bawah untuk mencoba pembayaran QRIS.','This sample code cannot be scanned. Use the button below to simulate a QRIS payment.')}</p>
+      <div class="scan" aria-hidden="true">
+        <svg viewBox="0 0 29 29" width="160" height="160" fill="currentColor" shape-rendering="crispEdges">
+          <path fill-rule="evenodd" d="M0 0h8v8H0zM1 1v6h6V1zM2 2h4v4H2zM21 0h8v8h-8zM22 1v6h6V1zM23 2h4v4h-4zM0 21h8v8H0zM1 22v6h6v-6zM2 23h4v4H2z"/>
+          <path d="M9 0h3v1h-1v4H9zM13 0h2v2h-2zM16 0h4v3h-2V1h-2zM12 3h5v2h-2v2h-2V4h-1zM9 6h3v3h-2V8H9zM16 6h2V4h2v3h-1v2h-3zM0 9h6v1H2v4H0zM7 9h2v1H7zM13 8h2v2h-2zM20 9h4v1h-4zM25 9h4v4h-2v-3h-2zM0 15h1v2h1v3H0zM3 19h3v1H3zM27 14h2v3h-2zM27 18h2v4h-1v-2h-3v-1h2zM7 19h5v1h-2v3H9v-3H7zM13 19h2v3h-1v3h-2v-4h1zM16 19h4v2h-4zM21 19h3v1h-2v2h-1zM9 24h2v4h3v1H9zM15 23h2v-1h2v3h-2v2h-2zM12 26h2v1h-2zM15 28h3v1h-3zM18 26h3v3h-2v-2h-1zM20 23h2v2h-2zM23 21h3v4h-1v-2h-2zM22 26h3v1h-1v2h-2zM27 23h2v3h-2zM26 27h3v2h-3z"/>
+        </svg>
+        <strong>DEMO</strong>
+      </div>
+    </div>
+    <div data-instrument="bank" hidden>
+      <p>{t('Cocokkan nominal dan nomor tujuan. Nomor contoh ini tidak menerima transfer.','Review the amount and destination. This sample number cannot receive transfers.')}</p>
+      <div class="instrument"><Icon name="bank" size={32}/><span>{t('Nomor virtual account','Virtual account number')}</span><strong>DEMO  ••••  0190</strong></div>
+    </div>
+    <div data-instrument="wallet" hidden>
+      <p>{t('Biasanya kamu mengonfirmasi dari aplikasi dompet. Di sini, cukup gunakan tombol simulasi.','Normally you would confirm in your wallet app. Here, use the simulation button instead.')}</p>
+      <div class="instrument"><Icon name="wallet" size={32}/><span id="demo-opening"></span><strong id="demo-balance"></strong></div>
+    </div>
+    <button type="button" class="action primary" id="demo-confirm"></button>
+    <div class="secondary">
+      <button type="button" id="demo-change">{t('Ganti metode','Change method')}</button>
+      <button type="button" id="demo-fail">{t('Simulasikan gagal','Simulate failure')}</button>
+      <button type="button" id="demo-cancel">{t('Batalkan','Cancel')}</button>
+    </div>
+  </section>
+  <section id="demo-result" hidden>
+    <div class="seal">
+      <Icon name="loader" size={36}/>
+      <Icon name="check" size={36}/>
+      <Icon name="alert" size={36}/>
+      <Icon name="close" size={36}/>
+    </div>
+    <h2 tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
+    <p></p>
+    <div class="controls">
+      <a class="action primary" id="demo-board" href={routes(lang).pro+'#sample'}>{t('Lihat contoh papan Pro','View sample Pro board')}</a>
+      <button type="button" class="action primary" id="demo-retry">{t('Coba lagi','Try again')}</button>
+      <button type="button" class="action" id="demo-reset">{t('Ulangi demo','Restart demo')}</button>
+    </div>
+  </section>
+</div>
+<style>
+ #payment-demo {min-width:0;overflow-wrap:anywhere;container-type:inline-size}
+ ol,li,li span,.controls,.secondary {display:flex;align-items:center}
+ ol {padding:0;list-style:none;margin-bottom:1.8rem;gap:.65rem}
+ li {font:650 .85rem/1.4 var(--display);gap:.45rem;color:var(--muted)}
+ li:not(:last-child) {flex:1}
+ li:not(:last-child)::after {content:'';flex:1;height:1px;background:var(--line);margin-left:.2rem}
+ li span {width:1.65rem;height:1.65rem;justify-content:center;border-radius:50%;border:1px solid var(--field-line);font-size:.81rem}
+ li[aria-current] {color:var(--accent);font-weight:750}
+ li[aria-current] span {background:var(--accent);border-color:var(--accent);color:white}
+ li.done span {color:var(--accent);background:var(--selected);border-color:transparent}
+ li.done b,li:not(.done) :global(svg) {display:none}
+ fieldset,legend {min-width:0;border:0;padding:0}
+ legend,h2 {font:700 1.4rem/1.4 var(--display);letter-spacing:-.03em;margin-bottom:.35rem}
+ legend+p {margin-bottom:1.25rem}
+ #demo-methods label {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem}
+ label :global(svg) {color:var(--accent)}
+ label strong {font:670 1.04rem/1.5 var(--display);letter-spacing:-.016em}
+ .controls {gap:.8rem;margin-top:1.5rem;flex-wrap:wrap}
+ .controls .primary {flex:auto}
+ .scan {display:grid;place-items:center;margin:1.4rem auto;color:var(--stage)}
+ .scan>* {grid-area:1/1}
+ .scan strong {font:790 1.4rem/1 var(--display);letter-spacing:.04em}
+ .instrument {
+   display:grid;justify-items:center;gap:.6rem;padding:1.5rem .8rem;
+   margin:1.4rem 0;color:var(--accent);background:var(--hover);border-radius:var(--field-radius);
+   text-align:center;font-size:.96rem
+ }
+ .instrument strong {color:var(--ink);font:730 1.55rem/1.3 var(--display);letter-spacing:-.02em}
+ legend,h2,.scan strong,.instrument strong {font-feature-settings:var(--lipat)}
+ #demo-confirm {width:100%}
+ .secondary {margin-top:.6rem;justify-content:space-between;flex-wrap:wrap}
+ .secondary button {border-color:transparent;padding:.45rem;color:var(--accent)}
+ #demo-result {padding-top:1.3rem}
+ #demo-result h2 {font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.18;letter-spacing:-.04em;margin-bottom:.8rem}
+ #demo-result p {max-width:45ch}
+ .seal {display:grid;place-items:center;width:4.5rem;height:4.5rem;border-radius:50%;margin-bottom:1.6rem;color:var(--accent);background:var(--selected)}
+ .seal :global(svg) {display:none}
+ [data-state="processing"] :global([data-icon="loader"]),
+ [data-state="paid"] :global([data-icon="check"]),
+ [data-state="cancelled"] :global([data-icon="close"]),
+ [data-state="failed"] :global([data-icon="alert"]) {display:block}
+ [data-state="failed"] .seal {color:var(--red);background:var(--canvas)}
+ @container (width < 24rem){
+   ol {gap:0;margin-bottom:1.4rem}
+   li {flex-direction:column;flex:1;gap:.35rem;font-size:.78rem;position:relative;text-align:center}
+   li:not(:last-child)::after,li:not(:first-child)::before {content:'';position:absolute;right:0;width:calc(50% - 1.1rem);height:1px;background:var(--line);top:.825rem}
+   li:not(:first-child)::before {left:0}
+   #demo-methods label {padding:.9rem;gap:.7rem}
+   label strong {font-size:1rem}
+   .controls>* {width:100%}
+   .secondary {justify-content:center}
+   #demo-result {padding-top:.25rem}
+   .secondary button {font-size:.83rem;padding-inline:.32rem}
+ }
+ @container (width < 20rem) {
+   #demo-methods label {grid-template-columns:minmax(0,1fr) auto}
+   #demo-methods label :global(svg) {display:none}
+ }
+ @container (width < 16rem) {
+   ol {flex-wrap:wrap}
+   li:not([aria-current]) {display:none}
+   li[aria-current] {flex-direction:row}
+   li:not(:last-child)::after,li:not(:first-child)::before {display:none}
+ }
+ @media(prefers-reduced-motion:no-preference){
+   #demo-methods,#demo-pay,#demo-result,.instrument,.scan {animation:arrive .24s cubic-bezier(.2,.8,.25,1)}
+   li span {transition:background-color .2s,color .2s}
+   [data-state="processing"] :global([data-icon="loader"]) {animation:spin .8s linear infinite}
+   [data-state="paid"] :global([data-icon="check"] path) {stroke-dasharray:24;animation:draw .4s ease-out}
+   @keyframes arrive {from{opacity:.4;transform:translateY(5px)}}
+   @keyframes spin {to{transform:rotate(1turn)}}
+   @keyframes draw {from{stroke-dashoffset:24}}
+ }
+</style>

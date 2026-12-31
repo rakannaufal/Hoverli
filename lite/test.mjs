@@ -32,8 +32,8 @@ function checkArchive() {
       }
       if (ref === donationProfile(process.env.GUIDE_DONATION_URL)?.url) continue
       if (ref === 'https://gsap.com/community/standard-license/') continue
-      const url = new URL(ref, 'https://hoverli.vercel.app/' + path)
-      assert.equal(url.origin, 'https://hoverli.vercel.app')
+      const url = new URL(ref, 'https://hoverli.pages.dev/' + path)
+      assert.equal(url.origin, 'https://hoverli.pages.dev')
       const key = url.pathname.slice(1)
       const entry = files[key] || files[key + '.html']
       assert(entry, path + ' links to ' + ref)

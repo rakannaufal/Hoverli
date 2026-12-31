@@ -1,0 +1,301 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import {gallerySymbols} from '../lib/filter-icons'
+import type {ComponentProps} from 'astro/types'
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import PatternSearch from './PatternSearch.astro'
+import {routes,choose,other,imageFor,zipFor,PAGE_SIZE,pageNumbers,exampleTitle,pageTitle,type Locale} from '../lib/shared'
+import GalleryCard from './GalleryCard.astro'
+import DeviceMark from './DeviceMark.astro'
+import {deviceFit} from '../lib/demo-devices'
+import {organize,sections} from '../lib/gallery-list'
+import {config,deviceAdvice,gallery,galleryOnly,readings} from '../lib/data'
+import '../styles/gallery.css'
+
+interface Props {lang:Locale;example?:string;page?:number;category?:string}
+const {lang,example,page=1,category}=Astro.props
+const {entries,categories,listing:allDemos,positions}=await gallery(lang)
+const t=choose(lang),urls=routes(lang),alt=routes(other(lang))
+const demos=category?entries.filter(e=>e.detail.letter===category):entries
+const demoPages=Math.ceil(demos.length/PAGE_SIZE)
+const textOnly=page>demoPages
+const cards=textOnly?readings(lang).filter(term=>!category||term.letter===category):demos
+const listing=!textOnly&&!category?allDemos:organize<(typeof cards)[number]>(cards,entry=>'detail' in entry?entry.detail.letter:entry.letter,true)
+const position=example?(positions.get(example)??-1):(page-(textOnly?demoPages:0)-1)*PAGE_SIZE
+const selected=listing.items[position]
+if(example&&(!selected||position<0))throw Error('Unknown gallery demo '+example)
+const initial=selected&&'detail' in selected?selected:entries[0]
+if(!initial)throw Error('Gallery route does not have a matching example')
+const current=Math.floor(position/PAGE_SIZE)+1
+const list=sections(listing,current)
+const d=initial.detail, active=d.implementations[0]
+const fit=deviceFit(d,t,deviceAdvice[lang])
+if(!active)throw Error('Missing default implementation for '+d.id)
+const cat=categories.find(c=>c.letter===category)
+const listURL=(u:ReturnType<typeof routes>,n:number)=>category?u.category(category,n):u.list(n)
+const pageURL=(n:number)=>listURL(urls,n+(textOnly?demoPages:0))
+const route=(u:ReturnType<typeof routes>)=>example?u.detail(example):listURL(u,page)
+const heading=textOnly?t('Kamus pola','Pattern glossary'):t('Galeri pola','Pattern gallery')
+const galleryTitle=pageTitle(heading)
+const title=example?exampleTitle(lang,d.name,d.title):(cat?.name||heading)+(cat&&textOnly?' · '+heading:'')+(current>1?' · '+current:'')
+const groupName=(key:string)=>categories.find(c=>c.letter===key)?.name
+const kinds=[['demo',t('Galeri','Gallery')],['text',t('Kamus','Glossary')]] as const
+const Topic=example?'h1':'h2'
+const tabs=[['preview',t('Contoh','Preview')],['code',t('Kode','Code')],['usage',t('Penggunaan','Usage')]] as const
+const labels={
+  save:t('Simpan di perangkat','Save on this device'), share:t('Salin tautan','Copy link'),
+  expand:t('Perbesar tampilan','Expand preview'), close:t('Kembali ke ukuran semula','Restore preview size'),
+  previous:t('Demo sebelumnya','Previous demo'),next:t('Demo berikutnya','Next demo'),
+  copy:t('Salin berkas','Copy file'),stop:t('Hentikan','Stop')
+}
+const tabIcons={preview:'eye',code:'code',usage:'book'} as const
+const more=Math.ceil(listing.items.length/PAGE_SIZE)
+const filterLabel=t('Semua filter','All filters')
+const previewOrigin=new URL(import.meta.env.PUBLIC_PREVIEW_URL||'http://127.0.0.1:4322').origin
+const useFields=[['why',t('Alasannya','Why it works')],['caution',t('Hindari saat','When to avoid')],['alt',t('Alternatif','Alternative')],['access',t('Aksesibilitas','Accessibility')]] as const
+const contrastIds=['b01a','b105a','b196a','b02a']
+const contrasts=[
+ t('Kontur ikon berubah.','The icon changes shape.'),
+ t('Garis yang sudah ada digambar bertahap.','An existing line is drawn progressively.'),
+ t('Objek mengikuti rute tanpa berubah bentuk.','An object follows a path without changing shape.'),
+ t('Objek yang sama berpindah dari satu tampilan ke tampilan lain.','The same object moves between views.')
+]
+---
+<Site lang={lang} {title} section="gallery" alternate={route(alt)} canonical={route(urls)} description={example?d.description+'. '+d.why:undefined} image={imageFor(d,active)}>
+ <main id="content">
+  <section class:list={['gallery',{'is-detail':!!example}]} id={t('galeri','gallery')} aria-labelledby="gallery-title"
+   data-counts={JSON.stringify(Object.fromEntries(categories.map(c=>[c.letter,c.count])))}
+   data-preview={previewOrigin} data-terms={config.termFiles[lang]} data-term-count={config.total} data-index={config.indexFiles[lang]} data-page={current} data-list-size={listing.items.length} data-category={category||''} data-total={entries.length} data-version={initial.version} data-title={galleryTitle}>
+    <svg class="topic-definitions" width="0" height="0" aria-hidden="true">
+      <defs>{gallerySymbols.map(icon=><Icon definition={'topic-'+icon} name={icon as ComponentProps<typeof Icon>['name']}/>)}</defs>
+    </svg>
+    <div class="gallery-heading">
+     {example?<div id="gallery-title" tabindex="-1">{heading}</div>:<h1 id="gallery-title" tabindex="-1">{cat?.name||t('Galeri pola','Pattern gallery')}</h1>}
+     <div class="gallery-actions js-only">
+      {proEnabled&&<button type="button" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
+       {t('Kenali pola','Identify patterns')}
+       <span class="identify-track" aria-hidden="true"></span>
+      </button>}
+      <button class="plain" id="topics" data-facet="topic" inert={textOnly} type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="layers" size={18}/>{t('Topik','Topics')}<Icon name="down" size={16}/></button>
+     </div>
+     <div id="formats" class="js-only" role="group" aria-label={t('Jenis isi','Content type')}>
+       {kinds.map(([value,label])=><button type="button" data-format={value} aria-controls="results" aria-pressed={(value==='text')===textOnly?'true':'false'}>{label}</button>)}
+     </div>
+     <noscript><a class="plain" href={listURL(urls,textOnly?1:demoPages+1)}>{textOnly?kinds[0][1]:kinds[1][1]}</a></noscript>
+    </div>
+    <span class="sr" role="status" id="announcement"></span>
+    <div class="workspace">
+     <div class="list-area">
+      <a class="skip" href="#pages" hidden={more<=1} id="skip-list">{t('Lewati daftar','Skip list')}</a>
+      <div class="tools">
+       <PatternSearch {lang} {categories} controls="results"/>
+       <div class="list-label">
+        <span id="query-status" hidden role="status"></span>
+        <span id="total" role="status">{listing.items.length+' '+t('hasil','results')}</span>
+        <select id="sort" aria-label={t('Kelompokkan atau urutkan','Group or sort')}>
+         <option value="rank">{t('Per kategori','By category')}</option>
+         {import.meta.env.PUBLIC_PROJECT_FILTERS!=='0'&&<option value="recommended">{t('Rekomendasi','Recommended')}</option>}
+         <option value="topic">{t('Per topik','By topic')}</option>
+         <option value="technology">{t('Per teknologi','By technology')}</option>
+         <option value="component">{t('Per komponen','By component')}</option>
+         <option value="trigger">{t('Per pemicu','By trigger')}</option>
+         <option value="az">A–Z</option><option value="za">Z–A</option>
+        </select>
+        <button type="button" id="filters" class="icon-btn" aria-label={filterLabel} title={filterLabel} aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="filter" size={18}/></button>
+       </div>
+      </div>
+      <div class="finder-slot"><section id="finder" hidden inert aria-labelledby={proEnabled?'identify':undefined}></section></div>
+      <template id="compare-template">
+       <button class="icon-btn" type="button" aria-label={t('Bandingkan demo','Compare demos')} title={t('Bandingkan demo','Compare demos')}>
+        <svg data-icon="compare" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <g class="compare-fold">
+          <path fill="currentColor" stroke="none" d="M1.5 7.2a2.75 2.75 0 0 1 2.18-2.69L10 3.2v16L4.8 20.3a2.75 2.75 0 0 1-3.3-2.69ZM22.5 16.8a2.75 2.75 0 0 1-2.18 2.69L14 20.8v-16l5.2-1.1a2.75 2.75 0 0 1 3.3 2.69Z"/>
+          <path d="M12 2.1v19.8" stroke-width="1.5"/>
+         </g>
+         <path class="compare-left" d="M18 6 12 12 18 18" vector-effect="non-scaling-stroke"/>
+         <path class="compare-right" d="M6 6 12 12 6 18" vector-effect="non-scaling-stroke"/>
+        </svg>
+       </button>
+      </template>
+      <section id="suggested" hidden aria-labelledby="suggested-title"></section>
+      <p id="ranking-note" class="notice" hidden>{t('Maksimal tiga pola yang ditinjau dan diuji. Gunakan filter proyek dan tujuan untuk mempersempit pilihan. Gerak paling ringan dan ukuran terkecil didahulukan.','Up to three reviewed and tested patterns. Filter by project and goal to refine the list. Lower motion and smaller files come first.')}</p>
+      {!list.some(group=>group.items.some(item=>'detail' in item))&&<template id="demo-template"><GalleryCard entry={initial}/></template>}
+      <template id="reading-template">
+       <a class="result reading-card" aria-haspopup="dialog">
+         <span class="reading-label"><Icon name="book" size={16}/><span></span></span>
+         <strong lang="en"></strong><span class="reading-summary"></span>
+         <span class="reading-tech"><span></span><Icon name="right" size={16}/></span>
+       </a>
+      </template>
+      <div id="results" role="region" aria-label={t('Hasil galeri','Gallery results')}>
+       {list.map(group=><div class="result-group">
+        <h2 class="group-title" id={'group-'+group.key}>{groupName(group.key)}<span>{group.count}</span></h2>
+        <ul aria-labelledby={'group-'+group.key}>
+         {group.items.map(item=><li>
+          {'detail' in item?<GalleryCard entry={item} eager={!example&&item===initial}/>:<a class="result reading-card" id={item.id} href={'#'+item.id} data-id={item.id} data-pattern={item.id} aria-haspopup="dialog">
+            <span class="reading-label"><Icon name="book" size={16}/><span>{item.id}</span></span>
+            <strong lang="en">{item.name}</strong><span class="reading-summary">{item.description}</span>
+            <span class="reading-tech"><span>{item.technique}</span><Icon name="right" size={16}/></span>
+            <noscript>{lang==='id'?item.alias+' · ':''}{item.application}</noscript>
+          </a>}
+         </li>)}
+        </ul>
+       </div>)}
+      </div>
+      <div id="empty" class="empty" hidden>
+        <h3>{t('Belum ada hasil','No results yet')}</h3>
+        <p>{t('Coba istilah lain atau hapus satu filter.','Try another term or remove a filter.')}</p>
+        <button class="plain" id="suggestion" hidden></button>
+        <button class="plain" id="relax-filter" hidden></button>
+        <button class="plain" id="other-format" hidden></button>
+        <button class="text-link" id="clear-search">{t('Hapus pencarian dan filter','Clear search and filters')}</button>
+      </div>
+      <nav id="pages" tabindex="-1" aria-label={t('Halaman hasil','Result pages')} hidden={more<=1}>
+        <a rel="prev" role="link" href={current>1?pageURL(current-1):undefined} aria-label={t('Halaman sebelumnya','Previous page')} aria-disabled={current===1?'true':undefined}><Icon name="left" size={18}/></a>
+        <div class="page-numbers">
+          {pageNumbers(current,more).map(n=>n===null?<span aria-hidden="true">…</span>:<a href={pageURL(n)} data-page={n} aria-label={t('Halaman ','Page ')+n} aria-current={n===current?'page':undefined}>{n}</a>)}
+        </div>
+        <a rel="next" role="link" href={current<more?pageURL(current+1):undefined} aria-label={t('Halaman berikutnya','Next page')} aria-disabled={current>=more?'true':undefined}><Icon name="right" size={18}/></a>
+      </nav>
+     </div>
+     <dialog class="viewer" id="viewer" aria-labelledby="pattern-name scenario" open={!!example}>
+       <div class="viewer-bar">
+      <div class="mobile-return">
+        <a href={urls.category(d.letter)} id="back" class="icon-btn" aria-label={t('Kembali ke kategori','Back to category')} title={t('Kembali ke kategori','Back to category')}><Icon name="back" size={20}/><Icon name="close" size={20}/></a>
+        <div class="group">
+         <a id="example-lang" href={route(alt)} hreflang={other(lang)} lang={other(lang)} aria-label={t('EN · English','ID · Bahasa Indonesia')}>{other(lang).toUpperCase()}</a>
+         <button class="icon-btn" data-step="-1" aria-label={labels.previous} title={labels.previous}><Icon name="left"/></button>
+         <button class="icon-btn" data-step="1" aria-label={labels.next} title={labels.next}><Icon name="right"/></button>
+        </div>
+      </div>
+        <nav role="tablist" aria-label={t('Isi contoh','Example sections')}>
+         {tabs.map(([tab,name])=><button role="tab" id={'tab-'+tab} data-tab={tab} aria-controls={tab} aria-selected={tab==='preview'?'true':'false'} tabindex={tab==='preview'?0:-1}><Icon name={tabIcons[tab]} size={18}/>{name}</button>)}
+        </nav>
+        <div class="actions">
+         <button class="icon-btn" id="save" hidden={galleryOnly} aria-label={labels.save} title={labels.save} aria-pressed="false"><Icon name="bookmark"/></button>
+         <button class="icon-btn" id="share" aria-label={labels.share} title={labels.share}><Icon name="link"/></button>
+         <button class="icon-btn" id="expand" aria-label={labels.expand} title={labels.expand}><Icon name="expand"/></button>
+        </div>
+       </div>
+      <div id="switching" class="empty" hidden>
+        <p id="pending" role="status" aria-atomic="true" tabindex="-1">
+          <span id="pending-title"></span>
+          <span id="pending-status"></span>
+        </p>
+        <button id="retry" class="action" aria-describedby="pending" hidden><Icon name="again" size={18}/>{t('Coba lagi','Retry')}</button>
+      </div>
+      <p id="pending-feedback" class="notice" role="status" hidden></p>
+      <div id="detail">
+       <div class="viewer-content" id="wide">
+        <button type="button" class="icon-btn" data-close-wide hidden aria-label={labels.close} title={labels.close}><Icon name="shrink"/></button>
+        <div class="pattern-head">
+          <div class="pattern-intro">
+           <Topic lang="en" id="pattern-name" tabindex="-1">{d.name}</Topic>
+           <p id="scenario">{d.title}</p>
+          </div>
+          <div class="implementation">
+           <span id="single-tech" hidden={d.implementations.length>1}>{active.label}</span>
+           <select class="tech" id="implementation" aria-label={t('Implementasi','Implementation')} hidden={d.implementations.length<2}>{d.implementations.map(imp=><option value={imp.engine}>{imp.label}</option>)}</select>
+          </div>
+        </div>
+        <section id="preview" role="tabpanel" aria-labelledby="tab-preview">
+         <a class="skip" id="skip-demo" href="#instruction">{t('Lewati contoh','Skip example')}</a>
+         <div id="stage" data-mode={d.previewMode}>
+          <picture>
+           <source id="poster-mobile" media="(max-width: 580px)" srcset={example?imageFor(d,active,true):undefined} width="390" height="330"/>
+           <img id="poster" width="900" height="480" src={example?imageFor(d,active):undefined} alt={d.description}/>
+          </picture>
+          <div id="frame"></div>
+          <div class="wait" role="status" id="preparing" hidden>{t('Menyiapkan contoh…','Loading example…')}</div>
+         </div>
+         <p class="notice" id="demo-note" role="status" hidden></p>
+         <div class="demo-control">
+          <p id="instruction" tabindex="-1">{d.instruction}</p>
+          <div class="group">
+           <button class="action primary" id="load-demo" hidden><Icon name="play" size={16} solid/><span>{t('Muat demo','Load demo')}</span></button>
+           <button class="plain" id="replay" tabindex="0" hidden><Icon name="again" size={18}/><span>{t('Ulangi','Replay')}</span></button>
+           <button class="icon-btn" id="stop" tabindex="0" hidden aria-label={labels.stop} title={labels.stop}><Icon name="stop" solid size={18}/></button>
+          </div>
+         </div>
+         <p class="error" id="demo-error" role="alert" hidden></p>
+         <div class="line preview-bottom">
+          <button class="text-link" id="still" tabindex="0" aria-expanded="false" aria-controls="stages">{t('Lihat tanpa gerak','View without motion')}</button>
+          <button class="text-link" tabindex="0" data-usage><DeviceMark demo={d} sprite/>{t('Perangkat dan penggunaan','Devices and usage')}</button>
+         </div>
+         <noscript><p>{t('Gambar diam. Aktifkan JavaScript untuk mencoba contoh.', 'Still image. Enable JavaScript to try this example.')}</p></noscript>
+         <ol class="steps" id="stages" hidden>{d.stages.map(step=><li>{step}</li>)}</ol>
+        </section>
+        <section id="code" role="tabpanel" aria-labelledby="tab-code" hidden>
+         <div class="stack"><p id="requirements">{active.spec}</p><p id="setup">{active.steps}</p></div>
+         <div id="code-tools" class="line">
+          <select id="source-file" aria-label={t('Berkas sumber','Source file')}></select>
+          <button class="icon-btn" id="copy" title={labels.copy} aria-label={labels.copy}><Icon name="copy"/></button>
+         </div>
+         <div class="source"><pre tabindex="0"><code id="source"></code></pre>
+           <textarea hidden readonly id="manual-copy" spellcheck="false" aria-label={t('Teks berkas untuk disalin','File text to copy')}></textarea>
+         </div>
+         <div class="line code-bottom">
+          <label class="inline"><input type="checkbox" id="wrap"/>{t('Bungkus baris','Wrap lines')}</label>
+          <a id="zip" href={zipFor(d,active)} download={d.id+'.zip'} class="action primary"><Icon name="download" size={18}/>{t('Unduh ZIP latihan','Download practice ZIP')}</a>
+         </div>
+         <p id="file-note" class="notice" role="status"></p>
+         <button id="reload-code" class="text-link" hidden>{t('Muat ulang kode','Reload code')}</button>
+         <p id="license" class="notice">{active.license}</p>
+         <div class="group">
+          <a class="text-link" href={urls.license}>{t('Hak pakai contoh','Example rights')}</a>
+          <a class="text-link" href="/guide/third-party-notices.txt">{t('Lisensi pihak ketiga','Third-party notices')}</a>
+         </div>
+        </section>
+        <section id="usage" role="tabpanel" aria-labelledby="tab-usage" hidden>
+         <div class="reading-label"><Icon name="book" size={17}/><span id="term-code">{d.pattern} · {categories.find(c=>c.letter===d.letter)?.name}</span></div>
+         <strong id="term-alias" hidden={d.alias===d.name}>{d.alias}</strong>
+         <p id="description">{d.description}</p>
+         <section id="device-fit" aria-labelledby="device-label">
+          <h3><span aria-hidden="true"><DeviceMark demo={d} sprite/></span><span id="device-label">{fit.label}</span></h3>
+          <p id="device-reason">{fit.reason}</p>
+          <div><h4>{t('Dalam demo ini','In this demo')}</h4><p data-field="where">{d.where}</p></div>
+         </section>
+         <div id="project-fit" hidden></div>
+         <div class="group brief-actions">
+           <button type="button" id="copy-name"><Icon name="copy" size={17}/>{t('Salin nama','Copy name')}</button>
+           <button type="button" id="copy-brief"><Icon name="pages" size={17}/>{t('Salin brief singkat','Copy short brief')}</button>
+         </div>
+         <p id="brief-message" class="notice" role="status"></p>
+         <textarea id="brief-copy" rows="5" readonly hidden aria-label={t('Salin teks secara manual','Copy text manually')}></textarea>
+         <div class="term-facts">
+          <div><h3>{t('Contoh penggunaan','Use case')}</h3><p id="term-application">{d.application}</p></div>
+          <div><h3>{t('Teknik terkait','Related technique')}</h3><p id="term-technique">{d.technique}</p></div>
+         </div>
+         <div id="scenario-notes">
+         {useFields.map(([key,heading])=><div class="use-case"><h3>{heading}</h3><p data-field={key}>{d[key]}</p></div>)}
+         <div class="use-case" id="related" hidden={!contrastIds.includes(d.id)}>
+           <h3>{t('Cara membedakannya','How to tell them apart')}</h3>
+           {contrastIds.map((id,i)=>{
+             const term=entries.find(e=>e.exampleId===id)
+             return term&&<p><a lang="en" href={urls.detail(id)}>{term.detail.name}</a> · {contrasts[i]}</p>
+           })}
+         </div>
+         <div class="line usage-links">
+           <a href={urls.about+'?example='+d.id+'&impl='+active.engine+'#correction'} class="plain" id="correction-link"><Icon name="edit" size={18}/>{t('Usulkan koreksi','Suggest a correction')}</a>
+         </div>
+         </div>
+        </section>
+        <p id="feedback" class="notice" role="status"></p>
+        <div class="pinned-actions" hidden><span>{t('Tersimpan di perangkat ini','Saved on this device')}</span>{proEnabled&&!galleryOnly&&<a id="add-board" class="plain" href={urls.account+'?add='+d.id}><Icon name="plus" size={18}/>{t('Tambahkan ke papan Pro','Add to a Pro board')}</a>}</div>
+       </div>
+       <noscript>
+         <h3>{d.pattern} · {d.alias}</h3><p>{d.description}. {d.application} · {d.technique}</p>
+         <h3>{fit.label}</h3><p>{fit.reason}</p>
+         <h3>{t('Penggunaan','Usage')}</h3><p>{d.where}. {d.why} {d.caution} {d.alt}</p>
+         {d.implementations.map(impl=><p><a href={zipFor(d,impl)} class="text-link" download>{t('Unduh kode','Download code')} · {impl.label}</a></p>)}
+       </noscript>
+      </div>
+     </dialog>
+    </div>
+  </section>
+ </main>
+ <script id="device-advice" is:inline type="application/json" set:html={JSON.stringify(deviceAdvice[lang]).replaceAll('<','\\u003c')}/>
+ <script id="initial" is:inline type="application/json" set:html={JSON.stringify(d).replaceAll('<','\\u003c')}/>
+ <script>import '../scripts/gallery'</script>
+</Site>

@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-16",
+  "review": [
+    {
+      "id": "css",
+      "name": "HTML5",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/html5.svg",
+      "sourceSHA256": "dfd65fdd7e4f997c6b163e48793de5ad18c4c99e191807a61752ea702f123d1d",
+      "geometryComparison": "exact",
+      "copyrightReview": "license-documented"
+    },
+    {
+      "id": "js",
+      "name": "JavaScript",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/javascript.svg",
+      "sourceSHA256": "c9be35a7a861ebe80ae4ee706d05004b99ee59fc63db69da6dcc10776718434b",
+      "geometryComparison": "exact",
+      "copyrightReview": "license-documented"
+    },
+    {
+      "id": "gsap",
+      "name": "GSAP",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/gsap.svg",
+      "sourceSHA256": "3a5839e0dbee31a3291d7c16454dec2601467a0f502cfded0e477dc811f5ae6a",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "animejs",
+      "name": "Anime.js",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/animedotjs.svg",
+      "sourceSHA256": "982a384490a8c4aae2488a546c2e63bd85c1013f78b657785cf6d0b0059c66cb",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "svgjs",
+      "name": "SVG.js",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/svgdotjs.svg",
+      "sourceSHA256": "ded16fd96edaafc7e1d241dbb485467e816d2fa5f06ec953d7bfa69143f4cad5",
+      "geometryComparison": "exact",
+      "copyrightReview": "license-documented"
+    },
+    {
+      "id": "matterjs",
+      "name": "Matter.js",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/matterdotjs.svg",
+      "sourceSHA256": "4a23e73928a79bdbe5026a5bc924ec6ba3284f03d28a96c4647ac4882e8cdeb0",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "lottie",
+      "name": "LottieFiles",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/lottiefiles.svg",
+      "sourceSHA256": "c9219e96b9b368367a83fd0bddf028ede9ae44020b4f767083e5f042a07b5a8c",
+      "geometryComparison": "exact",
+      "copyrightReview": "priority"
+    },
+    {
+      "id": "three",
+      "name": "Three.js",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/threedotjs.svg",
+      "sourceSHA256": "813981f4cc6a24d82d9aba0af0ac5f3678b249dc035b519d8dc3759fa5b360ec",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "webgl",
+      "name": "WebGL",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/webgl.svg",
+      "sourceSHA256": "3a2b8b1548c635242e87003e014cd29789c0711863c4cede406f94dd3542341b",
+      "geometryComparison": "exact",
+      "copyrightReview": "priority"
+    },
+    {
+      "id": "webgpu",
+      "name": "WebGPU",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/webgpu.svg",
+      "sourceSHA256": "e424bd79aaa49d834176c43b5c45a4db3d2c43b3b0a8779f23590785f857a16d",
+      "geometryComparison": "exact",
+      "copyrightReview": "license-documented"
+    },
+    {
+      "id": "babylon",
+      "name": "Babylon.js",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.41.0/icons/babylondotjs.svg",
+      "sourceSHA256": "adf788d4f014e548851548aa7b3d8980d6d26379b2e06c679dd890dc44607d85",
+      "geometryComparison": "exact",
+      "copyrightReview": "priority"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.0.0/icons/facebook.svg",
+      "sourceSHA256": "b06d18d844ed621b89faffb1a33440cc0ec4f1ffea9f36191f50db19a47c59a6",
+      "geometryComparison": "exact",
+      "copyrightReview": "priority"
+    },
+    {
+      "id": "pinterest",
+      "name": "Pinterest",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.0.0/icons/pinterest.svg",
+      "sourceSHA256": "d0736c4b1390f895ed9bc156cc887d3bd65c5b66258c00ad07888e9ec7d729ad",
+      "geometryComparison": "exact",
+      "copyrightReview": "priority"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.0.0/icons/instagram.svg",
+      "sourceSHA256": "f53af2d1fc5292ba1433b5c1faf50005ce6a997fa302d1816989929f379a59dc",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/16.0.0/icons/x.svg",
+      "sourceSHA256": "693e68863eceb8dc9f72e2acd386ab9c20a10858dab2c076212f7084cb7a32fe",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "autoanimate",
+      "name": "AutoAnimate",
+      "url": "https://raw.githubusercontent.com/formkit/auto-animate/cdaef5660220f562770f84fec6733a13b97438e8/docs/assets/img/favicon.svg",
+      "sourceSHA256": "beba5cda791e0fdb9af5fdb35cf488eb94d358ceda66655e740b23cc51f358e5",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "mojs",
+      "name": "Mo.js",
+      "url": "https://raw.githubusercontent.com/mojs/mojs.github.io/3e983d7ba6725a8943c98b1b714fb5632ac22d64/docs/.vuepress/public/assets/img/logo.svg",
+      "sourceSHA256": "7c49d6bbd1e3bf8b20f21498fa47f9b2cab29982d54e1787dc0eeb3d9d84aca4",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "locomotive",
+      "name": "Locomotive Scroll",
+      "url": "https://raw.githubusercontent.com/locomotivemtl/locomotive-scroll/a06335d487a620747e0d48a693ebf801f9d6d33b/packages/landing/assets/static/images/favicons/safari-pinned-tab.svg",
+      "sourceSHA256": "21f3efb20067ec3d3206be8648061ec82f1b7e0d53f3b8107ac8bedf7112c570",
+      "geometryComparison": "different",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "lenis",
+      "name": "Lenis",
+      "url": "https://raw.githubusercontent.com/locomotivemtl/locomotive-scroll/a06335d487a620747e0d48a693ebf801f9d6d33b/packages/landing/assets/images/sprite/logo-lenis.svg",
+      "sourceSHA256": "fcff0c4060eae15a1f964de5ee65e4be1e5d2346f3db06b7966ae3d2d86b6aee",
+      "geometryComparison": "different",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "spring",
+      "name": "React Spring",
+      "url": "https://raw.githubusercontent.com/pmndrs/react-spring/40c3ce882117b05f8f597e00026ba385d218bc04/docs/app/components/Logo.tsx",
+      "sourceSHA256": "56e67287615b11eca9f0650a6b1497b1aa3e89d3a590adfd81ecb94c870aad1d",
+      "geometryComparison": "different",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "sal",
+      "name": "Sal.js",
+      "url": "https://raw.githubusercontent.com/mciastek/sal/789ac41161cffee81365c94142c1a955c5118cc4/website/images/logo.svg",
+      "sourceSHA256": "e5200ec2ab94923675e66c4d07a20169d1c185aecc6d237f1fda2823473e3e50",
+      "geometryComparison": "numeric-only",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "pixi",
+      "name": "PixiJS",
+      "url": "https://raw.githubusercontent.com/devicons/devicon/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/pixijs/pixijs-plain.svg",
+      "sourceSHA256": "372a1960675a571a8a660a60d6f5e67f153512916ceb95ec2ca766ec7e40409c",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "motion",
+      "name": "Motion",
+      "url": "https://svgl.app/library/motion.svg",
+      "sourceSHA256": "ff0bf6947b386cb13f8ae5705a64f200d19a585af37209d4a0d337881565e174",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "theatre",
+      "name": "Theatre.js",
+      "url": "https://www.theatrejs.com/logo-black.svg",
+      "sourceSHA256": "45713789b04d946e68910fcbd4a24d3b201771b09c7ee4d8c0b4a4fad7a324e5",
+      "geometryComparison": "exact",
+      "copyrightReview": "pending"
+    },
+    {
+      "id": "barba",
+      "name": "Barba.js",
+      "url": "https://raw.githubusercontent.com/barbajs/website.v2/ff3026bddb5b1d259d17026ee8c60fe19237b2df/themes/barba/source/svg/barba/b.svg",
+      "sourceSHA256": "5b5dbc3618cd5a1da98b38fccebde345541894df3d5f82dffa87f690ee3fcf5c",
+      "geometryComparison": "different",
+      "copyrightReview": "pending"
+    }
+  ]
+}

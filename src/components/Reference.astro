@@ -1,0 +1,62 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import SearchField from './SearchField.astro'
+import {choose,routes,other,type Locale} from '../lib/shared'
+import '../styles/reference.css'
+
+const icons={
+ start:'book',find:'filter',identify:'image',preview:'play',use:'layers',code:'code',
+ engines:'stack',run:'download',share:'bookmark'
+} as const
+interface Props{lang:Locale;title:string;intro:string;headings:Record<keyof typeof icons,string>}
+const {lang,title,intro,headings}=Astro.props
+const t=choose(lang),u=routes(lang)
+const label=t('Di halaman ini','On this page')
+const search=t('Cari di panduan','Search this guide')
+const parts=[
+ [t('Mulai di sini','Get started'),proEnabled?['start','find','identify'] as const:['start','find'] as const],
+ [t('Anatomi contoh','Inside an example'),['preview','use','code']],
+ [t('Untuk proyekmu','For your project'),['engines','run','share']]
+] as const
+---
+<Site {lang} section="docs" {title} description={intro} canonical={u.docs} alternate={routes(other(lang)).docs}>
+ <main id="content" class="reference">
+  <aside>
+   {[false,true].map(mobile=>{
+    const Wrapper=mobile?'details':'div'
+    const id=mobile?'mobile-docs':'desktop-docs'
+    return <Wrapper class={mobile?'compact-toc':'toc'}>
+     {mobile&&<summary><Icon name="list" size={18}/><span>{label}</span><Icon name="down" size={17}/></summary>}
+     <nav aria-label={label}>
+      <div role="search" class="js-only">
+       <SearchField {lang} id={id+'-search'} label={search} placeholder={search} controls={id}/>
+       <span class="sr" role="status"></span>
+      </div>
+      <div id={id} class="contents">
+       <div class="tech-results" hidden><p>{t('Teknologi','Technology')}</p><ul role="list"></ul></div>
+       {parts.map(([part,ids])=><div class="chapters">
+        <p>{part}</p>
+        <ul role="list">{ids.map(key=><li><a href={'#'+key}><Icon name={icons[key]} size={18}/>{headings[key]}</a></li>)}</ul>
+       </div>)}
+       <p class="no-sections" hidden>{t('Bagian tidak ditemukan. Coba “kode”, “gambar”, atau “ZIP”.','No section found. Try “code”, “image” or “ZIP”.')}</p>
+      </div>
+     </nav>
+    </Wrapper>
+   })}
+  </aside>
+  <article>
+    <h1>{lang==='en'?<><em>Hoverli</em> {title}</>:<>{title} <em>Hoverli</em></>}</h1>
+    <p class="intro">{intro}</p>
+    <slot/>
+    <div class="cross-links line">
+     <strong>{t('Sudah tahu efek yang kamu cari?','Know which effect to try next?')}</strong>
+     <a class="action primary" href={u.gallery}><Icon name="grid" size={18}/>{t('Buka galeri','Open gallery')}</a>
+    </div>
+  </article>
+ </main>
+</Site>
+<script>
+ import '../scripts/docs'
+</script>

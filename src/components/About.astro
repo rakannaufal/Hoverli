@@ -1,0 +1,175 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import ContactForm from './ContactForm.astro'
+import Icon from './Icon.astro'
+import DeviceMark from './DeviceMark.astro'
+import Site from '../layouts/Site.astro'
+import {siteName} from '../lib/brand.mjs'
+import {gallery} from '../lib/data'
+import {choose,routes,other,imageFor,type Locale} from '../lib/shared'
+import valley from '../../examples/art/valley.webp'
+import ridge from '../../examples/art/ridge.webp'
+import '../styles/about.css'
+
+interface Props{lang:Locale}
+const {lang}=Astro.props,t=choose(lang),u=routes(lang)
+const {entries,categories}=await gallery(lang)
+const title=t('Tentang','About')
+const description=t(
+  `${siteName} membantu desainer dan developer menemukan nama pola UI/UX, mencoba interaksinya, dan mempelajari kode di baliknya.`,
+  `${siteName} helps designers and developers put a name to UI patterns, try the interactions, and study the code behind them.`
+)
+const introduction=t(
+  'Hoverli adalah galeri independen untuk desainer dan developer. Kenali nama pola UI/UX dari cirinya, coba gerakannya, dan pelajari kodenya secara gratis.',
+  'Hoverli is an independent gallery for designers and developers. Find UI patterns by describing what you saw, try the interactions, and study the code for free.'
+)
+const number=new Intl.NumberFormat(lang)
+const stats=[
+  [entries.length,t('Demo','Demos')],
+  [new Set(entries.map(entry=>entry.detail.pattern)).size,t('Pola UI/UX','UI patterns')],
+  [categories.length,t('Kategori','Categories')]
+] as const
+const comparisons=[
+  ['a01a',t('Diagram kincir air tetap terlihat saat langkah kerja bergulir.','The water wheel stays in view as the instructions scroll past.')],
+  ['a02a',t('Judul kolom tetap di atas saat baris stok bergulir.','Column headings stay at the top as inventory rows scroll past.')]
+].map(([id,clue])=>{
+  const demo=entries.find(row=>row.exampleId===id)?.detail
+  if(!demo) throw Error('Missing comparison example '+id)
+  return {demo,clue}
+})
+const lesson=entries.find(row=>row.exampleId==='e01a')?.detail
+if(!lesson) throw Error('Missing slider example')
+const steps=[
+  {heading:t('Cari dari cirinya','Describe what you see'),
+   body:t('Cari “geser gambar sebelum dan sesudah” di Galeri untuk menemukan '+lesson.name+'. Istilah yang belum punya demo ada di tab Kamus.',
+     'Search for “drag to compare two images” in the Gallery. This effect is called a '+lesson.name+'. The Glossary covers terms without demos.')},
+  {heading:t('Coba gerakannya','Try the interaction'),
+   body:t('Geser garis di danau ke kanan untuk mengembalikan warnanya. Kamu juga bisa memakai tombol panah. Di demo lengkap, pilih “Lihat tanpa gerak” untuk membaca tiap tahap.',
+     'Drag the line across the lake to the right to restore its color, or use the arrow keys. In the full demo, choose “View without motion” to read each stage.')},
+  {heading:t('Kenali kapan memakainya','See where it works'),
+   body:t('Gunakan penggeser untuk menunjukkan hasil edit foto. Kalau sudut pengambilan gambarnya berbeda, tampilkan kedua foto berdampingan.',
+     'Use the slider to show a photo edit. If the shots were taken from different angles, place them side by side instead.'),
+   link:t('Lihat penggunaan','Read usage notes'),tab:'usage'},
+  {heading:t('Pelajari kodenya','Explore the code'),
+   body:t('Di tab Kode, lihat bagaimana nilai penggeser menentukan bagian gambar yang terlihat lewat clip-path. Unduh ZIP gratis untuk mencobanya sendiri.',
+     'In the Code tab, see how the slider value controls which part of the image is visible with clip-path. Download the free ZIP to try it yourself.'),
+   link:t('Buka kode JavaScript','View JavaScript code'),tab:'code'}
+] as const
+const resources=[
+  ['book',u.docs,t('Dokumentasi','Documentation'),t('Jalankan contoh pertama dari berkas ZIP.','Run your first example from a ZIP file.')],
+  proEnabled ? ['board',u.pro+'#sample',t('Papan Pro','Pro boards'),t('Lihat bagaimana beberapa pola dan alasannya disusun menjadi brief untuk tim.','See how patterns and the reasoning behind each choice fit into one brief for your team.')] as const : ['heart',u.donate,t('Dukung Hoverli','Support Hoverli'),t('Bagikan galeri atau bantu kami memperbaiki contoh.','Share the gallery or help us improve a demo.')] as const,
+  ['pages',u.license,t('Lisensi','License'),t('Periksa hak pakai kode, ilustrasi, dan pustaka.','Check the terms for code, illustrations, and libraries.')]
+] as const
+---
+<Site {lang} {title} {description} section="about" alternate={routes(other(lang)).about}>
+ <main class="about" id="content">
+  <header class="intro">
+   <div class="introduction">
+    <h1>{title} {siteName}</h1>
+    <p>{introduction}</p>
+   </div>
+   <div class="landscape" aria-hidden="true">
+    <svg width="0" height="0" focusable="false">
+     <clipPath id="valley-panels" clipPathUnits="objectBoundingBox">
+      <rect x="0" y=".22" width=".184" height=".59" rx=".055" ry=".08"/>
+      <rect x=".204" y=".055" width=".184" height=".84" rx=".055" ry=".08"/>
+      <rect x=".408" y=".14" width=".184" height=".86" rx=".055" ry=".08"/>
+      <rect x=".612" y="0" width=".184" height=".89" rx=".055" ry=".08"/>
+      <rect x=".816" y=".18" width=".184" height=".57" rx=".055" ry=".08"/>
+     </clipPath>
+    </svg>
+    <img src={valley.src} width={valley.width} height={valley.height} alt="" fetchpriority="high"/>
+   </div>
+   <ul class="stats" aria-label={t('Isi galeri','Gallery contents')} role="list">
+    {stats.map(([count,label])=><li>
+     <div class="value"><strong>{number.format(count)}</strong><span aria-hidden="true" data-total={count}></span></div>
+     {label}
+    </li>)}
+   </ul>
+  </header>
+
+  <div class="about-body">
+  <section class="story">
+   <div>
+    <h2>{t('Mengapa Hoverli dibuat?','Why Hoverli exists')}</h2>
+    <p>{t('“Gambarnya diam, tapi teksnya jalan waktu digulir.” Kamu tahu persis efek yang kamu inginkan. Mencari namanya sering kali lebih sulit.',
+      '“The image stays put while the text scrolls past.” You know exactly what you want. Finding the name for it can be harder.')}</p>
+    <p>{t('Hoverli membantu desainer dan developer membahas ide lewat contoh yang sama. Bandingkan dua pola ini. Saat kamu menggulir, bagian mana yang tetap di tempat?',
+      'Hoverli gives designers and developers a shared example to discuss. Compare these two patterns. Which part stays in place as you scroll?')}</p>
+   </div>
+   <nav aria-label={t('Bandingkan pola','Compare patterns')}>
+    {comparisons.map(({demo,clue})=><a class="pick" href={u.detail(demo.id)}>
+     <span class="card-media" aria-hidden="true"><img src={imageFor(demo,demo.implementations[0]!).replace('poster.webp','card.webp')} width="450" height="240" loading="lazy" alt=""/></span>
+     <span><strong lang="en">{demo.name} <DeviceMark {demo}/></strong>{clue}</span>
+     <Icon name="forward" size={20}/>
+    </a>)}
+   </nav>
+  </section>
+
+  <section class="principles" id="learn" aria-labelledby="learn-title">
+   <h2 id="learn-title">{t('Cara belajar di','Learning with')} {siteName}</h2>
+   <figure class="lesson">
+    <div class="lake">
+     <img src={valley.src} width={valley.width} height={valley.height} loading="lazy" alt={t('Danau di kaki gunung, berwarna di kiri dan hitam putih di kanan.','A mountain lake in color on the left and black and white on the right.')}/>
+     <img src={valley.src} width={valley.width} height={valley.height} loading="lazy" alt=""/>
+     <input type="range" min="0" max="100" value="56" hidden aria-label={t('Persentase gambar berwarna','Percentage of image in color')} aria-describedby="lake-hint"/>
+     <span class="divider" aria-hidden="true">
+      <span><Icon name="left" size={19}/><Icon name="right" size={19}/></span>
+     </span>
+    </div>
+    <figcaption>
+     <div>
+      <strong lang="en">{lesson.name}</strong>
+      <span id="lake-hint" hidden>{t('Geser garis atau gunakan tombol panah.','Drag the line or use the arrow keys.')}</span>
+     </div>
+     <a class="action" href={u.detail(lesson.id)}>{t('Buka demo','Open demo')}<Icon name="forward" size={17}/></a>
+    </figcaption>
+   </figure>
+   <ol role="list">
+    {steps.map((step,index)=><li>
+     <details open={index===0}>
+      <summary><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{step.heading}<Icon name="down" size={19}/></summary>
+      <div>
+       <p>{step.body}</p>
+       {'tab' in step&&<a href={u.detail(lesson.id,step.tab)}>{step.link}<Icon name="forward" size={17}/></a>}
+      </div>
+     </details>
+    </li>)}
+   </ol>
+  </section>
+
+  <div class="next">
+  <section class="resources">
+   <h2>{t('Panduan dan alat','Guides and tools')}</h2>
+    {resources.map(([icon,href,heading,body])=><a {href}>
+     <Icon name={icon} size={23}/>
+     <div><h3>{heading}</h3><p>{body}</p></div>
+     <Icon name="forward" size={19}/>
+    </a>)}
+  </section>
+
+  <section class="invitation">
+   <img src={ridge.src} width={ridge.width} height={ridge.height} alt="" loading="lazy"/>
+   <h2>{t('Efek apa yang kamu cari?','Which effect are you looking for?')}</h2>
+   <p>{t('Ceritakan gerakannya di Galeri. Coba demo dan buka kodenya tanpa akun.',
+     'Describe the movement in the Gallery. Try the demo and read the code without an account.')}</p>
+   <a class="action" href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari di Galeri','Search the Gallery')}</a>
+  </section>
+  </div>
+
+  <details id="correction">
+   <summary><Icon name="edit" size={18}/>{t('Usulkan koreksi','Suggest a correction')}<Icon name="down" size={18}/></summary>
+   <p>{t('Catat masalah, langkah untuk mengulanginya, dan hasil yang diharapkan. Salin atau unduh catatan untuk dibagikan kepada pengelola. Untuk mengirim tiket jika tersedia, buka Kontak.',
+     'Describe the issue, how to reproduce it, and what you expected. Copy or download the note to share with the maintainer. Visit Contact to send a ticket where available.')}</p>
+   <ContactForm {lang} correction/>
+  </details>
+  </div>
+ </main>
+</Site>
+<script>
+ import {cardPreview} from '../scripts/card-preview'
+ import {animateAbout} from '../scripts/about'
+ const comparison=document.querySelector<HTMLElement>('.about .story nav')
+ if(comparison && 'IntersectionObserver' in window) cardPreview(comparison)
+ animateAbout()
+</script>

@@ -1,0 +1,5 @@
+# Install as /etc/systemd/system/hoverli-retention.service.d/apply.conf
+# only after reviewing the dry run, policy, recovery drill and notifications.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/node scripts/retention.mjs --apply

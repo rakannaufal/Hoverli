@@ -1,0 +1,52 @@
+---
+import { proEnabled } from '../../lib/features.mjs'
+import '../../styles/base.css'
+import Icon from '../../components/Icon.astro'
+import {choose,other,pageTitle,type Locale} from '../../lib/shared'
+import Brand from '../../components/Brand.astro'
+import SiteIcons from '../../components/SiteIcons.astro'
+import {enabled,origin} from '../../server/local.mjs'
+import {presentation} from '../../server/boards'
+import {limit,privateHeaders,Problem} from '../../server/core'
+import Presentation from '../../components/Presentation.astro'
+export const prerender=false
+for(const [k,v] of privateHeaders())Astro.response.headers.set(k,v)
+Astro.response.headers.set('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+let board=null
+try{
+ if(proEnabled&&enabled&&Astro.url.origin===origin&&Astro.request.headers.get('host')===new URL(origin).host){
+   await limit('presentation',Astro.clientAddress,90)
+   board=await presentation(Astro.params.token||'')
+ }
+}catch(error){
+ Astro.response.status=error instanceof Problem&&error.status===429?429:503
+ if(Astro.response.status===429)Astro.response.headers.set('Retry-After','60')
+}
+if(!board&&Astro.response.status===200)Astro.response.status=404
+const requested=Astro.url.searchParams.get('lang')
+const lang:Locale=requested==='en'||requested==='id'?requested:board?.items[0]?.locale||'id'
+const t=choose(lang)
+const help=!proEnabled?t('Tautan ini sedang tidak tersedia.','This link is currently unavailable.'):Astro.response.status===429?t('Terlalu banyak permintaan. Coba lagi dalam satu menit.','Too many requests. Try again in one minute.'):Astro.response.status===503?t('Layanan belum tersedia. Coba lagi nanti.','Service unavailable. Try again later.'):t('Periksa tautan atau minta tautan baru dari pemilik papan.','Check the link or request a new one from the owner.')
+const heading=board?.title||t('Presentasi tidak tersedia','Presentation unavailable')
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+ <meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
+ <title>{pageTitle(heading)}</title>
+ {/* Astro inlines styles during development. This read-only page accepts external CSS only. */}
+ {import.meta.env.DEV && <>
+   <link rel="stylesheet" href="/src/styles/base.css?direct"/>
+   <link rel="stylesheet" href="/src/styles/presentation.css?direct"/>
+ </>}
+ <SiteIcons/>
+</head>
+<body><div class="sheet">
+ <header class="mast"><Brand href={'/'+lang} rel="noreferrer"/>
+  <a class="action" href={'?lang='+other(lang)}><Icon name="globe" size={18}/>{t('English','Indonesia')}</a></header>
+ <main class="reader">
+ <h1>{heading}</h1>
+ {board?<><p class="lead">{t('Papan referensi · Hanya baca','Reference board · Read only')}</p><Presentation {board} {lang}/></>:<p class="lead">{help}</p>}
+ </main>
+</div></body></html>

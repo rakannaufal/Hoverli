@@ -1,0 +1,185 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import '../styles/base.css'
+import {routes,choose,other,pageTitle,type Locale} from '../lib/shared'
+import {siteName,socialLinks} from '../lib/brand.mjs'
+import {galleryOnly,indexable} from '../lib/data'
+import Brand from '../components/Brand.astro'
+import Icon from '../components/Icon.astro'
+import SiteIcons from '../components/SiteIcons.astro'
+
+interface Props {lang:Locale; title:string;description?:string;canonical?:string;alternate?:string;home?:boolean; section?:string;image?:string;noindex?:boolean}
+const {lang,title:subject,description,alternate,home=false,canonical=Astro.url.pathname,section,image,noindex=false}=Astro.props
+const title=home?siteName+' · '+subject:pageTitle(subject)
+const t=choose(lang),u=routes(lang)
+const altUrl=alternate||routes(other(lang)).root
+const url=new URL(canonical,Astro.site)
+const shareImage=new URL(image || '/brand/hoverli-social.png',Astro.site)
+const text=description||t('Jelajahi pola desain UI/UX dan animasi web. Coba contoh interaktif, salin kode, dan pelajari kapan menggunakannya.','Explore UI patterns and web motion. Try interactive examples, copy the code, and learn when to use each pattern.')
+const search=section==='gallery'?'#search':u.gallery+'#search'
+const searchLabel=t('Cari pola','Search patterns')
+const accountLabel=t('Masuk','Sign in')
+const mainLinks=[
+  ['landing',u.root,t('Beranda','Home'),'home'],
+  ['about',u.about,t('Tentang','About'),'info'],
+  ['gallery',u.gallery,t('Galeri','Gallery'),'grid'],
+  ['docs',u.docs,t('Dokumentasi','Docs'),'pages'],
+  proEnabled ? ['pro',u.pro,'Pro','layers'] as const : ['donate',u.donate,t('Dukung','Support'),'heart'] as const,
+] as const
+const footerPages=[
+ [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],proEnabled ? [u.pro,'Pro'] : [u.donate,t('Dukung Hoverli','Support Hoverli')],
+ [u.about,t('Tentang','About')],[u.faq,'FAQ'],[u.contact,t('Kontak','Contact')]
+] as const
+const profiles=Object.entries(socialLinks).filter(([,url])=>url.trim()).map(([name,url])=>{
+ const href=url.trim()
+ if(href&&new URL(href).protocol!=='https:')throw Error(`Expected an HTTPS profile for ${name}`)
+ return {name,href}
+})
+const structured=home?'WebSite':section==='gallery'?(/\/(contoh|examples)\//.test(url.pathname)?'TechArticle':'CollectionPage'):section==='docs'?'TechArticle':'WebPage'
+const metadata={'@context':'https://schema.org','@type':structured,name:home?siteName:title,url:url.href,description:text,inLanguage:lang,...(image?{image:new URL(image,Astro.site).href}:{})}
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+ <meta charset="UTF-8"/>
+ <meta name="referrer" content="same-origin"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+ <meta name="theme-color" content="#ffffff"/>
+ <meta name="application-name" content={siteName}/>
+ <noscript><link rel="stylesheet" href="/no-script.css"/></noscript>
+ <title>{title}</title><meta name="description" content={text}/>
+ <link rel="preload" href="/fonts/hoverli-lipat.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+ <SiteIcons/>
+ {noindex||!indexable?<meta name="robots" content="noindex, nofollow"/>:null}
+ <link rel="canonical" href={url}/>
+ <link rel="alternate" hreflang={lang} href={url}/>
+ <link rel="alternate" hreflang={other(lang)} href={new URL(altUrl,Astro.site)}/>
+ <meta property="og:type" content="website"/><meta property="og:url" content={url}/>
+ <meta property="og:site_name" content={siteName}/>
+ <meta property="og:locale" content={t('id_ID','en_US')}/>
+ <meta property="og:locale:alternate" content={t('en_US','id_ID')}/>
+ <meta name="twitter:card" content="summary_large_image"/>
+ <meta property="og:title" content={title}/><meta property="og:description" content={text}/>
+ <meta property="og:image" content={shareImage.href}/>
+ <meta property="og:image:alt" content={image?subject:siteName}/>
+ {!noindex&&<script is:inline type="application/ld+json" set:html={JSON.stringify(metadata).replaceAll('<','\\u003c')}/>}
+ <slot name="head"/>
+</head>
+<body id="top" class:list={[{home},'section-'+section]}>
+ <a class="skip" href={section==='gallery'? '#'+t('galeri','gallery'):'#content'}>{t('Lewati ke isi','Skip to content')}</a>
+ <div class="sheet">
+ <header class="mast">
+  <Brand href={u.root}/>
+  <nav class="main-nav" aria-label={t('Utama','Main')}>
+    {mainLinks.map(([key,href,label])=>
+      <a {href} data-gallery={key==='gallery'||undefined} aria-current={section===key?'page':undefined}>
+        <span class="nav-marker" aria-hidden="true"></span>{label}
+      </a>
+    )}
+  </nav>
+  <div class="mast-actions">
+   <details class="dropdown language"><summary aria-label={t('ID · Bahasa Indonesia','EN · English')}><Icon name="globe" size={18}/>{lang.toUpperCase()}<Icon name="down" size={16}/></summary>
+    <div class="flyout">
+     {(['id','en'] as const).map(l=>l===lang?<span aria-current="true">{l==='id'?'Bahasa Indonesia':'English'}<Icon name="check" size={16}/></span>:<a href={altUrl} lang={l} data-lang>{l==='id'?'Bahasa Indonesia':'English'}</a>)}
+    </div>
+   </details>
+   <slot name="header-action"/>
+   <a class="icon-btn find" href={search} data-focus-search aria-label={searchLabel} title={searchLabel}><Icon name="search" size={20}/></a>
+   {galleryOnly
+    ? <a class="mast-login action primary" href={u.faq}><Icon name="help" size={18}/><span>{t('Bantuan','Help')}</span></a>
+    : <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>}
+   <details class="dropdown mobile-nav"><summary class="icon-btn" aria-label="Menu" title="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
+    <nav class="flyout" aria-label={t('Navigasi','Navigation')}>
+     {mainLinks.map(([key,href,label,icon])=>
+       <a {href} data-gallery={key==='gallery'||undefined} aria-current={section===key?'page':undefined}>
+         <Icon name={icon}/>{label}
+       </a>
+     )}
+     <a href={search} data-focus-search><Icon name="search"/>{searchLabel}</a>
+     {!galleryOnly&&<>
+     <a href={u.login} data-identity><Icon name="user"/><span>{accountLabel}</span></a>
+     <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
+     {proEnabled&&<a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>}
+     </>}
+     <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
+     <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
+    </nav>
+   </details>
+  </div>
+ </header>
+ <template id="action-icons"><Icon name="check"/><Icon name="close" size={16}/></template>
+ <slot/>
+ <footer class="footer">
+   <nav aria-label={t('Tautan bawah','Footer')}>
+     <Brand href={u.root}/>
+     <div class="footer-pages">
+       {footerPages.map(([href,label])=><a {href}>{label}</a>)}
+     </div>
+     {profiles.length>0&&<div class="footer-social">
+       {profiles.map(({name,href})=>(
+         <a href={href} aria-label={name} title={name} rel="noreferrer">
+           {import.meta.env.PREVIEW_BRAND_MARKS
+             ? <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href={'/brand/social.svg#'+name.toLowerCase()}/></svg>
+             : name}
+         </a>
+       ))}
+     </div>}
+     <div class="footer-legal">
+       <span>© {new Date().getUTCFullYear()} {siteName}</span>
+       <a href={u.terms}>{t('Ketentuan','Terms')}</a>
+       <a href={u.privacy}>{t('Privasi','Privacy')}</a>
+       <a href={u.license}>{t('Lisensi','License')}</a>
+     </div>
+     <div class="footer-account">
+       {proEnabled&&<a href={u.help}>{t('Bantuan langganan','Subscription help')}</a>}
+       {!galleryOnly&&<>
+       <a href={u.account}>{proEnabled?t('Papan saya','My boards'):t('Akun saya','My account')}</a>
+       <a href={u.login} data-session="out">{accountLabel}</a>
+       <a href={u.register} data-session="out">{t('Daftar','Register')}</a>
+       {proEnabled&&<a href={u.account+'#subscription'} data-session="in" hidden>{t('Langganan','Subscription')}</a>}
+       <a href={u.account+'#methods'} data-session="in" hidden>{t('Metode masuk','Sign-in methods')}</a>
+       </>}
+       <a href="#top">{t('Ke atas','Back to top')}<Icon name="up" size={16}/></a>
+     </div>
+   </nav>
+ </footer>
+ </div>
+ <script>
+   import '../scripts/interaction'
+   import {routes} from '../lib/shared'
+   const lang=document.documentElement.lang==='en'?'en':'id'
+   // This hint affects navigation only. Every account request verifies the session on the server.
+   function updateIdentity(){
+     const signed=document.cookie.split('; ').includes('guide_active=1')
+     const paths=routes(lang)
+     const staff=document.querySelector('#staff-workspace:not([hidden])')
+     for(const a of document.querySelectorAll<HTMLAnchorElement>('[data-identity]')){
+       a.href=staff?paths.admin:signed?paths.account:paths.login
+       const label=a.querySelector('span')
+       if(label)label.textContent=staff?(lang==='id'?'Ruang staf':'Staff workspace'):signed?(lang==='id'?'Akun':'Account'):(lang==='id'?'Masuk':'Sign in')
+     }
+     for(const a of document.querySelectorAll<HTMLElement>('[data-session]'))a.hidden=!!staff||(a.dataset.session==='in')!==signed
+   }
+   window.addEventListener('pageshow',updateIdentity)
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateIdentity()})
+   window.addEventListener('identitychange',updateIdentity)
+   const menus=document.querySelectorAll<HTMLDetailsElement>('details.dropdown')
+   document.addEventListener('click',e=>{
+     for(const menu of menus)if(menu.open&&e.target instanceof Element&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false
+   })
+   document.addEventListener('keydown',e=>{
+     if(e.key!=='Escape')return
+     if(e.target instanceof HTMLElement && e.target.matches('.icon-btn[title]')){
+       e.target.dataset.hintHidden=''
+     }
+     for(const m of menus)if(m.open){m.open=false;m.querySelector('summary')?.focus()}
+   })
+   document.addEventListener('focusout',event=>{
+     if(event.target instanceof HTMLElement)event.target.removeAttribute('data-hint-hidden')
+   })
+   document.addEventListener('focusin',event=>{
+     for(const m of menus)if(event.target instanceof Node&&!m.contains(event.target))m.open=false
+   })
+ </script>
+</body>
+</html>

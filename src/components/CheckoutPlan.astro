@@ -1,0 +1,137 @@
+---
+import Icon from './Icon.astro'
+import {choose,type Locale} from '../lib/shared'
+import {duration,money,plans} from '../lib/pro'
+import valley from '../../examples/art/valley.webp'
+interface Props {lang:Locale; demo?:boolean}
+const {lang,demo=false}=Astro.props,t=choose(lang)
+---
+<div class="plan-sheet" id={demo?'terms-preview':'account-plan'} hidden={demo}>
+  <div class="product">
+    <div class="artwork">
+      <img src={valley.src} width={valley.width} height={valley.height} alt=""/>
+      <span class="term-track" aria-hidden="true">{Array.from({length:12},()=> <i></i>)}</span>
+    </div>
+    <div>
+      <h2>Hoverli <span>Pro</span></h2>
+      <p>{t('Susun hasil penelusuran pola menjadi brief proyek. Galeri dan ZIP latihan tetap gratis.','Turn your pattern research into project briefs. The Gallery and practice ZIPs are free.')}</p>
+    </div>
+  </div>
+  <fieldset>
+    <legend tabindex="-1">{t('Pilih durasi','Choose a term')}</legend>
+    <div class="term-options">
+      {plans.map(plan=>{
+        const saving=plans[0].amount*plan.months-plan.amount
+        return <label class="term">
+          <input type="radio" name={demo?'term':'account-term'} value={plan.months}/>
+          <span class="term-name">{duration(plan.months,lang)}</span>
+          <strong>{money(plan.amount,lang)}</strong>
+          <small>{money(plan.amount/plan.months,lang)}{t(' / bulan',' / month')}</small>
+          {saving>0&&<small class="saved">{t('Hemat ','Save ')}{money(saving,lang)}</small>}
+        </label>
+      })}
+    </div>
+    <p class="basis">{t('Penghematan dihitung dari harga paket bulanan.','Savings are based on the monthly plan.')}</p>
+  </fieldset>
+  <div class="benefits">
+    <h3>{t('Yang kamu dapatkan','What’s included')}</h3>
+    <ul role="list">
+      <li><Icon name="check" size={18}/>{t('100 kredit gambar dan 20 kredit rekaman per bulan, tanpa akumulasi','100 image and 20 recording credits per month, no rollover')}</li>
+      <li><Icon name="check" size={18}/>{t('Papan proyek dan catatan privat','Project boards and private notes')}</li>
+      <li><Icon name="check" size={18}/>{t('Brief dua bahasa hingga 30 pola','Bilingual briefs with up to 30 patterns')}</li>
+    </ul>
+  </div>
+</div>
+<style>
+  .plan-sheet {
+    container-type:inline-size;
+    border:1px solid var(--line);
+    border-radius: 1.15rem;
+    padding:clamp(1rem,2vw,1.65rem);
+    font-family:var(--display);
+    background:white;
+  }
+  .product {display:flex;align-items:center;gap:1.2rem}
+  .artwork {
+    flex:none;position:relative;overflow:hidden;
+    width:clamp(7rem,24%,9.25rem);
+    aspect-ratio:1.65;border-radius:var(--field-radius);
+    background:var(--stage);
+  }
+  img {width:100%;height:100%;object-fit:cover}
+  .term-track {position:absolute;inset:auto 10% 14%;display:flex;gap:3px}
+  .term-track i {flex:1;height:4px;border-radius:3px;background:#ffffff61}
+  .term-track .filled {background:white}
+  .product h2 {font-size:1.38rem;line-height:1.22;letter-spacing:-.035em}
+  .product h2 span {color:var(--accent)}
+  .product p {margin-top:.4rem;font-size:.92rem;max-width:46ch}
+  fieldset {min-width:0;border:none;padding:0;margin-block:1.45rem}
+  legend,h3 {font:700 1.02rem/1.5 var(--display);letter-spacing:-.018em;padding:0}
+  legend {width:100%;padding-top:1.15rem;border-top:1px solid var(--line)}
+  .term-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:.85rem}
+  .term-options .term {
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:.22rem .58rem;
+    align-content:start;align-items:center;
+    padding:1rem .94rem;cursor:pointer;min-width:0;
+    border:1px solid #a4b6c4;border-radius:var(--field-radius);
+    font-variant-numeric:tabular-nums;
+  }
+  .term input {width:18px;height:18px}
+  .term-name {font-size:.96rem;font-weight:700}
+  .term strong,.term small {grid-column:1/-1}
+  .term strong {margin-top:.7rem;font-size:1.12rem;font-weight:700;letter-spacing:-.025em}
+  @container (width >= 30rem) {
+    .term strong {font-feature-settings:var(--lipat)}
+  }
+  .term small {font-size:.8rem;font-weight:500;color:var(--muted)}
+  .term .saved {margin-top:.5rem;color:var(--success);font-weight:700}
+  .term:hover {border-color:var(--accent)}
+  .term:has(:checked) {background:var(--hover);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .term:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:3px}
+  .basis {margin-top:.7rem;font-size:.8rem}
+  .benefits {border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.3rem}
+  ul {list-style:none;display:grid;gap:.6rem;padding:.8rem 0 0;font-size:.92rem}
+  li {display:flex;align-items:start;gap:.7rem}
+  li :global(svg) {color:var(--accent);margin-top:.13rem}
+  @container (width < 30rem) {
+    .term-options {grid-template-columns:1fr;gap:.55rem}
+    .term-options .term {grid-template-columns:auto 1fr auto;gap:.2rem .5rem;padding:.8rem}
+    .term input {grid-row:1/3}
+    .term strong {grid-column:3;margin:0;text-align:end;font-size:.98rem}
+    .term small {grid-column:2}
+    .term .saved {grid-column:3;margin:0;text-align:end}
+  }
+  @container (width < 25rem) {
+    .product {gap:.8rem}
+    .artwork {width:27%;height:4.35rem;aspect-ratio:auto}
+    .term-track {gap:1px}
+    .product h2 {font-size:1.08rem;font-feature-settings:normal}
+    .product p {font-size:.81rem;margin-top:.25rem;line-height:1.43}
+    fieldset {margin-block:1rem}
+    legend,.benefits {padding-top:.9rem}
+    .benefits {margin-top:1rem}
+    ul {font-size:.85rem;gap:.48rem;padding-top:.6rem}
+    li {gap:.5rem}
+    .term-options {margin-top:.6rem}
+    .term-options .term {padding:.7rem .65rem;gap:.15rem .4rem}
+    .term-name {font-size:.9rem}
+    .term small {font-size:.75rem}
+  }
+  @container (width < 18rem) {
+    .product {display:grid;gap:.65rem}
+    .artwork {width:100%;height:4rem}
+    .term-track {width:6rem;left:1rem;gap:3px}
+    .term small {grid-column:2/-1}
+    .term .saved {grid-column:2/-1;text-align:start}
+    .term input {grid-row:1/3;align-self:start}
+    .term-options .term {row-gap:.1rem}
+  }
+  @container (width < 16rem) {
+    .term-options .term {grid-template-columns:auto minmax(0,1fr)}
+    .term strong {grid-column:2;text-align:start}
+    .term input {grid-row:1/5}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .term,.term-track i {transition:background-color 170ms,border-color 170ms}
+  }
+</style>

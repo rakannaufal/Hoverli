@@ -1,0 +1,23 @@
+[Unit]
+Description=Hoverli encrypted PostgreSQL backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hoverli-backup
+Group=hoverli-backup
+EnvironmentFile=/etc/hoverli/backup.env
+ExecStart=/bin/bash /usr/local/lib/hoverli/backup.sh
+StateDirectory=hoverli-backup
+StateDirectoryMode=0700
+TimeoutStartSec=30min
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077

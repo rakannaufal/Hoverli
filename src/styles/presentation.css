@@ -1,0 +1,49 @@
+.presentation {
+  padding: 0;
+  list-style: none;
+}
+.presentation li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(12rem, 34%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: 1.7rem 0;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+.presentation .position {
+  align-self: start;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.97rem;
+}
+.presentation img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.presentation h3 {
+  font-family: var(--display);
+  font-feature-settings: var(--lipat);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  letter-spacing: -0.03em;
+}
+.presentation p {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+}
+.presentation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.93rem;
+}
+@media (max-width: 700px) {
+  .presentation li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .presentation .position {
+    display: none;
+  }
+}

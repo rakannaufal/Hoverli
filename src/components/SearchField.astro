@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro'
+import {choose,type Locale} from '../lib/shared'
+
+interface Props {
+  lang:Locale
+  id:string
+  label:string
+  placeholder:string
+  controls:string
+  name?:string
+}
+const {lang,id,label,placeholder,controls,name}=Astro.props
+const t=choose(lang)
+---
+<div class="search-bar">
+  <Icon name="search" size={20}/>
+  <label class="sr" for={id}>{label}</label>
+  <input type="search" {id} {name} {placeholder} maxlength="160" autocomplete="off" spellcheck="false"
+    aria-controls={controls} aria-keyshortcuts="/" enterkeyhint="search"/>
+  <kbd aria-hidden="true">/</kbd>
+  <button class="icon-btn" type="button" aria-label={t('Bersihkan pencarian','Clear search text')} title={t('Bersihkan pencarian','Clear search text')}>
+    <Icon name="close"/>
+  </button>
+</div>
+<script>
+  for (const field of document.querySelectorAll<HTMLElement>('.search-bar')) {
+    const input=field.querySelector('input')
+    const clear=field.querySelector('button')
+    if (!input||!clear) continue
+    field.addEventListener('click',event=>{
+      if (!(event.target as Element).closest('button')) input.focus()
+    })
+    clear.onclick=()=>{
+      input.value=''
+      input.focus()
+      input.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    input.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&input.value&&!event.isComposing) {
+        event.preventDefault()
+        clear.click()
+      }
+    })
+  }
+</script>
+
+<style>
+  .search-bar {
+    display:flex;
+    align-items:center;
+    min-width:0;
+    gap:.625rem;
+    min-height:46px;
+    padding:0 .625rem 0 .875rem;
+    border-radius:var(--field-radius);
+    border:1px solid transparent;
+    background-color:var(--field-bg);
+    color:var(--muted);
+    cursor:text;
+    transition:border-color .15s;
+  }
+  .search-bar:is(:hover,:focus-within) {border-color:var(--accent)}
+  .search-bar:focus-within {
+    color:var(--accent);
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  input {
+    flex:1;
+    padding:0;
+    width:100%;
+    border:0;
+    background:transparent;
+    min-height:44px;
+    color:var(--ink);
+    font-size:1rem;
+    outline:none;
+    box-shadow:none;
+  }
+  input::-webkit-search-cancel-button {appearance:none}
+  input::placeholder {font-size:.94rem}
+  kbd {
+    font-weight:500;
+    line-height:1.375rem;
+    font-family:inherit;
+    font-size:.82rem;
+    text-align:center;
+    min-width:1.5rem;
+    border-radius:5px;
+    background:var(--canvas);
+    color:var(--muted);
+    border:1px solid var(--line);
+  }
+  .search-bar:focus-within kbd,
+  .search-bar:has(input:not(:placeholder-shown)) kbd,
+  .search-bar:has(input:placeholder-shown) button {display:none}
+  .search-bar button {flex:none;margin-right:-.5rem}
+  @media (hover:none), (max-width: 368px) {kbd{display:none}}
+</style>

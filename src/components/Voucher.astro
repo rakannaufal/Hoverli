@@ -1,0 +1,38 @@
+---
+import {choose,type Locale} from '../lib/shared'
+import Icon from './Icon.astro'
+interface Props {lang:Locale; demo?:boolean}
+const {lang,demo=false}=Astro.props,t=choose(lang)
+const key=demo?'demo-voucher':'voucher'
+---
+<div class="coupon" id={key}>
+ <div class="caption"><Icon name="ticket" size={19}/><span>{t('Kode voucher','Voucher code')}</span></div>
+ <div class="entry">
+  <input type="text" maxlength="24" aria-label={t('Kode voucher','Voucher code')} autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby={key+'-note'} placeholder={t('Masukkan kode','Enter code')}/>
+  <button type="button" class="action">{t('Terapkan','Apply')}</button>
+ </div>
+ <div id={key+'-note'} role="status"></div>
+ {demo&&<button type="button" class="text-link" data-example>{t('Coba HOVERLI20 · Diskon 20%','Try HOVERLI20 · 20% off')}</button>}
+</div>
+<style>
+.coupon {display:grid;gap:.65rem;min-width:0;padding-top:1.3rem;border-top:1px solid #ccd9e3}
+.caption,.entry {display:flex;align-items:center;gap:.6rem}
+.caption {font:650 1rem/1.45 var(--display)}
+.caption :global(svg){color:var(--accent)}
+.coupon .entry input {min-width:0;flex:1;width:0;margin:0;min-height:46px;border:1px solid var(--field-line);padding:.65rem .9rem;border-radius:var(--field-radius);font-size:1rem;background:white;color:inherit}
+.coupon .entry input[aria-invalid="true"] {border-color:var(--red)}
+.entry input:read-only{font-weight:700}
+.entry input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.entry .action {min-height:46px;padding-inline:1.1rem;border-color:var(--accent);color:var(--accent);background:white}
+.entry .action:hover {background:var(--selected)}
+[role=status]:empty{display:none}
+[role=status] {font-size:.9rem;line-height:1.5;color:var(--accent)}
+.coupon:has([aria-invalid=true]) [role=status]{color:var(--red)}
+button[data-example],button[data-example]:not(:disabled):hover {
+  justify-self:start;min-height:44px;padding:0;text-align:left;line-height:1.5;
+  font-size:.85rem;color:var(--accent);border:none;background:none;border-radius:6px;
+  margin-block:-.3rem;
+}
+button[data-example]:not(:disabled):hover {color:var(--accent-hover)}
+@media(max-width:365px){.entry{display:grid;grid-template-columns:1fr}.coupon .entry input {width:100%}}
+</style>

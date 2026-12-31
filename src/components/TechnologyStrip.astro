@@ -1,0 +1,34 @@
+---
+import {engines} from '../../examples/engines.mjs'
+import {technologyIcons} from '../lib/filter-icons'
+import {marks} from '../lib/technology-marks'
+import {choose,type Locale} from '../lib/shared'
+import Icon from './Icon.astro'
+
+interface Props { lang:Locale }
+const t=choose(Astro.props.lang)
+const keys=Object.keys(engines) as (keyof typeof engines)[]
+---
+<div class="technologies" role="region" tabindex="0"
+ aria-label={t('Teknologi di Galeri','Technologies in the gallery')}
+ aria-description={t('Gunakan panah kiri dan kanan untuk menjelajah. Tekan spasi untuk menjeda atau melanjutkan gerak.','Browse with the left and right arrows. Press Space to pause or resume movement.')}>
+ <div class="technology-track">
+  <ul role="list" lang="en">
+   {import.meta.env.PREVIEW_BRAND_MARKS ? keys.map(key=>{
+    const mark=marks[key==='glsl'?'webgl':key]
+    const wordmark=['gsap','matterjs','webgl','glsl','theatre','lenis'].includes(key)
+    return <li class={key}>
+     {key==='sal'?<svg aria-hidden="true" viewBox="0 0 123.46 69.92" width="44" height="26" fill="currentColor">
+      <rect x="80.47" y="16.47" width="36.99" height="36.99" rx="4" transform="translate(4.26 80.22) rotate(-45)" opacity=".15"/>
+      <rect x="44.77" y="12.77" width="44.39" height="44.39" rx="4" transform="translate(-5.11 57.59) rotate(-45)" opacity=".6"/>
+      <rect x="9.07" y="9.07" width="51.79" height="51.79" rx="4" transform="translate(-14.48 34.96) rotate(-45)" opacity=".9"/>
+     </svg>:mark?<svg aria-hidden="true" viewBox={mark.viewBox??'0 0 24 24'} width="28" height="28" fill="currentColor">
+      <path d={mark.path}/>
+     </svg>:<Icon name={technologyIcons[key]} size={28}/>}
+     <span class:list={{sr:wordmark}}>{engines[key]}</span>
+     {(key==='webgl'||key==='glsl')&&<span aria-hidden="true">{engines[key].slice('WebGL '.length)}</span>}
+    </li>
+   }) : keys.map(key=><li><span>{engines[key]}</span></li>)}
+  </ul>
+ </div>
+</div>

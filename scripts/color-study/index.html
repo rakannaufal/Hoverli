@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Hoverli · Studi warna V8</title>
+    <link rel="stylesheet" href="study.css" />
+    <script defer src="demo/list.js"></script>
+    <script defer src="demo/aliases.js"></script>
+    <script defer src="study.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="hoverli.svg" alt="Hoverli" width="121" height="28" />
+      <span id="edition">Studi warna V8</span>
+      <a id="lang" href="#en/a10a" lang="en">English</a>
+    </header>
+    <main>
+      <aside>
+        <label for="search" id="label">Cari demo</label>
+        <input id="search" type="search" autocomplete="off" placeholder="Nama, ciri, atau ID" />
+        <div class="scope">
+          <button id="all" aria-pressed="true" type="button">Semua</button>
+          <button id="drafts" aria-pressed="false" type="button">Baru</button>
+          <button id="pilots" aria-pressed="false" type="button">Prototipe</button>
+        </div>
+        <select id="series" aria-label="Kelompok demo"></select>
+        <div id="status" role="status">Memuat daftar…</div>
+        <nav id="results"></nav>
+        <div class="pager">
+          <button id="prev" type="button">Sebelumnya</button>
+          <span id="position"></span>
+          <button id="next" type="button">Berikutnya</button>
+        </div>
+      </aside>
+      <section aria-labelledby="name">
+        <div class="intro">
+          <div>
+            <h1 id="name">Hoverli</h1>
+            <p id="scenario"></p>
+          </div>
+          <select id="engine" hidden></select>
+        </div>
+        <iframe id="frame" title="Demo" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        <p id="fallback" role="status" hidden></p>
+        <p id="task"></p>
+        <div class="actions">
+          <button id="replay" type="button">Ulangi</button
+          ><a id="open" href="demo/id/a10a/css/index.html" target="_blank" rel="noopener">Buka penuh</a>
+          <a id="zip" href="demo/id/a10a/css/a10a.zip" download>Unduh ZIP</a>
+        </div>
+        <p id="where"></p>
+        <dl id="notes" hidden></dl>
+      </section>
+    </main>
+    <noscript
+      >Aktifkan JavaScript untuk melihat demo. Enable JavaScript to preview the examples.</noscript
+    >
+  </body>
+</html>

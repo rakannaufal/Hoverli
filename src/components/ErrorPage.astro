@@ -1,0 +1,181 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import Icon from './Icon.astro'
+import Site from '../layouts/Site.astro'
+import {galleryOnly} from '../lib/data'
+import {choose,other,routes,type Locale} from '../lib/shared'
+import ridge from '../../examples/art/ridge.webp'
+interface Props {lang:Locale;status:404|500}
+const {lang,status}=Astro.props
+const t=choose(lang),u=routes(lang)
+const missing=status===404
+const first=t('Halaman tidak','Page not'),last=t('ditemukan','found')
+const title=missing?first+' '+last:t('Halaman belum bisa dimuat','Page unavailable')
+const description=missing
+ ?t('Periksa alamatnya atau cari pola di Galeri berdasarkan ciri yang kamu ingat.','Check the address or search the Gallery using the details you remember.')
+ :!proEnabled?t('Coba muat ulang atau kembali ke Galeri.','Try reloading or return to the Gallery.')
+ :t('Coba muat ulang. Untuk pembayaran, periksa pesanan yang sama sebelum mencoba lagi.','Try reloading. For payments, check the existing order before trying again.')
+---
+<Site {lang} title={status+' · '+title} section="error" {description} noindex alternate={routes(other(lang)).root+'/'+status} canonical={u.root+'/'+status}>
+ <main class={missing?'lost':'reader'} id="content">
+  {missing&&<div class="landscape" aria-hidden="true">
+   <div class="ridge">
+    <img src={ridge.src} width={ridge.width} height={ridge.height} alt="" fetchpriority="high"/>
+    <svg viewBox="0 0 1320 715" fill="currentColor" focusable="false">
+     <defs>
+      <path id="four" fill-rule="evenodd" transform="scale(2.29) translate(0 -14)" d="M0 58L31 19Q35 14 42 14H50V56H59V70H50V85H34V70H0ZM17 56H34V34Z"/>
+     </defs>
+     <use href="#four" x="242" y="176"/>
+     <use href="#four" x="569" y="176"/>
+     <g class="compass">
+      <circle cx="475.2" cy="257.4" r="74" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="m475 161 5 22-5 7-5-7zm0 193 5-22-5-7-5 7zm-87-97 13-4 6 4-6 4zm174 0-13-4-6 4 6 4z"/>
+     </g>
+    </svg>
+   </div>
+  </div>}
+  <div class={missing?'directions':undefined}>
+   {missing
+     ?<h1><span class="sr">404 · </span>{first} <em>{last}.</em></h1>
+     :<><div class="number"><Icon name="alert" size={24}/>{status}</div><h1 class="heading">{title}</h1></>}
+   <p class={missing?'hint':'lead'}>{description}</p>
+   <div class="group">
+    {proEnabled&&!missing&&!galleryOnly&&<a class="action primary" href={u.account+'#subscription'}>{t('Periksa langganan','Check subscription')}</a>}
+    <a class:list={['action',{primary:!proEnabled||missing||galleryOnly,'js-only':missing}]} href={u.gallery+'#search'}><Icon name="search" size={18}/>{t('Cari pola','Search patterns')}</a>
+    {missing&&<noscript><a class="action primary" href={u.gallery}>{t('Buka Galeri','Open Gallery')}</a></noscript>}
+    <a class={missing?'action':'plain'} href={u.root}>{t('Beranda','Home')}</a>
+   </div>
+  </div>
+ </main>
+</Site>
+<style>
+.reader{max-width:60rem}
+.number{display:flex;align-items:center;gap:.65rem;font:600 clamp(4rem,12vw,6rem)/1.05 var(--display);font-feature-settings:var(--lipat);color:var(--accent);letter-spacing:-.04em;margin-bottom:1.5rem}
+.lost {
+  --night: #131e38;
+  --sun: #fff0c5;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: max(32rem, 100svh - var(--mast-height), 26vw);
+  padding: 4rem max(var(--gutter), env(safe-area-inset-right)) 4rem 55%;
+  background: var(--night);
+  color: white;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+}
+/* Crop the illustration and the numerals together around the sun at 36%, 36%. */
+.ridge {
+  position: absolute;
+  left: 30%;
+  top: min(36%, 23.4vw);
+  transform: translate(-36%, -36%);
+  width: clamp(110%, 185cqh, 120%);
+  aspect-ratio: 1320 / 715;
+  background: #e6b29e;
+  color: var(--night);
+}
+.ridge img {
+  width: 100%;
+  height: auto;
+}
+.ridge svg, .landscape::after {
+  position: absolute;
+  inset: 0;
+}
+.landscape::after {
+  content: '';
+  background:
+    linear-gradient(90deg, transparent 40%, #101933ae 56%, #101933c7 90%),
+    linear-gradient(transparent 50vw, var(--night) 65vw);
+}
+.directions {
+  max-width: 38rem;
+  overflow-wrap: anywhere;
+}
+.directions h1 {
+  font: 700 clamp(min(3rem, 5.8vw), 5vw, 5.25rem)/1.12 var(--display);
+  font-feature-settings: var(--lipat);
+  letter-spacing: -.04em;
+}
+.directions em {
+  display: block;
+  font-size: 1.05em;
+  line-height: 1.1;
+  color: var(--sun);
+}
+.hint {
+  color: #f2f5ff;
+  font: 500 clamp(1rem, 1.23vw, 1.19rem)/1.65 var(--display);
+  margin-block: 1.35rem 2rem;
+  max-width: 37ch;
+  text-wrap: balance;
+}
+.directions .group {gap: .8rem}
+.directions .action {
+  color: white;
+  border-color: #ffffffb8;
+  min-height: 48px;
+}
+.directions .action.primary {
+  color: var(--night);
+  background: white;
+  border-color: white;
+  box-shadow: none;
+}
+.directions .action:hover {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--night);
+}
+.directions .action:focus-visible {
+  outline-color: var(--sun);
+  outline-offset: 4px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compass {
+    transform-origin: 36% 36%;
+    animation: orient 850ms cubic-bezier(.16,1,.3,1);
+  }
+}
+@keyframes orient {from {transform: rotate(-40deg)}}
+@media (min-width: 42rem) and (max-height: 34rem) and (orientation: landscape) {
+  .lost {padding-block: 1.5rem; min-height: max(26vw, 100svh - var(--mast-height))}
+  .directions h1 {font-size: clamp(2.25rem, 4.5vw, 3.25rem)}
+  .hint {margin-block: .85rem 1.15rem}
+}
+@media (max-width: 58rem) and (orientation: portrait), (width < 42rem) {
+  .lost {
+    --scene-width: clamp(140vw, 70rem, 222vw);
+    min-height: calc(100svh - var(--mast-height));
+    padding: calc(var(--scene-width) * .38) max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)) max(3rem, env(safe-area-inset-bottom));
+    justify-items: center;
+    text-align: center;
+  }
+  .ridge {
+    left: 50%;
+    top: 0;
+    transform: translateX(-36%);
+    width: var(--scene-width);
+  }
+  .landscape::after {
+    background: linear-gradient(transparent calc(var(--scene-width) * .245), var(--night) calc(var(--scene-width) * .53));
+  }
+  .directions h1 {font-size: clamp(1.4rem, .7rem + 6.8vw, 4rem)}
+  .hint {margin: 1rem auto 1.6rem}
+  .directions .group {justify-content: center}
+}
+@media (forced-colors: active) {
+  .landscape {display: none}
+  .lost {padding: 3rem var(--gutter); justify-items: center}
+  .directions .sr {position: static;clip-path: none;white-space: normal}
+  .directions .action {border-color: ButtonText}
+}
+</style>

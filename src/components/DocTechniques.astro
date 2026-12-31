@@ -1,0 +1,81 @@
+---
+import type { Locale, Detail } from '../lib/shared'
+import type { engines } from '../../examples/engines.mjs'
+import { choose, routes } from '../lib/shared'
+import { technologyIcons } from '../lib/filter-icons'
+import Icon from './Icon.astro'
+
+interface Props { lang: Locale; examples: Map<string, Detail> }
+const {lang,examples}=Astro.props,t=choose(lang),u=routes(lang)
+type Engine = keyof typeof engines
+type Technique = [engine: Engine, id: string, tip: string, method?: string]
+const groups: {name:string;items:Technique[]}[]=[
+ {name:t('Tombol, teks, dan tata letak','Buttons, text and layout'), items:[
+  ['css','a01a',t('Tahan diagram selama langkah di sampingnya bergulir.','Hold a diagram in place while the steps beside it scroll.'),'position: sticky'],
+  ['js','b01a',t('Balik arah perubahan ikon saat pengguna menekan tombol lagi.','Reverse an icon transition when the button is pressed again.'),'requestAnimationFrame()'],
+  ['js','c01a',t('Aktifkan lagi tombol setelah animasi penyimpanan selesai.','Re-enable the button when its saving animation ends.'),'Element.animate().finished'],
+  ['motion','b118a',t('Atur kekakuan dan redaman pegas pada sakelar.','Adjust the stiffness and damping of a switch.'),'Motion.animate()'],
+  ['animejs','b09a',t('Munculkan warna satu per satu dari tengah palet.','Reveal swatches one at a time from the center.'),'anime.stagger()'],
+  ['waapi','b186a',t('Atur tahapan gerak judul lewat keyframe bawaan browser.','Animate a title with the browser’s native keyframes.')],
+  ['autoanimate','k06b',t('Jaga agar posisi setiap baris mudah diikuti saat daftar diurutkan.','Track the position of each row as a list is sorted.')],
+  ['typedjs','k58a',t('Tampilkan saran nama kota saat huruf awal diketik.','Suggest a city as the first letters are typed.'),'new Typed()'],
+  ['animatecss','b74a',t('Balik kode loker sekali lalu biarkan angkanya terbaca.','Flip a locker code once and leave the digits visible.'),'flipInX']
+ ]},
+ {name:t('Gulir dan navigasi','Scrolling and navigation'), items:[
+  ['gsap','a01a',t('Atur batas awal dan akhir diagram berdasarkan tinggi elemen.','Set explicit start and end points based on the diagram height.'),'ScrollTrigger.create()'],
+  ['scrollcss','a36a',t('Gerakkan batas dua foto sesuai posisi gulir.','Move the divider between two photos as the page scrolls.'),'animation-timeline'],
+  ['observer','a07b',t('Tandai bab aktif ketika bagian baru masuk layar.','Highlight the current chapter as a new section enters the viewport.')],
+  ['lenis','a03b',t('Ikuti gerak pemindai grafik saat arah gulir berbalik.','Follow the chart scan when scrolling changes direction.')],
+  ['locomotive','a31n',t('Perbesar bagian tertentu dari diagram saat digulir.','Zoom into part of a chart on scroll.')],
+  ['aos','a04b',t('Munculkan grafik dari bawah ketika terlihat.','Bring a chart up from below when it enters the viewport.')],
+  ['scrollmagic','a56b',t('Picu tiga tahap perubahan pada posisi gulir berbeda.','Trigger three stages at different scroll positions.')],
+  ['rellax','a47n',t('Bedakan kecepatan lapisan untuk memberi kesan kedalaman.','Move layers at different speeds to suggest depth.')],
+  ['sal','a53a',t('Perlihatkan grafik secara bertahap saat masuk layar.','Fade in a chart as it enters the viewport.')],
+  ['barba','b06b',t('Geser isi ketika pembaca berpindah halaman.','Slide the content as a reader changes pages.')]
+ ]},
+ {name:t('Pegas, ritme, dan fisika','Springs, timing and physics'), items:[
+  ['spring','b118b',t('Bandingkan gerak pegas pada batang ekualiser.','Compare spring motion across equalizer bars.')],
+  ['popmotion','b120b',t('Amati indikator tab melewati titik tujuannya lalu kembali.','Watch a tab indicator overshoot its destination and settle back.')],
+  ['velocity','b128b',t('Perlambat indikator menjelang posisi tab baru.','Slow the indicator as it reaches the new tab.')],
+  ['tweenjs','b124a',t('Bandingkan tinggi pantulan paket dari waktu ke waktu.','Compare the height of successive bounces.'),'TWEEN.Easing.Bounce.Out'],
+  ['matterjs','b181a',t('Hubungkan titik pada tali dan amati pengaruh beban di tengah.','Connect points along a rope and observe the weight at its center.'),'Constraint.create()'],
+  ['theatre','b20a',t('Telusuri tiap tahap saat panel membuka gambar.','Scrub through a panel reveal one stage at a time.')]
+ ]},
+ {name:t('Vektor, ilustrasi, dan partikel','Vectors, illustrations and particles'), items:[
+  ['svgjs','b88a',t('Geser titik pada sisi segitiga hingga membentuk segi enam.','Move points on a triangle’s edges to form a hexagon.'),'polygon.plot()'],
+  ['lottie','b103l',t('Ikuti urutan goresan pada ilustrasi paket.','Trace the order of strokes in a parcel illustration.')],
+  ['mojs','p69a',t('Sebarkan konfeti di sekitar ikon.','Scatter confetti around an icon.')],
+  ['particles','b173a',t('Ubah gerakan partikel pada garis yang memancar.','Vary particle motion along radiating lines.')],
+  ['pixi','f74a',t('Ubah posisi kelompok kelopak sebagai satu kesatuan.','Transform the petals of a rosette as a group.')],
+  ['canvas','b210a',t('Ubah pose karakter sesuai keadaan interaksi.','Change a character’s pose in response to input.')]
+ ]},
+ {name:t('Objek 3D dan shader','3D objects and shaders'), items:[
+  ['three','o05a',t('Putar objek untuk menunjukkan sisi yang berbeda.','Rotate an object to show it from different angles.')],
+  ['babylon','b208k',t('Putar susunan tangga melalui satu objek induk.','Rotate a staircase through a shared parent object.')],
+  ['ogl','o32b',t('Geser arah cahaya untuk memeriksa bentuk bola.','Move the light to study the shape of a sphere.')],
+  ['curtains','e53d',t('Beri distorsi gelombang pada tekstur gambar.','Add a wave distortion to an image texture.')],
+  ['webgl','o88k',t('Ubah kedalaman titik yang menyusun spiral.','Change the depth of the points forming a spiral.')],
+  ['webgpu','o87a',t('Atur arah banyak objek serupa di dalam kisi.','Control the direction of repeated objects in a grid.')],
+  ['glsl','o98a',t('Telusuri perhitungan jarak ke permukaan cincin di fragment shader.','Trace the distance calculation for a ring in a fragment shader.'),'gl.drawArrays()']
+ ]}
+]
+---
+<div class="techniques">
+ {groups.map(({name,items},index)=><details open={index===0}>
+  <summary>{name}<Icon name="down" size={18}/></summary>
+  <ul role="list">
+   {items.map(([key,id,tip,method])=>{
+    const d=examples.get(id)
+    const impl=d?.implementations.find(i=>i.engine===key)
+    if(!d||!impl)throw Error('Missing documentation example '+id+'/'+key)
+    return <li id={'tech-'+key+'-'+id} tabindex="-1">
+     <a href={u.detail(id,'code',key)}>
+      <span class="engine"><Icon name={technologyIcons[key]} size={20}/>{impl.label}</span>
+      <span class="purpose"><strong lang="en">{d.name}</strong>{method&&<code>{method}</code>}<span>{tip}</span></span>
+      <Icon name="right" size={17}/>
+     </a>
+    </li>
+   })}
+  </ul>
+ </details>)}
+</div>

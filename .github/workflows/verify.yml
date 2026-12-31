@@ -1,0 +1,174 @@
+name: Verify Hoverli
+on:
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: Promote the independently approved VPS release for this main commit
+        type: boolean
+        required: true
+        default: false
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      GUIDE_SANDBOX: '0'
+      PUBLIC_INDEXABLE: '0'
+      PUBLIC_SITE_URL: 'http://localhost:4321'
+      PUBLIC_PREVIEW_URL: 'http://127.0.0.1:4322'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm audit --audit-level=high
+      - name: Prepare test runner tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age nginx postgresql libpq-dev
+          command -v google-chrome >/dev/null
+          pg_bin="$(pg_config --bindir)"
+          test -x "$pg_bin/initdb"
+          test -x "$pg_bin/pg_ctl"
+          printf '%s\n' "$pg_bin" >> "$GITHUB_PATH"
+      - run: npm run infra:prepare && npm run test:infra
+      - name: Check Linux proxy and encrypted restore on disposable fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          npm run test:nginx
+          npm run test:backup
+          docker compose -f deploy/uptime-kuma.compose.yml config --quiet
+          # setup-node may only provide Node in the runner tool cache.
+          if ! test -x /usr/bin/node; then
+            sudo ln -s "$(command -v node)" /usr/bin/node
+          fi
+          systemd-analyze verify deploy/hoverli*.service deploy/hoverli*.timer
+      - run: npm run infra:render
+      - run: npm run build
+      - run: npm run check
+      - run: npm run projects:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run rights
+      - name: Check anonymous access and bilingual navigation before starting the database
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          TEST_URL=http://localhost:4321 npm run test:serve
+          npm run test:alternatives
+          npm run test:demo-journeys
+          npm run test:public
+          npm run test:community
+          npm run test:release-navigation
+          npm run test:info
+      - name: Isolated PostgreSQL and archived Pro flows
+        env:
+          GUIDE_PRO: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          # Rebuild in this isolated job only. The release below is built again with Pro off.
+          node node_modules/astro/bin/astro.mjs build
+          npm run build:worker
+          trap 'npm run sandbox:stop' EXIT
+          npm run sandbox:start
+          npm run test:migrations
+          npm run test:operations
+          npm run test:operator-session
+          npm run test:retention
+          npm run test:supabase
+          npm run test:runtime
+          export GUIDE_SANDBOX=1 GUIDE_STAFF_PORTAL=sandbox GUIDE_SUPPORT=on
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" || true; wait "$server" || true; npm run sandbox:stop' EXIT
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          npm run test:flows
+          npm run test:refunds
+          npm run test:auth-ui
+          npm run test:account
+          npm run test:projects
+          npm run test:payment-ui
+          npm run test:pricing
+          npm run test:discovery
+          npm run test:pro
+          npm run test:staff
+          npm run test:vouchers
+          npm run test:compare
+          npm run test:staff-controls
+          npm run test:identity
+          npm run test:bookmarks
+          npm run test:journeys
+      - name: Verify gallery-only navigation on a fresh static render
+        shell: bash
+        env:
+          GUIDE_RELEASE: gallery
+          PUBLIC_OPERATOR_NAME: QA Operator
+          PUBLIC_OPERATOR_COUNTRY: Test Country
+          PUBLIC_SUPPORT_EMAIL: support@example.test
+          PUBLIC_POLICY_DATE: '2026-12-22'
+          GUIDE_TERMS_VERSION: qa-1
+        run: |
+          set -euo pipefail
+          node node_modules/astro/bin/astro.mjs build
+          npm run build:worker
+          npm run verify
+          node scripts/rights.mjs --out=test-results/gallery-rights.json
+          node scripts/start.mjs preview &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 1 http://localhost:4321/api/auth/status >/dev/null
+          npm run test:release-navigation
+          npm run test:release-browser
+          npm run test:info
+          npm run test:public
+      - name: Verify release stays disabled without evidence
+        run: |
+          if npm run release:check; then exit 1; fi
+  promote:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.promote
+    needs: local
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency: hoverli-production
+    permissions: {}
+    timeout-minutes: 40
+    steps:
+      - name: Ask the VPS to verify and activate a pre-staged release
+        env:
+          VPS: ${{ vars.HOVERLI_VPS }}
+          HOST_KEY: ${{ secrets.HOVERLI_HOST_KEY }}
+          DEPLOY_KEY: ${{ secrets.HOVERLI_DEPLOY_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $VPS =~ ^[a-z0-9][a-z0-9.-]+$ && -n "$HOST_KEY" && -n "$DEPLOY_KEY" ]]
+          keys=$(mktemp -d)
+          trap 'rm -f "$keys/id" "$keys/known_hosts"; rmdir "$keys"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$keys/id"
+          printf 'hoverli-vps %s\n' "$HOST_KEY" > "$keys/known_hosts"
+          unset HOST_KEY DEPLOY_KEY
+          printf '%s\n' "$GITHUB_SHA" | ssh -T -F /dev/null -i "$keys/id" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o UserKnownHostsFile="$keys/known_hosts" -o HostKeyAlias=hoverli-vps \
+            -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes \
+            "hoverli-deploy@$VPS" activate

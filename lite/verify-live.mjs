@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { strFromU8, unzipSync } from 'fflate'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const origin = 'https://hoverli.vercel.app'
+const origin = 'https://hoverli.pages.dev'
 const zip = await readFile('build/hoverli-pages.zip')
 const files = unzipSync(zip)
 const headers = strFromU8(files._headers)
@@ -25,16 +25,11 @@ async function check(path, name, status = 200) {
       })
       const data = Buffer.from(await response.arrayBuffer())
       assert.equal(response.status, status, path)
-      if (status === 307) {
-        // Vercel sends edge redirects before applying the headers for site content.
-        assert.equal(path, '/')
+      if (status === 302)
         assert.equal(new URL(response.headers.get('location'), origin).href, origin + '/id')
-        assert.match(response.headers.get('content-type') ?? '', /^text\/plain(?:;|$)/)
-      } else {
-        assert(data.equals(files[name]), 'Unexpected contents ' + path)
-        for (const [key, value] of headers)
-          assert.equal(response.headers.get(key), value, path + ' ' + key)
-      }
+      else assert(data.equals(files[name]), 'Unexpected contents ' + path)
+      for (const [key, value] of headers)
+        assert.equal(response.headers.get(key), value, path + ' ' + key)
       results.push({ path, status, bytes: data.length })
       return
     } catch (error) {
@@ -43,7 +38,7 @@ async function check(path, name, status = 200) {
     }
   }
 }
-await check('/', 'index.html', 307)
+await check('/', 'index.html', 302)
 await check('/missing-hoverli-example', '404.html', 404)
 const queue = Object.keys(files).filter(
   (name) => !['_headers', '_redirects', 'index.html', '404.html'].includes(name),
@@ -62,7 +57,6 @@ const summary = {
   sha256: createHash('sha256').update(zip).digest('hex'),
   results: results.sort((a, b) => a.path.localeCompare(b.path)),
 }
-await mkdir('test-results/hoverli-pages', { recursive: true })
 await writeFile('test-results/hoverli-pages/live.json', JSON.stringify(summary, null, 2))
 console.log(
   origin,

@@ -1,0 +1,30 @@
+[Unit]
+Description=Hoverli %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=hoverli-%i
+Group=hoverli-%i
+WorkingDirectory=/srv/hoverli/current
+EnvironmentFile=/etc/hoverli/%i.env
+ExecStart=/usr/bin/node scripts/%i.mjs
+Restart=on-failure
+RestartSec=15s
+TimeoutStopSec=15s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

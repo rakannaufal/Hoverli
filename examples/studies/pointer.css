@@ -1,0 +1,31 @@
+.panel button {
+  min-width: 44px;
+}
+.panel button.primary[aria-pressed='false'],
+.panel #stage button.primary:not([aria-pressed]) {
+  background: var(--paper);
+  border-color: var(--button-line);
+  color: var(--ink);
+}
+.panel button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel #stage[role='button'] {
+  border-radius: var(--md);
+  justify-self: center;
+  width: 100%;
+  max-width: 447px;
+}
+.panel :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.panel #stage[role='button']:focus-visible {
+  outline-color: var(--action);
+}
+@media (max-height: 350px) and (max-width: 420px) {
+  .panel #stage[role='button'] {
+    max-width: 254px;
+  }
+}

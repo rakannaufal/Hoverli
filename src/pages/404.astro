@@ -1,0 +1,25 @@
+---
+import ErrorPage from '../components/ErrorPage.astro'
+import {routes, engines} from '../lib/shared'
+import {movedPages,retired} from '../../.generated/config.json'
+export const prerender = false
+const path=Astro.originPathname
+const moves:Record<string,string>=movedPages
+if(Astro.request.method==='GET'||Astro.request.method==='HEAD'){
+  if(Object.hasOwn(moves,path)&&moves[path])return Astro.redirect(moves[path],302)
+  const match=/^\/(id\/contoh|en\/examples)\/([a-t]\d{2,3}[a-z])\/?$/.exec(path)
+  const target=match?.[2]&&(retired as Record<string,string>)[match[2]]
+  if(target){
+    const params=Astro.url.searchParams
+    const tab=params.get('tab'), impl=params.get('impl')||''
+    const destination=routes(path.startsWith('/id/')?'id':'en').detail(
+      target,tab==='code'||tab==='usage'?tab:'preview',Object.hasOwn(engines,impl)?impl:''
+    )
+    return Astro.redirect(destination,302)
+  }
+}
+Astro.response.status=404
+Astro.response.headers.set('Cache-Control','private, no-store')
+const lang=/^\/en(?:\/|$)/.test(Astro.originPathname)?'en':'id'
+---
+<ErrorPage {lang} status={404}/>

@@ -1,0 +1,52 @@
+---
+import { proEnabled } from '../lib/features.mjs'
+import Site from '../layouts/Site.astro'
+import Icon from './Icon.astro'
+import type {Topic} from '../lib/articles'
+import {choose,other,routes,type Locale} from '../lib/shared'
+import '../styles/support.css'
+
+interface Props {lang:Locale; topic:Topic|'contact'; title:string; description:string}
+const {lang,topic,title,description}=Astro.props
+const t=choose(lang), u=routes(lang)
+const links=[
+  ['faq','FAQ','help'],
+  proEnabled ? ['help',t('Langganan','Subscription'),'calendar'] as const : ['donate',t('Dukung Hoverli','Support Hoverli'),'heart'] as const,
+  ['contact',t('Kontak','Contact'),'mail'],
+  ['privacy',t('Privasi','Privacy'),'eye'],
+  ['terms',t('Ketentuan','Terms'),'pages'],
+  ['license',t('Lisensi','License'),'book']
+] as const
+const label=t('Bantuan dan kebijakan','Help and policies')
+const split=title.lastIndexOf(' ')
+---
+<Site {lang} title={topic==='contact'?t('Kontak','Contact'):title} {description} section={topic} alternate={routes(other(lang))[topic]}>
+ <main id="content" class="support">
+  <header class="support-intro">
+   <div class="support-art" aria-hidden="true">
+    {[0,1,2,3].map(()=><img src="/art/controls.webp" width="208" height="208" alt=""/>)}
+   </div>
+   <h1>{title.slice(0,split+1)}<em>{title.slice(split+1)}</em></h1>
+   <p>{description}</p>
+   <slot name="search"/>
+  </header>
+  <div class="support-body">
+   <aside>
+    {[false,true].map(compact=>{
+     const Wrapper=compact?'details':'div'
+     return <Wrapper class={compact?'support-menu':'support-rail'}>
+      {compact&&<summary><Icon name="list" size={18}/>{label}<Icon name="down" size={17}/></summary>}
+      <nav aria-label={label}>
+       {links.map(([key,text,icon],index)=><Fragment>
+        {index===0&&<p>{t('Pusat bantuan','Help center')}</p>}
+        {index===3&&<p>{t('Kebijakan','Policies')}</p>}
+        <a href={u[key]} aria-current={topic===key?'page':undefined}><Icon name={icon} size={19}/>{text}</a>
+       </Fragment>)}
+      </nav>
+     </Wrapper>
+    })}
+   </aside>
+   <div class="support-content"><slot/></div>
+  </div>
+ </main>
+</Site>
