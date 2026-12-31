@@ -1,6 +1,28 @@
 import assert from 'node:assert/strict'
+import { statSync } from 'node:fs'
 import test from 'node:test'
 import { origins, outputConfig } from '../scripts/vercel-gallery.mjs'
+
+test('theme illustrations resolve to their recorded media on each build architecture', async () => {
+  const { published } = await import('../examples/selection.mjs')
+  const { localize, buildPackage } = await import('../scripts/manifest.mjs')
+  for (const id of ['n342a', 'n347a', 'n355a', 'n360a', 'n361a']) {
+    const item = published.find((demo) => demo.id === id)
+    assert.ok(item, id)
+    for (const locale of ['id', 'en']) {
+      const { summary, t, alternatives } = localize(item, locale)
+      for (const data of alternatives) {
+        const { meta } = await buildPackage(summary, data, t, locale)
+        for (const file of [
+          'posters/' + meta.revision + '.webp',
+          'posters/' + meta.revision + '-mobile.webp',
+          'clips/' + meta.revision + '.mp4',
+        ])
+          assert.ok(statSync('examples/' + file).size > 0, file)
+      }
+    }
+  }
+})
 
 const env = {
   VERCEL_ENV: 'preview',

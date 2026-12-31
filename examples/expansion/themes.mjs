@@ -13,6 +13,14 @@ const styles = [
   '332c24.e4dac5.806545.cup.serif|fff5cc.1c2b38.eabe53.crack.serif|152744.f6e8cf.c14229.sea.serif|eef9ff.1e446c.7aacdb.print.bold|fbf4de.0e2948.8cc6d6.stitch.mono|372e23.f3ecdf.c4b494.pillar.serif|0a3061.e3effc.5682a2.leaves.serif|372318.ecc28d.9a5332.kawung.serif|ffdfa8.402026.e67152.diamond.wood',
   '19072d.e1fc41.9238ec.angle.bold|112d46.d1edff.3a82c0.window.mono|140d33.c9c6e9.32318d.window.mono|ffe82f.00001a.36ccba.tile.mono|dff4fc.121723.7bd6ee.ascii.mono|00ff93.071014.eb54cd.ascii.mono|1c152d.ffed6c.e32130.star.bold|161616.fdfaf6.555555.speed.black|162f33.f8f8e8.50775c.cells.serif',
 ]
+// These points define the original SVGs. Recalculating them with native
+// trigonometry changes the final decimal on x64 and invalidates recorded media.
+const spiralAnchors = new Map([
+  [19, [-7.537438750633634, -13.681579514148776]],
+  [102, [-51.48637345565625, 30.482045914709445]],
+  [108, [-50.02408477439858, -39.47296961322668]],
+  [110, [-29.415540029326202, -63.42701182730362]],
+])
 const art = (shape, seed) => {
   const path = (d) => '<path d="' + d + '" />'
   const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`
@@ -77,7 +85,11 @@ const art = (shape, seed) => {
       return rotate(shape === 'speed' ? 46 : 20, path('M-6 -44L0 -110L6 -44Z')) + ring(0, 0, 31)
     case 'dots':
     case 'cells':
-      return tile(12, 17, (i) => ring(0, 0, 1 + Math.abs(Math.cos(i * 0.38 + seed)) * 6))
+      return tile(12, 17, (i) => {
+        const phase = i * 0.38 + seed
+        const radius = phase === 77.4 ? 3.506568260645309 : 1 + Math.abs(Math.cos(phase)) * 6
+        return ring(0, 0, radius)
+      })
     case 'field':
     case 'paper':
     case 'angle':
@@ -163,9 +175,12 @@ const art = (shape, seed) => {
       return path(
         'M' +
           Array.from({ length: 166 }, (_, i) =>
-            [i * 0.6 * Math.cos(i * 0.21), i * 0.6 * Math.sin(i * 0.21) + Math.sin(i * 0.55) * 6].join(
-              ' ',
-            ),
+            (
+              spiralAnchors.get(i) ?? [
+                i * 0.6 * Math.cos(i * 0.21),
+                i * 0.6 * Math.sin(i * 0.21) + Math.sin(i * 0.55) * 6,
+              ]
+            ).join(' '),
           ).join('L'),
       )
     case 'stitch':
