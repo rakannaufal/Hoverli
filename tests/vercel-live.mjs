@@ -25,8 +25,18 @@ async function bytes(url) {
 const policy = (r) => r.headers.get('content-security-policy') ?? ''
 const root = await get(site + '/', 307)
 assert.equal(new URL(root.headers.get('location'), site).href, site + '/id')
-for (const path of ['/api/staff', '/id/admin', '/en/admin/login', '/frames/bridge.js'])
-  await get(site + path, 404)
+for (const path of [
+  '/api/staff',
+  '/id/admin',
+  '/id/admin/index.html',
+  '/en/admin/login',
+  '/id/masuk',
+  '/en/account',
+  '/frames/bridge.js',
+]) {
+  const response = await get(site + path, 404)
+  assert.doesNotMatch(await response.text(), /<html|<script|<form/i, path)
+}
 assert.equal((await (await get(site + '/api/auth/status')).json()).mode, 'disabled')
 assert.deepEqual(await bytes(frames + '/bridge.js'), readFileSync('scripts/bridge.js'))
 for (const [lang, gallery, examples, pages] of [
@@ -47,7 +57,8 @@ for (const [lang, gallery, examples, pages] of [
     const folder = '/library/' + key + '/'
     const framePath = '/' + key + '/index.html'
     await get(site + framePath, 404)
-    await get(site + '/frames' + framePath, 404)
+    const blocked = await get(site + '/frames' + framePath, 404)
+    assert.doesNotMatch(await blocked.text(), /<html|<script/i)
     const demo = await get(frames + framePath)
     assert.ok(policy(demo).includes('frame-ancestors ' + site + '; sandbox allow-scripts'))
     assert.equal(await demo.text(), readFileSync('.preview' + framePath, 'utf8'))

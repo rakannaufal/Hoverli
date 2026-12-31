@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { donationProfile } from '../src/lib/donations.mjs'
+import { routes } from '../src/lib/shared.ts'
 import { validatePublicPages } from './release.mjs'
 
 const json = (name) => JSON.parse(readFileSync(name, 'utf8'))
@@ -36,6 +37,19 @@ export function origins(env) {
   }
   assert.notEqual(site, frames)
   return { site: 'https://' + site, frames: 'https://' + frames }
+}
+
+// A status-only rule can still serve a matching file on the CDN. Keep the
+// complete auth and staff subtrees outside the static output in both locales.
+export function separatePrivatePages(client, privateDir) {
+  for (const lang of ['id', 'en']) {
+    const u = routes(lang)
+    mkdirSync(join(privateDir, lang), { recursive: true })
+    for (const path of [u.admin, u.account, u.login, u.register, u.verify]) {
+      assert.match(path, /^\/(id|en)\/[a-z-]+$/)
+      renameSync(join(client, path), join(privateDir, path))
+    }
+  }
 }
 
 export function outputConfig({ site, frames }, entries, moves) {
@@ -71,7 +85,15 @@ export function outputConfig({ site, frames }, entries, moves) {
     version: 3,
     routes: [
       // A frame document must never execute as part of the application origin.
-      { src: '^/frames(?:/.*)?$', status: 404 },
+      {
+        src: '^/frames(?:/.*)?$',
+        status: 404,
+        dest: '/unavailable.txt',
+        headers: {
+          ...common,
+          'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; sandbox",
+        },
+      },
       {
         src: '^/((?:id|en)/[a-t][0-9]{2,3}[a-z]/[a-f0-9]{12}/plus-jakarta-sans-latin\\.woff2)$',
         has: demoHost,
@@ -145,8 +167,10 @@ if (import.meta.main) {
   )
   const out = '.vercel/output'
   mkdirSync(out, { recursive: true })
+  separatePrivatePages('dist/client', 'dist/private-pages')
   // Publish only verified static client assets. The server, credentials and workers stay outside.
   renameSync('dist/client', join(out, 'static'))
+  writeFileSync(join(out, 'static/unavailable.txt'), 'Not found\n')
   const assets = join(out, 'static/frames')
   const folders = new Set()
   for (const file of json('.generated/release.json')) {

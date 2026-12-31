@@ -1,7 +1,39 @@
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
-import { checkCatalog, origins, outputConfig } from '../scripts/vercel-gallery.mjs'
+import { checkCatalog, origins, outputConfig, separatePrivatePages } from '../scripts/vercel-gallery.mjs'
+
+test('static output never contains account pages or nested staff pages', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'hoverli-static-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const client = join(root, 'client')
+  const paths = [
+    'id/akun',
+    'id/masuk',
+    'id/daftar',
+    'id/verifikasi',
+    'id/admin',
+    'id/admin/masuk',
+    'en/account',
+    'en/login',
+    'en/register',
+    'en/verify',
+    'en/admin',
+    'en/admin/login',
+  ]
+  for (const path of [...paths, 'id/galeri', 'en/gallery']) {
+    mkdirSync(join(client, path), { recursive: true })
+    writeFileSync(join(client, path, 'index.html'), path)
+  }
+  separatePrivatePages(client, join(root, 'private'))
+  for (const path of paths) {
+    assert.equal(existsSync(join(client, path)), false)
+    assert.ok(existsSync(join(root, 'private', path, 'index.html')))
+  }
+  for (const path of ['id/galeri', 'en/gallery']) assert.ok(existsSync(join(client, path, 'index.html')))
+})
 
 test('theme illustrations resolve to their recorded media on each build architecture', async () => {
   const { published } = await import('../examples/selection.mjs')
