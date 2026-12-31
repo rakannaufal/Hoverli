@@ -25,11 +25,16 @@ async function check(path, name, status = 200) {
       })
       const data = Buffer.from(await response.arrayBuffer())
       assert.equal(response.status, status, path)
-      if (status === 307)
+      if (status === 307) {
+        // Vercel sends edge redirects before applying the headers for site content.
+        assert.equal(path, '/')
         assert.equal(new URL(response.headers.get('location'), origin).href, origin + '/id')
-      else assert(data.equals(files[name]), 'Unexpected contents ' + path)
-      for (const [key, value] of headers)
-        assert.equal(response.headers.get(key), value, path + ' ' + key)
+        assert.match(response.headers.get('content-type') ?? '', /^text\/plain(?:;|$)/)
+      } else {
+        assert(data.equals(files[name]), 'Unexpected contents ' + path)
+        for (const [key, value] of headers)
+          assert.equal(response.headers.get(key), value, path + ' ' + key)
+      }
       results.push({ path, status, bytes: data.length })
       return
     } catch (error) {
@@ -57,7 +62,7 @@ const summary = {
   sha256: createHash('sha256').update(zip).digest('hex'),
   results: results.sort((a, b) => a.path.localeCompare(b.path)),
 }
-await mkdir('test-results/hoverli-pages', {recursive:true})
+await mkdir('test-results/hoverli-pages', { recursive: true })
 await writeFile('test-results/hoverli-pages/live.json', JSON.stringify(summary, null, 2))
 console.log(
   origin,

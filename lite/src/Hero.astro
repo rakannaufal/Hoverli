@@ -1,18 +1,11 @@
 ---
-import Icon from './Icon.astro'
-import {choose,routes,type Detail,type Locale} from '../lib/shared'
-type Props={lang:Locale} & ({examples:Detail[];shortcuts?:never}|{examples?:never;shortcuts:{id:string;name:string}[]})
-const props=Astro.props
-const {lang}=props,t=choose(lang),u=routes(lang)
+import Icon from '../../src/components/Icon.astro'
+import {choose,routes,type Locale} from '../../src/lib/shared'
+interface Props {lang:Locale;shortcuts:{id:string;name:string}[]}
+const {lang,shortcuts:objects}=Astro.props,t=choose(lang),u=routes(lang)
 const lead=t('Kamu ingat','You remember the')
 const emphasis=t('gerakannya','motion')
 const closing=t('Hoverli tahu namanya.','Hoverli knows its name.')
-// Keep the links in the order of the six tiles in scripts/art/controls.py.
-const objects=props.shortcuts??['o04a','b118a','p02a','b196a','h06a','b01a'].map(id=>{
- const match=props.examples?.find(d=>d.id===id)
- if(!match)throw Error('Missing hero example '+id)
- return match
-})
 // The paths are generated at build time, then the whole sheet moves as one layer.
 const rows=Array.from({length:19},(_,i)=>{
  const y=i*56-100
@@ -59,7 +52,7 @@ const columns=Array.from({length:22},(_,i)=>{
  </div>
  <slot/>
 </section>
-<script src="../scripts/hero.ts"></script>
+<script src="../../src/scripts/hero.ts"></script>
 <style>
  .hero{position:relative;isolation:isolate;container:hero / inline-size;overflow-x:clip;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:calc(100svh - var(--mast-height))}
  .canopy{position:relative;isolation:isolate;display:grid;align-items:center;flex:1 0 auto;text-align:center;padding:clamp(5rem,10svh,7rem) 0 clamp(6rem,12svh,9rem)}
