@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { statSync } from 'node:fs'
 import test from 'node:test'
-import { origins, outputConfig } from '../scripts/vercel-gallery.mjs'
+import { checkCatalog, origins, outputConfig } from '../scripts/vercel-gallery.mjs'
 
 test('theme illustrations resolve to their recorded media on each build architecture', async () => {
   const { published } = await import('../examples/selection.mjs')
@@ -29,11 +29,26 @@ const env = {
   VERCEL_URL: 'hoverli-unique.vercel.app',
   VERCEL_BRANCH_URL: 'hoverli-git-branch.vercel.app',
 }
+test('production is limited to the dedicated branch, project and catalog', () => {
+  const release = {
+    VERCEL_ENV: 'production',
+    VERCEL_GIT_COMMIT_REF: 'codex/hoverli-vercel',
+    VERCEL_GIT_REPO_OWNER: 'rakannaufal',
+    VERCEL_GIT_REPO_SLUG: 'Hoverli',
+  }
+  assert.deepEqual(origins(release), {
+    site: 'https://hoverli.vercel.app',
+    frames: 'https://hoverli-demos.vercel.app',
+  })
+  for (const key of Object.keys(release)) assert.throws(() => origins({ ...release, [key]: 'unknown' }))
+  assert.throws(() => checkCatalog([{ key: 'id/a01a/other' }]), /Catalog changed/)
+})
 test('preview builds require distinct Vercel hosts', () => {
   for (const override of [
     { VERCEL_ENV: 'production' },
     { VERCEL_URL: env.VERCEL_BRANCH_URL },
     { VERCEL_BRANCH_URL: 'hoverli.vercel.app' },
+    { VERCEL_URL: 'hoverli-demos.vercel.app' },
     { VERCEL_URL: 'outside.invalid' },
     { VERCEL_URL: 'demo.vercel.app/path' },
   ])
@@ -63,5 +78,7 @@ test('gallery content and executable demos keep separate policies and paths', ()
   )
   assert.equal(route('/id/galeri', env.VERCEL_BRANCH_URL).dest, '/$1/index.html')
   assert.equal(route('/api/staff', env.VERCEL_BRANCH_URL).status, 404)
+  assert.equal(route('/id/admin/masuk', env.VERCEL_BRANCH_URL).status, 404)
+  assert.equal(route('/en/admin/index.html', env.VERCEL_BRANCH_URL).status, 404)
   assert.equal(route('/', env.VERCEL_BRANCH_URL).headers.Location, '/id')
 })

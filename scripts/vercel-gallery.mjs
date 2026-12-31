@@ -1,17 +1,38 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { donationProfile } from '../src/lib/donations.mjs'
+import { validatePublicPages } from './release.mjs'
 
 const json = (name) => JSON.parse(readFileSync(name, 'utf8'))
 const deployment = /^[a-z0-9-]+\.vercel\.app$/
+const production = { site: 'https://hoverli.vercel.app', frames: 'https://hoverli-demos.vercel.app' }
+
+// Pin the reviewed set of locale, demo and code revisions, not just its size.
+export function checkCatalog(rows) {
+  const keys = rows.map(({ key }) => key).sort()
+  const catalog = createHash('sha256').update(keys.join('\n')).digest('hex')
+  assert.equal(
+    catalog,
+    'ba4dc7a6032eeec34674b6a4c4f19f5c99b5a85362092c7e1934fb67141a2d35',
+    'Catalog changed; review before publishing',
+  )
+}
+
 export function origins(env) {
-  assert.equal(env.VERCEL_ENV, 'preview', 'Full catalog requires a protected preview')
+  if (env.VERCEL_ENV === 'production') {
+    assert.equal(env.VERCEL_GIT_COMMIT_REF, 'codex/hoverli-vercel')
+    assert.equal(env.VERCEL_GIT_REPO_OWNER, 'rakannaufal')
+    assert.equal(env.VERCEL_GIT_REPO_SLUG?.toLowerCase(), 'hoverli')
+    return production
+  }
+  assert.equal(env.VERCEL_ENV, 'preview')
   const { VERCEL_URL: frames, VERCEL_BRANCH_URL: site } = env
   for (const domain of [site, frames]) {
     assert.match(domain, deployment)
-    assert.notEqual(domain, 'hoverli.vercel.app')
+    assert.ok(!Object.values(production).includes('https://' + domain))
   }
   assert.notEqual(site, frames)
   return { site: 'https://' + site, frames: 'https://' + frames }
@@ -78,6 +99,7 @@ export function outputConfig({ site, frames }, entries, moves) {
         headers: { 'Cache-Control': 'private, no-store' },
       },
       { src: '^/api(?:/.*)?$', status: 404 },
+      { src: '^/(id|en)/admin(?:/.*)?$', status: 404 },
       { src: '^/((?:id|en)(?:/[a-zA-Z0-9_-]+)*)/?$', dest: '/$1/index.html', check: true },
       { handle: 'filesystem' },
       { src: '^/.*$', status: 404 },
@@ -107,10 +129,15 @@ if (import.meta.main) {
     GUIDE_TERMS_VERSION: 'gallery-v1',
     PUBLIC_INDEXABLE: '0',
     PUBLIC_USAGE_METRICS: '0',
-    GUIDE_DONATION_URL: donationProfile(process.env.GUIDE_DONATION_URL)?.url ?? '',
+    GUIDE_DONATION_URL:
+      donationProfile(process.env.GUIDE_DONATION_URL ?? 'https://trakteer.id/hoverli')?.url ?? '',
     ASTRO_TELEMETRY_DISABLED: '1',
   }
   execFileSync('npm', ['run', 'build'], { env, stdio: 'inherit' })
+  validatePublicPages('gallery', env.GUIDE_TERMS_VERSION, (path) =>
+    readFileSync(join('dist/client', path), 'utf8'),
+  )
+  if (env.VERCEL_ENV === 'production') checkCatalog(json('.generated/sizes.json'))
   const config = outputConfig(
     hosts,
     json('dist/_headers.json'),
@@ -142,5 +169,5 @@ if (import.meta.main) {
   )
   writeFileSync(join(availability, 'contact.json'), JSON.stringify({ enabled: false }))
   writeFileSync(join(out, 'config.json'), JSON.stringify(config))
-  console.log('Protected gallery ready', json('test-results/release.json').examples, 'demos')
+  console.log('Static gallery ready', json('test-results/release.json').examples, 'demos')
 }

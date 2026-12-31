@@ -6,11 +6,11 @@
 
 Pernah melihat gambar yang tetap di tempat saat teks di sebelahnya bergulir? Efek itu disebut *sticky section*. Di Hoverli, kamu bisa mencoba gerakannya dan melihat kapan efek ini membantu pembaca mengikuti penjelasan.
 
-**[Coba 12 demo gratis](https://hoverli.pages.dev/id/galeri)** · [English](https://hoverli.pages.dev/en)
+**[Jelajahi 5.444 demo](https://hoverli.vercel.app/id/galeri)** · [English](https://hoverli.vercel.app/en/gallery) · [Etalase 12 demo](https://hoverli.pages.dev/id/galeri)
 
 ## Dukung Hoverli
 
-Bagikan tautan demo ke teman atau laporkan contoh yang keliru. Galeri tetap gratis. Donasi bersifat sukarela dan saat ini belum dibuka.
+Bagikan tautan demo ke teman atau laporkan contoh yang keliru. Galeri tetap gratis. Jika ingin ikut membiayai perawatan demo, kunjungi [Dukung Hoverli](https://hoverli.vercel.app/id/dukung).
 
 ## Apa yang bisa kamu coba?
 
@@ -20,4 +20,4 @@ Bagikan tautan demo ke teman atau laporkan contoh yang keliru. Galeri tetap grat
 
 Hoverli dibuat untuk desainer, pengembang, dan siapa pun yang ingin memahami cara kerja tampilan web. Setiap demo bisa diunduh untuk latihan mandiri. Semua contoh di etalase tersedia dalam bahasa Indonesia dan Inggris, gratis tanpa akun.
 
-[Ketentuan penggunaan](https://hoverli.pages.dev/id/ketentuan) · [Panduan galeri lengkap](docs/galeri-lokal.md)
+[Ketentuan penggunaan](https://hoverli.vercel.app/id/ketentuan) · [Panduan galeri lengkap](docs/galeri-lokal.md)

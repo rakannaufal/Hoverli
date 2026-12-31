@@ -2,7 +2,14 @@
 
 [Buka etalase gratis](https://hoverli.pages.dev/id) · [English](https://hoverli.pages.dev/en) · [Panduan operasional etalase](etalase.md)
 
-Etalase publik memuat **12 demo HTML/CSS** dan ZIP latihan dalam dua bahasa. Fitur akun dan pembayaran belum dibuka. Panduan berikut menjelaskan katalog lengkap yang dijalankan secara lokal.
+Etalase Cloudflare Pages memuat **12 demo HTML/CSS** dan ZIP latihan dalam dua bahasa. [Galeri Vercel](https://hoverli.vercel.app/id/galeri) memakai sumber katalog lengkap dari aplikasi lokal. Fitur akun dan pembayaran belum dibuka.
+
+## Rilis galeri statis di Vercel
+
+- Proyek `hoverli` membangun cabang produksi `codex/hoverli-vercel` memakai Node 24. Cabang lainnya memakai pratinjau terlindungi. Domain utama `hoverli.vercel.app` memuat situs dan media. Dokumen interaktif berjalan di `hoverli-demos.vercel.app` dengan pembatasan iframe. Pertahankan kedua alias di lingkungan Production.
+- Jalankan `npm ci --ignore-scripts`, `npm run build`, `npm run check`, `npm run lint`, `npm test`, `npm audit` dan `node --test tests/vercel-gallery.mjs` sebelum promosi. Cocokkan persetujuan distribusi dan pemeriksa independen dengan revisi katalog serta isi ZIP. Simpan bukti secara privat. Pemeriksaan revisi di `scripts/vercel-gallery.mjs` mendeteksi perubahan katalog. Pemeriksaan ini tidak mengesahkan hak atau menggantikan pemeriksa.
+- Hanya hasil statis terverifikasi dan berkas demo dari manifes yang dikirim ke pengunjung. Jangan unggah berkas lingkungan, rahasia atau data pengujian. Alamat profil donasi publik dapat diganti melalui `GUIDE_DONATION_URL` atau dikosongkan untuk menutup donasi. Layanan akun, admin, Pro dan pembayaran tetap nonaktif. Penerapan layanan Node memerlukan [prosedur rilis dan bukti tersendiri](operasi.md).
+- Setelah Vercel berstatus Ready, jalankan `node tests/vercel-live.mjs` dari direktori dengan hasil build lokal untuk membandingkan kedua bahasa, rute, kebijakan isolasi, contoh, ZIP, poster dan klip. Uji pencarian dan panel demo di ponsel serta desktop. Jika gagal, pulihkan penerbitan terakhir yang sehat dari Deployments dengan Instant Rollback. Etalase sebelumnya ada pada commit `9a13fa4`. Periksa kedua domain setelah pemulihan.
 
 **Pernah lihat efeknya, tapi belum tahu namanya?** Ketik apa yang bergerak dan kapan. Hoverli adalah galeri independen tempat desainer dan developer menemukan nama pola UI/UX, mencoba gerakannya, mempelajari kode, dan menentukan kapan pola itu cocok dipakai.
 
