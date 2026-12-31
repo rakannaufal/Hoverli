@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "maxSize": 2097152 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "overrides": [
+    {
+      // Biome checks Astro frontmatter in isolation. Astro check resolves references from templates.
+      "includes": ["**/*.astro"],
+      "linter": {"rules":{"correctness":{"noUnusedImports":"off","noUnusedVariables":"off"}}}
+    },
+    {
+      // Component rules use both media and container queries. Selectors often target disjoint elements.
+      "includes": ["src/styles/*.css"],
+      "linter": {"rules":{"style":{"noDescendingSpecificity":"off"}}}
+    }
+  ]
+}

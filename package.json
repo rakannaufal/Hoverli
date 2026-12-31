@@ -1,0 +1,32 @@
+{
+  "name": "hoverli-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node lite/build.mjs",
+    "check": "astro check --root lite && biome lint lite/src lite/*.mjs lite/*.css",
+    "test": "npm run build && node lite/test.mjs",
+    "preview": "node lite/preview.mjs",
+    "verify-live": "node lite/verify-live.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.1",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
+    "playwright": "1.66.0",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0"
+  }
+}

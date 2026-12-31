@@ -1,0 +1,179 @@
+---
+import Icon from './Icon.astro'
+import {choose,routes,type Detail,type Locale} from '../lib/shared'
+type Props={lang:Locale} & ({examples:Detail[];shortcuts?:never}|{examples?:never;shortcuts:{id:string;name:string}[]})
+const props=Astro.props
+const {lang}=props,t=choose(lang),u=routes(lang)
+const lead=t('Kamu ingat','You remember the')
+const emphasis=t('gerakannya','motion')
+const closing=t('Hoverli tahu namanya.','Hoverli knows its name.')
+// Keep the links in the order of the six tiles in scripts/art/controls.py.
+const objects=props.shortcuts??['o04a','b118a','p02a','b196a','h06a','b01a'].map(id=>{
+ const match=props.examples?.find(d=>d.id===id)
+ if(!match)throw Error('Missing hero example '+id)
+ return match
+})
+// The paths are generated at build time, then the whole sheet moves as one layer.
+const rows=Array.from({length:19},(_,i)=>{
+ const y=i*56-100
+ return `M-40 ${y} C340 ${y+160} 490 ${y-32} 710 ${y-85} S1080 ${y-190} 1480 ${y+10}`
+})
+const columns=Array.from({length:22},(_,i)=>{
+ const x=90+i*60, bend=(x-720)/6
+ return `M${x} -60 C${x+bend*.25} 190 ${x+bend*.85} 420 ${x+bend} 750`
+})
+---
+<section class="hero" aria-labelledby="intro-title">
+ <div class="canopy">
+  <svg class="weave" viewBox="0 0 1440 680" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="white" stroke-width="1.6">
+   <path d={[...rows,...columns].join(' ')}/>
+  </svg>
+  <svg class="pen" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+   <defs>
+    <marker id="curve-start" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5">
+     <rect x="1.5" y="1.5" width="7" height="7" rx="1" stroke-width="2" fill="white" stroke="currentColor"/>
+    </marker>
+    <marker id="curve-end" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="4" refY="4">
+     <circle cx="4" cy="4" r="3" fill="currentColor" stroke="none"/>
+    </marker>
+   </defs>
+   <path marker-start="url(#curve-start)" marker-end="url(#curve-end)"/>
+  </svg>
+  <div class="message">
+   <h1 id="intro-title" aria-label={`${lead} ${emphasis}. ${closing}`}>
+    <span>{lead} <em><svg class="trace" aria-hidden="true" viewBox="0 0 230 14" preserveAspectRatio="none"><path d="M3 11 Q93 -3 227 7" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>{emphasis}</em>.</span>{' '}
+    <span>{closing}</span>
+   </h1>
+   <p>{t('Cari nama pola dari gerakan yang kamu ingat.','Find the pattern behind a motion you remember.')}<br/>{t('Coba demonya dan pelajari kodenya, gratis tanpa akun.','Try the demo and study its code for free, without an account.')}</p>
+   <div class="hero-buttons">
+    <a href={u.gallery+'#search'} class="action primary"><Icon name="search" size={18}/>{t('Cari dari cirinya','Describe an effect')}</a>
+    <a href={u.gallery} class="action watch" data-gallery><Icon name="layers" size={18}/>{t('Jelajahi contoh','Browse examples')}</a>
+   </div>
+  </div>
+  <div class="artwork">
+   {objects.map(d=><a class="float" href={u.detail(d.id)} aria-label={t('Coba ','Try ')+d.name}>
+    <img src="/art/controls.webp" width="208" height="208" alt="" decoding="async"/>
+    <span lang="en">{d.name}</span>
+   </a>)}
+  </div>
+ </div>
+ <slot/>
+</section>
+<script src="../scripts/hero.ts"></script>
+<style>
+ .hero{position:relative;isolation:isolate;container:hero / inline-size;overflow-x:clip;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:calc(100svh - var(--mast-height))}
+ .canopy{position:relative;isolation:isolate;display:grid;align-items:center;flex:1 0 auto;text-align:center;padding:clamp(5rem,10svh,7rem) 0 clamp(6rem,12svh,9rem)}
+ .canopy::before,.weave,.pen{position:absolute;inset:0;margin:auto;z-index:-1;width:100%;height:100%;pointer-events:none}
+ .canopy::before{content:"";background:radial-gradient(ellipse 64% 54% at 50% 50%,#d6ebff,#e7f4ff 60%,#fff0);mask-image:linear-gradient(transparent,#000 19% 81%,transparent)}
+ .weave{max-width:110rem;mask-image:radial-gradient(ellipse 58% 55%,#0006 16%,#000d 57%,transparent)}
+ .pen{color:#0865a9}
+ .canopy:has(.message:hover) .pen{opacity:.09}
+ .message{width:72%;max-width:71rem;margin:auto}
+ h1{font-weight:720;font-size:clamp(2.6rem,5.45vw,5.35rem);letter-spacing:-.04em;line-height:1.14;word-spacing:.045em;color:#090b0d}
+ h1:lang(en){font-size:clamp(2.35rem,4.92vw,4.85rem)}
+ h1 span{display:block;text-wrap:balance}
+ h1 em{position:relative;display:inline-block;font-style:normal;color:#0865a9;transform:skew(-9deg);margin-inline:.07em -.045em}
+ .trace{position:absolute;top:102%;left:1%;width:99%;height:.15em;overflow:visible}
+ p{font-size:clamp(1.05rem,1.42vw,1.31rem);color:#344555;letter-spacing:-.018em;line-height:1.45;margin:1.45rem auto 0;text-wrap:balance}
+ .hero-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin:1.8rem auto 0}
+ .hero-buttons a{gap:.65rem;min-height:52px;font-size:1rem;font-weight:600;padding:.7rem 1.38rem;letter-spacing:-.01em}
+ .hero-buttons .watch{border:1.5px solid white;color:var(--ink);background:#ffffffbd;box-shadow:0 2px 6px #153c5c0a}
+ .hero-buttons .watch:hover{background:white}
+ .artwork{position:absolute;inset:0;max-width:95rem;margin:auto;pointer-events:none}
+ .float{position:absolute;pointer-events:auto;width:clamp(54px,6.85vw,104px);aspect-ratio:1;border-radius:25%;transform:translate(-50%,-50%);--period:4.6s}
+ .float img{width:100%;height:100%;object-fit:cover;object-position:0% 50%;filter:drop-shadow(1px 10px 9px #17476f29);pointer-events:none}
+ .float:nth-child(1){left:15%;top:17%}
+ .float:nth-child(2){left:8.5%;top:49%;--period:3.8s}
+ .float:nth-child(2) img{object-position:20% 50%}
+ .float:nth-child(3){left:21%;top:81%;--period:4.2s}
+ .float:nth-child(3) img{object-position:40% 50%}
+ .float:nth-child(4){left:85%;top:19%;--period:4.4s}
+ .float:nth-child(4) img{object-position:60% 50%}
+ .float:nth-child(5){left:91%;top:55%;--period:4s}
+ .float:nth-child(5) img{object-position:80% 50%}
+ .float:nth-child(6){left:77%;top:83%;--period:3.6s}
+ .float:nth-child(6) img{object-position:100% 50%}
+ .float span{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);width:max-content;font-size:.78rem;font-weight:600;color:white;background:var(--ink);padding:.42rem .68rem;border-radius:.5rem;pointer-events:none}
+ .float:is(:hover,:focus-visible){z-index:1}
+ .float:is(:hover,:focus-visible) span{display:block}
+ @media(prefers-reduced-motion:no-preference){
+  [data-running] .float img{animation:drift var(--period) ease-in-out}
+  [data-running] .float:nth-child(even) img{animation-direction:reverse}
+  [data-running] .weave{animation:wave 4.8s ease-in-out}
+  [data-running] .trace path{stroke-dasharray:1;animation:draw .84s cubic-bezier(.22,.7,.31,1)}
+ }
+ @media(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+  .float img{transition:scale .23s,translate .32s cubic-bezier(.22,.7,.31,1);translate:calc(var(--dx,0px) * var(--depth,1)) calc(var(--dy,0px) * var(--depth,1))}
+  .float:nth-child(2),.float:nth-child(5){--depth:-.65}
+  .float:nth-child(1),.float:nth-child(6){--depth:.55}
+  .float:hover img{scale:1.06}
+ }
+ @media(prefers-reduced-motion:reduce),(forced-colors:active){
+  .pen{display:none}
+ }
+ @keyframes wave{50%{transform:translateY(1%) scale(1.035)}}
+ @keyframes drift{28%{transform:translateY(-8%) rotate(-4deg)}70%{transform:translateY(6%) rotate(3deg)}}
+ @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @media(min-width:900px) and (max-height:800px){
+  .canopy{padding-block:4rem 5.6rem}
+  p{margin-top:1.18rem}
+  .hero-buttons{margin-top:1.65rem}
+ }
+ @container hero (max-width:62rem){
+  .float:nth-child(2){left:7%}
+  .float:nth-child(5){left:93%;top:47%}
+  .float:nth-child(3){left:15%;top:82%}
+  .float:nth-child(6){left:85%}
+  .float:nth-child(2) span{left:0;transform:none}
+  .float:nth-child(5) span{left:auto;right:0;transform:none}
+ }
+ @container hero (min-width:47.01rem){
+  @media(max-height:620px){
+   .canopy{padding-block:2.4rem}
+  }
+  @media(max-height:480px){
+   .canopy{padding-block:1.35rem}
+   h1,h1:lang(en){font-size:clamp(2rem,5cqw,2.65rem)}
+   p{font-size:1rem;margin-top:.65rem}
+   .hero-buttons{margin-top:.82rem}
+   .hero-buttons a{min-height:46px;padding-block:.6rem}
+   .float{width:clamp(48px,6cqw,62px)}
+  }
+ }
+ @container hero (max-width:47rem){
+  .canopy{--room:6rem;padding:0 .7rem;grid-template-rows:minmax(var(--room),1fr) auto minmax(var(--room),1fr);grid-template-columns:minmax(0,1fr)}
+  .canopy::before{background:radial-gradient(ellipse 88% 55% at 50% 49%,#d8edff,#ebf6ff 70%,#fff0)}
+  .weave{width:170%;max-width:170%;left:-35%;right:auto}
+  .message{width:100%;grid-row:2}
+  h1{font-size:clamp(1.6rem,8.12cqw,3.5rem);line-height:1.2}
+  h1:lang(en){font-size:clamp(1.45rem,7.35cqw,3.5rem)}
+  p{font-size:clamp(.955rem,4.25cqw,1.05rem);line-height:1.46;margin-top:1.12rem}
+  .hero-buttons{gap:.6rem;margin-top:1.47rem}
+  .hero-buttons a{min-height:46px;padding:.62rem clamp(.75rem,4.5cqw,1.24rem);font-size:clamp(.86rem,4cqw,.98rem);gap:.5rem}
+  .artwork{display:contents}
+  .float{position:relative;grid-column:1;grid-row:1;width:clamp(46px,15cqw,72px);transform:translateX(-50%);--dy:0px}
+  .float:nth-child(2),.float:nth-child(5){display:none}
+  .float:nth-child(1){left:12%;top:auto}
+  .float:nth-child(4){left:88%;top:auto}
+  .float:nth-child(3),.float:nth-child(6){grid-row:3;left:16%;top:auto}
+  .float:nth-child(6){left:84%}
+  .float span{max-width:42cqw;top:50%;transform:translateY(-50%);font-size:clamp(.78rem,2.4cqw,.9rem)}
+  .float:nth-child(-n+3) span{left:115%}
+  .float:nth-child(n+4) span{left:auto;right:115%}
+  @media(max-height:640px){
+   .canopy{--room:5rem}
+   .float{width:clamp(46px,13cqw,60px)}
+   .hero-buttons{margin-top:1.05rem}
+   p{margin-top:.9rem}
+  }
+ }
+ @container hero (max-width:30rem){
+  .canopy{--room:5.65rem}
+  @media(max-height:560px){
+   .canopy{--room:4rem}
+   .float{width:44px}
+   p{margin-top:.5rem}
+   .hero-buttons{margin-top:.625rem}
+  }
+ }
+</style>

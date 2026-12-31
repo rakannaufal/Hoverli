@@ -1,0 +1,26 @@
+@import './foundation.css';
+
+/* The wordmark alternates share the UI font. Demos keep their own foundation. */
+@font-face {
+  font-family: 'Hoverli Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/hoverli-lipat.woff2') format('woff2');
+}
+:root {
+  --display: 'Hoverli Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --lipat: 'ss01', 'liga' 0;
+  --muted: #475a6b;
+  --accent: #095f92;
+  --accent-hover: #054369;
+  --selected: #e3f1fa;
+  --hover: #eef5fa;
+  --field-bg: #f3f6f8;
+  --red: #9b241f;
+  --success: #0f6045;
+  --field-line: #778795;
+  --button-line: #7c8995;
+  --button-text: #17232e;
+  --shadow: 0 16px 40px -12px #153c5c33, 0 3px 9px #1732470d;
+  --stage: #132033;
+}

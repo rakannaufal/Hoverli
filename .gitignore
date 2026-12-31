@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+.vercel/
+build/
+test-results/
+.env*
+*.log
+.DS_Store

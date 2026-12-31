@@ -1,0 +1,73 @@
+---
+import { choose, routes, other, type Locale } from '../../src/lib/shared'
+import Brand from '../../src/components/Brand.astro'
+import Icon from '../../src/components/Icon.astro'
+import '../../src/styles/base.css'
+import './site.css'
+import { proEnabled } from '../../src/lib/features.mjs'
+import { pages, type Page } from './content'
+interface Props { lang:Locale; page?:Page; title:string; alternate:string; description?:string }
+const {lang,page,title,alternate,description}=Astro.props, t=choose(lang), u=routes(lang)
+const nav=pages(lang)
+const top=['home','about','gallery','docs',proEnabled?'pro':'donate'] as const
+const extras=['faq','contact'] as const
+const text=description || t('Temukan nama pola UI dan animasi dari cirinya. Coba demo, lihat kode, dan unduh ZIP latihan tanpa akun.','Find UI patterns and motion by description. Try the demos, inspect code and download practice files without an account.')
+const absolute=(path:string)=>Astro.site?new URL(path, Astro.site).href:undefined
+const canonical=absolute(Astro.url.pathname.replace(/\.html$/,''))
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>{title} · Hoverli</title>
+  <meta name="description" content={text}/>
+  <meta name="robots" content="noindex,follow"/>
+  <meta property="og:title" content={title+' · Hoverli'}/>
+  <meta property="og:description" content={text}/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:locale" content={t('id_ID','en_US')}/>
+  {canonical && page && <>
+   <link rel="canonical" href={canonical}/>
+   <link rel="alternate" hreflang={other(lang)} href={absolute(alternate)}/>
+   <link rel="alternate" hreflang={lang} href={canonical}/>
+   <meta property="og:url" content={canonical}/>
+   <meta property="og:image" content={absolute('/brand/hoverli-social.png')}/>
+  </>}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="preload" as="font" href="/fonts/hoverli-lipat.woff2" type="font/woff2" crossorigin/>
+</head>
+<body class:list={[{home:page==='home'}]}>
+  <a class="skip" href="#content">{t('Lewati ke isi','Skip to content')}</a>
+  <div class="sheet">
+    <header class="mast">
+      <Brand href={u.root}/>
+      <nav class="main-nav" aria-label={t('Utama','Main')}>
+        {top.map(key=><a href={nav[key][0]} aria-current={page===key?'page':undefined}>
+          <span class="nav-marker" aria-hidden="true"></span>{nav[key][1]}</a>)}
+      </nav>
+      <div class="mast-actions">
+        <a class="locale" href={alternate} hreflang={other(lang)} lang={other(lang)} aria-label={t('EN · English','ID · Bahasa Indonesia')}>
+          <Icon name="globe" size={17}/>{other(lang).toUpperCase()}
+        </a>
+        <a class="mast-login action primary" href={page==='gallery'?u.docs:u.gallery+'#search'}>
+          {page==='gallery'?t('Panduan','Guide'):t('Cari pola','Find patterns')}</a>
+        <details class="dropdown mobile-nav">
+          <summary class="icon-btn" aria-label="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
+          <nav class="flyout" aria-label={t('Navigasi','Navigation')}>
+            {[...top,...extras].map(key=><a href={nav[key][0]} aria-current={page===key?'page':undefined}>{nav[key][1]}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="content"><slot/></main>
+    <footer class="wrap foot">
+      <div><Brand href={u.root}/><nav aria-label={t('Lainnya','More')}>{[...top,...extras].map(key=><a href={nav[key][0]}>{nav[key][1]}</a>)}</nav></div>
+      <div><span>© 2026 Hoverli</span><nav aria-label={t('Kebijakan','Policies')}>
+      {(['privacy','terms','license','refund'] as const).filter(key=>proEnabled||key!=='refund').map(key=><a href={nav[key][0]}>{nav[key][1]}</a>)}
+      </nav></div>
+    </footer>
+  </div>
+  <script src="./site.ts"></script>
+</body>
+</html>
