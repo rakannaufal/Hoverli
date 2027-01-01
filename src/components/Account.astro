@@ -1,4 +1,6 @@
 ---
+import {supportAddress} from '../lib/operator'
+import {supportLink} from '../lib/brand.mjs'
 import { proEnabled } from '../lib/features.mjs'
 import Icon from './Icon.astro'
 import {projectOptions} from '../lib/project-options'
@@ -35,7 +37,7 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
   <p class="test-notice simulation" hidden><Icon name="info" size={16}/>{t('Simulasi lokal. Gunakan data rekaan.', 'Local simulation. Use fictional data.')}</p>
   <button id="logout" class="plain" hidden><Icon name="exit" size={18}/>{t('Keluar','Sign out')}</button>
  </div>
- <noscript><p>{t('Aktifkan JavaScript untuk mengelola akun. Galeri dan unduhan tetap tersedia.','Enable JavaScript to manage your account. The gallery and downloads are still available.')}</p><a class="text-link" href={u.contact}>{t('Hubungi bantuan','Contact support')}</a></noscript>
+ <noscript><p>{t('Aktifkan JavaScript untuk mengelola akun. Galeri dan unduhan tetap tersedia.','Enable JavaScript to manage your account. The gallery and downloads are still available.')}</p><a class="text-link" href={supportLink(supportAddress())}>{t('Hubungi bantuan','Contact support')}</a></noscript>
  <div class="account-state">
  <p id="return-choice" hidden></p>
  <div id="notice-area" tabindex="-1" hidden><p id="message" role="status"></p><button class="text-link" id="recover" hidden>{t('Periksa lagi','Check again')}</button></div>
@@ -230,7 +232,7 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
    </form>
    <ul id="refund-list"></ul>
    <a class="text-link" href="#history"><Icon name="card" size={17}/>{t('Buka riwayat pembayaran','Open payment history')}</a>
-   <a class="text-link" href={u.contact+'?topic=billing'}>{t('Tanyakan tagihan atau ajukan keberatan','Ask about a charge or appeal a decision')}</a>
+   <a class="text-link" href={supportLink(supportAddress(),t('Bantuan tagihan','Billing support'))}>{t('Tanyakan tagihan atau ajukan keberatan','Ask about a charge or appeal a decision')}</a>
   </section></>}
   <section class="column" id="profile" tabindex="-1" aria-labelledby="profile-title">
     <h2 id="profile-title">{t('Profil','Profile')}</h2>
@@ -255,14 +257,14 @@ const rolePreview = import.meta.env.DEV && process.env.GUIDE_ROLE_PREVIEW === '1
     <div class="group">
       <button type="button" class="action" id="data-export">{t('Unduh semua papan','Download all boards')}</button>
       <button type="button" class="plain" id="data-delete">{t('Kelola penghapusan','Manage deletion')}</button>
-      <a href={u.contact+'?topic=privacy'} class="text-link">{t('Permintaan privasi lainnya','Other privacy requests')}</a>
+      <a href={supportLink(supportAddress(),t('Privasi','Privacy'))} class="text-link">{t('Permintaan privasi lainnya','Other privacy requests')}</a>
     </div>
   </section>
   <section class="column" id="assistance" tabindex="-1" aria-labelledby="help-title">
    <h2 id="help-title">{t('Bantuan dan tiket','Help and tickets')}</h2>
-   <p>{t('Pilih topik di halaman kontak. Jika pengiriman tersedia, simpan nomor tiket setelah mengirim. Jangan sertakan kode masuk, nomor kartu, atau data klien.','Choose a topic on the contact page. If ticket submission is available, save your ticket number after sending. Leave out login codes, card numbers and client data.')}</p>
+   <p>{t('Buka email untuk menghubungi pengelola. Jangan sertakan kode masuk, nomor kartu, atau data klien.','Email the operator for help. Leave out sign-in codes, card numbers and client data.')}</p>
    <div class="group">
-    <a class="action" href={u.contact+'?topic=account'}><Icon name="chat" size={18}/>{t('Hubungi bantuan','Contact support')}</a>
+    <a class="action" href={supportLink(supportAddress(),t('Bantuan akun','Account support'))}><Icon name="chat" size={18}/>{t('Hubungi bantuan','Contact support')}</a>
     <a class="text-link" href={u.faq}>{t('Pertanyaan umum','FAQ')}</a>
     <a class="text-link" href={u.privacy}>{t('Kebijakan privasi','Privacy policy')}</a>
    </div>

@@ -12,7 +12,9 @@ import {
   searchReadings,
 } from '../src/lib/search'
 import { organize, sections } from '../src/lib/gallery-list'
+import { galleryOptions } from '../src/lib/gallery-facets'
 import {
+  choose,
   PAGE_SIZE,
   pageNumbers,
   simpleText,
@@ -26,7 +28,7 @@ import { publicItems } from '../src/lib/pro'
 import { boundary } from '../src/server/period'
 import { validate, localize, buildPackage } from '../scripts/manifest.mjs'
 import { examples } from '../examples/index.mjs'
-import { journeys } from '../examples/studies/index.mjs'
+import { features, journeys } from '../examples/studies/index.mjs'
 import { cardViewport } from '../examples/engines.mjs'
 import { studyAliases } from '../examples/v8/aliases.mjs'
 import { referenceLabels } from '../examples/v8/reference-labels.mjs'
@@ -115,6 +117,49 @@ it('loads media once per block, verifies integrity and retries at the boundary',
     vi.unstubAllGlobals()
   }
 })
+it.each(['id', 'en'] as const)('recovers retired gallery blocks by ID in %s', async (lang) => {
+  const retired = '/library/versions-000000000000.json'
+  const request = vi.fn(async (path: string) => {
+    if (path === retired) return new Response('', { status: 404 })
+    return new Response(readFileSync('public' + path, 'utf8'))
+  })
+  vi.stubGlobal('fetch', request)
+  try {
+    const live = unpackIndex(readIndex(config.indexFiles[lang]), lang)
+    const data = await loadIndex(config.indexFiles[lang])
+    const stale: Row[] = unpackIndex({ ...data, media: data.media.map(() => retired) }, lang)
+    const affected = stale.filter((r) => ['r319a', 'r325a', 'r326a'].includes(r.id))
+    expect(affected).toHaveLength(3)
+    const hashes = await Promise.all(affected.map((r) => resolveRevisions(r.copy[lang].revisions)))
+    expect(hashes).toEqual(affected.map((r) => live.find((v: Row) => v.id === r.id).copy[lang].revisions))
+    expect(request.mock.calls.filter(([path]) => path === retired)).toHaveLength(1)
+    const signal = new AbortController().signal
+    // The old row position must never be used to choose a replacement demo.
+    const version = await loadVersion([retired], 0, signal, lang, 'r325a')
+    expect(version).toBe(live.find((r: Row) => r.id === 'r325a').copy[lang].version)
+    await expect(loadVersion([retired], 0, signal, lang, 'missing')).rejects.toThrow('Missing demo')
+    expect(request.mock.calls.filter(([path]) => path === '/library/current.json')).toHaveLength(1)
+    expect(request.mock.calls.filter(([path]) => path === config.choiceFiles[lang])).toHaveLength(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+it('retries a temporary version outage once and stops on persistent failures', async () => {
+  const request = vi.fn(async (path: string) => new Response(readFileSync('public' + path, 'utf8')))
+  vi.stubGlobal('fetch', request)
+  try {
+    const fields = await loadIndex(config.indexFiles.id)
+    const signal = new AbortController().signal
+    const unavailable = () => new Response('', { status: 503 })
+    request.mockResolvedValueOnce(unavailable())
+    expect(await loadVersion(fields.versions, 0, signal)).toBe(rows[0]?.copy.id.version)
+    request.mockResolvedValueOnce(unavailable()).mockResolvedValueOnce(unavailable())
+    await expect(loadVersion(fields.versions, 0, signal)).rejects.toThrow()
+    expect(request).toHaveBeenCalledTimes(5)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
 it('limits results while keeping a requested example reachable', () => {
   const choices = Array.from({ length: 60 }, (_, i) => ({ value: 'demo' + i, label: 'Example ' + i }))
   expect(optionsFor(choices, '')).toHaveLength(20)
@@ -160,6 +205,47 @@ it('distinguishes bilingual page titles even for names shared across languages',
   expect(exampleTitle('id', 'Dolly Zoom', 'Dolly zoom · Torus')).toMatch(/^Dolly Zoom · Torus /)
 })
 const ranked = (q: string) => search(index, q, {}, [])
+it.each(['id', 'en'] as const)('filters by feature, motion and actual implementation in %s', (lang) => {
+  const packed = readIndex(config.indexFiles[lang])
+  const records = prepare(unpackIndex(packed, lang), packed.facts)
+  const ids = (picks: Parameters<typeof search>[2]) =>
+    search(records, '', picks, []).map((row) => row.id)
+  expect(ids({ feature: ['onboarding'] })).toEqual(expect.arrayContaining(['m12a', 'm13a', 'm14a']))
+  expect(ids({ feature: ['form'] })).toEqual(expect.arrayContaining(['j97a', 'j971a', 'm53a']))
+  const options = galleryOptions(choose(lang)).feature
+  expect(options).not.toHaveProperty('dark')
+  for (const feature of Object.keys(options)) expect(ids({ feature: [feature] }).length, feature).toBeGreaterThan(1)
+  expect(ids({ feature: ['access'] })).toEqual(expect.arrayContaining(['q51a', 'q49a', 'q52a', 'n460a']))
+  expect(ids({ feature: ['commerce'] })).toEqual(expect.arrayContaining(['r319a', 'r325a', 'r340a', 'r343a', 'r354a']))
+  expect(ids({ feature: ['privacy'] })).toContain('m355a')
+  expect(ids({ feature: ['notification'] })).not.toContain('n435a')
+  expect(ids({ feature: ['calendar'] })).not.toContain('s58a')
+  expect(ids({ feature: ['calendar'] })).toEqual(expect.arrayContaining(['s48a', 's50a', 'j41a', 'r56a']))
+  expect(ids({ feature: ['search'] })).toContain('s58a')
+  expect(ids({ feature: ['service'] })).not.toContain('m110a')
+  expect(ids({ feature: ['team'] })).toContain('m110a')
+  expect(ids({ feature: ['auth'] })).toContain('m107a')
+  expect(ids({ feature: ['onboarding'] })).not.toContain('j120a')
+  expect(ids({ feature: ['dialog'] })).toContain('i32a')
+  const collection = ids({ feature: ['web'] })
+  expect(features).toHaveLength(120)
+  expect(new Set(collection)).toEqual(new Set(features.map(({ id }) => id)))
+  for (const { id, name } of features) {
+    expect(search(records, name, {}, [])[0]?.id, name).toBe(id)
+  }
+  for (const term of ['darkmode', 'dark mode', 'mode gelap'])
+    expect(search(records, term, {}, [])[0]?.id, term).toBe('q51a')
+  const parallax = rows.filter((row) => /parallax/i.test(row.name))
+  const gsap = parallax.filter((row) => row.engines.includes('gsap')).map((row) => row.id)
+  expect(gsap).toContain('a05a')
+  expect(ids({ animation: ['parallax'], engines: ['gsap'] }).sort()).toEqual(gsap.sort())
+  expect(ids({ animation: ['parallax'], feature: ['access'] })).toEqual([])
+  expect(facetCounts(rows, { animation: ['parallax'] }, new Set(), 'engines', '').get('gsap')).toBe(gsap.length)
+  const combined = ids({ feature: ['onboarding', 'form'] })
+  expect(combined).toContain('m13a')
+  expect(combined).toContain('j97a')
+  expect(new Set(combined).size).toBe(combined.length)
+})
 it.each(['id', 'en'] as const)('finds all onboarding and form journeys in %s', (lang) => {
   const packed = readIndex(config.indexFiles[lang])
   const records = prepare(unpackIndex(packed, lang), packed.facts)
@@ -341,11 +427,15 @@ describe('terms in gallery results', () => {
     ).toEqual([...Array.from({ length: 20 }, (_, i) => 'b' + (735 + i) + 'a'), 'c21a', 'c21b', 'c21c'])
   })
   it('finds text guides by alias, use case and technique without treating them as playable demos', () => {
-    for (const query of ['Bilah menghilang saat menggulir', 'Pembaca berita', 'motion usescroll']) {
-      expect(searchReadings(guides, query, { letter: ['A'] }).map((row) => row.id)).toContain('A08')
+    for (const query of ['Panel samping melekat', 'Filter katalog', 'position: sticky']) {
+      expect(searchReadings(guides, query, { letter: ['A'] }).map((row) => row.id)).toContain('A11')
       expect(searchReadings(guides, query, { engines: ['motion'] })).toEqual([])
     }
-    expect(searchReadings(guides, 'A08', { letter: ['B'] })).toEqual([])
+    expect(searchReadings(guides, 'A11', { letter: ['B'] })).toEqual([])
+    for (const { pattern, id } of features) {
+      expect(searchReadings(guides, pattern, {}), pattern).toEqual([])
+      expect(ranked(pattern).map((row) => row.id), pattern).toEqual([id])
+    }
     expect(searchReadings(guides, 'pinned section', {})).toEqual([])
   })
 })
@@ -475,12 +565,13 @@ describe('grouped gallery', () => {
         .map((r) => r.id)
         .sort(),
     ).toEqual(['e53a', 'e53d'])
-    expect(cards.slice(0, 7).map((r) => r.name)).toEqual([
+    expect(cards.slice(0, 8).map((r) => r.name)).toEqual([
       '100% Stacked Bar Chart',
       '2D Texture Displacement',
       '2D Texture Displacement',
       '3D Card Zoom',
       '3D Flip Menu',
+      'A-B Loop',
       'Abbreviation Expansion',
       'Abstract Expressionism',
     ])

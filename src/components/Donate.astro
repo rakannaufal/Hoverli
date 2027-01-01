@@ -1,4 +1,6 @@
 ---
+import {supportAddress} from '../lib/operator'
+import {supportLink} from '../lib/brand.mjs'
 import Site from '../layouts/Site.astro'
 import Icon from './Icon.astro'
 import { choose, other, routes, type Locale } from '../lib/shared'
@@ -62,7 +64,7 @@ const description=t('Bantu Hoverli tetap gratis dengan membagikan galeri, mengus
    </div>
    <div class="actions">
     <button id="copy-gallery" type="button" class:list={['js-only','action',{primary:!profile}]}><Icon name="link" size={18}/>{t('Salin tautan galeri','Copy gallery link')}</button>
-    <a class="action" href={u.contact+'?topic=correction'}><Icon name="edit" size={17}/>{t('Usulkan perbaikan','Suggest a fix')}</a>
+    <a class="action" href={supportLink(supportAddress(),t('Saran perbaikan','Feedback'))}><Icon name="edit" size={17}/>{t('Usulkan perbaikan','Suggest a fix')}</a>
     <noscript><a class="action" href={u.gallery}>{t('Buka galeri','Open gallery')}</a></noscript>
     <input id="gallery-url" type="text" aria-label={t('Tautan galeri','Gallery link')} readonly hidden value={u.gallery}/>
     <p role="status" id="copy-feedback"></p>

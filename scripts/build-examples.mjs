@@ -340,7 +340,7 @@ for (const locale of locales) {
   console.log(locale, 'search bytes gzip', { total, glossary })
   assert.ok(glossary <= 160 * 1024, 'Glossary exceeds budget')
 }
-// Only requested by the editor after read access or by the optional report picker.
+// Also used to recover by ID when an open gallery outlives its version blocks.
 for (const locale of locales) {
   const other = locale === 'id' ? 'en' : 'id'
   const choices = list.map(({ id, name, copy, engines }) => [
@@ -590,6 +590,7 @@ if (!checking) {
     termFiles[locale] = path
     save('public' + path, data)
   }
+  save('public/library/current.json', JSON.stringify(choiceFiles))
   save('.generated/examples.json', JSON.stringify(entries))
   save('.generated/sizes.json', JSON.stringify(sizeReport))
   save(

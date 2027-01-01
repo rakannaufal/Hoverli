@@ -33,7 +33,7 @@ const indexable =
   process.env.PUBLIC_INDEXABLE === '1' &&
   site.protocol === 'https:' &&
   !['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)
-const { termFiles, indexFiles, total, readings, retired } = json('.generated/config.json')
+const { termFiles, indexFiles, choiceFiles, total, readings, retired } = json('.generated/config.json')
 const entries = json('.generated/examples.json')
 const noticeURL = '/guide/third-party-notices.txt'
 const notices = read(out + noticeURL)
@@ -208,6 +208,7 @@ for (const path of json('.generated/release.json')) {
     assert.equal(sha(bytes(path)), sha(bytes(out + path.slice(6))), path)
   }
 }
+assert.deepEqual(json(out + '/library/current.json'), choiceFiles)
 for (const lang of locales) {
   const u = routes(lang)
   assert.ok(read(out + html(u.license)).includes('href="' + noticeURL + '"'))
@@ -224,7 +225,11 @@ for (const lang of locales) {
     data.map((s) => s.id),
   )
   const localEntries = entries.filter((e) => e.detail.locale === lang)
+  const choices = json(out + choiceFiles[lang])
+  assert.ok(choiceFiles[lang].includes(revision(bytes(out + choiceFiles[lang]))))
   for (const [i, row] of localized.entries()) {
+    const [id, , version, engines, revisions] = choices[i]
+    assert.deepEqual([id, version, engines, revisions], [row.id, row.copy[lang].version, row.engines, row.copy[lang].revisions])
     assert.equal(row.copy[lang].version, localEntries[i].version)
     assert.deepEqual(
       row.copy[lang].revisions,

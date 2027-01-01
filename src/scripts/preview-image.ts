@@ -6,6 +6,32 @@ export function pendingPreview(image: HTMLImageElement) {
   return loading.get(image)
 }
 
+// The first page is server-rendered. Later cards are inserted and reused by search.
+export function watchCardImages(list: HTMLElement) {
+  function failed(image: HTMLImageElement) {
+    if (image.src.endsWith('/card.webp')) {
+      image.src = new URL('poster.webp', image.src).href
+    } else if (image.src.endsWith('/poster.webp')) {
+      image.dataset.unavailable = 'true'
+    }
+  }
+  list.addEventListener('error', ({ target }) => {
+    if (target instanceof HTMLImageElement && target.matches('.card-media img')) failed(target)
+  }, true)
+  for (const image of list.querySelectorAll<HTMLImageElement>('.card-media img[src]'))
+    if (image.complete && !image.naturalWidth) failed(image)
+  window.addEventListener('online', () => {
+    for (const image of list.querySelectorAll<HTMLImageElement>('img[data-unavailable]')) {
+      if (image.src) {
+        delete image.dataset.unavailable
+        image.src = new URL('card.webp', image.src).href
+      } else retries.get(image)?.()
+    }
+  })
+}
+
+const retries = new WeakMap<HTMLImageElement, () => void>()
+
 export function setPreviewImage(
   image: HTMLImageElement,
   row: Row,
@@ -33,8 +59,10 @@ export function setPreviewImage(
         const retry = () => {
           card?.removeEventListener('pointerenter', retry)
           card?.removeEventListener('focus', retry)
+          retries.delete(image)
           load()
         }
+        retries.set(image, retry)
         card?.addEventListener('pointerenter', retry)
         card?.addEventListener('focus', retry)
       })

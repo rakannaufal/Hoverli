@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { proEnabled } from '../src/lib/features.mjs'
 import { readFileSync } from 'node:fs'
 import { launch, context } from './browser.mjs'
-import { socialLinks } from '../src/lib/brand.mjs'
+import { socialLinks, supportEmail } from '../src/lib/brand.mjs'
 import { patternKey } from '../src/lib/pattern-key.mjs'
 import { routes } from '../src/lib/shared.ts'
 import { showPreviewBrandMarks } from '../scripts/brand-policy.mjs'
@@ -245,14 +245,14 @@ try {
       if (key === 'about') {
         const footer = p.locator('.footer')
         assert.deepEqual(
-          await footer.locator('.footer-pages a').evaluateAll((links) => links.map((a) => a.pathname)),
+          await footer.locator('.footer-pages a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
           [
             urls.gallery,
             urls.docs,
             proEnabled ? urls.pro : urls.donate,
             urls.about,
             urls.faq,
-            urls.contact,
+            'mailto:' + (process.env.PUBLIC_SUPPORT_EMAIL || supportEmail),
           ],
         )
         assert.match(await footer.locator('.footer-legal span').innerText(), /^© \d{4} Hoverli$/)
@@ -401,6 +401,12 @@ try {
     assert.equal(await p.getAttribute('#permissions a', 'href'), urls.contact + '?topic=license')
     await p.click('#report a')
     await p.waitForSelector('form#report:visible')
+    assert.equal(await p.getAttribute('#report','data-support'), process.env.PUBLIC_SUPPORT_EMAIL || supportEmail)
+    await p.fill('#note', '& '.repeat(650))
+    await p.click('#email-note')
+    await p.waitForSelector('#note-copy:visible')
+    assert.match(await p.textContent('#report-status'), /@/)
+    assert.equal((await p.inputValue('#note-copy')).trim(), '& '.repeat(650).trim())
     assert.equal(await p.inputValue('#topic'), 'license')
     assert.match(await p.innerText('#note-hint'), /izin|permission/)
     await p.selectOption('#subject', 'a01a')

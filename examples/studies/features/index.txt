@@ -1,0 +1,120 @@
+H62|navigation|navigation|press|navigate|Kembali ke hasil ke-18|Back to result 18|Buka detail, lalu kembali ke daftar.|Open a result, then return to the list.
+H28|navigation|list|press|navigate|Riwayat bacaan|Reading history|Kunjungi ulang satu artikel lalu hapus dari riwayat.|Revisit an article and remove it from history.
+H59|navigation|navigation|press|navigate|Tautan ke subjudul|Link to a heading|Pilih bagian, salin tautan lokal lalu buka targetnya.|Pick a section, copy its local link and open it.
+H52|navigation|navigation|press|navigate|Tab di layar kecil|Tabs on small screens|Pilih tab paling kanan dan geser kembali.|Select the last tab and scroll back.
+H91|navigation|navigation|press|navigate|Kenali tujuan tautan|Link destinations|Bandingkan tautan dalam situs dan tautan luar.|Compare local links with external destinations.
+H65|navigation|navigation|press|navigate|Lompat ke halaman|Jump to a page|Masukkan angka antara 1 dan 60.|Enter a page number between 1 and 60.
+H79|navigation|navigation|press|navigate|Ketik untuk pindah|Jump by typing|Fokus pada menu lalu ketik Ba atau Lo.|Focus a menu item and type Ba or Lo.
+H60|navigation|navigation|press|navigate|Langsung ke ulasan|Open a specific tab|Pilih tautan lalu buka ulang tampilan tujuan.|Select a link and reopen its destination.
+A08|navigation|navigation|press|navigate|Bilah saat menggulir|Header on scroll|Gulir ke bawah lalu naik sedikit.|Scroll down, then slightly up.
+A74|access|section|press|prevent|Paragraf yang tetap di tempat|A steady reading position|Muat gambar di atas paragraf kedua dan bandingkan posisi teks.|Insert an image above the second paragraph and compare its position.
+A80|access|dialog|press|prevent|Gulir di balik foto|Scrolling behind a photo|Buka foto, gulir isi dialog lalu tutup.|Open the photo, scroll inside the dialog and close.
+H10|access|navigation|press|prevent|Lewati menu panjang|Skip a long menu|Aktifkan pintasan lalu tekan Tab lagi.|Activate the shortcut and press Tab again.
+I27|access|dialog|press|prevent|Kembali ke tombol asal|Return to the opener|Buka kartu lalu tutup dengan Escape atau tombol Tutup.|Open a card and close it with Escape or Close.
+Q49|access|switch|press|prevent|Kontras panel bacaan|Reading panel contrast|Bandingkan garis tepi, tulisan dan indikator fokus.|Compare borders, text and focus indicators.
+Q52|access|text|press|prevent|Ukuran teks bacaan|Reading text size|Perbesar teks hingga 200% lalu periksa pembungkusan baris.|Enlarge text to 200% and check line wrapping.
+Q57|access|text|press|prevent|Jeda pengumuman|Pause announcements|Hentikan teks lalu lanjutkan dari posisi yang sama.|Pause and resume the ticker at its current position.
+Q05|access|navigation|press|prevent|Fokus setelah navigasi|Focus after navigation|Buka halaman simulasi dan ikuti fokus saat berpindah.|Open a simulated page and follow the focus.
+Q63|access|field|press|prevent|Pakai lagi nama pemesan|Reuse booking details|Pilih pemesan sebagai peserta lalu sesuaikan namanya.|Reuse the booker as a guest and edit the guest name.
+Q56|access|chart|press|prevent|Grafik tanpa warna|Chart without color|Hilangkan warna dan periksa penanda tiap seri.|Remove color and compare series markers.
+J04|forms|field|press|prevent|Intip sandi contoh|Reveal a sample password|Tampilkan sandi rekaan dan sembunyikan lagi.|Reveal the sample password and hide it again.
+J20|forms|selector|press|prevent|Sebagian izin dipilih|Some permissions selected|Centang sebagian izin lalu ubah pilihan induk.|Select a subset, then toggle the parent checkbox.
+J60|forms|field|input|prevent|Label dari kata kunci|Keywords as tags|Ketik lalu tekan koma atau Enter. Backspace menghapus label terakhir.|Type a tag and press comma or Enter. Backspace removes the last tag.
+J94|forms|field|input|prevent|Syarat nama pengguna|Username requirements|Ketik nama lalu periksa setiap aturan.|Type a handle and check each rule.
+K56|search|search|input|explore|Cari lagi dari riwayat|Search history|Buka kueri lama dan bersihkan riwayat.|Repeat an older search and clear the history.
+K28|search|search|input|explore|Cari di dalam hasil|Refine an existing search|Terapkan kata kedua pada daftar Bali saja.|Run the second query on the Bali results only.
+K08|search|search|press|explore|Pencarian tersimpan|Save a search|Simpan kueri dan pilihan lalu panggil kembali.|Save a query and filters, then restore them.
+K36|search|search|press|explore|Merek dan model|Brand and model|Ganti merek dan periksa isi pilihan model.|Switch brands and inspect available models.
+K46|search|search|input|explore|Cari di daftar filter|Find a filter option|Cari kota tanpa mengubah kueri utama.|Find a city without changing the main query.
+K45|search|search|press|explore|Pilihan tanpa hasil|Unavailable filters|Ganti ukuran untuk melihat warna yang tersedia.|Change size and inspect unavailable colors.
+K09|search|search|press|explore|Hasil per jenis|Results by type|Pilih kelompok lalu kembali ke hasil campuran.|Open one group, then return to grouped results.
+K21|search|search|press|explore|HP atau ponsel?|Cell or phone?|Coba istilah berbeda lalu aktifkan sinonim.|Try different words, then enable synonyms.
+K63|search|search|input|explore|Cuplikan kata yang dicari|Matching snippets|Ganti kata untuk melihat konteks di sekitar kecocokan.|Change the query to show the surrounding passage.
+C89|status|message|press|recover|Draf setelah terputus|Recovered draft|Tinjau versi yang dipulihkan sebelum mengganti teks.|Review the recovered draft before replacing text.
+C97|status|progress|press|recover|Sisa ruang berkas|Available storage|Tambah dan hapus berkas latihan hingga batasnya tercapai.|Add and remove sample files up to capacity.
+C81|status|panel|press|recover|Dokumen hanya baca|Read-only document|Ubah peran untuk memeriksa izin menyunting.|Switch roles and check editing access.
+C99|status|list|press|recover|Tahan pembaruan daftar|Hold live updates|Jeda daftar, masukkan berita, lalu tampilkan sekaligus.|Pause updates, add stories and release them together.
+M07|status|panel|press|recover|Dua revisi berbeda|Conflicting edits|Ubah judul di sini, lalu putuskan versi akhir.|Edit a local title and resolve the conflict.
+M84|status|panel|press|recover|Pulihkan preferensi|Restore preferences|Ubah pilihan dan periksa nilai awal sebelum reset.|Edit options and inspect defaults before resetting.
+M37|auth|panel|press|recover|Tautan masuk sekali pakai|One-use sign-in link|Coba satu tautan dua kali dan uji masa berlakunya.|Use the same link twice and test its expiry.
+M38|auth|message|press|recover|Konfirmasi alamat email|Confirm an email address|Buka kotak latihan dan konfirmasi alamat hanya sekali.|Open the sample inbox and verify the address once.
+M42|auth|panel|press|recover|Pulihkan akun latihan|Reset a practice account|Lihat kotak masuk lalu pilih sandi contoh baru.|Open the practice inbox and choose a sample password.
+M44|auth|selector|press|recover|Pisahkan ruang akun|Separate account spaces|Beralih akun dan tandai satu berkas per akun.|Switch accounts and star a file in each.
+M49|auth|list|press|recover|Hubungkan akun latihan|Link practice accounts|Verifikasi dua identitas sebelum menghubungkannya.|Verify both identities before linking.
+M41|auth|list|press|recover|Kode pemulihan sekali pakai|Single-use recovery codes|Gunakan satu kode rekaan lalu coba kode yang sama lagi.|Use a sample code and try it again.
+M29|privacy|dialog|press|prevent|Izin saat mencari cabang|Permission on demand|Cari terdekat, lalu pilih apakah lokasi contoh boleh dipakai.|Find nearby stores and choose whether to share a sample location.
+M99|privacy|selector|press|prevent|Pemberitahuan per kanal|Per-channel notifications|Ubah kanal untuk tiap peristiwa dan uji pengiriman lokal.|Set channels for each event and preview delivery locally.
+M100|privacy|switch|press|prevent|Berhenti dari satu buletin|Leave one mailing list|Hentikan buletin mingguan tanpa menonaktifkan pembaruan lain.|Stop the weekly newsletter but keep other updates.
+M103|privacy|message|press|prevent|Laporkan komentar|Report a comment|Pilih kategori, periksa laporan dan lihat bukti simulasi.|Select a reason, review and get a simulated receipt.
+M106|privacy|switch|press|prevent|Privasi saat berbagi layar|Screen sharing privacy|Buka satu nilai rekaan dan samarkan semua lagi.|Reveal a sample value and mask all again.
+J108|media|image|press|explore|Lampiran sebelum dikirim|Preview attachments|Pilih foto latihan lalu keluarkan satu lampiran.|Select sample photos and remove one attachment.
+J109|media|image|press|explore|Potong foto profil|Crop a profile picture|Geser posisi dan atur zoom untuk foto lingkaran.|Adjust the crop and zoom for a circular avatar.
+J84|media|field|press|explore|Tempel gambar|Paste an image|Tempel PNG atau JPEG hingga 1 MB, atau pilih contoh lokal.|Paste a PNG or JPEG up to 1 MB, or try the local sample.
+E62|media|image|press|explore|Jika gambar gagal dimuat|When images fail|Putuskan gambar contoh lalu coba muat ulang.|Break the sample image, then retry loading.
+E10|media|image|press|explore|Bab perjalanan|Travel chapters|Pilih bab untuk memindahkan waktu putar.|Select a chapter to seek to its timestamp.
+E79|media|slider|press|explore|Kecepatan perjalanan|Travel playback speed|Putar lalu ubah kecepatan sambil mengikuti detik.|Play and change speed while watching the clock.
+E82|media|text|press|explore|Bahasa teks video|Video subtitle language|Ubah bahasa dan geser waktu untuk melihat baris berikutnya.|Switch languages and seek to the next caption.
+E93|media|image|press|explore|Lanjut dari detik terakhir|Resume at the last second|Tutup tayangan contoh dan pilih lanjut atau mulai ulang.|Close the preview and choose resume or restart.
+E90|media|slider|press|explore|Putar rentang pilihan|Loop a selected segment|Tentukan batas A dan B di garis waktu lalu ulangi.|Set points A and B on the timeline and loop.
+E94|media|list|press|explore|Antrean tontonan|Watch queue|Tukar antrean lalu lompat ke klip berikut.|Reorder the queue, then skip ahead.
+M23|onboarding|panel|press|explain|Langkah pertama di album|A first album action|Buat album dan perhatikan ajakan awal yang hilang.|Create an album and watch the first-action prompt disappear.
+M24|onboarding|card|press|explain|Pilih isi proyek pertama|Choose a starting point|Bandingkan proyek kosong dan templat acara.|Compare a blank project and an event template.
+M21|onboarding|navigation|press|explain|Tur yang bisa dilewati|A skippable tour|Lewati tur lalu temukan lagi melalui bantuan.|Skip the tour and reopen it from Help.
+M58|onboarding|panel|press|explain|Edit dari ringkasan|Edit a single answer|Ubah satu jawaban lalu periksa jawaban lainnya.|Change one answer and check the others.
+J120|onboarding|message|press|explain|Masukan di halaman|In-page feedback|Buka formulir kecil dan tulis masukan latihan.|Open the widget and enter practice feedback.
+I32|onboarding|button|press|explain|Bantuan di samping istilah|A hint beside a label|Tekan ikon informasi dan tutup dengan Escape.|Press the info button, then dismiss with Escape.
+I53|onboarding|list|press|explain|Buka semua jawaban|Open all answers|Buka semua lalu tutup satu pertanyaan.|Expand all and collapse one answer.
+F60|data|table|press|organize|Pilih seluruh hasil|Select across pages|Pilih lintas halaman lalu kecualikan beberapa item.|Select across pages then exclude individual items.
+L25|data|table|press|organize|Koreksi stok di tabel|Edit a stock cell|Edit nilai, Enter untuk simpan atau Escape untuk batal.|Change a value, press Enter to save or Escape to cancel.
+L22|data|table|press|organize|Kelompokkan pesanan|Group orders|Kelompokkan menurut pelanggan atau kota dan buka satu grup.|Group by buyer or city and expand a group.
+L23|data|table|press|organize|Subtotal setelah filter|Filtered subtotals|Sembunyikan transaksi kecil dan bandingkan subtotalnya.|Hide small transactions and compare subtotals.
+L30|data|table|press|organize|Dua filter kolom|Two column filters|Gabungkan batas jumlah dengan status.|Combine a minimum quantity with a status.
+L35|data|table|press|organize|Panel rincian baris|Row inspector|Pilih baris untuk melihat detail di samping tabel.|Select a row to inspect it beside the table.
+L34|data|table|press|organize|10.000 baris data|10,000 virtual rows|Gulir ke bawah dan ke samping untuk melihat rentang baris dan kolom yang dimuat.|Scroll down and across to see which rows and columns are mounted.
+L28|data|table|press|organize|Batang per sel|In-cell bars|Ubah acuan untuk membandingkan proporsi.|Rescale the bars to compare proportions.
+A14|data|table|press|organize|Sudut tabel tetap|Pinned table corner|Geser dua arah dan amati tajuk kiri atas.|Scroll in both directions and watch the top corner.
+L140|data|chart|press|organize|Lihat angka grafik|Data behind the chart|Ganti rentang, lalu baca data yang sama dalam tabel.|Switch periods and read the matching data in a table.
+S04|team|message|press|organize|Balas dalam utas|Reply in a thread|Buka satu utas, balas, lalu lihat jumlahnya.|Open a thread, reply and check the count.
+S13|team|message|press|organize|Perbaiki pesan|Correct a message|Sunting waktu dan lihat penanda perubahan.|Edit the time and look for an edit label.
+S14|team|message|press|organize|Tarik pesan|Unsend a message|Bandingkan menghapus di perangkat ini dan untuk semua.|Compare local deletion with unsending for everyone.
+S16|team|message|press|organize|Kirim nanti|Send later|Jadwalkan pesan dan majukan jam latihan.|Schedule a message and advance the practice clock.
+S19|team|search|press|organize|Cari dalam obrolan|Find in a chat|Cari nama tempat dan lihat pesan di sekitarnya.|Find a place and read the surrounding messages.
+M102|team|switch|press|organize|Senyapkan satu grup|Mute one group|Bisukan grup lalu majukan waktu satu jam.|Mute the group and move the clock forward an hour.
+S30|team|image|press|organize|Pin catatan pada gambar|Pin a note to an image|Ketuk gambar atau gunakan tombol panah untuk memindahkan titik.|Tap the image or use arrow keys to reposition the pin.
+S31|team|message|press|organize|Diskusi terselesaikan|Resolved discussions|Tandai selesai, temukan di filter, lalu buka kembali.|Resolve a thread, find it under Resolved, and reopen it.
+S37|team|selector|press|organize|Hak akses undangan|Invitation access|Bandingkan hak baca, komentar, dan edit.|Compare read, comment and edit permissions.
+S28|team|text|press|organize|Terima sebagian revisi|Review individual edits|Terima satu perubahan lalu tolak sisanya.|Accept one edit and reject the other.
+R07|products|table|press|compare|Konversi ukuran sepatu|Shoe size conversion|Bandingkan ukuran EU dan panjang kaki.|Compare EU shoe sizes and foot length.
+R09|products|selector|press|compare|Rakit tas perjalanan|Configure a travel bag|Ganti kapasitas dan bahan, lalu periksa harganya.|Change the volume and fabric to update the price.
+R14|products|message|press|compare|Stok per ukuran|Stock by size|Pasang pengingat, lalu simulasikan stok masuk.|Set an alert and simulate a restock.
+R20|products|chart|press|compare|Harga terendah bulan ini|Monthly low price|Ubah periode untuk membandingkan harga saat ini.|Change periods to compare the current price.
+R22|products|list|press|compare|Simpan di luar keranjang|Move out of the cart|Sisihkan barang dan periksa total keranjang.|Set an item aside and compare the total.
+R26|products|selector|press|compare|Beli aksesori bersamaan|Bundle accessories|Pilih tambahan lalu pindahkan paket ke keranjang latihan.|Choose extras and add a bundle to a sample cart.
+R35|products|selector|press|compare|Ulasan dengan foto|Reviews with photos|Pilih skor rendah lalu saring ulasan bergambar.|Choose low ratings and filter for photos.
+R39|products|card|press|compare|Pesanan sebelum rilis|Preorder dates|Pilih barang prapesan dan periksa dua jadwal pengiriman.|Choose a preorder and inspect both shipping dates.
+R46|checkout|field|press|prevent|Kode diskon dan batas minimum|Coupon minimum spend|Gunakan HEMAT lalu ubah subtotal untuk mengecek syarat promo.|Apply HEMAT and change the subtotal to test eligibility.
+R48|checkout|field|press|prevent|Ongkir per kode pos|Shipping rate by postal code|Ganti kode pos lalu sesuaikan berat kiriman.|Change the postal code and adjust parcel weight.
+R50|checkout|message|press|prevent|Harga berubah di keranjang|Cart price changes|Tinjau selisih lalu terima atau hapus produk.|Review the difference, accept it or remove the item.
+R51|checkout|panel|press|prevent|Pesanan tanpa akun|Order without an account|Lewati pendaftaran lalu periksa nomor pesanan latihan.|Skip signup and get a sample order number.
+R56|checkout|selector|press|prevent|Slot pengiriman|Delivery time slots|Ganti tanggal lalu pilih waktu yang masih kosong.|Change date and pick an available slot.
+R57|checkout|selector|press|prevent|Ketersediaan cara bayar|Available payment options|Ubah nominal dan bandingkan biaya contoh setiap metode.|Change the amount and compare sample fees per method.
+R60|checkout|progress|press|prevent|Bayar ulang pesanan yang sama|Retry the same order|Pastikan pembayaran pertama gagal sebelum mencoba metode lain.|Verify the first attempt failed before switching methods.
+R62|checkout|progress|press|prevent|Perjalanan paket|Package tracking|Majukan pengiriman dan lihat estimasi yang berubah.|Advance delivery and check the revised arrival.
+R63|checkout|list|press|prevent|Satu pesanan, dua resi|One order, two parcels|Majukan status setiap paket secara terpisah.|Advance each parcel independently.
+R69|checkout|progress|press|prevent|Status pengembalian dana|Refund progress|Bandingkan persetujuan toko dengan penerimaan dana.|Distinguish store approval from funds received.
+R71|service|table|press|compare|Paket sesuai kebutuhan|Find a suitable plan|Pilih kebutuhan dan periksa paket yang memenuhi semuanya.|Select requirements to find plans that meet all of them.
+R72|service|switch|press|compare|Biaya per periode|Billing frequency|Bandingkan total tagihan dan harga efektif per bulan.|Compare total bills and effective monthly costs.
+R73|service|progress|press|compare|Akhir masa coba|Trial deadline|Majukan kalender dan lihat perubahan akses.|Advance the date and see what stays available.
+R76|service|panel|press|compare|Turun paket dan batas data|Downgrade limits|Kurangi data latihan hingga muat lalu jadwalkan perubahan.|Reduce sample storage before scheduling a downgrade.
+R78|service|panel|press|compare|Akhiri perpanjangan|Cancel renewal|Matikan perpanjangan dan periksa sisa akses.|Disable renewal and check remaining access.
+R70|service|list|press|compare|Arsip faktur contoh|Sample invoice archive|Pilih bulan, tinjau dan unduh faktur latihan.|Choose a month, review and download a sample invoice.
+M110|service|list|press|compare|Telusuri aktivitas tim|Team activity log|Saring riwayat menurut pelaku dan tindakan.|Filter history by actor and action.
+M107|service|list|press|compare|Tinjau akses lama|Review stale access|Periksa sumber izin sebelum menghapus akses langsung.|Check how access was granted before revoking a direct grant.
+S47|calendar|selector|press|organize|Selasa kedua tiap bulan|Every second Tuesday|Atur minggu dan hari lalu periksa tiga tanggal berikut.|Set a week and weekday to preview the next three dates.
+S49|calendar|slider|press|organize|Rapat lintas zona|Meeting across time zones|Ubah jam Jakarta dan periksa pergantian hari.|Adjust Jakarta time and watch the date change.
+S51|calendar|message|press|organize|Jadwal bertabrakan|Schedule conflict|Pindahkan agenda ke jam rapat lalu cari waktu kosong.|Move an event into a meeting and find an open slot.
+R15|calendar|search|press|organize|Cari cabang terdekat|Nearby stores|Ganti kota lalu pilih cabang yang buka.|Switch cities and select an open store.
+R16|calendar|selector|press|organize|Ambil pesanan di cabang|In-store pickup|Bandingkan stok dan waktu persiapan di dua cabang.|Compare stock and preparation times at two stores.
+K70|calendar|search|press|organize|Daftar dan peta tempat|Places in list and map|Pilih lokasi lalu ganti tampilan tanpa kehilangan pilihan.|Pick a place, then switch views without losing the selection.
+L123|calendar|selector|press|organize|Lapisan peta kota|Map overlays|Ubah lapisan halte dan jalur tanpa menggeser peta.|Toggle stops and routes without panning.
+M119|calendar|selector|press|organize|Perkiraan lokasi|Approximate location|Bandingkan radius area dengan titik tepat pada peta latihan.|Compare a rough area to an exact pin on a sample map.

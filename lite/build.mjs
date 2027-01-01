@@ -6,11 +6,12 @@ import { dirname, join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
 import { demos } from './demos.mjs'
 import { proEnabled } from '../src/lib/features.mjs'
+import { supportEmail } from '../src/lib/brand.mjs'
 import { files } from './practice.mjs'
 
 const folder = 'build/hoverli-pages'
 assert.equal(process.env.GUIDE_RELEASE, 'gallery')
-assert.equal(process.env.PUBLIC_SUPPORT_EMAIL, 'rakandevs@gmail.com')
+assert.equal(process.env.PUBLIC_SUPPORT_EMAIL, supportEmail)
 assert.equal(
   await lstat(folder).then(
     (s) => s.isSymbolicLink(),

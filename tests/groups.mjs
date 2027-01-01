@@ -4,6 +4,7 @@ import { centerResult, context, launch } from './browser.mjs'
 
 import { PAGE_SIZE } from '../src/lib/shared.ts'
 import { topics } from '../examples/topics.mjs'
+import { features } from '../examples/studies/index.mjs'
 const config = JSON.parse(readFileSync('.generated/config.json'))
 import { unpackIndex } from '../src/lib/search-index.mjs'
 import { readIndex } from '../scripts/read-index.mjs'
@@ -73,6 +74,11 @@ async function run(lang, width) {
     assert.equal(await page.locator('.quick-filters, [data-quick]').count(), 0)
     await click('[data-format=demo]')
     await page.waitForSelector('[data-format=demo][aria-pressed=true]')
+    await click('#features')
+    await click('[name=feature][value=web]')
+    await click('#apply')
+    await verify('all web features across pages', features)
+    await clear()
     await toggle('trigger', 'scroll')
     await verify('scroll across categories', rows.filter(scroll))
     await toggle('engines', 'gsap')
@@ -117,28 +123,28 @@ async function run(lang, width) {
     await page.selectOption('#sort', 'component')
     assert.equal((await resultIds())[0], 'c01a')
     assert.match(await page.textContent('.group-title'), lang === 'id' ? /Tombol/ : /Button/)
-    await click('#components')
-    assert.equal(await page.locator('fieldset:visible').count(), 1)
+    await click('#filters')
+    assert.ok(await page.locator('[data-group=component]').isVisible())
     assert.ok(await page.isChecked('[name=component][value=button]'))
     assert.equal(
       await page.textContent('label:has([name=component][value=button]) small'),
       String(jsButtons.length),
     )
-    await click('#reset')
+    await page.uncheck('[name=component][value=button]')
     assert.match(
       await page.textContent('#apply'),
       new RegExp(String(rows.filter((r) => r.engines.includes('js')).length)),
     )
     await page.keyboard.press('Escape')
     await page.waitForSelector('#filter-dialog', { state: 'hidden' })
-    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'components')
+    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'filters')
     await verify('cancel only component edits', jsButtons)
     await click('.language summary')
     await click('[data-lang]')
     await page.waitForFunction(
       (prev) =>
         document.documentElement.lang !== prev &&
-        document.querySelector('#sort').value === 'component' &&
+        document.querySelector('#sort')?.value === 'component' &&
         document.querySelectorAll('#chips button').length === 2,
       lang,
     )
@@ -159,17 +165,17 @@ async function run(lang, width) {
     )
     await page.fill('#search', '')
     assert.deepEqual(await resultIds(), expected)
-    await click('#categories')
+    await click('#filters')
     await page.check('[name=letter][value=C]')
     await click('#apply')
-    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'categories')
-    await click('#components')
+    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'filters')
+    await click('#filters')
     await page.check('[name=component][value=button]')
     await click('#apply')
-    await click('#technologies')
+    await click('#animations')
     await page.check('[name=engines][value=gsap]')
     await click('#apply')
-    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'technologies')
+    if (!touch) assert.equal(await page.evaluate(() => document.activeElement.id), 'animations')
     await verify(
       'three focused filters',
       rows.filter((r) => button(r) && gsap(r) && r.letter === 'C'),
@@ -177,14 +183,14 @@ async function run(lang, width) {
     await click('#chips button')
     assert.equal(await page.locator('#chips button').count(), 2)
     await clear()
-    await click('#topics')
+    await click('#filters')
     await page.check('[name=topic][value=loading]')
     await click('#apply')
     await verify(
       'loading across subjects',
       rows.filter((r) => r.topic === 'loading'),
     )
-    await click('#components')
+    await click('#filters')
     await page.check('[name=component][value=button]')
     await click('#apply')
     await verify(
@@ -221,7 +227,7 @@ async function run(lang, width) {
     assert.ok(after.every((value, i) => Math.abs(value - before[i]) < 5))
     checks.push({ lang, width, action: 'restore query, component grouping, focus and scroll', selected })
     await page.goto(gallery)
-    await click('#technologies')
+    await click('#animations')
     await page.waitForSelector('#filter-dialog[open]')
     await page.keyboard.press('Escape')
     await page.waitForSelector('#filter-dialog', { state: 'hidden' })

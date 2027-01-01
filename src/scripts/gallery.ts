@@ -30,7 +30,7 @@ import {
 } from '../lib/project-data'
 import { patternKey, organize, sections, type Listing } from '../lib/gallery-list'
 import { unpackIndex, loadIndex, loadVersion, hasRevisions } from '../lib/search-index.mjs'
-import { setPreviewImage } from './preview-image'
+import { setPreviewImage, watchCardImages } from './preview-image'
 import {
   all,
   el,
@@ -104,6 +104,7 @@ const template = el<HTMLAnchorElement>(
 ).cloneNode(true) as HTMLAnchorElement
 // Don't issue a request for the original card while cloning each result.
 el('img', template).removeAttribute('src')
+watchCardImages(list)
 const readingTemplate = el<HTMLAnchorElement>('a', el<HTMLTemplateElement>('#reading-template').content)
 const formats = all<HTMLButtonElement>('[data-format]')
 type Format = 'demo' | 'text'
@@ -690,7 +691,7 @@ async function select(id: string, revision: string, opts: Options = {}) {
   try {
     if (!revision) {
       const position = rows.findIndex((item) => item.id === id)
-      revision = await loadVersion(versionFiles, position, request.signal)
+      revision = await loadVersion(versionFiles, position, request.signal, lang, id)
       if (sequence !== generation) return
       version = revision
     }
@@ -1269,10 +1270,7 @@ function paintPicks() {
   for (const btn of formats) btn.setAttribute('aria-pressed', String(btn.dataset.format === format))
   const textOnly = format === 'text'
   filterButton.hidden = textOnly
-  for (const menu of menus) {
-    if (menu.id === 'topics') menu.inert = textOnly
-    else menu.hidden = textOnly && menu.dataset.facet !== 'letter'
-  }
+  for (const menu of menus) menu.hidden = (menu.dataset.facet === 'letter') !== textOnly
   for (const option of sort.options) {
     option.hidden = textOnly && !['rank', 'az', 'za'].includes(option.value)
   }
@@ -1306,12 +1304,10 @@ function paintPicks() {
   filterButton.setAttribute('aria-label', summary)
   filterButton.classList.toggle('filtered', count > 0)
   for (const menu of menus) {
-    const selected = filters[menu.dataset.facet as Facet] ?? []
-    menu.classList.toggle('filtered', selected.length > 0)
-    menu.setAttribute(
-      'aria-label',
-      menu.textContent + (selected.length ? ' (' + selected.length + ')' : ''),
-    )
+    const selected = (filters[menu.dataset.facet as Facet]?.length ?? 0) +
+      (menu.dataset.facet === 'animation' ? filters.engines?.length ?? 0 : 0)
+    menu.classList.toggle('filtered', selected > 0)
+    menu.setAttribute('aria-label', menu.textContent.trim() + (selected ? ' (' + selected + ')' : ''))
   }
 }
 async function find(action: 'change' | 'typing' | 'restore' = 'change') {
@@ -1414,15 +1410,14 @@ async function openFilters(opener = filterButton) {
   if (dialog.open) return
   for (const check of pickers) check.checked = !!filters[check.name as Facet]?.includes(check.value)
   el('[data-saved]').hidden = !!only || bookmark.hidden
-  let title = t('Saring pola', 'Filter patterns')
+  const included = (key: string) => !only || key === only || (only === 'animation' && key === 'engines')
   for (const group of all('[data-group]', form)) {
-    group.hidden = !!only && group.dataset.group !== only
-    if (only === group.dataset.group) title = el('legend', group).textContent || title
+    group.hidden = !included(group.dataset.group ?? '')
   }
-  el('#filter-title').textContent = title
-  dialog.classList.toggle('focused-filter', !!only)
+  el('#filter-title').textContent = only ? opener.textContent.trim() : t('Semua filter', 'All filters')
+  dialog.classList.toggle('focused-filter', !!only && only !== 'animation')
   el('#reset').onclick = () => {
-    for (const check of pickers) if (!only || check.name === only) check.checked = false
+    for (const check of pickers) if (included(check.name)) check.checked = false
     countPicks()
   }
   countPicks()
@@ -1873,6 +1868,8 @@ async function restore(s: SavedView) {
   input.value = s.query
   sort.value = s.sort
   filters = { ...s.filters }
+  if (filters.feature?.includes('dark'))
+    filters.feature = [...new Set(filters.feature.map((key) => key === 'dark' ? 'access' : key))]
   if (import.meta.env.PUBLIC_PROJECT_FILTERS === '0') {
     for (const key of projectKeys) delete filters[key]
     if (s.sort === 'recommended') sort.value = 'rank'

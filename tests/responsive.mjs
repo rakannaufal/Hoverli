@@ -408,8 +408,8 @@ try {
     await checkNavigation()
     await checkWidth('.gallery')
     assert.deepEqual(await pageLayout(), sharedLayout, p.url())
-    await p.fill('#search', 'A08')
-    await p.click('a.reading-card[data-id=A08]')
+    await p.fill('#search', 'A11')
+    await p.click('a.reading-card[data-id=A11]')
     await p.waitForSelector('#viewer.reading:modal #usage:visible')
     await scan(p, prefix + 'term-details', audit)
     await p.goto(proEnabled ? '/en/pro' : '/en/support')
@@ -509,7 +509,7 @@ try {
               'Enlarged captions need the full phone width',
             )
           }
-          await p.click('#topics')
+          await p.click('#features')
           await p.waitForSelector('#filter-dialog[open]')
           const split = await p
             .locator('.filter-choice:visible small')

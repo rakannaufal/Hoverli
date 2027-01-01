@@ -1,5 +1,6 @@
 ---
 import {publicOperator} from '../lib/operator'
+import {supportEmail} from '../lib/brand.mjs'
 import {choose,type Locale} from '../lib/shared'
 interface Props {lang:Locale}
 const {lang}=Astro.props
@@ -11,7 +12,8 @@ const operator=publicOperator(process.env)
  {t('Kirim pertanyaan dan permintaan privasi melalui email.','Email us for support or privacy requests.')}
  <a class="text-link" href={'mailto:'+operator.email}>{operator.email}</a>
  {t('Versi','Version')} {operator.version} · <time datetime={operator.date}>{operator.date}</time>
-</p>:<p class="operator">{t('Hoverli dikelola secara mandiri. Alamat bantuan dan tanggal berlaku kebijakan akan dicantumkan sebelum situs dibuka untuk umum.','Hoverli is independently operated. A support address and the effective policy date will be listed before public launch.')}</p>}
+</p>:<p class="operator">{t('Untuk bantuan, saran, atau permintaan privasi, kirim email ke','For help, feedback, or privacy requests, email')}
+ <a class="text-link" href={'mailto:'+supportEmail}>{supportEmail}</a></p>}
 <style>
  .operator {overflow-wrap:anywhere}
  .operator a {display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;white-space:normal}

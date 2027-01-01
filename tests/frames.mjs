@@ -33,6 +33,26 @@ async function interact(frame, id, engine, page) {
   const read = (q) => one(q).textContent()
   const x = (q) => one(q).evaluate((el) => Math.round(el.getBoundingClientRect().left))
   switch (id) {
+    case 'q51a': {
+      const controls = frame.locator('#controls button')
+      const night = frame.locator('.reading.night')
+      await page.emulateMedia({ colorScheme: 'light' })
+      await controls.nth(0).click()
+      await night.waitFor()
+      assert.ok(await night.evaluate((article) =>
+        getComputedStyle(article.querySelector('small')).color === getComputedStyle(article).color,
+      ))
+      await controls.nth(1).press('Enter')
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await frame.locator('.reading:not(.night)').waitFor()
+      await controls.nth(2).press('Space')
+      await night.waitFor()
+      await page.emulateMedia({ colorScheme: 'light' })
+      await frame.locator('.reading:not(.night)').waitFor()
+      assert.equal(await controls.nth(2).getAttribute('aria-pressed'), 'true')
+      assert.equal(await frame.locator('#controls [aria-pressed=true]').count(), 1)
+      break
+    }
     case 'c03a': {
       const value = () => frame.locator('output:visible').innerText()
       assert.equal(await value(), '0%')

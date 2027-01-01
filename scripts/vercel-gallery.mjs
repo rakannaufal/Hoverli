@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { donationProfile } from '../src/lib/donations.mjs'
+import { supportEmail } from '../src/lib/brand.mjs'
 import { routes } from '../src/lib/shared.ts'
 import { validatePublicPages } from './release.mjs'
 
@@ -146,7 +147,7 @@ if (import.meta.main) {
     GUIDE_RECOGNITION: 'off',
     PUBLIC_OPERATOR_NAME: 'Hoverli',
     PUBLIC_OPERATOR_COUNTRY: 'Indonesia',
-    PUBLIC_SUPPORT_EMAIL: 'rakandevs@gmail.com',
+    PUBLIC_SUPPORT_EMAIL: supportEmail,
     PUBLIC_POLICY_DATE: '2026-12-22',
     GUIDE_TERMS_VERSION: 'gallery-v1',
     PUBLIC_INDEXABLE: '0',

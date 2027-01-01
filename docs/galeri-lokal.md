@@ -13,7 +13,9 @@ Etalase Cloudflare Pages memuat **12 demo HTML/CSS** dan ZIP latihan dalam dua b
 
 **Pernah lihat efeknya, tapi belum tahu namanya?** Ketik apa yang bergerak dan kapan. Hoverli adalah galeri independen tempat desainer dan developer menemukan nama pola UI/UX, mencoba gerakannya, mempelajari kode, dan menentukan kapan pola itu cocok dipakai.
 
-Galeri tersedia dalam bahasa Indonesia dan Inggris. Jelajahi **3.039 pola** lewat [**5.444 demo**](galeri-gerak.md), **1.131 panduan teks**, dan [37 teknologi](../examples/engines.mjs). Pencarian, demo, kode, dan ZIP latihan bisa diakses tanpa akun.
+Galeri lokal tersedia dalam bahasa Indonesia dan Inggris. Jelajahi **3.160 pola** lewat [**5.565 demo**](galeri-gerak.md), **1.010 panduan teks**, dan [37 teknologi](../examples/engines.mjs). Pencarian, demo, kode, dan ZIP latihan bisa diakses tanpa akun.
+
+Pilih **Fitur**, lalu **Koleksi fitur web** untuk membuka 120 contoh dari Kamus. Koleksi ini memakai ID istilah yang sama. Data akun, pembayaran, pengiriman, lokasi dan pesan hanya simulasi. Tidak ada permintaan ke penyedia layanan. Demo gambar yang menerima berkas memprosesnya di perangkat. Untuk menyimpan contoh faktur sebagai teks, buka paket latihan lokal.
 
 Untuk mencoba tambahan terbaru, cari [Fine Scrubbing](http://localhost:4321/id/contoh/f32a) untuk menggeser waktu dengan presisi, [Fuzzy Search](http://localhost:4321/id/contoh/k17a) untuk mencari meski salah ketik, atau [Optimistic Update](http://localhost:4321/id/contoh/c07a) untuk melihat bagaimana hitungan dipulihkan saat penyimpanan gagal.
 
@@ -58,7 +60,7 @@ Galeri berjalan di `localhost:4321` dan demo di `127.0.0.1:4322`. Biarkan kedua 
 ## Dari referensi ke kode
 
 1. Buka [Galeri](http://localhost:4321/id/galeri#search), tekan `/`, lalu coba salah satu frasa di atas. **Galeri** menampilkan demo. **Kamus** pada halaman yang sama memuat istilah yang baru memiliki panduan teks.
-2. Gunakan **Semua filter** untuk menggabungkan pemicu, komponen, topik, atau teknologi. Coba **Gulir** dan **GSAP**, atau **Tombol** dan **JavaScript**. Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan.
+2. Buka **Fitur** untuk memilih Onboarding, Formulir, atau Tema dan aksesibilitas. Cari `mode gelap` untuk langsung mencoba [Dark Mode](http://localhost:4321/id/contoh/q51a). Di **Animasi**, pilih efek seperti Parallax, teknologi seperti GSAP, atau keduanya. Ikon **Semua filter** juga memuat proyek, pemicu, komponen, topik, dan kategori. Sorot kartu atau fokuskan dengan Tab untuk melihat cuplikan.
 3. Pilih [Pinned Section](http://localhost:4321/id/contoh/a01a). Gulir di dalam demo, lalu bandingkan [kode CSS](http://localhost:4321/id/contoh/a01a?tab=code&impl=css) dengan [GSAP](http://localhost:4321/id/contoh/a01a?tab=code&impl=gsap). Salin satu berkas atau unduh ZIP lengkap.
 4. Baca tab [Penggunaan](http://localhost:4321/id/contoh/a01a?tab=usage) untuk menilai batasan, alternatif, dan aksesibilitas. Salin nama, tautan, atau brief singkat untuk tim. Untuk menyimpan favorit, masuk dengan akun gratis. Saat kamu menekan ikon bookmark sebelum masuk, tab ini mengingat demo selama 15 menit dan menyimpannya setelah kamu berhasil masuk. Gunakan akun serta browser yang sama untuk membuka [Tersimpan di perangkat](http://localhost:4321/id/galeri#saved). Bookmark lama tanpa pemilik tetap berada di penyimpanan lokal dan tidak otomatis diberikan ke akun mana pun.
 
@@ -78,7 +80,7 @@ Pencarian, perbandingan, demo, kode, ZIP latihan dan brief singkat tetap gratis.
 
 - [FAQ](http://localhost:4321/id/faq) memuat 14 pertanyaan dalam empat topik. Ketik untuk menyaring, tekan Enter untuk membuka hasil pertama, atau Escape untuk membersihkan pencarian.
 - [Dukung Hoverli](http://localhost:4321/id/dukung) memuat status donasi serta tautan berbagi dan koreksi.
-- [Kontak](http://localhost:4321/id/kontak) menyiapkan catatan untuk disalin atau diunduh di perangkat. Jika layanan tiket aktif, pilih **Kirim laporan** dan beri persetujuan untuk mengirim catatan ke tim bantuan. Simpan nomor tiket yang muncul.
+- [Kontak](http://localhost:4321/id/kontak) menyiapkan draf bantuan, saran, atau koreksi untuk [usehoverli@gmail.com](mailto:usehoverli@gmail.com). Periksa draf dan kirim lewat aplikasi email. Catatan juga bisa disalin atau diunduh. Jika layanan tiket aktif, pilih **Kirim laporan** dan beri persetujuan untuk membuat tiket.
 - [Privasi](http://localhost:4321/id/privasi), [Ketentuan](http://localhost:4321/id/ketentuan), dan [Lisensi](http://localhost:4321/id/lisensi) menjelaskan pengelolaan data, cakupan layanan, dan hak penggunaan.
 
 ## Hak pakai

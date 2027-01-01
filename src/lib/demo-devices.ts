@@ -141,6 +141,11 @@ export function deviceGuides(t: PickText) {
       'Urutan isi bisa dipertahankan saat beberapa kolom berubah menjadi satu. Di ponsel, tempatkan tindakan utama dekat isi yang terkait.',
       'Content can keep its reading order as columns stack. On phones, keep the main action close to the content it affects.',
     ),
+    theme: advice(
+      'both',
+      'Di aplikasi baca atau dasbor, sediakan pilihan Terang, Gelap, dan Sistem. Ikuti perubahan tema perangkat hanya saat Sistem dipilih.',
+      'Offer Light, Dark and System in readers and dashboards. Follow device theme changes only when System is selected.',
+    ),
     input: advice(
       'both',
       'Pengguna bisa mengisi atau memilih dengan keyboard maupun sentuhan. Di ponsel, jaga agar kolom aktif dan pesannya tetap terlihat saat mengetik.',
@@ -171,6 +176,12 @@ export function deviceGuides(t: PickText) {
 
 type Guides = ReturnType<typeof deviceGuides>
 function guide({ id, name, trigger, topic }: DeviceSource, guides: Guides) {
+  if (id === 'q51a') return guides.theme
+  if (/^(h10|h79|i27|q05|j84)a$/.test(id)) return guides.keys
+  if (/^(l22|l23|l25|l28|l30|l34|a14|f60)a$/.test(id)) return guides.data
+  if (/^(l35|m07|s28)a$/.test(id)) return guides.panels
+  if (/^(j109|s30|e90)a$/.test(id)) return guides.editor
+  if (/^(h52|r56|s49|k46)a$/.test(id)) return guides.compact
   if (/^(m27|j971|j101)a$/.test(id)) return guides.compact
   if (/^(m15|m16|m63|m973)a$/.test(id)) return guides.editor
   if (/^(m19|m53|m59|m61|i38|j56)a$/.test(id)) return guides.panels

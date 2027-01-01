@@ -63,7 +63,7 @@ try {
       await page.fill('#search', '')
       assert.equal(await results.count(), PAGE_SIZE)
       assert.equal(profiles, false)
-      await page.click(width > 800 ? '#projects-filter' : '#filters')
+      await page.click('#filters')
       await page.waitForSelector('#filter-dialog[open]')
       await page.locator('[name=project][value=corporate]').check()
       await capture('filter')

@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { launch, context } from './browser.mjs'
 import { routes } from '../src/lib/shared.ts'
-import { socialLinks } from '../src/lib/brand.mjs'
+import { socialLinks, supportEmail } from '../src/lib/brand.mjs'
 
 const folder = 'test-results/release-navigation'
 mkdirSync(folder, { recursive: true })
@@ -42,7 +42,7 @@ try {
     const profiles = Object.values(socialLinks).filter((url) => url.trim())
     assert.equal(await footer.locator('.footer-social > *').count(), profiles.length)
     assert.equal(await footer.locator('.footer-social').count(), Number(profiles.length > 0))
-    assert.equal(await page.locator('.mast-login').getAttribute('href'), galleryOnly ? u.faq : u.login)
+    assert.equal(await page.locator('.mast-login').getAttribute('href'), galleryOnly ? 'mailto:' + (process.env.PUBLIC_SUPPORT_EMAIL || supportEmail) : u.login)
     for (const path of [u.account, u.login, u.register]) {
       const links = page.locator(`.mast a[href^="${path}"], .footer a[href^="${path}"]`)
       assert.equal((await links.count()) > 0, !galleryOnly)

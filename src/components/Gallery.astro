@@ -72,13 +72,10 @@ const contrasts=[
     </svg>
     <div class="gallery-heading">
      {example?<div id="gallery-title" tabindex="-1">{heading}</div>:<h1 id="gallery-title" tabindex="-1">{cat?.name||t('Galeri pola','Pattern gallery')}</h1>}
-     <div class="gallery-actions js-only">
-      {proEnabled&&<button type="button" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
+     {proEnabled&&<button type="button" class="js-only" id="identify" role="switch" aria-checked="false" aria-expanded="false" aria-controls="finder">
        {t('Kenali pola','Identify patterns')}
        <span class="identify-track" aria-hidden="true"></span>
       </button>}
-      <button class="plain" id="topics" data-facet="topic" inert={textOnly} type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><Icon name="layers" size={18}/>{t('Topik','Topics')}<Icon name="down" size={16}/></button>
-     </div>
      <div id="formats" class="js-only" role="group" aria-label={t('Jenis isi','Content type')}>
        {kinds.map(([value,label])=><button type="button" data-format={value} aria-controls="results" aria-pressed={(value==='text')===textOnly?'true':'false'}>{label}</button>)}
      </div>
@@ -89,7 +86,7 @@ const contrasts=[
      <div class="list-area">
       <a class="skip" href="#pages" hidden={more<=1} id="skip-list">{t('Lewati daftar','Skip list')}</a>
       <div class="tools">
-       <PatternSearch {lang} {categories} controls="results"/>
+       <PatternSearch {lang} {categories} {textOnly} controls="results"/>
        <div class="list-label">
         <span id="query-status" hidden role="status"></span>
         <span id="total" role="status">{listing.items.length+' '+t('hasil','results')}</span>

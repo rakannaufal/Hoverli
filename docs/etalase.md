@@ -17,7 +17,7 @@ Gunakan Node 24, dependensi lockfile utama dan Chrome. Jalankan dari root proyek
 ```dotenv
 PUBLIC_OPERATOR_NAME=Hoverli
 PUBLIC_OPERATOR_COUNTRY=Indonesia
-PUBLIC_SUPPORT_EMAIL=rakandevs@gmail.com
+PUBLIC_SUPPORT_EMAIL=usehoverli@gmail.com
 PUBLIC_POLICY_DATE=2026-12-22
 GUIDE_TERMS_VERSION=gallery-v1
 GUIDE_RELEASE=gallery

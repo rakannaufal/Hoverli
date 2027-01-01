@@ -14,6 +14,34 @@ export function Q07() {
   let i = 0
   demo(btn('Fokus berikut|Next focus', () => items[++i % 9].focus()))
 }
+export function Q51() {
+  const preference = matchMedia('(prefers-color-scheme: dark)')
+  const page = el('article', stage, 'reading')
+  el('small', page, '', 'Catatan perjalanan · 01|Travel journal · 01')
+  el('h3', page, '', 'Di kaki gunung|At the foothills')
+  el('p', page, '', 'Di ujung jalan, kabut tipis menggantung di atas danau.|Where the trail ends, a veil of mist hangs over the lake.')
+  let selected = 2
+  const buttons = ['Gelap|Dark', 'Terang|Light', 'Sistem|System'].map((label, index) => {
+    const button = btn(label, () => {
+      selected = index
+      render()
+    })
+    button.dataset.sample = ''
+    return button
+  })
+  function render() {
+    const dark = selected === 0 || (selected === 2 && preference.matches)
+    page.classList.toggle('night', dark)
+    for (const [index, button] of buttons.entries()) {
+      button.setAttribute('aria-pressed', String(index === selected))
+    }
+    const theme = dark ? t('Gelap|Dark') : t('Terang|Light')
+    out(selected === 2 ? t('Tema perangkat|Device theme') + ' · ' + theme : t('Pilihanmu|Your choice') + ' · ' + theme)
+  }
+  preference.addEventListener('change', render)
+  window.addEventListener('pagehide', () => preference.removeEventListener('change', render), { once: true })
+  render()
+}
 export function Q53() {
   const p = div(
     'well',

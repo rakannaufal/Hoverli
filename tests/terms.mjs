@@ -183,15 +183,17 @@ async function check(lang, width) {
     await open('[data-format=demo]')
     await p.waitForSelector('[data-format=demo][aria-pressed=true]')
     await lookup.fill('A08')
+    await p.waitForSelector('a.result[data-id=a08a] .card-media img')
+    await lookup.fill('A11')
     await p.waitForSelector('#other-format:visible')
     await open('#other-format')
-    await p.waitForSelector('a[data-id=A08]')
-    assert.equal(await lookup.inputValue(), 'A08')
+    await p.waitForSelector('a[data-id=A11]')
+    assert.equal(await lookup.inputValue(), 'A11')
     assert.equal(await p.getAttribute('[data-format=text]', 'aria-pressed'), 'true')
     for (const [query, expected] of [
-      ['A08', 'A08'],
-      ['Hide on Scroll', 'A08'],
-      ['Bilah menghilang saat menggulir', 'A08'],
+      ['A11', 'A11'],
+      ['Sticky Sidebar', 'A11'],
+      ['Panel samping melekat', 'A11'],
       ['T70', 'T70'],
     ]) {
       await lookup.fill(query)
@@ -241,11 +243,7 @@ async function check(lang, width) {
     await open('[data-format=text]')
     await p.waitForSelector('.reading-card')
     assert.equal(await p.locator('[data-facet]:visible').count(), 1)
-    assert.ok(
-      await p
-        .locator('#topics')
-        .evaluate((el) => el.inert && getComputedStyle(el).visibility === 'hidden'),
-    )
+    assert.equal(await p.locator('#features:visible,#animations:visible').count(), 0)
     assert.equal(await p.getByRole('button', { name: id ? 'Topik' : 'Topics', exact: true }).count(), 0)
     assert.equal(await p.isVisible('#categories'), true)
     assert.equal(await p.locator('.result:not(.reading-card)').count(), 0)
@@ -287,21 +285,21 @@ async function check(lang, width) {
     await p.check('[name=letter][value=A]')
     await open('#apply')
     assert.equal(await p.locator('a.result:not([data-id^=A])').count(), 0)
-    await lookup.fill('motion usescroll')
-    await open('a.result[data-id=A08]')
+    await lookup.fill('position: sticky')
+    await open('a.result[data-id=A11]')
     await p.waitForSelector('#viewer.reading:modal #usage:visible')
-    assert.equal(await p.textContent('#pattern-name'), 'Hide on Scroll')
-    assert.equal(await p.textContent('#term-technique'), 'Motion useScroll')
+    assert.equal(await p.textContent('#pattern-name'), 'Sticky Sidebar')
+    assert.equal(await p.textContent('#term-technique'), 'position: sticky')
     assert.equal(
       await p.locator('iframe, video, #tab-code:visible,#save:visible,#expand:visible').count(),
       0,
     )
-    assert.equal(await p.getAttribute('#example-lang', 'href'), routes(id ? 'en' : 'id').term('A08'))
+    assert.equal(await p.getAttribute('#example-lang', 'href'), routes(id ? 'en' : 'id').term('A11'))
     assert.equal(
       await p.textContent('#term-application'),
-      id ? 'Pembaca berita' : items.find((t) => t.id === 'A08').use_case_en,
+      id ? 'Filter katalog' : items.find((t) => t.id === 'A11').use_case_en,
     )
-    assert.ok(!p.url().includes('usescroll'))
+    assert.ok(!p.url().includes('sticky'))
     await shot('reading')
     assert.ok(await p.locator('#viewer').evaluate((el) => el.clientHeight < innerHeight * 0.8))
     await p.evaluate(() => {
@@ -316,16 +314,16 @@ async function check(lang, width) {
     })
     await open('#share')
     await p.waitForFunction(() => window.copiedTerm)
-    assert.equal(await p.evaluate(() => window.copiedTerm), new URL(u.term('A08'), p.url()).href)
+    assert.equal(await p.evaluate(() => window.copiedTerm), new URL(u.term('A11'), p.url()).href)
     await open('#back')
-    await p.waitForSelector('[data-id=A08]:focus')
-    assert.equal(await lookup.inputValue(), 'motion usescroll')
+    await p.waitForSelector('[data-id=A11]:focus')
+    assert.equal(await lookup.inputValue(), 'position: sticky')
     await p.goForward()
     await p.waitForSelector('#viewer.reading:modal #usage:visible')
     await open('#example-lang')
     await p.waitForFunction((lang) => document.documentElement.lang !== lang, lang)
     await p.waitForSelector('#viewer.reading:modal #usage:visible')
-    assert.equal(await p.textContent('#pattern-name'), 'Hide on Scroll')
+    assert.equal(await p.textContent('#pattern-name'), 'Sticky Sidebar')
     await p.goto(old + '#B196')
     await p.waitForSelector('#usage:visible')
     assert.equal(await p.textContent('#pattern-name'), 'Motion Path')
@@ -338,19 +336,25 @@ async function check(lang, width) {
     await lookup.fill('morph')
     await open('[data-format=demo]')
     assert.equal(await p.locator('.reading-card').count(), 0)
-    await lookup.fill('A08')
+    await lookup.fill('A11')
     await p.waitForSelector('#empty:visible')
     await open('#clear-search')
     await p.waitForSelector('[data-format=demo][aria-pressed=true]')
     await p.evaluate(() => {
-      location.hash = 'A08'
+      location.hash = 'A11'
     })
     await p.waitForSelector('#viewer.reading:modal')
+    assert.equal(await p.textContent('#pattern-name'), 'Sticky Sidebar')
+    await p.evaluate(() => {
+      location.hash = 'A08'
+    })
+    await p.waitForSelector('#viewer:not(.reading) #usage:visible')
+    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('A08'))
     assert.equal(await p.textContent('#pattern-name'), 'Hide on Scroll')
     await p.evaluate(() => {
       location.hash = 'B196'
     })
-    await p.waitForSelector('#viewer:not(.reading) #usage:visible')
+    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('B196'))
     assert.equal(await p.textContent('#pattern-name'), 'Motion Path')
     await p.goto(u.list(demoPages + 1))
     await p.waitForSelector('a.reading-card')
@@ -358,19 +362,15 @@ async function check(lang, width) {
     await p.waitForSelector('#viewer.reading:modal')
     assert.equal(await p.isDisabled('[data-step="-1"]'), true)
     await open('[data-step="1"]')
-    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('A11'))
+    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('A13'))
     await open('[data-step="-1"]')
-    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('A08'))
+    await p.waitForFunction(() => document.querySelector('#term-code').textContent.startsWith('A11'))
     assert.equal(await p.locator('iframe').count(), 0)
     await open('#back')
     await p.waitForSelector('a.reading-card:focus')
     await p.emulateMedia({ reducedMotion: 'reduce' })
     await p.locator('[data-format=demo]').press('Enter')
-    assert.ok(
-      await p
-        .locator('#topics')
-        .evaluate((el) => !el.inert && getComputedStyle(el).visibility === 'visible'),
-    )
+    assert.equal(await p.locator('#features:visible,#animations:visible').count(), 2)
     assert.equal(
       await formats.evaluate((el) => getComputedStyle(el, '::before').transitionDuration),
       '0s',
@@ -403,10 +403,10 @@ try {
       await page.goto(routes(lang).gallery)
       await page.click('.gallery-heading noscript a')
       const card = page.locator('a.reading-card').first()
-      assert.match(await card.innerText(), /Hide on Scroll/)
+      assert.match(await card.innerText(), /Sticky Sidebar/)
       assert.ok(
         (await card.innerText()).includes(
-          items.find((item) => item.id === 'A08')[lang === 'id' ? 'use_case' : 'use_case_en'],
+          items.find((item) => item.id === 'A11')[lang === 'id' ? 'use_case' : 'use_case_en'],
         ),
       )
       await page.click('#pages [rel=next]')

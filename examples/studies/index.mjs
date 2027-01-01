@@ -7,13 +7,16 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const terms = new Map(JSON.parse(read('../catalog.json')).items.map((item) => [item.id, item]))
 const css = read('../interactions/controls.css') + read('study.css')
 const pointerStyles = read('pointer.css')
+const readingStyles = read('reading.css')
 const journeyStyles = read('journeys.css')
+const featureStyles = read('features/features.css')
 const scripts = new Map()
 function source(pattern, file = pattern[0]) {
   if (!scripts.has(pattern)) {
     const build = buildSync({
       stdin: {
-        contents: `import { ${pattern} } from './${file}.js'; ${pattern}()`,
+        contents: `import { ${pattern} } from './${file}.js'; ` +
+          (file.startsWith('features/') ? `import { mount } from './features/kit.js'; mount(${pattern})` : `${pattern}()`),
         resolveDir: fileURLToPath(new URL('.', import.meta.url)),
       },
       format: 'iife',
@@ -109,17 +112,14 @@ const advice = {
     'Show the initial and final states side by side.',
   ],
 }
-export const journeys = read('journeys.txt')
-  .trim()
-  .split('\n')
-  .map((line) => {
+function lesson(line, file = 'journeys') {
     const [meta, title, enTitle, hint, enHint, caution, enCaution, alt, enAlt, aliases] = line.split('|')
     const [pattern, component, trigger, goal] = meta.split(' ')
     const term = terms.get(pattern)
     const [name, where, enWhere, why, enWhy] = term
       ? [term.name, term.use_case, term.use_case_en, term.description, term.description_en]
       : definitions[pattern]
-    const topic = aliases.startsWith('form')
+    const topic = file !== 'journeys' ? topics[pattern[0]] : aliases.startsWith('form')
       ? 'input'
       : ['message', 'progress', 'list'].includes(component)
         ? 'status'
@@ -149,14 +149,21 @@ export const journeys = read('journeys.txt')
           stages: [label, instruction, result],
           engine: 'js',
           html: `<main><section class="panel stack" data-lesson="${pattern}"><header><h2>${label}</h2><button id="restart" aria-label="${t('Ulangi demo', 'Reset demo')}" title="${t('Ulangi demo', 'Reset demo')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></header><div id="stage"></div><div id="controls"></div><output aria-live="polite"></output></section></main>`,
-          css: css + journeyStyles,
+          css: css + journeyStyles + (file === 'journeys' ? '' : featureStyles),
           get js() {
-            return source(pattern, 'journeys')
+            return source(pattern, file)
           },
         }
       },
     }
-  })
+}
+export const journeys = read('journeys.txt').trim().split('\n').map(line => lesson(line))
+export const features = read('features/index.txt').trim().split('\n').map(line => {
+  const [id, file, component, trigger, goal, title, titleEn, hint, hintEn] = line.split('|')
+  const [warning, warningEn, alt, altEn] = advice[trigger]
+  return lesson([[id, component, trigger, goal].join(' '), title, titleEn, hint, hintEn,
+    warning, warningEn, alt, altEn, 'fitur web web features ' + file].join('|'), 'features/' + file)
+})
 export const studies = read('catalog.txt')
   .trim()
   .split('\n')
@@ -189,12 +196,12 @@ export const studies = read('catalog.txt')
           why: result,
           caution: t(warn, risk),
           alt: t(idAlt || alt, enAlt || alternative),
-          aliases: pattern === 'G41' ? 'Auto-Fill Grid' : name,
+          aliases: pattern === 'Q51' ? name + ' dark mode darkmode mode gelap theme switch' : pattern === 'G41' ? 'Auto-Fill Grid' : name,
           instruction,
           stages: [label, instruction, result],
           engine,
           html: `<main><section class="panel stack"><h2>${label}</h2><div id="stage"></div><div id="controls"></div><output aria-live="polite"></output></section></main>`,
-          css: trigger === 'drag' || trigger === 'hover' ? css + pointerStyles : css,
+          css: pattern === 'Q51' ? css + readingStyles : trigger === 'drag' || trigger === 'hover' ? css + pointerStyles : css,
           get js() {
             return source(pattern)
           },
@@ -202,4 +209,4 @@ export const studies = read('catalog.txt')
       },
     }
   })
-  .concat(journeys)
+  .concat(journeys, features)
