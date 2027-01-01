@@ -298,7 +298,7 @@ async function gallery(lang, width) {
     await page.fill('#search', 'A01')
     await page.waitForSelector(card('a01a'))
     assert.equal(await page.locator('#results a.result').count(), 2)
-    await click('#technologies')
+    await click('#animations')
     await page.check('input[name=engines][value=js]')
     await click('#apply')
     const result = page.locator(card('a01b'))

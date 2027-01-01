@@ -344,7 +344,7 @@ try {
         if (mode === 'match') await page.fill('#search', 'morph')
         if (mode === 'no-match') await page.fill('#search', 'zzz123')
         if (mode === 'selected') {
-          await page.click('#categories')
+          await page.click('#features')
           await page.check('input[name=letter][value=F]')
           await page.click('#apply')
         }
@@ -374,7 +374,7 @@ try {
       else if (mode === 'scrolled')
         await page.locator('.workspace').evaluate((el) => el.scrollIntoView({ block: 'start' }))
       else assert.equal(await page.evaluate(() => window.scrollY), 0)
-      if (mode === 'dropdown') await page.click('#categories')
+      if (mode === 'dropdown') await page.click('#features')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
       if (tide || kinetic) {
         const rect = await page.locator('.mast').boundingBox()

@@ -340,7 +340,7 @@ expected.interactive.push(
     'k17a k19a k20a k22a k42a k44a k48a k71a k75a k970a',
     'l19a l20a l26a l27a l32a l99a l107a l119a l66a l970a l971a',
     'm33a m54a m82a m86a m89a m109a m114a m115a m118a m970a m971a',
-    'n10a o22a o70a o78a o92a o95a o970a p20a p67a q07a q53a q55a q59a q60a',
+    'n10a o22a o70a o78a o92a o95a o970a p20a p67a q07a q51a q53a q55a q59a q60a',
     'r18a r25a r31a r45a r47a r49a r65a r68a r77a r970a r971a',
     's10a s24a s27a s29a s48a s50a s58a s60a s970a s971a t27a t42a',
   ].flatMap((group) => group.split(' ')),
@@ -352,6 +352,26 @@ expected.interactive.push(
     'i38a j97a m53a j971a m55a m70a m63a j99a',
     'j55a j56a j76a j116a j114a j101a',
     'j10a j98a j104a m88a m90a m47a m48a m59a m61a m108a',
+  ].flatMap((group) => group.split(' ')),
+)
+// The web feature collection uses the original glossary IDs, one behavior per card.
+expected.interactive.push(
+  ...[
+    'h62a h28a h59a h52a h91a h65a h79a h60a a08a',
+    'a74a a80a h10a i27a q49a q52a q57a q05a q63a q56a',
+    'j04a j20a j60a j94a',
+    'k56a k28a k08a k36a k46a k45a k09a k21a k63a',
+    'c89a c97a c81a c99a m07a m84a',
+    'm37a m38a m42a m44a m49a m41a',
+    'm29a m99a m100a m103a m106a',
+    'j108a j109a j84a e62a e10a e79a e82a e93a e90a e94a',
+    'm23a m24a m21a m58a j120a i32a i53a',
+    'f60a l25a l22a l23a l30a l35a l34a l28a a14a l140a',
+    's04a s13a s14a s16a s19a m102a s30a s31a s37a s28a',
+    'r07a r09a r14a r20a r22a r26a r35a r39a',
+    'r46a r48a r50a r51a r56a r57a r60a r62a r63a r69a',
+    'r71a r72a r73a r76a r78a r70a m110a m107a',
+    's47a s49a s51a r15a r16a k70a l123a m119a',
   ].flatMap((group) => group.split(' ')),
 )
 expected.interactive.sort()

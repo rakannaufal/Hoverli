@@ -1,4 +1,6 @@
 ---
+import {supportAddress} from '../lib/operator'
+import {supportLink} from '../lib/brand.mjs'
 import Voucher from './Voucher.astro'
 import Icon from './Icon.astro'
 import PaymentDemo from './PaymentDemo.astro'
@@ -117,7 +119,7 @@ const title=checkout
   <nav class="group payment-links" aria-label={t('Bantuan pembayaran','Payment help')}>
     <a class="text-link" id="manage" href={u.account+'#subscription'} hidden={galleryOnly}><Icon name="calendar" size={17}/>{t('Langganan saya','My subscription')}</a>
     <a class="text-link" href={u.help}><Icon name="help" size={17}/>{t('Bantuan langganan','Subscription help')}</a>
-    <a class="text-link" href={u.contact+'?topic=billing'}><Icon name="mail" size={17}/>{t('Kontak tagihan','Billing contact')}</a>
+    <a class="text-link" href={supportLink(supportAddress(),t('Bantuan tagihan','Billing support'))}><Icon name="mail" size={17}/>{t('Kontak tagihan','Billing contact')}</a>
     <a class="text-link" href={u.privacy}><Icon name="pages" size={17}/>{t('Privasi','Privacy')}</a>
     <a class="text-link" href={u.gallery}><Icon name="grid" size={17}/>{t('Galeri gratis','Free gallery')}</a>
   </nav>

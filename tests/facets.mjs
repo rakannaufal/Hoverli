@@ -2,6 +2,7 @@ import { patternKey } from '../src/lib/pattern-key.mjs'
 import { launch, context } from './browser.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PAGE_SIZE } from '../src/lib/shared.ts'
+import { galleryGroups } from '../src/lib/gallery-facets.ts'
 import { topics } from '../examples/topics.mjs'
 import assert from 'node:assert/strict'
 const config = JSON.parse(readFileSync('.generated/config.json'))
@@ -44,7 +45,7 @@ try {
     assert.equal(indexes, 0)
     const toolbar = () => page.locator('.tools').evaluate((el) => el.offsetHeight)
     const height = await toolbar()
-    await page.locator('#components').press('Enter')
+    await page.locator('#features').press('Enter')
     await page.waitForSelector('#query-status:visible')
     assert.equal(await page.getAttribute('#results', 'aria-busy'), 'true')
     assert.equal(await page.isVisible('#total'), false)
@@ -55,14 +56,14 @@ try {
     assert.equal(await page.getAttribute('#results', 'aria-busy'), null)
     await page.locator('#query-status button').press('Enter')
     await page.waitForSelector('#filter-dialog[open]')
-    assert.equal(await page.locator('[data-group]:visible').getAttribute('data-group'), 'component')
+    assert.equal(await page.locator('[data-group]:visible').getAttribute('data-group'), 'feature')
     await page.keyboard.press('Escape')
     await page.waitForSelector('#filter-dialog', { state: 'hidden' })
     assert.equal(indexes, 2)
     assert.equal(await page.isVisible('#query-status'), false)
     assert.equal(await page.isVisible('#total'), true)
     assert.equal(await toolbar(), height)
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'components')
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'features')
     checks.push({
       lang,
       action: 'deferred index, failed first response, keyboard retry reopens requested menu',
@@ -85,6 +86,8 @@ try {
         config.categories.length +
         8 +
         topics.length +
+        20 + // Features
+        8 + // Effects
         5 +
         4 +
         6 +
@@ -98,7 +101,9 @@ try {
           ? false
           : name === 'engines'
             ? r.engines.includes(v)
-            : Object.hasOwn(profileFields, name)
+            : name === 'feature' || name === 'animation'
+              ? galleryGroups(r)[name].includes(v)
+              : Object.hasOwn(profileFields, name)
               ? profiles[r.id].some((p) => profileFields[name](p).includes(v))
               : r[name] === v,
       )
@@ -155,7 +160,7 @@ try {
     await page.click('#apply')
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'filters')
     checks.push({ lang, action: 'summary focus on cancel, permanent filter focus when summary removed' })
-    await page.click('#topics')
+    await page.click('#filters')
     await page.check('input[name=topic][value=loading]')
     await page.click('#apply')
     await page.waitForSelector('#chips button:visible')
@@ -199,7 +204,7 @@ try {
     await page.goto(url)
     await page.click('[data-format=demo]')
     await page.waitForSelector('[data-format=demo][aria-pressed=true]')
-    await page.click('#topics')
+    await page.click('#filters')
     await page.check('input[name=topic][value=loading]')
     await page.click('#apply')
     await page.click('#chips button')
@@ -286,19 +291,19 @@ try {
     await page.goto(url)
     assert.equal(await page.locator('#viewer[open],iframe').count(), 0)
     await page.keyboard.press(modifier + 'Tab')
-    await page.focus('#components')
+    await page.focus('#filters')
     assert.ok(
-      await page.locator('#components').evaluate((el) => getComputedStyle(el).outlineStyle !== 'none'),
+      await page.locator('#filters').evaluate((el) => getComputedStyle(el).outlineStyle !== 'none'),
     )
     await page.keyboard.press('Space')
     await page.locator('#filter-dialog[open] input[name=component][value=button]').press('Space')
     await page.locator('#apply').press('Enter')
-    await page.waitForSelector('#components.filtered')
+    await page.waitForSelector('#filters.filtered')
     assert.equal(await page.locator('.result').first().getAttribute('data-id'), 'c01a')
     await page.waitForFunction(
       () => document.querySelector('a.result strong').textContent === 'Button State Transition',
     )
-    await page.locator('#technologies').press('Enter')
+    await page.locator('#animations').press('Enter')
     await page.locator('#filter-dialog[open] input[name=engines][value=gsap]').press('Space')
     await page.locator('#apply').press('Enter')
     await page.waitForFunction(
@@ -347,13 +352,21 @@ try {
           ),
         })),
       )
+      // The two-column phone layout keeps the device mark and hides decorative thumbnails.
+      assert.equal(await nojs.page.locator('a.result .thumb:visible').count(), 0)
+      assert.equal(
+        await nojs.page.locator('a.result:has(.result-meta svg:visible)').count(),
+        await nojs.page.locator('a.result').count(),
+      )
+      await nojs.page.setViewportSize({ width: 1280, height: 844 })
       const rendered = await nojs.page.locator('a.result').evaluateAll((links) =>
         links.map((link) => {
-          const icon = link.querySelector('use')
+          const icon = link.querySelector('.thumb use')
           const box = icon.getBBox()
           return [link.dataset.id, icon.getAttribute('href'), box.width > 1 && box.height > 1]
         }),
       )
+      await nojs.page.setViewportSize({ width: 390, height: 844 })
       for (const [id, target, visible] of rendered) {
         const glyph = rows.find((r) => r.id === id).glyph
         assert.equal(target, glyph ? '#topic-' + glyph : null, id)
@@ -402,10 +415,10 @@ try {
       await mobile.evaluate(() => document.fonts.ready)
       const height = () => mobile.locator('.tools').evaluate((el) => el.offsetHeight)
       const before = await height()
-      await mobile.tap('#topics')
+      await mobile.tap('#animations')
       await mobile.waitForSelector('#query-status:visible')
       assert.equal(await height(), before)
-      if (action === 'switch') await mobile.tap('#components')
+      if (action === 'switch') await mobile.tap('#features')
       if (action === 'input') await mobile.fill('#search', 'd14a')
       if (action === 'cancel') await mobile.keyboard.press('Escape')
       release()
@@ -414,11 +427,11 @@ try {
         await mobile.waitForSelector('#filter-dialog[open]')
         assert.equal(
           await mobile.locator('[data-group]:visible').getAttribute('data-group'),
-          'component',
+          'feature',
         )
         await mobile.keyboard.press('Escape')
         await mobile.waitForSelector('#filter-dialog', { state: 'hidden' })
-        assert.equal(await mobile.evaluate(() => document.activeElement.id), 'components')
+        assert.equal(await mobile.evaluate(() => document.activeElement.id), 'features')
       } else {
         if (action === 'input') {
           await mobile.waitForSelector('a.result[data-id=d14a]')

@@ -2,6 +2,18 @@ import { randomBytes } from 'node:crypto'
 import { it, expect } from 'vitest'
 import { releaseConfig, validateEvidence, validatePublicPages } from '../scripts/release.mjs'
 import { publicOperator } from '../src/lib/operator'
+import { supportLink } from '../src/lib/brand.mjs'
+
+it('keeps feedback text inside the draft body and addresses only Hoverli', () => {
+  const draft = new URL(supportLink(undefined, 'Saran', 'Tes & masukan?\n#1 &bcc=other@example.test'))
+  expect(draft.protocol).toBe('mailto:')
+  expect(draft.pathname).toBe('usehoverli@gmail.com')
+  expect([...draft.searchParams]).toEqual([
+    ['subject', 'Hoverli · Saran'],
+    ['body', 'Tes & masukan?\r\n#1 &bcc=other@example.test'],
+  ])
+  expect(draft.hash).toBe('')
+})
 
 it('keeps owner details optional locally and rejects incomplete or invalid publication data', () => {
   const profile = {

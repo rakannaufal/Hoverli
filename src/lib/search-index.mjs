@@ -96,12 +96,18 @@ export function unpackIndex(fields, lang) {
   )
     throw Error('Incomplete gallery index')
   let next = 0
-  data.revisions = fields.engines.map((engines) => {
+  data.revisions = fields.engines.map((engines, i) => {
     const start = next
     next += engines.length
     if (start >= inline) {
       const later = []
-      pendingMedia.set(later, { paths: fields.media, index: start - inline, length: engines.length })
+      pendingMedia.set(later, {
+        paths: fields.media,
+        index: start - inline,
+        engines,
+        id: fields.id[i],
+        lang,
+      })
       return later
     }
     if (next > inline) throw Error('Split media entry')
@@ -196,6 +202,10 @@ export function compactIndex(packed, versions) {
     return nextID(prev, '+') === id ? '+' : nextID(prev, '=') === id ? '=' : id
   })
   data.aliases = packed.aliases.map((s, i) => {
+    // Most standalone lessons start their keywords with the exact pattern name.
+    // A two-element tuple distinguishes these from sequential Hxx aliases.
+    const name = packed.name[i]
+    if (typeof name === 'string' && s.startsWith(name)) return [0, s.slice(name.length)]
     const prefix = nextAlias(packed.aliases[i - 1])
     return prefix && s.startsWith(prefix) ? [s.slice(prefix.length)] : s
   })
@@ -236,8 +246,6 @@ export function expandIndex(data) {
     const pattern = patternKey(id)
     if (!first.has(pattern)) first.set(pattern, i)
     primary.push(first.get(pattern))
-    const alias = data.aliases[i]
-    aliases.push(fragment(alias) ? nextAlias(aliases[i - 1]) + alias[0] : alias)
   }
   fields.id = ids
   fields.aliases = aliases
@@ -255,6 +263,14 @@ export function expandIndex(data) {
       return result
     })
     if (next !== data[key].length) throw Error('Incomplete gallery index')
+  }
+  for (const [i, value] of data.aliases.entries()) {
+    if (typeof value === 'string') aliases.push(value)
+    else if (fragment(value)) aliases.push(nextAlias(aliases[i - 1]) + value[0])
+    else if (Array.isArray(value) && value.length === 2 && value[0] === 0 &&
+      typeof value[1] === 'string' && typeof fields.name[i] === 'string')
+      aliases.push(fields.name[i] + value[1])
+    else throw Error('Incomplete gallery index')
   }
   fields.facts = Array.from(first.keys(), (id, i) => [
     id.toUpperCase(),
@@ -283,19 +299,19 @@ export async function loadIndex(path, signal = undefined) {
 export const versionBlock = 512
 // Early rows include every multi-engine demo. Remaining media IDs are random
 // bytes and compress poorly. Load just the blocks used by the visible cards.
-export const inlineMedia = 1024
+export const inlineMedia = 128
 const pendingMedia = new WeakMap()
 const mediaCache = new Map()
 export function hasRevisions(revisions, count) {
   return (
-    pendingMedia.get(revisions)?.length === count ||
+    pendingMedia.get(revisions)?.engines.length === count ||
     (revisions.length === count && revisions.every((value) => /^[0-9a-f]{12}$/.test(value)))
   )
 }
 export async function resolveRevisions(revisions) {
   const entry = pendingMedia.get(revisions)
   if (!entry) return revisions
-  const { paths, index, length } = entry
+  const { paths, index, engines, lang, id } = entry
   const path = paths[Math.floor(index / versionBlock)]
   if (!mediaCache.has(path)) {
     mediaCache.set(
@@ -306,16 +322,66 @@ export async function resolveRevisions(revisions) {
       }),
     )
   }
-  const block = await mediaCache.get(path)
-  const offset = (index % versionBlock) * 8
-  const hashes = decodeHashes(block.slice(offset, offset + length * 8), length)
+  let hashes
+  try {
+    const block = await mediaCache.get(path)
+    const offset = (index % versionBlock) * 8
+    hashes = decodeHashes(block.slice(offset, offset + engines.length * 8), engines.length)
+  } catch (error) {
+    if (!(error instanceof MissingBlock)) throw error
+    const choice = await currentChoice(lang, id)
+    hashes = engines.map((engine) => choice[4][choice[3].indexOf(engine)])
+    if (hashes.some((hash) => !/^[a-f0-9]{12}$/.test(hash))) throw error
+  }
   if (pendingMedia.delete(revisions)) revisions.push(...hashes)
   return revisions
 }
 
+class MissingBlock extends Error {}
+
+// A tab can outlive a release. Only recover missing files, never a failed integrity check.
+// Look up the exact ID and engine, since row offsets can change between releases.
+const currentChoices = new Map()
+async function currentChoice(lang, id) {
+  if (!currentChoices.has(lang)) {
+    const load = async () => {
+      const signal = AbortSignal.timeout(15000)
+      const response = await fetch('/library/current.json', { cache: 'no-cache', signal })
+      if (!response.ok) throw Error('Gallery unavailable')
+      const path = (await response.json())[lang]
+      if (!/^\/library\/choices-[a-f0-9]{12}\.json$/.test(path)) throw Error('Invalid gallery')
+      const choices = await verifiedJSON(path, signal)
+      return new Map(choices.map((choice) => [choice[0], choice]))
+    }
+    currentChoices.set(
+      lang,
+      load().catch((error) => {
+        currentChoices.delete(lang)
+        throw error
+      }),
+    )
+  }
+  const choice = (await currentChoices.get(lang)).get(id)
+  if (!choice || !/^[0-9a-f]{12}$/.test(choice[2])) throw Error('Missing demo')
+  return choice
+}
+
 async function readBlock(path, signal = undefined) {
   if (!/^\/library\/versions-[0-9a-f]{12}\.json$/.test(path)) throw Error('Invalid version block')
+  try {
+    return await verifiedJSON(path, signal)
+  } catch (error) {
+    if (signal?.aborted || !(error instanceof TypeError || error instanceof TemporaryFailure)) throw error
+    return verifiedJSON(path, signal)
+  }
+}
+
+class TemporaryFailure extends Error {}
+
+async function verifiedJSON(path, signal) {
   const response = await fetch(path, { signal })
+  if (response.status === 404 || response.status === 410) throw new MissingBlock()
+  if (response.status >= 500) throw new TemporaryFailure()
   if (!response.ok) throw Error('Missing version block')
   const text = await response.text()
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -324,9 +390,17 @@ async function readBlock(path, signal = undefined) {
   return JSON.parse(text)
 }
 
-export async function loadVersion(paths, index, signal) {
+export async function loadVersion(paths, index, signal, lang = '', id = '') {
   const path = paths[Math.floor(index / versionBlock)]
-  const block = await readBlock(path, signal)
+  let block
+  try {
+    block = await readBlock(path, signal)
+  } catch (error) {
+    if (!(error instanceof MissingBlock) || !lang || !id) throw error
+    const choice = await currentChoice(lang, id)
+    signal?.throwIfAborted()
+    return choice[2]
+  }
   const offset = (index % versionBlock) * 8
   const [version] = decodeHashes(block.slice(offset, offset + 8), 1)
   if (!version) throw Error('Missing version')

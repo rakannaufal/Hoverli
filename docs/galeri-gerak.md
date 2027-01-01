@@ -7,11 +7,29 @@ Satu kartu membuka satu perilaku. Dua demo boleh memakai nama pola yang sama jik
 | Koleksi sampai V7 | 5.160 | 2.135 | 3.025 |
 | Koleksi V8 | 3.000 | 786 | 2.214 |
 | [Interaksi awal](../examples/interactions/index.mjs) | 25 | 0 | 25 |
-| [Studi interaktif](../examples/studies/catalog.txt) | 140 | 0 | 140 |
+| [Studi interaktif, termasuk Dark Mode](../examples/studies/catalog.txt) | 141 | 0 | 141 |
 | [Onboarding, pengenalan fitur, formulir, dan kerja tim](../examples/studies/journeys.txt) | 40 | 0 | 40 |
-| Total | 8.365 | 2.921 | 5.444 |
+| [Koleksi fitur web](../examples/studies/features/index.txt) | 120 | 0 | 120 |
+| Total | 8.486 | 2.921 | 5.565 |
 
-Sebanyak 3.039 pola memiliki demo. Kamus berisi 1.131 panduan teks lain. Terjemahan serta implementasi kedua pada lima demo dihitung sekali. Total paket kode untuk dua bahasa mencapai 10.898.
+Sebanyak 3.160 pola memiliki demo. Kamus berisi 1.010 panduan teks lain. Terjemahan serta implementasi kedua pada lima demo dihitung sekali. Total paket kode untuk dua bahasa mencapai 11.140.
+
+Di [Galeri](http://localhost:4321/id/galeri), buka **Fitur**, centang **Koleksi fitur web**, lalu pilih **Tampilkan 120 hasil**. Sebanyak 120 istilah Kamus kini punya demo sendiri. Misalnya, pilih sebagian izin di [Tri-State Checkbox](http://localhost:4321/id/contoh/j20a), ganti merek di [Dependent Filters](http://localhost:4321/id/contoh/k36a), atau pulihkan draf di [Draft Restored Notice](http://localhost:4321/id/contoh/c89a). Tekan tombol ulang di kanan atas untuk mencoba lagi.
+
+Setiap demo baru bisa dicari dengan frasa Indonesia dan Inggris. Coba “centang sebagian”, “lanjutkan draf lama”, “cek ongkir”, atau “checkout without account”. Pencarian tetap mengikuti filter yang aktif.
+
+| Kelompok utama | Demo | Kelompok utama | Demo |
+| --- | ---: | --- | ---: |
+| Navigasi | 9 | Aksesibilitas dan bacaan | 10 |
+| Formulir | 4 | Pencarian | 9 |
+| Status dan pemulihan | 6 | Login dan keamanan | 6 |
+| Privasi dan izin | 5 | Gambar dan video | 10 |
+| Onboarding | 7 | Tabel dan grafik | 10 |
+| Pesan dan kolaborasi | 10 | Produk dan ulasan | 8 |
+| Keranjang dan pembayaran | 10 | Langganan dan layanan | 8 |
+| Jadwal dan lokasi | 8 | **Total** | **120** |
+
+Setiap demo dihitung sekali menurut kelompok utamanya. Satu contoh bisa cocok dengan beberapa filter galeri. Akun, izin, lokasi, pesan, pesanan, dan pembayaran memakai simulasi lokal. [Paste from Clipboard](http://localhost:4321/id/contoh/j84a) juga menerima gambar PNG atau JPEG hingga 1 MB untuk diproses di perangkat.
 
 Seri 40 demo melengkapi 35 panduan teks dan menambahkan lima pola baru. Cari “onboarding”, “pengenalan fitur”, atau “formulir”. Di [Interactive Walkthrough](http://localhost:4321/id/contoh/m13a), pilih dua gerakan lalu batalkan satu untuk melihat petunjuk ikut mundur. Di [Conversational Form](http://localhost:4321/id/contoh/j971a), ubah acara setelah menjawab pertanyaan terakhir. Tanggal yang bentrok akan diminta ulang dan jumlah peserta tetap tersimpan. Undangan, pesanan, pengiriman, serta perpindahan perangkat memakai data simulasi yang dihapus saat demo diulang atau ditutup.
 

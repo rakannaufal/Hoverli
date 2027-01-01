@@ -12,6 +12,7 @@ const { site, frames } = origins({
 })
 const rows = JSON.parse(readFileSync('.generated/sizes.json'))
 checkCatalog(rows)
+const demoCount = new Set(rows.map(({ key }) => key.split('/')[1])).size
 let requests = 0
 async function get(url, status = 200) {
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
@@ -49,7 +50,7 @@ for (const [lang, gallery, examples, pages] of [
     assert.ok(policy(response).includes('frame-src ' + frames + ';'), base + path)
     const html = await response.text()
     assert.ok(html.includes('href="' + base + path + '"'), base + path)
-    if (path) assert.ok(html.includes('data-list-size="5444"'), path)
+    if (path) assert.ok(html.includes(`data-list-size="${demoCount}"`), path)
     else assert.ok(html.includes('/art/controls.webp'))
   }
   for (const id of ['b01a', 'n342a', 'n347a']) {

@@ -1,14 +1,15 @@
 ---
 import { proEnabled } from '../lib/features.mjs'
+import { supportAddress } from '../lib/operator'
 import Icon from './Icon.astro'
 import {config,gallery} from '../lib/data'
 import {choose,type Locale} from '../lib/shared'
 interface Props{lang:Locale;correction?:boolean}
 const {lang,correction=false}=Astro.props,t=choose(lang)
 const entries=correction?[]:(await gallery(lang)).entries.slice(0,10)
-const topics=[['question',t('Pertanyaan umum','General question')],['correction',t('Koreksi contoh','Example correction')],['account',t('Akun','Account')],['billing',t('Tagihan','Billing')],['privacy',t('Privasi','Privacy')],['license',t('Lisensi','License')]] as const
+const topics=[['question',t('Pertanyaan dan saran','Questions and feedback')],['correction',t('Koreksi contoh','Example correction')],['account',t('Akun','Account')],['billing',t('Tagihan','Billing')],['privacy',t('Privasi','Privacy')],['license',t('Lisensi','License')]] as const
 ---
-<form id="report" class="js-only" data-choices={config.choiceFiles[lang]} hidden={correction}>
+<form id="report" class="js-only" data-support={supportAddress()} data-choices={config.choiceFiles[lang]} hidden={correction}>
  <label hidden={correction}>{t('Topik','Topic')}
   <select id="topic">{topics.filter(([id])=>proEnabled||id!=='billing').map(([id,name])=><option value={id} selected={id===(correction?'correction':'question')}>{name}</option>)}</select>
  </label>
@@ -31,7 +32,11 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
   <textarea id="note" rows="5" required maxlength="1400" aria-describedby={correction?'warning':'note-hint warning'}></textarea>
  </div>
  <p class="notice" id="warning">{t('Jangan sertakan kode masuk, nomor kartu, tautan presentasi, atau data klien.','Leave out sign-in codes, card numbers, presentation links, and client data.')}</p>
- <div class="group"><button class="action primary" disabled type="submit" formnovalidate><Icon name="download" size={18}/>{t('Unduh catatan (.txt)','Download note (.txt)')}</button><button class="icon-btn" disabled id="copy-note" type="submit" formnovalidate aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button></div>
+ <div class="group">
+  <button class="action primary" id="email-note" disabled type="submit" formnovalidate><Icon name="mail" size={18}/>{t('Buka draf email','Open email draft')}</button>
+  <button class="icon-btn" id="download-note" disabled type="submit" formnovalidate aria-label={t('Unduh catatan (.txt)','Download note (.txt)')} title={t('Unduh catatan (.txt)','Download note (.txt)')}><Icon name="download"/></button>
+  <button class="icon-btn" disabled id="copy-note" type="submit" formnovalidate aria-label={t('Salin catatan','Copy note')} title={t('Salin catatan','Copy note')}><Icon name="copy"/></button>
+ </div>
  <details id="ticket" hidden>
   <summary>{t('Kirim laporan','Send report')}</summary>
   <div class="column">
@@ -53,7 +58,7 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
  import {el,t,lang,resetCopy,copyText} from '../scripts/dom'
  import {routes,engines} from '../lib/shared'
  import {loadChoices, optionsFor} from '../scripts/choices'
- import {siteName} from '../lib/brand.mjs'
+ import {siteName,supportLink} from '../lib/brand.mjs'
  const form=el<HTMLFormElement>('#report'),topic=el<HTMLSelectElement>('#topic'),choice=el<HTMLSelectElement>('#subject'),tech=el<HTMLSelectElement>('#tech')
  const note=el<HTMLTextAreaElement>('#note'), status=el('#report-status'), fallback=el<HTMLTextAreaElement>('#note-copy')
  const alternate=el<HTMLAnchorElement>('[data-lang]')
@@ -217,6 +222,21 @@ const topics=[['question',t('Pertanyaan umum','General question')],['correction'
    const show=!el('#subject-label').hidden
    const id=show?choice.value:'guide'
    const url=show&&selected.dataset.version?routes(lang).detail(id,'preview',tech.value):routes(lang).root
+   if(event.submitter?.id==='email-note'){
+     const context=show&&selected.dataset.version?
+       [selected.textContent,url,tech.selectedOptions[0]?.textContent,selected.dataset.version,tech.selectedOptions[0]?.dataset.hash].join('\n'):''
+     const body=[note.value.trim(),context].filter(Boolean).join('\n\n')
+     const address=form.dataset.support!
+     const href=supportLink(address,topic.selectedOptions[0]!.text,body)
+     const tooLong=href.length>2000
+     fallback.hidden=!tooLong
+     if(tooLong)fallback.value=body
+     status.textContent=tooLong
+       ?t('Pesan panjang. Salin teks di bawah dan kirim ke ','Long message. Copy the text below and email ')+address+'.'
+       :t('Kirim dari aplikasi email. Jika draf tidak terbuka, salin catatan dan kirim ke ','Send from your email app. If the draft does not open, copy the note and email ')+address+'.'
+     if(!tooLong)location.href=href
+     return
+   }
    const label=t('Belum terkirim','Not sent')
    const text=[siteName+' · '+label,topic.selectedOptions[0]?.textContent,show?selected.textContent:'',url,
       show?selected.dataset.version:'',show?tech.selectedOptions[0]?.dataset.hash:'','',note.value.trim()].join('\n')

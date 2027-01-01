@@ -27,7 +27,7 @@ function checkArchive() {
     assert.equal(text.match(/<h1[ >]/g)?.length, 1, path)
     for (const [, ref] of text.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (ref.startsWith('mailto:')) {
-        assert.equal(ref, 'mailto:rakandevs@gmail.com')
+        assert.equal(ref, 'mailto:usehoverli@gmail.com')
         continue
       }
       if (ref === donationProfile(process.env.GUIDE_DONATION_URL)?.url) continue

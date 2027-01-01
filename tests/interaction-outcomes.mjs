@@ -21,6 +21,12 @@ async function checkStudy(frame, id) {
         ...Array.from(ui.querySelectorAll('canvas'), (el) => el.toDataURL()),
       ].join('|')
     })
+  const background = id === 'a80a' ? frame.locator('#stage > .scroll').first() : null
+  const offset = background && await background.evaluate((el) => {
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2
+    return el.scrollTop
+  })
+  if (background) assert.ok(offset > 0)
   const initial = await snapshot()
   const internalScroll = id === 'h69a' || id === 'h71a'
   const galleryTop = () => frame.page().evaluate(() => window.scrollY)
@@ -42,6 +48,67 @@ async function checkStudy(frame, id) {
   }
   assert.ok(actions > 0, id + ' has no usable control')
   assert.notEqual(await snapshot(), initial, id + ' did not respond')
+  if (id === 'h62a') {
+    await controls.first().press('Enter')
+    await frame.waitForSelector('.choice:focus')
+    assert.match(await frame.innerText('.choice:focus'), /18$/)
+    assert.ok(await frame.locator('.viewport').evaluate((el) => el.scrollTop > 0))
+    actions++
+  }
+  if (id === 'j20a') {
+    const boxes = frame.locator('input[type=checkbox]')
+    assert.equal(await frame.locator('input:checked').count(), 5)
+    await boxes.nth(1).press('Space')
+    assert.ok(await boxes.first().evaluate((el) => el.indeterminate && !el.checked))
+    await frame.locator('#restart').click()
+    assert.equal(await frame.innerText('output'), '2 / 4')
+    actions += 2
+  }
+  if (id === 'k36a') {
+    const model = frame.locator('select').last()
+    await model.selectOption({ label: 'Arc 9' })
+    assert.equal(await frame.innerText('output'), 'Arc 9')
+    await controls.first().click()
+    assert.equal(await model.inputValue(), '0')
+    assert.equal(await model.locator('option:has-text("Arc 9")').count(), 0)
+    assert.match(await frame.innerText('output'), /Air 1/)
+    actions += 2
+  }
+  if (id === 'c89a') {
+    const title = frame.locator('input')
+    assert.match(await title.inputValue(), /14 Jun/)
+    await controls.first().press('Enter')
+    assert.doesNotMatch(await title.inputValue(), /14 Jun/)
+    await frame.locator('#controls button').last().click()
+    assert.equal(await frame.locator('#controls button').count(), 0)
+    actions += 2
+  }
+  if (id === 'i27a' || id === 'a80a') {
+    await frame.waitForSelector('dialog[open]')
+    if (background) {
+      assert.equal(await background.evaluate((el) => el.style.overflow), 'hidden')
+      await frame.locator('dialog .scroll').evaluate((el) => { el.scrollTop = el.scrollHeight })
+      assert.equal(await background.evaluate((el) => el.scrollTop), offset)
+    }
+    await frame.locator('dialog button').press('Escape')
+    await frame.waitForSelector('[data-sample]:focus')
+    assert.equal(await frame.locator('dialog').count(), 0)
+    if (id === 'i27a') assert.equal(await frame.innerText('button:focus'), '04')
+    else {
+      assert.equal(await background.evaluate((el) => el.scrollTop), offset)
+      assert.equal(await background.evaluate((el) => el.style.overflow), '')
+    }
+    actions++
+  }
+  if (id === 'r46a') {
+    assert.match(await frame.innerText('output'), /115\.000/)
+    await frame.locator('#controls button').last().click()
+    assert.match(await frame.innerText('output'), /Minimum Rp100\.000/)
+    await frame.locator('input').fill('INVALID')
+    await controls.first().press('Enter')
+    assert.match(await frame.innerText('output'), /tidak dikenal|Unknown code/)
+    actions += 3
+  }
   if (internalScroll) {
     assert.ok(await frame.locator('.scroll').evaluate((el) => el.scrollTop > 0))
     assert.equal(await galleryTop(), before, id + ' moved the gallery instead of just the list')

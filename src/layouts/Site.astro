@@ -3,6 +3,7 @@ import { proEnabled } from '../lib/features.mjs'
 import '../styles/base.css'
 import {routes,choose,other,pageTitle,type Locale} from '../lib/shared'
 import {siteName,socialLinks} from '../lib/brand.mjs'
+import {supportAddress} from '../lib/operator'
 import {galleryOnly,indexable} from '../lib/data'
 import Brand from '../components/Brand.astro'
 import Icon from '../components/Icon.astro'
@@ -19,6 +20,7 @@ const text=description||t('Jelajahi pola desain UI/UX dan animasi web. Coba cont
 const search=section==='gallery'?'#search':u.gallery+'#search'
 const searchLabel=t('Cari pola','Search patterns')
 const accountLabel=t('Masuk','Sign in')
+const support='mailto:'+supportAddress()
 const mainLinks=[
   ['landing',u.root,t('Beranda','Home'),'home'],
   ['about',u.about,t('Tentang','About'),'info'],
@@ -28,7 +30,7 @@ const mainLinks=[
 ] as const
 const footerPages=[
  [u.gallery,t('Galeri','Gallery')],[u.docs,t('Dokumentasi','Docs')],proEnabled ? [u.pro,'Pro'] : [u.donate,t('Dukung Hoverli','Support Hoverli')],
- [u.about,t('Tentang','About')],[u.faq,'FAQ'],[u.contact,t('Kontak','Contact')]
+ [u.about,t('Tentang','About')],[u.faq,'FAQ'],[support,t('Kontak','Contact')]
 ] as const
 const profiles=Object.entries(socialLinks).filter(([,url])=>url.trim()).map(([name,url])=>{
  const href=url.trim()
@@ -86,7 +88,7 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
    <slot name="header-action"/>
    <a class="icon-btn find" href={search} data-focus-search aria-label={searchLabel} title={searchLabel}><Icon name="search" size={20}/></a>
    {galleryOnly
-    ? <a class="mast-login action primary" href={u.faq}><Icon name="help" size={18}/><span>{t('Bantuan','Help')}</span></a>
+    ? <a class="mast-login action primary" href={support}><Icon name="mail" size={18}/><span>{t('Bantuan','Help')}</span></a>
     : <a class="mast-login action primary" data-identity href={u.login}><Icon name="user" size={18}/><span>{accountLabel}</span></a>}
    <details class="dropdown mobile-nav"><summary class="icon-btn" aria-label="Menu" title="Menu"><Icon name="menu" size={22}/><Icon name="close" size={22}/></summary>
     <nav class="flyout" aria-label={t('Navigasi','Navigation')}>
@@ -101,8 +103,8 @@ const metadata={'@context':'https://schema.org','@type':structured,name:home?sit
      <a href={u.register} data-session="out"><Icon name="plus"/>{t('Daftar','Register')}</a>
      {proEnabled&&<a href={u.account+'#boards'}><Icon name="board"/>{t('Papan saya','My boards')}</a>}
      </>}
-     <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>{t('Bantuan dan FAQ','Help and FAQ')}</a>
-     <a href={u.contact} aria-current={section==='contact'?'page':undefined}><Icon name="mail"/>{t('Kontak','Contact')}</a>
+     <a href={u.faq} aria-current={section==='faq'?'page':undefined}><Icon name="help"/>FAQ</a>
+     <a href={support}><Icon name="mail"/>{t('Kontak dan bantuan','Contact support')}</a>
     </nav>
    </details>
   </div>

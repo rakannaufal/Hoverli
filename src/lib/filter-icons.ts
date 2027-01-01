@@ -43,6 +43,38 @@ export const technologyIcons = {
 } as const satisfies Record<keyof typeof engines, string>
 
 const groups: Record<string, Record<string, string>> = {
+  feature: {
+    web: 'layers',
+    access: 'palette',
+    privacy: 'eye',
+    media: 'image',
+    team: 'chat',
+    calendar: 'clock',
+    products: 'card',
+    service: 'board',
+    status: 'again',
+    onboarding: 'flow',
+    form: 'edit',
+    auth: 'user',
+    search: 'search',
+    navigation: 'navigation',
+    upload: 'up',
+    notification: 'bell',
+    dialog: 'dialog',
+    loading: 'loader',
+    commerce: 'cart',
+    data: 'chart',
+  },
+  animation: {
+    parallax: 'parallax',
+    scroll: 'scroll',
+    hover: 'pointer',
+    drag: 'slider',
+    morph: 'vector',
+    transition: 'transition',
+    text: 'type',
+    reveal: 'scrollReveal',
+  },
   project: {
     corporate: 'board',
     saas: 'grid',

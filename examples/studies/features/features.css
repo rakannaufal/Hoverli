@@ -1,0 +1,246 @@
+.panel .strip > button.mini {
+  flex: 0 0 44px;
+}
+.panel .viewport > .choice + .choice {
+  margin-top: 4px;
+}
+.panel .flag,
+.panel .flag * {
+  color: var(--paper);
+}
+.panel td button {
+  min-width: 44px;
+}
+.panel summary {
+  cursor: pointer;
+}
+.panel .artwork:has(img),
+img.artwork {
+  height: 78px;
+}
+main {
+  padding: 8px;
+}
+@media (max-height: 350px) {
+  main {
+    padding-block: 3px;
+  }
+  .panel .viewport,
+  .panel .scroll {
+    max-height: 126px;
+  }
+  .panel #stage .note.stacked {
+    gap: 3px;
+    padding-block: 5px;
+  }
+  .panel #stage .entry {
+    padding-block: 3px;
+  }
+  .panel #stage .visual {
+    height: 76px;
+  }
+  .panel header h2 {
+    margin: 0;
+  }
+}
+.panel {
+  gap: 8px;
+  padding: 14px;
+}
+.panel h2 {
+  font-size: 1.13rem;
+}
+.panel header {
+  min-height: 44px;
+}
+.panel #stage {
+  gap: 7px;
+}
+.panel .strip {
+  gap: 6px;
+}
+.panel .strip button {
+  padding: 6px 10px;
+}
+.panel .check {
+  justify-content: start;
+  min-height: 44px;
+  cursor: pointer;
+}
+.panel .check:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.panel .check input {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.panel .check span {
+  flex: 1;
+}
+.panel .note,
+.panel .hint {
+  padding: 9px 12px;
+}
+.panel .note .hint {
+  padding: 5px 8px;
+}
+.panel :is(input:not([type='checkbox']), select) {
+  max-width: 100%;
+}
+.panel select {
+  padding: 7px;
+  max-width: 68%;
+  min-height: 44px;
+}
+.panel .strip input:not([type='checkbox']) {
+  flex: 1 1 100px;
+}
+.panel .wide {
+  display: flex;
+  align-items: center;
+  overflow: auto;
+  gap: 6px;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+.panel .wide button {
+  flex: none;
+}
+.panel .entry {
+  font-size: 0.91rem;
+  padding: 7px 10px;
+}
+.panel table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.89rem;
+  font-variant-numeric: tabular-nums;
+}
+.panel :is(td, th) {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.panel th {
+  background: var(--soft);
+  color: var(--action);
+}
+.panel dialog {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  width: min(310px, 88vw);
+  color: var(--ink);
+}
+.panel dialog::backdrop {
+  background: #18375542;
+}
+.panel .viewport {
+  max-height: 148px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.panel .viewport:focus-visible {
+  outline-offset: -2px;
+}
+.panel .spot {
+  background: var(--soft);
+  color: var(--action);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.panel .visual {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+  background: var(--canvas);
+  height: 108px;
+}
+.panel .visual svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.panel .visual .caption {
+  position: absolute;
+  inset: auto 10px 7px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 9px;
+  font-weight: 700;
+}
+.panel .strip strong {
+  margin: auto;
+}
+.panel button:disabled {
+  cursor: default;
+}
+.panel .flag {
+  background: var(--action);
+  color: var(--paper);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.panel .track {
+  height: 10px;
+}
+.panel .viewport :focus-visible {
+  outline-offset: -3px;
+}
+.panel .stream {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--soft);
+  border-radius: 12px;
+  padding-block: 14px;
+}
+.panel .stream span {
+  display: block;
+  width: max-content;
+  animation: news 9s linear infinite;
+}
+@keyframes news {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-height: 350px), (max-width: 400px) {
+  .panel {
+    padding: 9px;
+    gap: 6px;
+  }
+  .panel .note,
+  .panel .hint {
+    padding: 7px 9px;
+  }
+  .panel h2 {
+    font-size: 1.02rem;
+  }
+  .panel .entry {
+    padding: 5px 8px;
+  }
+  .panel .visual {
+    height: 88px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel .track i,
+  .panel .artwork,
+  .panel .visual svg {
+    transition:
+      transform 0.23s var(--ease),
+      width 0.23s var(--ease);
+  }
+  .panel .spot,
+  .panel .flag,
+  dialog[open] {
+    animation: settle 0.18s var(--ease);
+  }
+}

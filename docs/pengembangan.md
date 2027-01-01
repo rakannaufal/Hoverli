@@ -108,7 +108,7 @@ Sorot kartu atau fokuskan dengan Tab untuk memutar satu video pendek tanpa suara
 Di [Galeri](http://localhost:4321/id/galeri) atau [Gallery](http://localhost:4321/en/gallery), tekan `/` dan ketik nama, ciri, alias, teknik atau kode. Coba `gambar diam teks jalan`, `morph` atau `C21`. Hasil berubah saat mengetik. Kode seperti `C21` menampilkan semua skenario untuk satu istilah.
 
 - **Galeri** terbuka lebih dulu. Pilih kartu untuk mencoba demo, membuka kode atau membaca tab **Penggunaan**. Contohnya [Motion Path](http://localhost:4321/id/contoh/b196a?tab=usage).
-- **Kamus** menampilkan istilah tanpa demo. Buka [Hide on Scroll](http://localhost:4321/id/galeri#A08) untuk membaca penjelasan atau menyalin tautan. Filter khusus demo disembunyikan.
+- **Kamus** menampilkan istilah tanpa demo. Buka [Sticky Sidebar](http://localhost:4321/id/galeri#A11) untuk membaca penjelasan atau menyalin tautan. Filter khusus demo disembunyikan.
 - Gunakan **Kategori** di kedua pilihan. Saat berpindah, kata pencarian dan kategori dipertahankan. Daftar dimulai dari halaman pertama. Jika hasil hanya ada di pilihan sebelah, gunakan tombol yang muncul di bawah pencarian.
 - Escape menutup detail dan mengembalikan fokus ke kartu. Di kolom pencarian, Escape membersihkan isian tanpa mengubah filter. Jika indeks gagal dimuat pilih **Coba lagi**. Tanpa JavaScript, baca kartu dan berpindah halaman melalui tautan biasa.
 - Alamat lama `/id/kamus` dan `/en/glossary` dialihkan permanen ke Galeri. Dengan JavaScript, kode di akhir tautan lama langsung membuka detailnya.
@@ -140,15 +140,15 @@ Katalog JSON di `/api/v1/` dapat diakses tanpa autentikasi. Di loopback, pembata
 | Isi                     | Jumlah | Cara menghitung                                                                                                                                        |
 | ----------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Istilah Galeri | 4.170 | ID pola dalam [katalog awal](../examples/catalog.json), [V7](../examples/expansion/catalog.json), [V8](../examples/v8/release.mjs) dan [interaksi](../examples/interactions/index.mjs) |
-| Panduan teks | 1.131 | Istilah yang belum memiliki demo |
-| Kartu per bahasa | 6.575 | 5.444 demo dan 1.131 panduan teks |
+| Panduan teks | 1.010 | Istilah yang belum memiliki demo |
+| Kartu per bahasa | 6.575 | 5.565 demo dan 1.010 panduan teks |
 | Kategori | 20 | Kelompok A sampai T |
 | Komponen Galeri | 22 | [Satu komponen utama per skenario](../examples/components.mjs) |
 | Topik Galeri | 13 | [Perilaku utama](../examples/topics.mjs) |
-| Pola dengan demo | 3.039 | Nama pola berbeda berdasarkan ID |
-| Demo aktif | 5.444 | 3.336 interaktif, 1.654 otomatis sekali, 454 statis |
-| Implementasi per bahasa | 5.449 | Lima demo memiliki dua implementasi |
-| ZIP | 10.898 | Seluruh implementasi dalam dua bahasa |
+| Pola dengan demo | 3.160 | Nama pola berbeda berdasarkan ID |
+| Demo aktif | 5.565 | 3.457 interaktif, 1.654 otomatis sekali, 454 statis |
+| Implementasi per bahasa | 5.570 | Lima demo memiliki dua implementasi |
+| ZIP | 11.140 | Seluruh implementasi dalam dua bahasa |
 
 [Daftar teknologi](../examples/engines.mjs) · [Sumber logo dan atribusi](../public/technology-marks.txt) · [Ikon dan filter](../src/lib/filter-icons.ts)
 

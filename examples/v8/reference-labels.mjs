@@ -67,7 +67,7 @@ export const referenceLabels = [
   ['h840a', 'Context Menu', 'menu saat klik kanan'],
   ['h06a', 'Command Palette', 'panel pencarian perintah'],
   ['h611a', 'Label Tab Expand', 'label tab aktif melebar'],
-  ['A08', 'Hide-on-Scroll Bar', 'navbar hilang saat gulir ke bawah'],
+  ['a08a', 'Hide-on-Scroll Bar', 'navbar hilang saat gulir ke bawah'],
   ['h342a', 'Dock Magnify', 'ikon dock membesar saat disorot'],
   ['h310a', 'Drill-down Menu', 'menu masuk ke tingkat berikutnya'],
   ['h612a', 'Worm Pagination', 'indikator halaman memanjang saat pindah'],
@@ -75,7 +75,7 @@ export const referenceLabels = [
   ['h03a', 'Side Rail Marker', 'penanda menu samping berpindah'],
   ['H38', 'Kebab Pop', 'menu dari tiga titik vertikal'],
   ['F29', 'Swipe Tabs', 'geser untuk berpindah tab'],
-  ['H52', 'Chip Scroller', 'pilihan tab bisa digeser mendatar'],
+  ['h52a', 'Chip Scroller', 'pilihan tab bisa digeser mendatar'],
   // R5
   ['n469a', 'Conic Spin', 'poros gradien berputar'],
   ['b100a', 'Lava Lamp', 'gumpalan cair menyatu'],

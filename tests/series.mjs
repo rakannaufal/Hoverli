@@ -83,7 +83,7 @@ assert.equal(legacy.length, 3060)
 assert.equal(v7.length - legacy.length, 2100)
 assert.equal(curated.length, 36)
 assert.equal(collection.length, 3000)
-assert.equal(interactions.length, 25 + 140 + 40)
+assert.equal(interactions.length, 25 + 141 + 40 + 120)
 assert.equal(examples.length, v7.length + collection.length + interactions.length)
 for (const { id } of interactions) {
   assert.ok(byLocale.has('id-' + id) && byLocale.has('en-' + id), id)

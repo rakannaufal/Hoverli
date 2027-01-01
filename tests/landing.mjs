@@ -3,7 +3,7 @@ import { proEnabled } from '../src/lib/features.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { context, launch, site } from './browser.mjs'
 import { engines } from '../examples/engines.mjs'
-import { socialLinks } from '../src/lib/brand.mjs'
+import { socialLinks, supportEmail } from '../src/lib/brand.mjs'
 import { routes } from '../src/lib/shared.ts'
 import { showPreviewBrandMarks } from '../scripts/brand-policy.mjs'
 
@@ -339,7 +339,7 @@ async function inspect(lang, width) {
     assert.deepEqual((await targets('.mobile-nav a')).slice(0, destinations.length), destinations)
     assert.equal(await page.locator('.mast a[href$="#identify"]').count(), 0)
     assert.deepEqual(await targets('.mast nav [aria-current="page"]'), [urls.root, urls.root])
-    assert.deepEqual(await targets('.mast-login'), [galleryOnly ? urls.faq : urls.login])
+    assert.deepEqual(await targets('.mast-login'), [galleryOnly ? 'mailto:' + (process.env.PUBLIC_SUPPORT_EMAIL || supportEmail) : urls.login])
     for (const target of [urls.login, urls.register, urls.account]) {
       const links = page.locator(
         `.mast a[href="${target}"],.mast a[href^="${target}#"],.footer a[href="${target}"],.footer a[href^="${target}#"]`,
@@ -363,6 +363,10 @@ async function inspect(lang, width) {
       await open()
       const link = page.locator('a[href]').nth(index)
       const expected = new URL(href)
+      if (expected.protocol === 'mailto:') {
+        assert.equal(href, 'mailto:' + (process.env.PUBLIC_SUPPORT_EMAIL || supportEmail))
+        continue
+      }
       if (social) {
         // Check configured destinations without visiting external accounts in the local suite.
         assert.equal(expected.protocol, 'https:')

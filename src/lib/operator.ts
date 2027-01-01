@@ -1,4 +1,5 @@
 import { z } from 'astro/zod'
+import { supportEmail } from './brand.mjs'
 
 const text = z
   .string()
@@ -26,4 +27,8 @@ export function publicOperator(env: Record<string, string | undefined>) {
   const result = profile.safeParse({ name, country, email, date, version })
   if (!result.success) throw Error('Check public operator details, policy date and terms version')
   return result.data
+}
+
+export function supportAddress() {
+  return publicOperator(process.env)?.email ?? supportEmail
 }

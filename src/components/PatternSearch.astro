@@ -2,33 +2,40 @@
 import {topics} from '../../examples/topics.mjs'
 import {filterIcon} from '../lib/filter-icons'
 import {projectOptions} from '../lib/project-options'
+import {galleryOptions} from '../lib/gallery-facets'
 import decisions from '../../examples/project-reviews.json'
 import Icon from './Icon.astro'
 import SearchField from './SearchField.astro'
 import {config} from '../lib/data'
 import {choose,facets,engines,type Locale} from '../lib/shared'
 import '../styles/pattern-search.css'
-interface Props {lang:Locale; categories:{letter:string;name:string}[]; controls:string}
-const {lang,categories,controls}=Astro.props
+interface Props {lang:Locale; categories:{letter:string;name:string}[]; controls:string; textOnly:boolean}
+const {lang,categories,controls,textOnly}=Astro.props
 const t=choose(lang)
 const filters=facets(t)
+const quick=galleryOptions(t)
 const project=projectOptions(t)
 const projectsEnabled=import.meta.env.PUBLIC_PROJECT_FILTERS!=='0'
 const availableStyles=new Set(decisions.flatMap((row)=>row[4] ?? []))
 const menus=[
- ['projects-filter','project',t('Proyek','Project')],
- ['categories','letter',t('Kategori','Category')],
- ['technologies','engines',t('Teknologi','Technology')],
- ['components','component',t('Komponen','Component')]
+ ['features','feature',t('Fitur','Features'),'layers'],
+ ['animations','animation',t('Animasi','Animation'),'motion'],
+ ['categories','letter',t('Kategori','Category'),'grid']
 ] as const
+const featured=['gsap','motion','animejs','css','js']
+const priority=(key:string)=>featured.includes(key)?featured.indexOf(key):featured.length
+const technologies=Object.entries(engines).sort(([a,labelA],[b,labelB])=>
+ priority(a)-priority(b)||labelA.localeCompare(labelB,lang))
 const choices=[
+ ['feature',t('Fitur','Features'),quick.feature],
+ ['animation',t('Efek dan gerakan','Effects and motion'),quick.animation],
+ ['engines',t('Teknologi','Technology'),Object.fromEntries(technologies)],
  ['project',t('Jenis proyek','Project type'),project.project],
  ['intensity',t('Intensitas gerak','Motion intensity'),project.intensity],
  ['style',t('Gaya desain','Design style'),project.style],
  ['weight',t('Ukuran demo · versi bahasa terbesar','Demo size · larger locale'),project.weight],
  ['device',t('Jenis input · perkiraan','Input method · estimated'),project.device],
  ['topic',t('Topik','Topics'),Object.fromEntries(topics.map(([value,id,en])=>[value,t(id,en)]))],
- ['engines',t('Teknologi','Technology'),Object.fromEntries(Object.entries(engines).sort((a,b)=>a[1].localeCompare(b[1],lang)))],
  ['trigger',t('Pemicu','Trigger'),filters.trigger],
  ['component',t('Komponen','Component'),Object.fromEntries(config.components.map(c=>[c.key,c[lang]]))],
  ['letter',t('Kategori','Categories'),Object.fromEntries(categories.map(c=>[c.letter,c.name]))],
@@ -39,7 +46,9 @@ const close=t('Tutup filter','Close filters')
 <div class="pattern-search js-only" role="search">
  <SearchField {lang} id="search" name="pattern" label={t('Cari istilah atau jelaskan efeknya','Search by name or describe the effect')} {controls} placeholder={t('“Foto diam, teks bergulir”','“Photo stays, text scrolls”')}/>
  <div class="list-filters">
-  {menus.filter(([,key])=>projectsEnabled||key!=='project').map(([id,key,label])=><button type="button" class="plain" {id} data-facet={key} aria-haspopup="dialog" aria-controls="filter-dialog">{label}<Icon name="down" size={16}/></button>)}
+  {menus.map(([id,key,label,icon])=><button type="button" {id} data-facet={key} hidden={(key==='letter')!==textOnly} aria-haspopup="dialog" aria-controls="filter-dialog">
+    <Icon name={icon} size={18}/><span>{label}</span><Icon name="down" size={16}/>
+  </button>)}
  </div>
  <div id="chips" class="group" hidden></div>
 </div>

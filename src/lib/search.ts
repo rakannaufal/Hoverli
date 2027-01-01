@@ -1,4 +1,5 @@
 import { redirects } from './demo-ids'
+import { galleryGroups } from './gallery-facets'
 import { components } from '../../.generated/config.json'
 import { topics } from '../../examples/topics.mjs'
 import { studyAliases } from '../../examples/v8/aliases.mjs'
@@ -21,7 +22,7 @@ import {
 } from './shared'
 export { describedPatterns }
 export type Facet =
-  'engines' | 'trigger' | 'goal' | 'letter' | 'component' | 'topic' | 'saved' | ProjectFacet
+  'feature' | 'animation' | 'engines' | 'trigger' | 'goal' | 'letter' | 'component' | 'topic' | 'saved' | ProjectFacet
 export type Filters = Partial<Record<Facet, string[]>>
 export type SearchRecord = {
   row: Row
@@ -180,6 +181,7 @@ export function matches(item: Row, picks: Filters, saved: ReadonlySet<string>, e
     if (key === 'saved') return saved.has(item.id)
     if (profileKey(key)) return true
     if (key === 'engines') return selected.some((engine) => item.engines.includes(engine))
+    if (key === 'feature' || key === 'animation') return galleryGroups(item)[key].some((value) => selected.includes(value))
     return selected.includes(item[key])
   })
 }
@@ -209,6 +211,8 @@ export function facetCounts(
         ? eligibleProfiles(row.id, other, engine).map((p) => p.engine)
         : row.engines
       for (const value of options) if (!engine || engine === value) add(value, row)
+    } else if (key === 'feature' || key === 'animation') {
+      for (const value of galleryGroups(row)[key]) add(value, row)
     } else if (profileKey(key)) {
       for (const profile of eligibleProfiles(row.id, other, engine))
         for (const value of profile[key]) add(value, row)
