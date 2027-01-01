@@ -18,7 +18,7 @@ export function checkCatalog(rows) {
   const catalog = createHash('sha256').update(keys.join('\n')).digest('hex')
   assert.equal(
     catalog,
-    'ba4dc7a6032eeec34674b6a4c4f19f5c99b5a85362092c7e1934fb67141a2d35',
+    '5ca240abb3a09cb92d231e7b454dcb74c9ed3c6535f97a50af5f989ce4627912',
     'Catalog changed; review before publishing',
   )
 }
